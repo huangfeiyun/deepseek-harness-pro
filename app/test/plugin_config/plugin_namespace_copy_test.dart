@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/engine_settings_state.dart';
-import 'package:dsh_app/ui/engine_settings/namespace_copy.dart';
-import 'package:dsh_app/ui/engine_settings/plugin_namespace_copy_zh.dart';
-import 'package:dsh_app/ui/engine_settings/schema_fields.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/engine_settings_state.dart';
+import 'package:deepseek_hermes/ui/engine_settings/namespace_copy.dart';
+import 'package:deepseek_hermes/ui/engine_settings/plugin_namespace_copy_zh.dart';
+import 'package:deepseek_hermes/ui/engine_settings/schema_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -31,7 +31,7 @@
    密钥和密码在 `~/keys/dsh-ohos/`，不进仓库，也不要发给任何人。
 
 4. **在 AGC 上申请。** 登录 AppGallery Connect：
-   1. 创建 HarmonyOS 应用，包名 `ccchimneyyy.dsh.go`；
+   1. 创建 HarmonyOS 应用，包名 `com.deepseekhermes.huangfeiyun`；
    2. 登记设备 UDID；
    3. 上传 `debug.csr`，申请调试证书，下载存为 `~/keys/dsh-ohos/debug.cer`；
    4. 申请调试 Profile，勾选设备，下载存为 `~/keys/dsh-ohos/debug.p7b`。
@@ -105,7 +105,7 @@ tooling/ohos/device.sh motion 300
 ## 把设备还回去
 
 ```bash
-hdc uninstall ccchimneyyy.dsh.go
+hdc uninstall com.deepseekhermes.huangfeiyun
 ```
 
 然后在开发者选项里关闭开关，设备会重启。

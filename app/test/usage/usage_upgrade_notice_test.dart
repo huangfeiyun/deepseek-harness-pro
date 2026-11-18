@@ -9,18 +9,18 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
-import 'package:dsh_app/ui/settings/privacy_page.dart';
-import 'package:dsh_app/ui/shell/root_gate.dart';
-import 'package:dsh_app/ui/shell/usage_upgrade_notice.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/usage/usage_net.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
+import 'package:deepseek_hermes/runtime/runtime_state.dart';
+import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_hermes/ui/settings/index/spot_anchor.dart';
+import 'package:deepseek_hermes/ui/settings/privacy_page.dart';
+import 'package:deepseek_hermes/ui/shell/root_gate.dart';
+import 'package:deepseek_hermes/ui/shell/usage_upgrade_notice.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_hermes/usage/usage_net.dart';
+import 'package:deepseek_hermes/usage/usage_stats.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

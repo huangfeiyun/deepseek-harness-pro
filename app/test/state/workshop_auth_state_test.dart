@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/state/workshop_account_state.dart';
-import 'package:dsh_app/state/workshop_auth_state.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:deepseek_hermes/state/workshop_account_state.dart';
+import 'package:deepseek_hermes/state/workshop_auth_state.dart';
+import 'package:deepseek_hermes/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart' show workshopCaps;

@@ -1,10 +1,10 @@
-import 'package:dsh_app/diagnostics/automatic_diagnostics.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/ask_ai.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/settings/diagnostics_page.dart';
+import 'package:deepseek_hermes/diagnostics/automatic_diagnostics.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/ask_ai.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_hermes/ui/settings/diagnostics_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

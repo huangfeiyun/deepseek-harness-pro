@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/phone_skill_use.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/features/phone_skill_use.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/phone_skill_use.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/ui/features/phone_skill_use.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

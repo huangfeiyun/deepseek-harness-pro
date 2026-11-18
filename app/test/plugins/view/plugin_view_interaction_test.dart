@@ -4,10 +4,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_blocks.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_widgets.dart' show DshUiOptionRow;
-import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_blocks.dart';
+import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_widgets.dart' show DshUiOptionRow;
+import 'package:deepseek_hermes/ui/chat/render/markdown_body.dart';
+import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

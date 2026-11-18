@@ -419,7 +419,7 @@ describe('home page', () => {
       expect(res.headers.has('X-Robots-Tag')).toBe(false);
     }
     const body = await (await serve(get('/?from=qr'), ctx.env)).text();
-    expect(body).toContain('<title>DSH Go · 万物皆插件，随身而行</title>');
+    expect(body).toContain('<title>DeepSeek Hermes · 万物皆插件，随身而行</title>');
     expect(body).toContain('<link rel="canonical" href="https://go.dshtui.com/">');
     expect(body).toContain('<script src="app.js" defer></script>');
   });
@@ -459,7 +459,7 @@ describe('home page', () => {
     ];
     expect(refs.filter((u) => /^[a-z]+:|^\/\//i.test(u))).toEqual([]);
     expect(page).toContain('href="https://dshtui.com/"');
-    expect(page).toContain('href="https://github.com/ccch1mneyyy/dsh-TUI"');
+    expect(page).toContain('href="https://github.com/huangfeiyun/dsh-TUI"');
     const images = [...site('site-config.js').matchAll(/(?:avatar|qrImage):\s*"([^"]+)"/g)].map((m) => m[1]!);
     expect(images).toEqual(['assets/dsh-go.svg', 'assets/author/download-qr-v2.png']);
     const ctx = makeEnv();

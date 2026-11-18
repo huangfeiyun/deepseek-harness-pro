@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/relay/relay_backend.dart';
+import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

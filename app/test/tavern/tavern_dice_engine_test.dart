@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:dsh_app/tavern/deferred_tavern.dart';
-import 'package:dsh_app/tavern/tavern_dice.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/tavern/tavern_tool_turns.dart';
-import 'package:dsh_app/ui/common/fluid_bits.dart';
-import 'package:dsh_app/ui/tavern/tavern_dice_sheet.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/tavern/deferred_tavern.dart';
+import 'package:deepseek_hermes/tavern/tavern_dice.dart';
+import 'package:deepseek_hermes/tavern/tavern_preview.dart';
+import 'package:deepseek_hermes/tavern/tavern_provider.dart';
+import 'package:deepseek_hermes/tavern/tavern_tool_turns.dart';
+import 'package:deepseek_hermes/ui/common/fluid_bits.dart';
+import 'package:deepseek_hermes/ui/tavern/tavern_dice_sheet.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

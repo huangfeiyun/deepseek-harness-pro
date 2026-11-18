@@ -1,7 +1,7 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/locale_state.dart';
-import 'package:dsh_app/ui/settings/language_tile.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/locale_state.dart';
+import 'package:deepseek_hermes/ui/settings/language_tile.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

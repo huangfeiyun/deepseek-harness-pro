@@ -8,10 +8,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/voice_model_state.dart';
-import 'package:dsh_app/voice/voice_model_assets.dart';
-import 'package:dsh_app/voice/voice_model_download.dart';
+import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_hermes/state/voice_model_state.dart';
+import 'package:deepseek_hermes/voice/voice_model_assets.dart';
+import 'package:deepseek_hermes/voice/voice_model_download.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

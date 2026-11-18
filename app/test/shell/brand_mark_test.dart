@@ -10,10 +10,10 @@
 //
 //   flutter test test/shell/brand_mark_test.dart
 
-import 'package:dsh_app/ui/share/share_card.dart';
-import 'package:dsh_app/ui/shell/brand_glyph.g.dart';
-import 'package:dsh_app/ui/shell/brand_mark.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/ui/share/share_card.dart';
+import 'package:deepseek_hermes/ui/shell/brand_glyph.g.dart';
+import 'package:deepseek_hermes/ui/shell/brand_mark.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,7 +154,7 @@ void main() {
         );
         await tester.pump();
         final word = await expectBrandLockup(tester, find.byType(BrandLockup));
-        final tagline = tester.getRect(find.text('手机上的 DSH · 扫码获取'));
+        final tagline = tester.getRect(find.text('手机上的 DeepSeek Hermes · 扫码获取'));
         expect(tagline.left, closeTo(word.left, 0.01));
         expect(tagline.top, greaterThanOrEqualTo(word.bottom));
       });

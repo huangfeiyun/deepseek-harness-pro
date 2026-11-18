@@ -5,7 +5,7 @@ import '../../state/app_info.dart';
 import '../theme/theme.dart';
 import 'brand_glyph.g.dart';
 
-/// The dsh-go mark: a fish tail with its bubble.
+/// The DeepSeek Hermes mark: an H monogram with its dot.
 ///
 /// Vector paths generated from the brand masters in `assets/brand/`
 /// (`brand_glyph.g.dart`, by `tool/make_brand_mark.py`), in the launcher icon's
@@ -13,8 +13,8 @@ import 'brand_glyph.g.dart';
 /// (`android/app/src/main/res/drawable/ic_launcher_monochrome.xml`) never drift
 /// apart.
 ///
-/// - By default the colour glyph: soft blue and lilac glass, one tuning for light
-///   pages and one for dark, picked by the theme.
+/// - By default the colour glyph: violet bars and a gold crossbar, one tuning for
+///   light pages and one for dark, picked by the theme.
 /// - [color]: one flat tint (a quiet footer, white on the poster card).
 /// - [tile]: the launcher tile, the glyph on the icon's gradient rounded square.
 class BrandMark extends StatelessWidget {

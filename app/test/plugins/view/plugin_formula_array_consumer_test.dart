@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_model.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_plugin_formula.dart';
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart';
+import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_plugin_formula.dart';
+import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

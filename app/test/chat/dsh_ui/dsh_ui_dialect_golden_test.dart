@@ -3,8 +3,8 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

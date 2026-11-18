@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_hermes/state/update_state.dart';
+import 'package:deepseek_hermes/update/installer.dart';
+import 'package:deepseek_hermes/update/update_config.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

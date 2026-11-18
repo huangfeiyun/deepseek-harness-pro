@@ -7,11 +7,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/state/artifact_files.dart';
-import 'package:dsh_app/state/media_generation.dart';
-import 'package:dsh_app/state/risk_notice_store.dart';
-import 'package:dsh_app/state/session_modes.dart';
-import 'package:dsh_app/ui/chat/render/markdown_image.dart';
+import 'package:deepseek_hermes/state/artifact_files.dart';
+import 'package:deepseek_hermes/state/media_generation.dart';
+import 'package:deepseek_hermes/state/risk_notice_store.dart';
+import 'package:deepseek_hermes/state/session_modes.dart';
+import 'package:deepseek_hermes/ui/chat/render/markdown_image.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -158,7 +158,7 @@ List<MethodCall> mockGallery() {
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, (call) async {
     calls.add(call);
-    return 'Pictures/DSH Go/${(call.arguments as Map)['name']}';
+    return 'Pictures/DeepSeek Hermes/${(call.arguments as Map)['name']}';
   });
   addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   return calls;

@@ -2,11 +2,11 @@
 // reachable from the hub, every searchable entry with synonyms in both
 // languages, link ids that don't collide.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/links/page_links.dart';
-import 'package:dsh_app/ui/features/feature_catalog.dart';
-import 'package:dsh_app/ui/phone/android_shell_page.dart';
-import 'package:dsh_app/ui/settings/index/settings_pages.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/links/page_links.dart';
+import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
+import 'package:deepseek_hermes/ui/phone/android_shell_page.dart';
+import 'package:deepseek_hermes/ui/settings/index/settings_pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

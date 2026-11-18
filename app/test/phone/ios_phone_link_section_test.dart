@@ -3,9 +3,9 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/phone/ios_phone_link.dart';
-import 'package:dsh_app/state/ios_phone_link_state.dart';
-import 'package:dsh_app/ui/phone/ios_phone_link_section.dart';
+import 'package:deepseek_hermes/phone/ios_phone_link.dart';
+import 'package:deepseek_hermes/state/ios_phone_link_state.dart';
+import 'package:deepseek_hermes/ui/phone/ios_phone_link_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

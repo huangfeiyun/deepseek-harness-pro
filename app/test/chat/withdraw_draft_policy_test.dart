@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:dsh_app/state/attachments.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/composer_quote.dart';
-import 'package:dsh_app/state/draft_store.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:deepseek_hermes/state/attachments.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/state/composer_quote.dart';
+import 'package:deepseek_hermes/state/draft_store.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,8 +1,8 @@
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/chat_list.dart';
-import 'package:dsh_app/ui/chat/chat_rows.dart';
-import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/ui/chat/chat_list.dart';
+import 'package:deepseek_hermes/ui/chat/chat_rows.dart';
+import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

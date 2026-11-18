@@ -1,0 +1,66 @@
+{
+  "hubSync": "账号与同步",
+  "hubSyncSubtitle": "换机、刷机后，模型与密钥还在",
+  "hubSyncKeywords": "账号,同步,备份,云备份,登录,注册,密钥备份,恢复",
+  "syncSectionAccount": "平台账号",
+  "syncSectionSync": "配置备份",
+  "syncEmail": "邮箱",
+  "syncEmailHint": "you@example.com",
+  "syncPassword": "密码",
+  "syncPasswordHint": "至少 8 位",
+  "syncSignIn": "登录",
+  "syncRegister": "注册账号",
+  "syncSignOut": "退出登录",
+  "syncNow": "立即同步",
+  "syncRestore": "从云端恢复",
+  "syncDeleteRemote": "删除云端备份",
+  "syncServer": "服务器地址",
+  "syncServerHelper": "默认地址打不开时可以换一个；换地址需先退出登录。",
+  "syncServerInvalid": "请填写 http:// 或 https:// 开头的地址",
+  "syncServerSaved": "服务器地址已保存",
+  "syncAccountHelper": "登录后会把本机的模型配置和 API 密钥上传，刷机或换手机后可以恢复。",
+  "syncLastSync": "上次同步",
+  "syncNever": "从未同步",
+  "syncNotSignedIn": "未登录",
+  "syncPushed": "配置已上传",
+  "syncRestored": "已恢复 {providers} 个提供商、{keys} 个密钥",
+  "@syncRestored": {
+    "placeholders": {
+      "providers": {
+        "type": "int"
+      },
+      "keys": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRestorePartial": "有 {failures} 个提供商被引擎拒绝",
+  "@syncRestorePartial": {
+    "placeholders": {
+      "failures": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRemoteEmpty": "云端还没有备份，点「立即同步」上传本机配置。",
+  "syncCleared": "云端备份已删除",
+  "syncEngineOffline": "请先连接本机引擎，再同步配置。",
+  "syncErrorNetwork": "连不上同步服务器，请检查网络或服务器地址。",
+  "syncErrorEmailTaken": "这个邮箱已经注册过了，直接登录即可。",
+  "syncErrorInvalidCredentials": "邮箱或密码不对。",
+  "syncErrorExpired": "登录已过期，请重新登录。",
+  "syncErrorConflict": "云端配置已在别处更新，请先从云端恢复再同步。",
+  "syncErrorTooLarge": "配置太大，服务器存不下。",
+  "syncErrorServer": "同步服务器出错了，请稍后再试。",
+  "syncDeleteConfirmTitle": "删除云端备份？",
+  "syncDeleteConfirmBody": "账号会保留，只删除服务器上已上传的配置和密钥。",
+  "syncFooter": "服务器为每个账号保存一份快照，使用 AES-256-GCM 加密；密码只保存加盐的 PBKDF2 哈希。退出登录不会删除云端备份。",
+  "syncRemoteVersion": "云端版本 {version}",
+  "@syncRemoteVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  }
+}

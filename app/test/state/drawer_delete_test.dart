@@ -2,17 +2,17 @@
 // Never connects to or deletes a user's sessions.
 import 'dart:async';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/drawer_view_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/session_deletion_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/workspaces_state.dart';
-import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/shell/drawer/selection_bars.dart';
-import 'package:dsh_app/ui/shell/drawer/session_deletion.dart';
-import 'package:dsh_app/ui/shell/drawer/session_tile.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
+import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_hermes/state/drawer_view_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/session_deletion_state.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/state/workspaces_state.dart';
+import 'package:deepseek_hermes/ui/chat/composer.dart';
+import 'package:deepseek_hermes/ui/shell/drawer/selection_bars.dart';
+import 'package:deepseek_hermes/ui/shell/drawer/session_deletion.dart';
+import 'package:deepseek_hermes/ui/shell/drawer/session_tile.dart';
+import 'package:deepseek_hermes/ui/shell/home_shell.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

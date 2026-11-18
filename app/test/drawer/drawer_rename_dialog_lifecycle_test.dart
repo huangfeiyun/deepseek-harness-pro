@@ -1,8 +1,8 @@
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/workspaces_state.dart';
-import 'package:dsh_app/ui/shell/drawer/session_tile.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_hermes/state/workspaces_state.dart';
+import 'package:deepseek_hermes/ui/shell/drawer/session_tile.dart';
+import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

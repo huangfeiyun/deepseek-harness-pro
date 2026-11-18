@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/providers_state.dart';
-import 'package:dsh_app/state/subscriptions_state.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/providers_state.dart';
+import 'package:deepseek_hermes/state/subscriptions_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

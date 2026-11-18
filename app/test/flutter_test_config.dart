@@ -5,12 +5,12 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/performance/performance_state.dart';
-import 'package:dsh_app/pets/pet_sheets.dart';
-import 'package:dsh_app/state/locale_state.dart';
-import 'package:dsh_app/ui/chat/empty_actions.dart' show tipStart;
-import 'package:dsh_app/ui_config/ui_config_state.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/performance/performance_state.dart';
+import 'package:deepseek_hermes/pets/pet_sheets.dart';
+import 'package:deepseek_hermes/state/locale_state.dart';
+import 'package:deepseek_hermes/ui/chat/empty_actions.dart' show tipStart;
+import 'package:deepseek_hermes/ui_config/ui_config_state.dart';
 
 import 'support/english_preview.dart';
 import 'support/quiet_performance.dart';

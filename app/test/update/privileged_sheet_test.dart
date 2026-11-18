@@ -1,11 +1,11 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
-import 'package:dsh_app/update/privileged_installer.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/version.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/runtime/runtime_state.dart';
+import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_hermes/state/update_state.dart';
+import 'package:deepseek_hermes/ui/update/update_sheet.dart';
+import 'package:deepseek_hermes/update/privileged_installer.dart';
+import 'package:deepseek_hermes/update/release.dart';
+import 'package:deepseek_hermes/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -63,6 +63,7 @@ enum SpotCondition {
 enum SettingsPageId {
   hub,
   models,
+  sync,
   permission,
   personalization,
   replyPrefs,
@@ -387,6 +388,14 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwModels,
     freq: Freq.medium,
     links: const ['models'],
+  ),
+  SettingsPageMeta(
+    SettingsPageId.sync,
+    title: (l) => l.hubSync,
+    group: _ai,
+    keywords: (l) => l.hubSyncKeywords,
+    freq: Freq.medium,
+    links: const ['sync'],
   ),
   SettingsPageMeta(
     SettingsPageId.permission,

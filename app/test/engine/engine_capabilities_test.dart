@@ -1,7 +1,7 @@
-import 'package:dsh_app/l10n/gen/app_localizations_zh.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/runtime_capabilities_state.dart';
-import 'package:dsh_app/ui/engine/engine_capabilities.dart';
+import 'package:deepseek_hermes/l10n/gen/app_localizations_zh.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/runtime_capabilities_state.dart';
+import 'package:deepseek_hermes/ui/engine/engine_capabilities.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

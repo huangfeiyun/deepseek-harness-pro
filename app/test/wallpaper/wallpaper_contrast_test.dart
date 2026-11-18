@@ -15,11 +15,11 @@
 
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/wallpaper_state.dart';
-import 'package:dsh_app/ui/wallpaper/wallpaper_backdrop.dart';
-import 'package:dsh_app/ui/wallpaper/wallpaper_preview_page.dart';
-import 'package:dsh_app/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/wallpaper_state.dart';
+import 'package:deepseek_hermes/ui/wallpaper/wallpaper_backdrop.dart';
+import 'package:deepseek_hermes/ui/wallpaper/wallpaper_preview_page.dart';
+import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

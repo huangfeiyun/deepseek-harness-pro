@@ -11,18 +11,18 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/plugins/seams/seams.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/plugins/islands/islands.dart';
-import 'package:dsh_app/ui/plugins/native/chat_plugins_sheet.dart';
-import 'package:dsh_app/ui/plugins/native/composer_capsules.dart';
-import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
-import 'package:dsh_app/ui/theme/glass.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_app/ui_config/ui_config.dart';
+import 'package:deepseek_hermes/plugins/seams/seams.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/ui/common/list_page_row.dart';
+import 'package:deepseek_hermes/ui/plugins/islands/islands.dart';
+import 'package:deepseek_hermes/ui/plugins/native/chat_plugins_sheet.dart';
+import 'package:deepseek_hermes/ui/plugins/native/composer_capsules.dart';
+import 'package:deepseek_hermes/ui/plugins/native/native_composer_bar.dart';
+import 'package:deepseek_hermes/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
+import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_hermes/ui/theme/glass.dart';
+import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_hermes/ui_config/ui_config.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

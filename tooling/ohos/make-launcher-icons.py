@@ -28,7 +28,7 @@ SHORTCUT_GLYPH = 450
 ALTERNATE_ICONS = {
     'night': ('glyph-dark.svg', None),
     'frost': ('glyph-light.svg', None),
-    'ink': ('glyph-mono.svg', '#F5F7FB'),
+    'ink': ('glyph-mono.svg', '#E6E6EA'),
 }
 
 

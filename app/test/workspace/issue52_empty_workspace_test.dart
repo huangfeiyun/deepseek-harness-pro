@@ -1,8 +1,8 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/workspaces_state.dart';
-import 'package:dsh_app/ui/common/empty_view.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
-import 'package:dsh_app/ui/shell/sessions_drawer.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/workspaces_state.dart';
+import 'package:deepseek_hermes/ui/common/empty_view.dart';
+import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_hermes/ui/shell/sessions_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

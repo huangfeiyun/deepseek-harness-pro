@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/balance_state.dart';
-import 'package:dsh_app/state/subscriptions_state.dart';
-import 'package:dsh_app/state/usage_state.dart';
-import 'package:dsh_app/ui/chat/balance_widgets.dart';
-import 'package:dsh_app/ui/chat/usage_sheet.dart';
+import 'package:deepseek_hermes/state/balance_state.dart';
+import 'package:deepseek_hermes/state/subscriptions_state.dart';
+import 'package:deepseek_hermes/state/usage_state.dart';
+import 'package:deepseek_hermes/ui/chat/balance_widgets.dart';
+import 'package:deepseek_hermes/ui/chat/usage_sheet.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

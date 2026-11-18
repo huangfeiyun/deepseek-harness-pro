@@ -1,12 +1,12 @@
 // Pumps a phone-control page with the fake native side, a recording runtime
 // and a fixed active host.
 
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/common/row_marks.dart';
+import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
+import 'package:deepseek_hermes/runtime/runtime_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/phone_state.dart';
+import 'package:deepseek_hermes/ui/common/list_page_row.dart';
+import 'package:deepseek_hermes/ui/common/row_marks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

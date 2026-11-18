@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/notify/notify_channel.dart';
-import 'package:dsh_app/state/hosts_state.dart';
+import 'package:deepseek_hermes/notify/notify_channel.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +15,7 @@ void main() {
     group: 'local|s1',
     key: 'phone-1',
     attention: true,
-    title: 'DSH Go',
+    title: 'DeepSeek Hermes',
     text: 'Task complete',
     publicText: 'Task ended',
     sessionId: 's1',

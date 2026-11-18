@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/share_code/share_codec.dart';
-import 'package:dsh_app/share_code/share_models.dart';
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/ui/common/pressable.dart';
-import 'package:dsh_app/ui/share_code/share_code_panel.dart';
-import 'package:dsh_app/ui/share_code/share_out.dart';
+import 'package:deepseek_hermes/share_code/share_codec.dart';
+import 'package:deepseek_hermes/share_code/share_models.dart';
+import 'package:deepseek_hermes/state/artifacts.dart';
+import 'package:deepseek_hermes/ui/common/pressable.dart';
+import 'package:deepseek_hermes/ui/share_code/share_code_panel.dart';
+import 'package:deepseek_hermes/ui/share_code/share_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +43,7 @@ void main() {
       } else {
         secondDone.complete();
       }
-      return 'Download/DSH-Go/$name';
+      return 'Download/DeepSeek-Hermes/$name';
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     final out = ShareOut(

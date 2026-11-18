@@ -39,6 +39,7 @@ import '../privacy_page.dart';
 import '../linux_environment_page.dart';
 import '../reply_prefs_page.dart';
 import '../settings_screen.dart';
+import '../sync_page.dart';
 import '../system_access_page.dart';
 import '../../companion/companion_voice_page.dart';
 import '../voice_settings_page.dart';
@@ -72,6 +73,7 @@ Widget settingsPage(SettingsPageId id, {String? sessionId}) => switch (id) {
   SettingsPageId.systemAccess => const SystemAccessPage(),
   SettingsPageId.diagnostics => const DiagnosticsPage(),
   SettingsPageId.models => const ProvidersPage(),
+  SettingsPageId.sync => const SyncPage(),
   SettingsPageId.engineParams => const EngineSettingsHubPage(),
   SettingsPageId.subagent => const SubagentSettingsPage(),
   SettingsPageId.agentLoop => const AgentLoopSettingsPage(),

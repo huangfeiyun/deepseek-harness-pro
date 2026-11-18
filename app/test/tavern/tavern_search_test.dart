@@ -1,8 +1,8 @@
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/tavern/tavern_chat_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_search_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/tavern/tavern_preview.dart';
+import 'package:deepseek_hermes/tavern/tavern_provider.dart';
+import 'package:deepseek_hermes/ui/tavern/tavern_chat_page.dart';
+import 'package:deepseek_hermes/ui/tavern/tavern_search_page.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

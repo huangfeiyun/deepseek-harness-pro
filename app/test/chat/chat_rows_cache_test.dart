@@ -1,7 +1,7 @@
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/chat_rows.dart';
-import 'package:dsh_app/ui/chat/chat_rows_cache.dart';
+import 'package:deepseek_hermes/state/artifacts.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/ui/chat/chat_rows.dart';
+import 'package:deepseek_hermes/ui/chat/chat_rows_cache.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

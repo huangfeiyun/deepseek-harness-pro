@@ -317,7 +317,7 @@ defineTool output.presentationMeta(args, value)
 ## 9. App 侧 API
 
 ```dart
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
 ```
 
 | 名称 | 签名 | 说明 |

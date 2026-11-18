@@ -1,5 +1,5 @@
-// About DSH Go: app information, the original author and personal profiles,
-// then the brand mark, slogan and unofficial-app disclaimer.
+// About DeepSeek Hermes: app information, the author's profile, then the brand mark,
+// slogan and unofficial-app disclaimer.
 
 import 'dart:async';
 
@@ -59,7 +59,7 @@ class AboutPage extends ConsumerWidget {
                 applicationName: AppInfo.name,
                 applicationVersion: version,
                 applicationIcon: const Padding(padding: EdgeInsets.all(12), child: BrandMark(size: 56, tile: true)),
-                applicationLegalese: AppInfo.disclaimer,
+                applicationLegalese: '${AppInfo.disclaimer}\n\n${AppInfo.copyright}',
               ),
             ),
           ],
@@ -68,15 +68,6 @@ class AboutPage extends ConsumerWidget {
           title: l10n.hubAboutAuthor,
           children: [
             const SettingsTile(title: AppInfo.author),
-            _authorLink(
-              context,
-              ref,
-              'about-author-bilibili',
-              l10n.hubAboutBilibili,
-              AppInfo.authorBilibiliName,
-              AppInfo.authorBilibiliUrl,
-            ),
-            _authorLink(context, ref, 'about-author-x', l10n.hubAboutX, AppInfo.authorXHandle, AppInfo.authorXUrl),
             _authorLink(
               context,
               ref,
@@ -101,6 +92,12 @@ class AboutPage extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(
                 AppInfo.disclaimer,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(color: colors.textTertiary),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                AppInfo.copyright,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(color: colors.textTertiary),
               ),

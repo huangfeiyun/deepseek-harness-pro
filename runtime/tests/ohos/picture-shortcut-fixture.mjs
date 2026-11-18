@@ -27,7 +27,7 @@ export async function shortcutFixture(t, options = {}) {
     pathToFileURL(resolve(repo, 'runtime/tests/ohos/entry-ability-fixture.mjs')).href);
   const root = await fsp.mkdtemp(resolve(os.tmpdir(), 'dsh-shortcut-'));
   const context = { filesDir: root + '/files', cacheDir: root + '/cache', tempDir: root + '/temp',
-    abilityInfo: { bundleName: 'ccchimneyyy.dsh.go', moduleName: 'entry', name: 'EntryAbility' } };
+    abilityInfo: { bundleName: 'com.deepseekhermes.huangfeiyun', moduleName: 'entry', name: 'EntryAbility' } };
   for (const path of [context.filesDir, context.cacheDir, context.tempDir]) await fsp.mkdir(path);
   const calls = [], channels = [], events = [], objects = [], fds = new Set(), opt = { ...options };
   let kitLoads = 0;
@@ -152,7 +152,7 @@ export async function shortcutFixture(t, options = {}) {
     };
   }
   const first = attach(), attached = [first];
-  function call(method = 'pin', args = { label: 'DSH Go', png: new Uint8Array([137, 80, 78, 71]) }, target = first) {
+  function call(method = 'pin', args = { label: 'DeepSeek Hermes', png: new Uint8Array([137, 80, 78, 71]) }, target = first) {
     if (!target.methods?.handler) return { done: Promise.resolve({ missing: true }), replies: [{ missing: true }] };
     const result = deferred(), replies = [];
     const reply = value => { replies.push(value); result.resolve(value); };

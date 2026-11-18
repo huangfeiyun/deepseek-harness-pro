@@ -1,11 +1,11 @@
 // The live activity in words (lib/notify/live_activity.dart): the pet's mood,
 // the conversation it names, the chip, and when it says nothing.
 
-import 'package:dsh_app/notify/live_activity.dart';
-import 'package:dsh_app/notify/notify_channel.dart';
-import 'package:dsh_app/pets/pet_mood.dart';
-import 'package:dsh_app/pets/pet_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
+import 'package:deepseek_hermes/notify/live_activity.dart';
+import 'package:deepseek_hermes/notify/notify_channel.dart';
+import 'package:deepseek_hermes/pets/pet_mood.dart';
+import 'package:deepseek_hermes/pets/pet_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _local = HostRef.local;

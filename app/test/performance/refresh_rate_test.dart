@@ -1,8 +1,8 @@
 import 'dart:io' show Platform;
 
-import 'package:dsh_app/performance/performance_state.dart';
-import 'package:dsh_app/performance/refresh_rate.dart';
-import 'package:dsh_app/state/android_features.dart';
+import 'package:deepseek_hermes/performance/performance_state.dart';
+import 'package:deepseek_hermes/performance/refresh_rate.dart';
+import 'package:deepseek_hermes/state/android_features.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

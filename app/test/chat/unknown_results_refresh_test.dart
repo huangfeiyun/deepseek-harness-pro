@@ -1,6 +1,6 @@
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/unknown_results.dart';
-import 'package:dsh_app/ui/chat/widgets/unknown_results_banner.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/state/unknown_results.dart';
+import 'package:deepseek_hermes/ui/chat/widgets/unknown_results_banner.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

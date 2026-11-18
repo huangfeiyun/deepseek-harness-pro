@@ -6,17 +6,17 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/wallpaper_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart' show chatClock;
-import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_hermes/runtime/runtime_state.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/state/wallpaper_state.dart';
+import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
+import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
+import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -3,18 +3,18 @@
 // when it shows, when it doesn't, where it sits and how it goes. The shell
 // shows it only where Android's line isn't.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/background_pause.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/notify_state.dart' show appForegroundProvider, launchNoticeShownProvider;
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_header.dart';
-import 'package:dsh_app/ui/notify/background_net_host.dart';
-import 'package:dsh_app/ui/notify/background_pause_host.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/runtime/background_pause.dart';
+import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
+import 'package:deepseek_hermes/runtime/runtime_state.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/notify_state.dart' show appForegroundProvider, launchNoticeShownProvider;
+import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_hermes/ui/chat/chat_header.dart';
+import 'package:deepseek_hermes/ui/notify/background_net_host.dart';
+import 'package:deepseek_hermes/ui/notify/background_pause_host.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

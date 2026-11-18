@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
+package com.deepseekhermes.huangfeiyun.runtime
 
 import android.content.Context
 import android.system.Os

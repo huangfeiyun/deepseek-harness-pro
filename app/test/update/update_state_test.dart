@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/update/version.dart';
+import 'package:deepseek_hermes/state/update_state.dart';
+import 'package:deepseek_hermes/update/installer.dart';
+import 'package:deepseek_hermes/update/release.dart';
+import 'package:deepseek_hermes/update/update_config.dart';
+import 'package:deepseek_hermes/update/update_http.dart';
+import 'package:deepseek_hermes/update/version.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,9 +17,9 @@ import 'support.dart';
 
 const _m1 = UpdateMirror(id: 'm1', label: 'mirror-one.example', prefix: 'https://mirror-one.example/');
 const _sources = UpdateSources(mirrors: [UpdateMirror.github, _m1]);
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
-const _manifest = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest/download/update.json';
-const _apkUrl = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
+const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-hermes/releases/latest';
+const _manifest = 'https://github.com/huangfeiyun/deepseek-hermes/releases/latest/download/update.json';
+const _apkUrl = 'https://github.com/huangfeiyun/deepseek-hermes/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
 
 final _apk = utf8.encode('PK pretend this is DSH 1.2.0 for arm64');
 

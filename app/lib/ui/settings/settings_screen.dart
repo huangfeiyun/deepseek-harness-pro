@@ -18,6 +18,7 @@ import '../../state/phone_state.dart';
 import '../../state/plugins_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
+import '../../state/sync_state.dart';
 import '../../state/system_actions_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../../state/update_state.dart';
@@ -65,6 +66,7 @@ import 'privacy_page.dart';
 import 'search/settings_search_page.dart';
 import 'settings_widgets.dart';
 import 'system_access_page.dart';
+import 'sync_page.dart';
 import 'voice_settings_page.dart';
 
 /// One hue per group on the hub: rows of a group share it.
@@ -118,6 +120,7 @@ class SettingsScreen extends ConsumerWidget {
         ? l10n.pluginsTurnedOn
         : l10n.hubValueOneStep;
     final plugins = ref.watch(installedPluginsProvider.select((s) => s.value?.length));
+    final sync = ref.watch(syncControllerProvider);
     // Read only once the host's settings are at hand: the hub asks for nothing.
     final search = ref.exists(engineSettingsProvider) ? ref.watch(engineSettingsProvider).value : null;
     final newApi = search == null
@@ -152,6 +155,13 @@ class SettingsScreen extends ConsumerWidget {
               tint: SettingsHues.ai,
               spot: SettingsIndex.entry(SettingsPageId.models),
               onTap: () => _push(context, const ProvidersPage()),
+            ),
+            SettingsTile(
+              icon: AppIcons.account,
+              tint: SettingsHues.ai,
+              spot: SettingsIndex.entry(SettingsPageId.sync),
+              value: text(sync.account?.email ?? l10n.syncNotSignedIn),
+              onTap: () => _push(context, const SyncPage()),
             ),
             SettingsTile(
               icon: AppIcons.permissions,

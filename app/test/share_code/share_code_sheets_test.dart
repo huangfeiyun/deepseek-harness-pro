@@ -2,20 +2,20 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/share_code/profile_export.dart';
-import 'package:dsh_app/share_code/share_codec.dart';
-import 'package:dsh_app/share_code/share_link.dart';
-import 'package:dsh_app/share_code/share_models.dart';
-import 'package:dsh_app/share_code/share_net.dart';
-import 'package:dsh_app/ui/common/app_sheet.dart' show SheetDragHandle;
-import 'package:dsh_app/ui/share_code/import_sheet.dart';
-import 'package:dsh_app/ui/share_code/plugin_share_sheet.dart';
-import 'package:dsh_app/ui/share_code/profile_share_sheet.dart';
-import 'package:dsh_app/ui/share_code/share_code_host.dart';
-import 'package:dsh_app/ui/share_code/share_code_widgets.dart';
-import 'package:dsh_app/ui/share/share_card.dart';
-import 'package:dsh_app/ui/share/share_content.dart';
-import 'package:dsh_app/ui/share/share_image_page.dart';
+import 'package:deepseek_hermes/share_code/profile_export.dart';
+import 'package:deepseek_hermes/share_code/share_codec.dart';
+import 'package:deepseek_hermes/share_code/share_link.dart';
+import 'package:deepseek_hermes/share_code/share_models.dart';
+import 'package:deepseek_hermes/share_code/share_net.dart';
+import 'package:deepseek_hermes/ui/common/app_sheet.dart' show SheetDragHandle;
+import 'package:deepseek_hermes/ui/share_code/import_sheet.dart';
+import 'package:deepseek_hermes/ui/share_code/plugin_share_sheet.dart';
+import 'package:deepseek_hermes/ui/share_code/profile_share_sheet.dart';
+import 'package:deepseek_hermes/ui/share_code/share_code_host.dart';
+import 'package:deepseek_hermes/ui/share_code/share_code_widgets.dart';
+import 'package:deepseek_hermes/ui/share/share_card.dart';
+import 'package:deepseek_hermes/ui/share/share_content.dart';
+import 'package:deepseek_hermes/ui/share/share_image_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +82,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('share-code-share')));
     await _settle(tester);
-    expect(out.sharedText.single, contains('「读书笔记」· DSH Go 插件'));
+    expect(out.sharedText.single, contains('「读书笔记」· DeepSeek Hermes 插件'));
     expect(out.sharedText.single, contains(link));
 
     expect(find.byKey(const ValueKey('share-code-save')), findsNothing);

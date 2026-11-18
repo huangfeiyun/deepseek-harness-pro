@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/ssh/remote_shell.dart';
-import 'package:dsh_app/remote/ssh/ssh_host_config.dart';
-import 'package:dsh_app/remote/ssh/ssh_link.dart';
-import 'package:dsh_app/remote/ssh/ssh_transport.dart';
+import 'package:deepseek_hermes/remote/link_status.dart';
+import 'package:deepseek_hermes/remote/ssh/remote_shell.dart';
+import 'package:deepseek_hermes/remote/ssh/ssh_host_config.dart';
+import 'package:deepseek_hermes/remote/ssh/ssh_link.dart';
+import 'package:deepseek_hermes/remote/ssh/ssh_transport.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

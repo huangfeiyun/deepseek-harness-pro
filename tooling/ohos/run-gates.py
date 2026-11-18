@@ -129,7 +129,7 @@ def verify_flutter_packages(root):
     root = root.resolve()
     config = root / 'app/.dart_tool/package_config.json'
     packages = json.loads(config.read_text())['packages']
-    expected = {'dsh_app': root / 'app', 'dsh_client': root / 'packages/dsh_client',
+    expected = {'deepseek_hermes': root / 'app', 'dsh_client': root / 'packages/dsh_client',
                 'dsh_remote': root / 'packages/dsh_remote'}
     selected = {}
     for name, wanted in expected.items():
@@ -1580,7 +1580,7 @@ def main():
                  'app/test/speech/speech_out_test.dart', 'app/test/speech/voice_call_test.dart',
                  'app/test/settings/voice_settings_test.dart'],
           scope='Actual Flutter ordinary OH companion external preflight, preserved per-id system fallback and preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
-    # Only the app's own files: from app/ the analyzer can't resolve package:dsh_app in
+    # Only the app's own files: from app/ the analyzer can't resolve package:deepseek_hermes in
     # runtime/tests; `flutter test` above compiles those tests against the app.
     g.run('companion-tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/companion/companion_voice.dart'),
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,

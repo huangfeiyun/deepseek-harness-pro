@@ -5,17 +5,17 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/update/checker.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:deepseek_hermes/update/checker.dart';
+import 'package:deepseek_hermes/update/release.dart';
+import 'package:deepseek_hermes/update/update_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
+const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-hermes/releases/latest';
 const _apk = 'dsh-go-0.9.0-arm64.apk';
-const _githubApk = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v0.9.0/$_apk';
-const _manifest = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest/download/update.json';
+const _githubApk = 'https://github.com/huangfeiyun/deepseek-hermes/releases/download/v0.9.0/$_apk';
+const _manifest = 'https://github.com/huangfeiyun/deepseek-hermes/releases/latest/download/update.json';
 const _dlFeed = 'https://dl.dshtui.com/update.json';
 const _dlApk = 'https://dl.dshtui.com/download/0.9.0/$_apk';
 const _mirror = 'https://dl.example.com';

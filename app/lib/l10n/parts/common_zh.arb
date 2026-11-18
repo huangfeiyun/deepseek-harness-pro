@@ -73,6 +73,7 @@
   "commonReply": "回复",
   "commonUpdate": "更新",
   "commonViewLogs": "查看日志",
+  "commonCopyright": "© 2026 荒废云工作室",
   "commonItemCount": "{count} 项",
   "@commonItemCount": {
     "placeholders": {

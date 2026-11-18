@@ -16,11 +16,11 @@ abstract final class AppInfo {
 
   /// The app's name as the phone shows it: launcher, Recents, notifications, system
   /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
-  static const name = 'DSH Go';
+  static const name = 'DeepSeek Hermes';
 
   /// The in-app wordmark: the drawer's lockup, the welcome page and the brand mark's
   /// spoken label.
-  static const wordmark = 'DSH';
+  static const wordmark = 'HERMES';
 
   /// Required wording: the app is built on DSH but is not an official DeepSeek product.
   /// Shown on the About and licence pages.
@@ -29,16 +29,21 @@ abstract final class AppInfo {
   /// The line under the brand mark (welcome page, 关于 dsh-go).
   static String get slogan => appL10n.appSlogan;
 
-  /// The original DSH Go author and their personal profiles, not project pages.
-  static const author = 'ccch1mneyyy';
-  static const authorBilibiliName = 'ccchimneyyy';
-  static const authorBilibiliUrl = 'https://b23.tv/9WBns6Y';
-  static const authorXHandle = '@cccch1mneyyyy';
-  static const authorXUrl = 'https://x.com/cccch1mneyyyy';
-  static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
+  /// The copyright holder line, shown on the About and licence pages.
+  static const copyright = '© 2026 荒废云工作室 (Huangfeiyun Studio)';
+
+  /// The app's author and their profile, not the project page.
+  static const author = 'huangfeiyun';
+  static const studio = '荒废云工作室';
+  static const authorGithubUrl = 'https://github.com/huangfeiyun';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
   static const remoteConsole = 'https://dsh.r2049.cn/app';
+
+  /// The default address of the account and configuration-sync service
+  /// (services/hermes-sync-worker). Editable in 设置 › 账号与同步, because
+  /// *.workers.dev is not always reachable from mainland China.
+  static const syncBaseUrl = 'https://hermes-sync.2865956237.workers.dev';
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.

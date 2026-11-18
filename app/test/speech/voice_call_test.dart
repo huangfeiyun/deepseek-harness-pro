@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:dsh_app/speech/call/voice_call.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/speech/speech_out.dart';
+import 'package:deepseek_hermes/speech/call/voice_call.dart';
+import 'package:deepseek_hermes/speech/deepseek_speech.dart';
+import 'package:deepseek_hermes/speech/speech_audio.dart';
+import 'package:deepseek_hermes/speech/speech_out.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:deepseek_hermes/state/update_state.dart';
+import 'package:deepseek_hermes/update/update_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support.dart';
 
 const _name = 'dsh-go-1.2.0-arm64.apk';
-const _url = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/$_name';
+const _url = 'https://github.com/huangfeiyun/deepseek-hermes/releases/download/v1.2.0/$_name';
 final _bytes = utf8.encode('PK a cached update, checked by the real file hasher');
 final _wrong = utf8.encode('PK another cached file');
 

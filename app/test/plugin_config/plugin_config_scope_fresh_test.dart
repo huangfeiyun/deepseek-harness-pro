@@ -10,13 +10,13 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/state/engine_settings_state.dart';
-import 'package:dsh_app/state/hosts_state.dart' show HostKind;
-import 'package:dsh_app/state/plugin_config/plugin_config_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/state/read_list_cache.dart';
-import 'package:dsh_app/state/read_list_identity.dart' show readListIdentityProvider;
-import 'package:dsh_app/ui/plugins/config/plugin_config_entries.dart';
+import 'package:deepseek_hermes/state/engine_settings_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart' show HostKind;
+import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_hermes/state/plugins_state.dart';
+import 'package:deepseek_hermes/state/read_list_cache.dart';
+import 'package:deepseek_hermes/state/read_list_identity.dart' show readListIdentityProvider;
+import 'package:deepseek_hermes/ui/plugins/config/plugin_config_entries.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

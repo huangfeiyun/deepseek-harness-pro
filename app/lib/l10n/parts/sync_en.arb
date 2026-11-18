@@ -1,0 +1,66 @@
+{
+  "hubSync": "Account & sync",
+  "hubSyncSubtitle": "Keep provider keys and settings across devices",
+  "hubSyncKeywords": "account,sync,backup,cloud backup,sign in,register,key backup,restore",
+  "syncSectionAccount": "Platform account",
+  "syncSectionSync": "Configuration backup",
+  "syncEmail": "Email",
+  "syncEmailHint": "you@example.com",
+  "syncPassword": "Password",
+  "syncPasswordHint": "At least 8 characters",
+  "syncSignIn": "Sign in",
+  "syncRegister": "Create account",
+  "syncSignOut": "Sign out",
+  "syncNow": "Sync now",
+  "syncRestore": "Restore from cloud",
+  "syncDeleteRemote": "Delete cloud backup",
+  "syncServer": "Server address",
+  "syncServerHelper": "Change it when the default address is unreachable; signing out is required.",
+  "syncServerInvalid": "Enter an http:// or https:// address",
+  "syncServerSaved": "Server address saved",
+  "syncAccountHelper": "Signing in uploads this phone's provider profiles and API keys, so they survive a reset or a new phone.",
+  "syncLastSync": "Last sync",
+  "syncNever": "Never",
+  "syncNotSignedIn": "Not signed in",
+  "syncPushed": "Configuration uploaded",
+  "syncRestored": "{providers, plural, =0{No providers} =1{1 provider} other{{providers} providers}} and {keys, plural, =0{no keys} =1{1 key} other{{keys} keys}} restored",
+  "@syncRestored": {
+    "placeholders": {
+      "providers": {
+        "type": "int"
+      },
+      "keys": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRestorePartial": "{failures, plural, =1{1 provider was refused by the engine} other{{failures} providers were refused by the engine}}",
+  "@syncRestorePartial": {
+    "placeholders": {
+      "failures": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRemoteEmpty": "No backup on the server yet. Use Sync now to upload this phone's configuration.",
+  "syncCleared": "Cloud backup deleted",
+  "syncEngineOffline": "Connect to the on-device engine before syncing.",
+  "syncErrorNetwork": "Cannot reach the sync server. Check the network or the server address.",
+  "syncErrorEmailTaken": "This email is already registered. Sign in instead.",
+  "syncErrorInvalidCredentials": "Wrong email or password.",
+  "syncErrorExpired": "The session expired. Sign in again.",
+  "syncErrorConflict": "The cloud copy changed elsewhere. Restore it first, then sync again.",
+  "syncErrorTooLarge": "The configuration is too large for the server to store.",
+  "syncErrorServer": "The sync server ran into a problem. Try again later.",
+  "syncDeleteConfirmTitle": "Delete the cloud backup?",
+  "syncDeleteConfirmBody": "The account stays; only the uploaded configuration and keys are removed from the server.",
+  "syncFooter": "The server stores one snapshot per account, encrypted with AES-256-GCM. Your password is kept only as a salted PBKDF2 hash. Signing out leaves the cloud copy in place.",
+  "syncRemoteVersion": "Cloud version {version}",
+  "@syncRemoteVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -2,10 +2,10 @@
 // name, after the menu's own; a tap goes to the plugin with the reply's id
 // (and its text, only after the one-time 「要读取这条回复」).
 
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
-import 'package:dsh_app/ui/common/app_sheet.dart';
-import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
+import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_hermes/ui/common/app_sheet.dart';
+import 'package:deepseek_hermes/ui/plugins/native/native_composer_bar.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

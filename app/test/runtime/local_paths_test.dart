@@ -1,6 +1,6 @@
-import 'package:dsh_app/runtime/local_paths.dart';
-import 'package:dsh_app/state/sessions_state.dart' show localWorkspaceDir;
-import 'package:dsh_app/ui/workspace/workspace_format.dart' show displayPath, localHome;
+import 'package:deepseek_hermes/runtime/local_paths.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart' show localWorkspaceDir;
+import 'package:deepseek_hermes/ui/workspace/workspace_format.dart' show displayPath, localHome;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

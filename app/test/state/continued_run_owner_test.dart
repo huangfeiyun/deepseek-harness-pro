@@ -1,9 +1,9 @@
-import 'package:dsh_app/runtime/continued_run.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/read_list_identity.dart';
-import 'package:dsh_app/state/sessions_state.dart';
+import 'package:deepseek_hermes/runtime/continued_run.dart';
+import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_hermes/state/read_list_identity.dart';
+import 'package:deepseek_hermes/state/sessions_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

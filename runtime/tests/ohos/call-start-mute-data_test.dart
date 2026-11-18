@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/speech/call/voice_call.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/state/android_features.dart';
+import 'package:deepseek_hermes/speech/call/voice_call.dart';
+import 'package:deepseek_hermes/speech/speech_audio.dart';
+import 'package:deepseek_hermes/state/android_features.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

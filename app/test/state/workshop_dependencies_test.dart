@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/pets/overlay_channel.dart';
-import 'package:dsh_app/pets/pet_prefs.dart';
-import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_http.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_receipt.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:deepseek_hermes/pets/overlay_channel.dart';
+import 'package:deepseek_hermes/pets/pet_prefs.dart';
+import 'package:deepseek_hermes/state/workshop_dependencies.dart';
+import 'package:deepseek_hermes/update/update_http.dart';
+import 'package:deepseek_hermes/workshop/workshop_http.dart';
+import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_hermes/workshop/workshop_receipt.dart';
+import 'package:deepseek_hermes/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

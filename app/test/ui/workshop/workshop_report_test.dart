@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/workshop_report_state.dart';
-import 'package:dsh_app/ui/workshop/workshop_report_sheet.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:deepseek_hermes/state/workshop_report_state.dart';
+import 'package:deepseek_hermes/ui/workshop/workshop_report_sheet.dart';
+import 'package:deepseek_hermes/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

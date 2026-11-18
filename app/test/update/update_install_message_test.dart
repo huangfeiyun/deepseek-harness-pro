@@ -1,6 +1,6 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
+import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_hermes/state/update_state.dart';
+import 'package:deepseek_hermes/ui/update/update_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

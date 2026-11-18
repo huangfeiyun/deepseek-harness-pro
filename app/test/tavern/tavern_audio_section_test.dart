@@ -1,7 +1,7 @@
-import 'package:dsh_app/tavern/tavern_canvas_audio.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart';
-import 'package:dsh_app/ui/tavern/tavern_audio_section.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:deepseek_hermes/tavern/tavern_canvas_audio.dart';
+import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_hermes/ui/tavern/tavern_audio_section.dart';
+import 'package:deepseek_hermes/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

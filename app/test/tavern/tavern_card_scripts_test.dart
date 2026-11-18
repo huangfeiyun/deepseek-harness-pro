@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_canvas_calls.dart';
-import 'package:dsh_app/tavern/tavern_card_scripts.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
+import 'package:deepseek_hermes/tavern/tavern_canvas_calls.dart';
+import 'package:deepseek_hermes/tavern/tavern_card_scripts.dart';
+import 'package:deepseek_hermes/tavern/tavern_provider.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

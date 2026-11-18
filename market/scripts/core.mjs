@@ -242,7 +242,7 @@ export function makeIndex(rows) {
   for (const { entry } of rows) categories[entry.category] = { title: { en: entry.category } };
   const index = {
     format: 1,
-    title: { zh: 'DSH Go 插件市场', en: 'DSH Go plugins' },
+    title: { zh: 'DeepSeek Hermes 插件市场', en: 'DeepSeek Hermes plugins' },
     metadata: { categories },
     plugins: rows.map(({ entry, report }) => ({
       name: entry.name,

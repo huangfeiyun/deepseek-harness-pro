@@ -1,6 +1,6 @@
-import 'package:dsh_app/state/account_state.dart' show accountBrowserProvider;
-import 'package:dsh_app/state/workshop_account_state.dart';
-import 'package:dsh_app/ui/workshop/workshop_sign_in.dart';
+import 'package:deepseek_hermes/state/account_state.dart' show accountBrowserProvider;
+import 'package:deepseek_hermes/state/workshop_account_state.dart';
+import 'package:deepseek_hermes/ui/workshop/workshop_sign_in.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

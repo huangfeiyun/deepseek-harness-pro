@@ -5,9 +5,9 @@
 
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/launch/launch_motion.dart';
-import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/ui/launch/launch_overlay.dart';
+import 'package:deepseek_hermes/launch/launch_motion.dart';
+import 'package:deepseek_hermes/launch/launch_state.dart';
+import 'package:deepseek_hermes/ui/launch/launch_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -142,7 +142,7 @@ void main() {
       expect(c.phase, LaunchPhase.playing);
       final text = tester.widget<Text>(find.descendant(of: _wordmark, matching: find.byType(Text)));
       expect(text.style!.color, const Color(0xFFE6E9F0));
-      expect(text.data, 'DSH Go');
+      expect(text.data, 'DeepSeek Hermes');
     });
   });
 

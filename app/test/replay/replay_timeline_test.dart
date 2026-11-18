@@ -10,14 +10,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/share_code/conversation_export.dart';
-import 'package:dsh_app/share_code/conversation_share.dart';
-import 'package:dsh_app/ui/replay/replay_frame.dart';
-import 'package:dsh_app/ui/replay/replay_timeline.dart';
+import 'package:deepseek_hermes/share_code/conversation_export.dart';
+import 'package:deepseek_hermes/share_code/conversation_share.dart';
+import 'package:deepseek_hermes/ui/replay/replay_frame.dart';
+import 'package:deepseek_hermes/ui/replay/replay_timeline.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:dsh_app/share_code/conversation_html.dart';
+import 'package:deepseek_hermes/share_code/conversation_html.dart';
 
 import 'support/conversation_fixture.dart';
 import 'support/rich_conversation.dart';
@@ -155,7 +155,7 @@ void main() {
     final text = richFileText();
     final html = conversationHtml(text, title: '修复登录重复提交');
     expect(decodeConversationFile(text).assets, hasLength(1));
-    expect(html, contains('<title>修复登录重复提交 · DSH Go</title>'));
+    expect(html, contains('<title>修复登录重复提交 · DeepSeek Hermes</title>'));
     final dir = Platform.environment['WRITE_PREVIEW'];
     if (dir != null && dir.isNotEmpty) {
       Directory(dir).createSync(recursive: true);
