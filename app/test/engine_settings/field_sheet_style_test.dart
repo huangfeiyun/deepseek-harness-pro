@@ -2,8 +2,8 @@
 // only way out), the body, and 完成 (with 恢复默认 beside it once the value
 // is the user's) — the text sheet's header and button spacing exactly.
 
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/sheet_title_bar.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/sheet_title_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

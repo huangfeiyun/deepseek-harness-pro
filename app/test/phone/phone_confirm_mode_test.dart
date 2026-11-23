@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

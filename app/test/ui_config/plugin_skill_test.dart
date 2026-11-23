@@ -4,9 +4,9 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/ui_config/ui_config.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/ui_config/ui_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-// What DeepSeek Hermes sends and pulls over DSH Remote, flow by flow: the real home
+// What DeepSeek Harness Pro sends and pulls over DSH Remote, flow by flow: the real home
 // shell and chat screen on a relay Host, with a metered fake tunnel under
 // the client (fake_host.dart) and fake time. Each test prints its traffic
 // (`TRAFFIC <flow>`) and pins what must not come back:
@@ -12,13 +12,13 @@
 //   (chat_state.dart) and takes them up again on return.
 import 'dart:async';
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

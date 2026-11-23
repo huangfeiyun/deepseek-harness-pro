@@ -6,15 +6,15 @@
 // ✕ takes the +'s: all four are the same 36 circle in the same two seats. A new
 // line grows the capsule from its bottom edge, and a pinned list follows it.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_text_controller.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_controller.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_widgets.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_text_controller.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_controller.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_widgets.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

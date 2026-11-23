@@ -17,8 +17,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_entries.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_entries.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

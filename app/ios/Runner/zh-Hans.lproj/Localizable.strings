@@ -1,10 +1,10 @@
-"DeepSeek Hermes is working" = "DeepSeek Hermes 正在运行";
+"DeepSeek Harness Pro is working" = "DeepSeek Harness Pro 正在运行";
 "This conversation is still going" = "这一轮对话还在继续";
-"Ask DeepSeek Hermes" = "问 DeepSeek Hermes";
+"Ask DeepSeek Harness Pro" = "问 DeepSeek Harness Pro";
 "Ask" = "提问";
 "Message" = "内容";
 "What would you like to ask?" = "想问什么？";
-"Ask DeepSeek Hermes ${text}" = "问 DeepSeek Hermes ${text}";
+"Ask DeepSeek Harness Pro ${text}" = "问 DeepSeek Harness Pro ${text}";
 "Opens a new conversation with this message in the composer." = "新建对话，把这段内容放进输入框。";
 "Voice Input" = "语音输入";
 "Opens a new conversation and starts dictating." = "新建对话并开始听写。";

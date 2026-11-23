@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/agents/team_page.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart' show ListPageCard;
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/agents/team_page.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart' show ListPageCard;
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

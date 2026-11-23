@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/workshop_report_state.dart';
-import 'package:deepseek_hermes/state/workshop_submissions_state.dart';
-import 'package:deepseek_hermes/update/update_http.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_report_state.dart';
+import 'package:deepseek_harness/state/workshop_submissions_state.dart';
+import 'package:deepseek_harness/update/update_http.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart';

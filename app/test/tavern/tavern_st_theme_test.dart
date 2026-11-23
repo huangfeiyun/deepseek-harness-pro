@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/tavern/tavern_file_kind.dart';
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
-import 'package:deepseek_hermes/tavern/tavern_provider.dart';
-import 'package:deepseek_hermes/tavern/tavern_settings.dart';
-import 'package:deepseek_hermes/tavern/tavern_st_theme.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiContrast;
-import 'package:deepseek_hermes/ui/tavern/tavern_chat_files.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_ink.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_settings_page.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_file_kind.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/tavern_provider.dart';
+import 'package:deepseek_harness/tavern/tavern_settings.dart';
+import 'package:deepseek_harness/tavern/tavern_st_theme.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiContrast;
+import 'package:deepseek_harness/ui/tavern/tavern_chat_files.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_ink.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_settings_page.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

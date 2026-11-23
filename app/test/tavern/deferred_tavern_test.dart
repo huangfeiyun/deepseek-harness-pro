@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/tavern/deferred_tavern.dart';
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/deferred_tavern.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 

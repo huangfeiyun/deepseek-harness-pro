@@ -1,8 +1,8 @@
-import 'package:deepseek_hermes/ui/fx/orbs/thinking_orb.dart';
-import 'package:deepseek_hermes/ui/chat/render/code_block.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/stream_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/thinking_pill.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/fx/orbs/thinking_orb.dart';
+import 'package:deepseek_harness/ui/chat/render/code_block.dart';
+import 'package:deepseek_harness/ui/chat/widgets/stream_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/thinking_pill.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';

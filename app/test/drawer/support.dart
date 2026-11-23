@@ -4,8 +4,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/drawer_view_state.dart';
-import 'package:deepseek_hermes/state/session_attention_state.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart';
+import 'package:deepseek_harness/state/session_attention_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart';
 

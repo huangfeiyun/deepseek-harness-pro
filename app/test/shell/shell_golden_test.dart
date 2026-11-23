@@ -5,20 +5,20 @@
 // Platform channels don't exist here, so every provider that would touch the
 // native runtime, secure storage or the network is replaced by a fake.
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/onboarding/api_key_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_scaffold.dart';
-import 'package:deepseek_hermes/ui/onboarding/runtime_setup_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/welcome_page.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
-import 'package:deepseek_hermes/ui/web/local_web_screen.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/onboarding/api_key_page.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_scaffold.dart';
+import 'package:deepseek_harness/ui/onboarding/runtime_setup_page.dart';
+import 'package:deepseek_harness/ui/onboarding/welcome_page.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/web/local_web_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

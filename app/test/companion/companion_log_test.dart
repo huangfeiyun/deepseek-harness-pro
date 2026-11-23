@@ -1,10 +1,10 @@
-import 'package:deepseek_hermes/companion/companion_light.dart';
-import 'package:deepseek_hermes/companion/companion_reply.dart';
-import 'package:deepseek_hermes/l10n/gen/app_localizations.dart';
-import 'package:deepseek_hermes/state/app_notes.dart';
-import 'package:deepseek_hermes/ui/companion/companion_chrome.dart';
-import 'package:deepseek_hermes/ui/companion/companion_log.dart';
-import 'package:deepseek_hermes/ui/theme/app_theme.dart';
+import 'package:deepseek_harness/companion/companion_light.dart';
+import 'package:deepseek_harness/companion/companion_reply.dart';
+import 'package:deepseek_harness/l10n/gen/app_localizations.dart';
+import 'package:deepseek_harness/state/app_notes.dart';
+import 'package:deepseek_harness/ui/companion/companion_chrome.dart';
+import 'package:deepseek_harness/ui/companion/companion_log.dart';
+import 'package:deepseek_harness/ui/theme/app_theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

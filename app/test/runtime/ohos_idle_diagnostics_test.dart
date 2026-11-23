@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/runtime/ohos_idle_diagnostics.dart';
+import 'package:deepseek_harness/runtime/ohos_idle_diagnostics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

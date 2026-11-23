@@ -1,9 +1,9 @@
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/settings/diagnostics_page.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/settings/diagnostics_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/remote_pairing_state.dart';
-import 'package:deepseek_hermes/ui/remote/pairing_page.dart';
+import 'package:deepseek_harness/remote/relay/relay_backend.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/remote_pairing_state.dart';
+import 'package:deepseek_harness/ui/remote/pairing_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

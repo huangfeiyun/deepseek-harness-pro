@@ -4,13 +4,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:deepseek_hermes/speech/speech_out.dart';
-import 'package:deepseek_hermes/speech/speech_audio.dart';
-import 'package:deepseek_hermes/speech/deepseek_speech.dart';
-import 'package:deepseek_hermes/speech/speech_compat.dart';
-import 'package:deepseek_hermes/companion/companion_voice.dart';
-import 'package:deepseek_hermes/companion/companion_voice_source.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/speech/speech_out.dart';
+import 'package:deepseek_harness/speech/speech_audio.dart';
+import 'package:deepseek_harness/speech/deepseek_speech.dart';
+import 'package:deepseek_harness/speech/speech_compat.dart';
+import 'package:deepseek_harness/companion/companion_voice.dart';
+import 'package:deepseek_harness/companion/companion_voice_source.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
 
 import 'package:flutter/services.dart';
 

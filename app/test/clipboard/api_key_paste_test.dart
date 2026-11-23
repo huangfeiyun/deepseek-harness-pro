@@ -3,9 +3,9 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/onboarding/api_key_page.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/onboarding/api_key_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

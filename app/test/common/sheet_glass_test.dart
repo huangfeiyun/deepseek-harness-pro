@@ -3,9 +3,9 @@
 //
 //   flutter test test/common/sheet_glass_test.dart
 
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/discard_guard.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/discard_guard.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

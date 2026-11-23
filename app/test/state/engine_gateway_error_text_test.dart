@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/chat_error_text.dart';
-import 'package:deepseek_hermes/state/engine_error_text.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/chat_error_text.dart';
+import 'package:deepseek_harness/state/engine_error_text.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

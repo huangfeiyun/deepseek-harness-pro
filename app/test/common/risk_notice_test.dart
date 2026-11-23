@@ -6,18 +6,18 @@
 //
 //   flutter test --update-goldens test/common/risk_notice_test.dart
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/ask_ai.dart';
-import 'package:deepseek_hermes/state/compose_inbox.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/risk_notice_store.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/ask_ai.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/common/side_insets.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/ask_ai.dart';
+import 'package:deepseek_harness/state/compose_inbox.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/risk_notice_store.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/ask_ai.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/common/side_insets.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

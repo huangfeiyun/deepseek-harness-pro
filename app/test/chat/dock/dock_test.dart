@@ -2,15 +2,15 @@
 // the goal bar (official ui-goal GoalBar) — what they say, the checklist that
 // opens in place, when they come and go, and the goal actions end to end.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/dock/dock_pill.dart';
-import 'package:deepseek_hermes/ui/chat/dock/dock_stack.dart';
-import 'package:deepseek_hermes/ui/chat/dock/goal_bar.dart';
-import 'package:deepseek_hermes/ui/chat/dock/todo_bar.dart';
-import 'package:deepseek_hermes/ui/chat/run_info.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/activity_strip.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/dock/dock_pill.dart';
+import 'package:deepseek_harness/ui/chat/dock/dock_stack.dart';
+import 'package:deepseek_harness/ui/chat/dock/goal_bar.dart';
+import 'package:deepseek_harness/ui/chat/dock/todo_bar.dart';
+import 'package:deepseek_harness/ui/chat/run_info.dart';
+import 'package:deepseek_harness/ui/chat/widgets/activity_strip.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

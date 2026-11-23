@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_export.dart';
-import 'package:deepseek_hermes/diagnostics/redact.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_export.dart';
+import 'package:deepseek_harness/diagnostics/redact.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/zip_reader.dart';

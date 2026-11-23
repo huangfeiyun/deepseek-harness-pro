@@ -5,15 +5,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/commands_state.dart';
-import 'package:deepseek_hermes/ui/chat/slash_palette.dart';
-import 'package:deepseek_hermes/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:deepseek_hermes/links/page_links.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/features/feature_format.dart';
-import 'package:deepseek_hermes/ui/settings/index/spots.dart';
-import 'package:deepseek_hermes/ui/terminal/terminal_page.dart';
-import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_harness/state/commands_state.dart';
+import 'package:deepseek_harness/ui/chat/slash_palette.dart';
+import 'package:deepseek_harness/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:deepseek_harness/links/page_links.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/features/feature_format.dart';
+import 'package:deepseek_harness/ui/settings/index/spots.dart';
+import 'package:deepseek_harness/ui/terminal/terminal_page.dart';
+import 'package:deepseek_harness/ui/web/web_target.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

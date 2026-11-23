@@ -1,10 +1,10 @@
 // Regression based on the independent W1 review reproducer.
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/bots_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/bots/room_chat_page.dart';
+import 'package:deepseek_harness/state/bots_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/bots/room_chat_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -4,13 +4,13 @@
 // group sheet. Regenerate with
 // `flutter test --update-goldens test/bots/bots_golden_test.dart`.
 
-import 'package:deepseek_hermes/ui/bots/bot_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/bot_details_page.dart';
-import 'package:deepseek_hermes/ui/bots/bots_page.dart';
-import 'package:deepseek_hermes/ui/bots/new_bot_page.dart';
-import 'package:deepseek_hermes/ui/bots/new_room_sheet.dart';
-import 'package:deepseek_hermes/ui/bots/room_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/room_details_page.dart';
+import 'package:deepseek_harness/ui/bots/bot_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/bot_details_page.dart';
+import 'package:deepseek_harness/ui/bots/bots_page.dart';
+import 'package:deepseek_harness/ui/bots/new_bot_page.dart';
+import 'package:deepseek_harness/ui/bots/new_room_sheet.dart';
+import 'package:deepseek_harness/ui/bots/room_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/room_details_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -3,10 +3,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/session_export.dart';
-import 'package:deepseek_hermes/ui/features/session_export_page.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/session_export.dart';
+import 'package:deepseek_harness/ui/features/session_export_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,12 +85,12 @@ void main() {
             expect(await File(path).readAsBytes(), [0x50, 0x4b, 1, 1]);
             if (missingAtCleanup) await File(path).parent.delete(recursive: true);
             if (failure) throw original;
-            return 'Download/DeepSeek-Hermes/dsh-session-S.zip';
+            return 'Download/DeepSeek-Harness-Pro/dsh-session-S.zip';
           }).saveToDownloads('S');
           if (failure) {
             await expectLater(operation, throwsA(same(original)));
           } else {
-            expect(await operation, 'Download/DeepSeek-Hermes/dsh-session-S.zip');
+            expect(await operation, 'Download/DeepSeek-Harness-Pro/dsh-session-S.zip');
           }
           expect(source, isNotNull);
           expect(await File(source!).parent.exists(), isFalse);
@@ -176,7 +176,7 @@ void main() {
           // file.inputStream/copyTo. Hold this same pre-read boundary explicitly.
           if (saves.length == 1) await save.release.future;
           save.consumed = await File(save.path).readAsBytes();
-          return 'Download/DeepSeek-Hermes/${(call.arguments as Map)['name']}';
+          return 'Download/DeepSeek-Harness-Pro/${(call.arguments as Map)['name']}';
         });
         usePhoneView(tester);
         try {

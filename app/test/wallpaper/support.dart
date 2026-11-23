@@ -6,10 +6,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/theme/accent.dart';
-import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_look.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_render.dart';
+import 'package:deepseek_harness/ui/theme/accent.dart';
+import 'package:deepseek_harness/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_look.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_render.dart';
 import 'package:flutter/material.dart';
 
 /// A pale seaside noon (JPEG, 720 × 1280): sky, sun, sea, sand and two dark rocks.

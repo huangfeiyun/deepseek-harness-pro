@@ -104,7 +104,7 @@
       }
     }
   },
-  "plugslotsIssueNeedsApp": "Needs DeepSeek Hermes {version} or later",
+  "plugslotsIssueNeedsApp": "Needs DeepSeek Harness Pro {version} or later",
   "@plugslotsIssueNeedsApp": {
     "placeholders": {
       "version": {

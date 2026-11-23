@@ -5,9 +5,9 @@
 
 import 'dart:convert';
 
-import 'package:deepseek_hermes/ui/chat/widgets/message_menu.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:deepseek_harness/ui/chat/widgets/message_menu.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart' show SettingsTile;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

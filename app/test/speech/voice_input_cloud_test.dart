@@ -1,8 +1,8 @@
-import 'package:deepseek_hermes/speech/deepseek_speech.dart';
-import 'package:deepseek_hermes/speech/voice_cloud.dart';
-import 'package:deepseek_hermes/state/voice_settings.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_controller.dart';
+import 'package:deepseek_harness/speech/deepseek_speech.dart';
+import 'package:deepseek_harness/speech/voice_cloud.dart';
+import 'package:deepseek_harness/state/voice_settings.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

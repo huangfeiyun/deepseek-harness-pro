@@ -14,10 +14,10 @@
 
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/state/tile_style_state.dart';
-import 'package:deepseek_hermes/ui/common/feature_tile.dart';
-import 'package:deepseek_hermes/ui/common/feature_tile_shapes.g.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/tile_style_state.dart';
+import 'package:deepseek_harness/ui/common/feature_tile.dart';
+import 'package:deepseek_harness/ui/common/feature_tile_shapes.g.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -4,13 +4,13 @@
 
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_list.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/notice_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/user_bubble.dart';
-import 'package:deepseek_hermes/ui/theme/shapes.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_list.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/notice_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/user_bubble.dart';
+import 'package:deepseek_harness/ui/theme/shapes.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

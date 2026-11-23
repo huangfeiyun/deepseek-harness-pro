@@ -2,9 +2,9 @@
 // render product fonts/assets. Visual tests keep test/flutter_test_config.dart.
 import 'dart:async';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/state/locale_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/state/locale_state.dart';
 
 import '../support/quiet_performance.dart';
 

@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/companion/companion_late_use.dart';
+import 'package:deepseek_harness/companion/companion_late_use.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final start = DateTime.utc(2026, 11, 5, 23).millisecondsSinceEpoch;

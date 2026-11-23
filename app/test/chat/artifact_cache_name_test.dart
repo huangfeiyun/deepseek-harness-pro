@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

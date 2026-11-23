@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/links/launcher_entries.dart';
-import 'package:deepseek_hermes/notify/chat_alerts.dart';
-import 'package:deepseek_hermes/pets/pet_overlay_actions.dart';
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_harness/links/launcher_entries.dart';
+import 'package:deepseek_harness/notify/chat_alerts.dart';
+import 'package:deepseek_harness/pets/pet_overlay_actions.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

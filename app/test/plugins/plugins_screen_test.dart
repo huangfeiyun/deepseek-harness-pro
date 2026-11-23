@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/ui/plugins/installed_tab.dart';
-import 'package:deepseek_hermes/ui/plugins/market_tab.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_widgets.dart';
-import 'package:deepseek_hermes/ui/plugins/plugins_screen.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/ui/plugins/installed_tab.dart';
+import 'package:deepseek_harness/ui/plugins/market_tab.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_widgets.dart';
+import 'package:deepseek_harness/ui/plugins/plugins_screen.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

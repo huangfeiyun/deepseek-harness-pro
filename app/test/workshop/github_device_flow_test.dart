@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/update/update_http.dart';
-import 'package:deepseek_hermes/workshop/github_device_flow.dart';
+import 'package:deepseek_harness/update/update_http.dart';
+import 'package:deepseek_harness/workshop/github_device_flow.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

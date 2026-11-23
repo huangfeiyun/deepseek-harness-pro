@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/state/workshop_preferences.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_preferences.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';

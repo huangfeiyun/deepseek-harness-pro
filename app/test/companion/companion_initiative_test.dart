@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/companion/companion_initiative.dart';
+import 'package:deepseek_harness/companion/companion_initiative.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _wall = 864000000;

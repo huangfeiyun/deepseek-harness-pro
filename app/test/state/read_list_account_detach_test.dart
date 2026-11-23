@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/provider_keys.dart';
-import 'package:deepseek_hermes/state/read_list_cache.dart';
-import 'package:deepseek_hermes/state/read_list_identity.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/provider_keys.dart';
+import 'package:deepseek_harness/state/read_list_cache.dart';
+import 'package:deepseek_harness/state/read_list_identity.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

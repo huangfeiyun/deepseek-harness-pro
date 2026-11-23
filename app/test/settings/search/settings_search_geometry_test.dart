@@ -2,16 +2,16 @@
 // same capsule (height, glass, where the hint starts), each 16 from the
 // screen on both sides like the cards under it.
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/overview_card.dart';
-import 'package:deepseek_hermes/ui/common/search_capsule.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/overview_card.dart';
+import 'package:deepseek_harness/ui/common/search_capsule.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

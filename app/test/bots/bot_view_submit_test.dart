@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/ui/bots/bot_chat_kit.dart';
-import 'package:deepseek_hermes/ui/bots/bot_chat_page.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/bots_state.dart';
+import 'package:deepseek_harness/ui/bots/bot_chat_kit.dart';
+import 'package:deepseek_harness/ui/bots/bot_chat_page.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/bots_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dsh_client/dsh_client.dart';

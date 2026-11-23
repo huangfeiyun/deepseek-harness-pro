@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/share_hosted/hosted_client.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_link.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_links_state.dart';
+import 'package:deepseek_harness/share_hosted/hosted_client.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/share_hosted/hosted_link.dart';
+import 'package:deepseek_harness/share_hosted/hosted_links_state.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:deepseek_hermes/ui/share_hosted/hosted_link_maker.dart';
-import 'package:deepseek_hermes/ui/replay/conversation_out.dart';
+import 'package:deepseek_harness/ui/share_hosted/hosted_link_maker.dart';
+import 'package:deepseek_harness/ui/replay/conversation_out.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

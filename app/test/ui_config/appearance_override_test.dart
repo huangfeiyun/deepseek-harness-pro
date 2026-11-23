@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/app.dart';
-import 'package:deepseek_hermes/state/appearance_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/appearance_page.dart';
-import 'package:deepseek_hermes/ui_config/ui_config.dart';
+import 'package:deepseek_harness/app.dart';
+import 'package:deepseek_harness/state/appearance_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/settings/appearance/appearance_page.dart';
+import 'package:deepseek_harness/ui_config/ui_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

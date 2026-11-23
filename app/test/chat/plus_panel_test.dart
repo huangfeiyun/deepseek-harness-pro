@@ -3,21 +3,21 @@
 // through `/permission`, 计划模式 through `/plan` and `/plan off`, 确认方式
 // through `setPolicies`; and the permission pill on the composer's edge.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/features_state.dart';
-import 'package:deepseek_hermes/state/risk_notice_store.dart';
-import 'package:deepseek_hermes/state/session_modes.dart';
-import 'package:deepseek_hermes/state/system_actions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/permission_pill.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/plus_panel.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/phone/system_actions_page.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/features_state.dart';
+import 'package:deepseek_harness/state/risk_notice_store.dart';
+import 'package:deepseek_harness/state/session_modes.dart';
+import 'package:deepseek_harness/state/system_actions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/widgets/permission_pill.dart';
+import 'package:deepseek_harness/ui/chat/widgets/plus_panel.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/phone/system_actions_page.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

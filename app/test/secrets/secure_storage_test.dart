@@ -7,12 +7,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:deepseek_hermes/forum/forum_auth.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/secrets/secure_storage.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_links_state.dart';
-import 'package:deepseek_hermes/state/provider_keys.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/forum/forum_auth.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/secrets/secure_storage.dart';
+import 'package:deepseek_harness/share_hosted/hosted_links_state.dart';
+import 'package:deepseek_harness/state/provider_keys.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

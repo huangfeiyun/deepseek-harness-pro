@@ -1,6 +1,6 @@
 // New baselines are generated locally by the maintainer. Existing v1 golden
 // files and tests are unchanged; compare them with the same fonts/toolchain.
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

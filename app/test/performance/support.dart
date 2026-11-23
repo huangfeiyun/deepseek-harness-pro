@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/ui_config/ui_config.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/ui_config/ui_config.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 PerformanceSnapshot snapshot(DeviceTier tier, {bool hot = false, int sequence = 1}) => PerformanceSnapshot(

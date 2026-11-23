@@ -4,7 +4,7 @@ const [mode, root, time] = process.argv.slice(2);
 const f = await widgetFixture(null, { root, now: Number(time), forms: [] });
 if (mode === 'hold') {
   const keep = setInterval(() => {}, 1000); // Test process lifetime, never product.
-  f.change({ forms: [{ formId: 'held', bundleName: 'com.deepseekhermes.huangfeiyun', moduleName: 'entry',
+  f.change({ forms: [{ formId: 'held', bundleName: 'com.deepseekharness.huangfeiyun', moduleName: 'entry',
     abilityName: 'CompanionFormAbility', formName: 'companion_room' }],
     update: async () => { process.stdout.write('LOCKED\n'); await new Promise(() => {}); } });
   f.call(new Map([['name', 'written-by-child'], ['line', 'durable'], ['saidAt', Number(time)]]));

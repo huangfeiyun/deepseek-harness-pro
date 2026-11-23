@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/run_pulse.dart';
+import 'package:deepseek_harness/state/run_pulse.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

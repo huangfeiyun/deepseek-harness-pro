@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/phone/android_shell_page.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/phone/android_shell_page.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/update/update_http.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart' show WorkshopPublication;
+import 'package:deepseek_harness/update/update_http.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart' show WorkshopPublication;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

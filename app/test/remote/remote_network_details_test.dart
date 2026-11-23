@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/remote/link_status.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/remote/network_details_sheet.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/remote/link_status.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/remote/network_details_sheet.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

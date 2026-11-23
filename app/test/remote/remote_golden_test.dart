@@ -4,21 +4,21 @@
 //
 //   flutter test --update-goldens test/remote/remote_golden_test.dart
 
-import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
-import 'package:deepseek_hermes/remote/link_status.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/remote/ssh/ssh_link.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/remote/host_key_dialog.dart';
-import 'package:deepseek_hermes/ui/remote/host_switcher.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/remote/network_details_sheet.dart';
-import 'package:deepseek_hermes/ui/remote/ssh_host_form.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/remote/relay/relay_backend.dart';
+import 'package:deepseek_harness/remote/link_status.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/remote/ssh/ssh_link.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/remote/host_key_dialog.dart';
+import 'package:deepseek_harness/ui/remote/host_switcher.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/remote/network_details_sheet.dart';
+import 'package:deepseek_harness/ui/remote/ssh_host_form.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

@@ -2,16 +2,16 @@
 // controller, draft store and loopback HTTP/WS path remain real.
 import 'dart:io';
 
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

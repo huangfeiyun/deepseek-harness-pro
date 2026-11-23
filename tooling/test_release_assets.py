@@ -28,7 +28,7 @@ FAKE_GH = """#!{python}
 import json, os, shutil, sys
 args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
-assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "huangfeiyun/deepseek-hermes", args
+assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "huangfeiyun/deepseek-harness-pro", args
 if args[1] == "list":
     print(os.environ["FAKE_RELEASES"])
 elif args[1] == "download":
@@ -164,7 +164,7 @@ class ReleaseBuildTest(unittest.TestCase):
             check_abis("arm64", ["lib/arm64-v8a/"])
 
     def test_badging_line(self):
-        line = ("package: name='com.deepseekhermes.huangfeiyun' versionCode='10251234' versionName='1.2.0-beta.1' "
+        line = ("package: name='com.deepseekharness.huangfeiyun' versionCode='10251234' versionName='1.2.0-beta.1' "
                 "platformBuildVersionName='16'\nminSdkVersion:'26'\n")
         m = BADGING_RE.search(line)
         self.assertEqual((m.group(1), m.group(2)), ("10251234", "1.2.0-beta.1"))

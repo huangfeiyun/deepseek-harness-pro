@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_harness/remote/relay/relay_backend.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

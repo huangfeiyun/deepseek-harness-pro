@@ -40,7 +40,7 @@
   "workshopAbout": "About",
   "workshopNoDescription": "The author didn't write a description.",
   "workshopSource": "Source",
-  "workshopMinApp": "Needs DeepSeek Hermes {version} or later.",
+  "workshopMinApp": "Needs DeepSeek Harness Pro {version} or later.",
   "@workshopMinApp": {
     "placeholders": {
       "version": {

@@ -5,21 +5,21 @@
 //
 //   flutter test --update-goldens test/agents/lineage_test.dart
 
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspace_state.dart';
-import 'package:deepseek_hermes/ui/agents/agent_widgets.dart';
-import 'package:deepseek_hermes/ui/agents/header_agents.dart';
-import 'package:deepseek_hermes/ui/agents/lineage_sheet.dart';
-import 'package:deepseek_hermes/ui/chat/chat_header.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart' show GlassSurface;
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspace_state.dart';
+import 'package:deepseek_harness/ui/agents/agent_widgets.dart';
+import 'package:deepseek_harness/ui/agents/header_agents.dart';
+import 'package:deepseek_harness/ui/agents/lineage_sheet.dart';
+import 'package:deepseek_harness/ui/chat/chat_header.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart';
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart' show GlassSurface;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/clipboard/paste_reader.dart';
+import 'package:deepseek_harness/clipboard/paste_reader.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

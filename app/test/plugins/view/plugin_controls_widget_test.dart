@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_plugin_controls.dart';
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_plugin_controls.dart';
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

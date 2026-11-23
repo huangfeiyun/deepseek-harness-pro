@@ -3,22 +3,22 @@
 // the reply's same-path image left out, geometry, the metadata line, save /
 // share from the original bytes, the viewer, and goldens.
 
-import 'package:deepseek_hermes/ui/fx/image_gen/image_generation.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/features_state.dart' show jobsProvider;
-import 'package:deepseek_hermes/ui/chat/chat_rows.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/media/generate_mode.dart' show GenerateCapsule;
-import 'package:deepseek_hermes/ui/chat/media/media_card.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_format.dart' show chatTitleShown;
-import 'package:deepseek_hermes/ui/chat/media/media_grid.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_viewer.dart';
-import 'package:deepseek_hermes/ui/chat/render/markdown_image.dart';
-import 'package:deepseek_hermes/ui/chat/tool_view.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/user_bubble.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/fx/image_gen/image_generation.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/features_state.dart' show jobsProvider;
+import 'package:deepseek_harness/ui/chat/chat_rows.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/media/generate_mode.dart' show GenerateCapsule;
+import 'package:deepseek_harness/ui/chat/media/media_card.dart';
+import 'package:deepseek_harness/ui/chat/media/media_format.dart' show chatTitleShown;
+import 'package:deepseek_harness/ui/chat/media/media_grid.dart';
+import 'package:deepseek_harness/ui/chat/media/media_viewer.dart';
+import 'package:deepseek_harness/ui/chat/render/markdown_image.dart';
+import 'package:deepseek_harness/ui/chat/tool_view.dart';
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/user_bubble.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -1,7 +1,7 @@
 // Optional iOS pet window: enabling or recovering it asks the native side.
 
-import 'package:deepseek_hermes/pets/overlay_channel.dart';
-import 'package:deepseek_hermes/ui/phone/ios_pet_pip_section.dart';
+import 'package:deepseek_harness/pets/overlay_channel.dart';
+import 'package:deepseek_harness/ui/phone/ios_pet_pip_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

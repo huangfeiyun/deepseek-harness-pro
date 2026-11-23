@@ -7,7 +7,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/update/delta.dart';
+import 'package:deepseek_harness/update/delta.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

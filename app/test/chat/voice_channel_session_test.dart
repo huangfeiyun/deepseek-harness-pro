@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

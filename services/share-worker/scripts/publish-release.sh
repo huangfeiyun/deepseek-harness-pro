@@ -10,7 +10,7 @@
 #            --no-dl to leave it out
 #   China    <version>/ in the Hong Kong bucket, with ossutil or coscli; on when
 #            CN_BASE_URL (wrangler.jsonc) is set, --no-cn to leave it out
-#   GitHub   a release v<version> on huangfeiyun/deepseek-hermes, with update.json, notes from
+#   GitHub   a release v<version> on huangfeiyun/deepseek-harness-pro, with update.json, notes from
 #            docs/changelog.md; only with --github. Made as a draft, published at the end
 #
 # Then every file is downloaded back from every route (the channel token for R2,
@@ -105,7 +105,7 @@ wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
 
 ORIGIN=${BETA_ORIGIN:-https://go.dshtui.com}
 BUCKET=dshgo-share
-REPO=huangfeiyun/deepseek-hermes
+REPO=huangfeiyun/deepseek-harness-pro
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
 TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshgo-beta-channel.token}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}
@@ -205,7 +205,7 @@ ROUTES=(global)
 [[ $DL_ON == 1 ]] && ROUTES+=(dl)
 [[ $CN_ON == 1 ]] && ROUTES+=(cn)
 [[ $GITHUB == 1 ]] && ROUTES+=(github)
-echo "DeepSeek Hermes $VERSION ($FULL): ${FILES[*]}"
+echo "DeepSeek Harness Pro $VERSION ($FULL): ${FILES[*]}"
 echo "routes: ${ROUTES[*]}$([[ $DL_ON == 1 ]] && echo " (dl: $DL_BUCKET, $DL_BASE_URL)")$([[ $CN_ON == 1 ]] && echo " (China: $CN_PROVIDER $CN_BUCKET, $CN_BASE_URL)")"
 [[ $DRY == 1 ]] && echo "dry run: nothing is uploaded, downloaded or changed"
 
@@ -436,7 +436,7 @@ if [[ $GITHUB == 1 ]]; then
   if [[ -z "$info" ]]; then
     pre=()
     [[ "$VERSION" == *-* ]] && pre=(--prerelease)
-    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DeepSeek Hermes $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
+    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DeepSeek Harness Pro $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
       || die "gh release create failed"
   else
     GH_DRAFT=$(jq -r 'if .isDraft then 1 else 0 end' <<<"$info")

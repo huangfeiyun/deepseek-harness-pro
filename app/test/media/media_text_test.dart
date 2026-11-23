@@ -1,9 +1,9 @@
 // Media words: the metadata line that cuts the model's name first, costs,
 // failures, and the reply lines a card makes redundant.
 
-import 'package:deepseek_hermes/ui/chat/media/media_card.dart' show fitMediaMetaLine;
-import 'package:deepseek_hermes/ui/chat/media/media_format.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_paths.dart';
+import 'package:deepseek_harness/ui/chat/media/media_card.dart' show fitMediaMetaLine;
+import 'package:deepseek_harness/ui/chat/media/media_format.dart';
+import 'package:deepseek_harness/ui/chat/media/media_paths.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/fx/voice_glow/voice_beam.dart';
+import 'package:deepseek_harness/ui/fx/voice_glow/voice_beam.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

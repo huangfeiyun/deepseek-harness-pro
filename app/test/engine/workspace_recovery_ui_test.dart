@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

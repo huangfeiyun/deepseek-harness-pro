@@ -11,9 +11,9 @@
         android:shortcutShortLabel="@string/shortcut_new_chat"
         android:shortcutLongLabel="@string/shortcut_new_chat">
         <intent
-            android:action="com.deepseekhermes.huangfeiyun.action.NEW_CHAT"
-            android:targetClass="com.deepseekhermes.huangfeiyun.shortcuts.EntryActivity"
-            android:targetPackage="com.deepseekhermes.huangfeiyun" />
+            android:action="com.deepseekharness.huangfeiyun.action.NEW_CHAT"
+            android:targetClass="com.deepseekharness.huangfeiyun.shortcuts.EntryActivity"
+            android:targetPackage="com.deepseekharness.huangfeiyun" />
     </shortcut>
     <shortcut
         android:shortcutId="voice_input"
@@ -22,8 +22,8 @@
         android:shortcutShortLabel="@string/shortcut_voice_input"
         android:shortcutLongLabel="@string/shortcut_voice_input">
         <intent
-            android:action="com.deepseekhermes.huangfeiyun.action.VOICE_INPUT"
-            android:targetClass="com.deepseekhermes.huangfeiyun.shortcuts.EntryActivity"
-            android:targetPackage="com.deepseekhermes.huangfeiyun" />
+            android:action="com.deepseekharness.huangfeiyun.action.VOICE_INPUT"
+            android:targetClass="com.deepseekharness.huangfeiyun.shortcuts.EntryActivity"
+            android:targetPackage="com.deepseekharness.huangfeiyun" />
     </shortcut>
 </shortcuts>

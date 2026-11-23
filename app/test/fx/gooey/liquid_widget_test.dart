@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/fx/gooey/gooey.dart';
+import 'package:deepseek_harness/ui/fx/gooey/gooey.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';

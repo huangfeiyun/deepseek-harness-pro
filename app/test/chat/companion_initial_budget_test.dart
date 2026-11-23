@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/companion/companion_server.dart';
+import 'package:deepseek_harness/companion/companion_server.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

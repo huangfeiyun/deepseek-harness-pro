@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/artifact_card.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/ui/chat/widgets/artifact_card.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -120,7 +120,7 @@ void main() {
       nativeEntered[index].complete(args);
       try {
         await nativeRelease[index].future;
-        return 'Download/DeepSeek-Hermes/${args['name']}';
+        return 'Download/DeepSeek-Harness-Pro/${args['name']}';
       } finally {
         nativeFinished[index].complete();
       }

@@ -2,15 +2,15 @@
 // set-ups; the channel picker itself is dnd_channels_test.dart), 应用名单 with
 // its risk notes.
 
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/ask_ai.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/phone/app_rules_page.dart';
-import 'package:deepseek_hermes/ui/phone/dnd_mode_page.dart';
-import 'package:deepseek_hermes/ui/phone/phone_widgets.dart';
-import 'package:deepseek_hermes/ui/phone/restricted_settings_guide.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/ask_ai.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/phone/app_rules_page.dart';
+import 'package:deepseek_harness/ui/phone/dnd_mode_page.dart';
+import 'package:deepseek_harness/ui/phone/phone_widgets.dart';
+import 'package:deepseek_harness/ui/phone/restricted_settings_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -133,7 +133,7 @@ void main() {
 
       h.native!.push(phoneStatus(shizukuInstalled: true, shizukuRunning: true));
       await settlePhone(tester);
-      await tester.tap(find.text('授权给 DeepSeek Hermes'));
+      await tester.tap(find.text('授权给 DeepSeek Harness Pro'));
       await tester.pump();
       expect(h.native!.callsOf('requestShizukuPermission'), hasLength(1));
 
@@ -162,7 +162,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('打开 Shizuku 官网'), findsNothing);
       expect(find.text('用 Sui 开启'), findsNothing);
-      await tester.tap(find.text('授权给 DeepSeek Hermes'));
+      await tester.tap(find.text('授权给 DeepSeek Harness Pro'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('requestShizukuPermission').single.arguments, {'provider': 'sui'});
 

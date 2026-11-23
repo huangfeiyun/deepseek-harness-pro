@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
-import 'package:deepseek_hermes/ui/common/page_hero.dart';
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_harness/ui/common/page_hero.dart';
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

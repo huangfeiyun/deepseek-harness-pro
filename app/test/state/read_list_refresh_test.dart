@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/bots_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/drawer_view_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/state/providers_state.dart';
-import 'package:deepseek_hermes/state/read_list_cache.dart';
-import 'package:deepseek_hermes/state/read_list_identity.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
+import 'package:deepseek_harness/state/bots_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/state/providers_state.dart';
+import 'package:deepseek_harness/state/read_list_cache.dart';
+import 'package:deepseek_harness/state/read_list_identity.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/pets/pet_library.dart' show PetImportException, PetImportProblem;
-import 'package:deepseek_hermes/update/update_http.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_receipt.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart';
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/pets/pet_library.dart' show PetImportException, PetImportProblem;
+import 'package:deepseek_harness/update/update_http.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_receipt.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../update/support.dart' show fileRoute;

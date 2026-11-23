@@ -1,9 +1,9 @@
-import 'package:deepseek_hermes/diagnostics/app_error_log.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_markdown.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/diagnostics/app_error_log.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_markdown.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,7 +72,7 @@ void main() {
 
   test('the report has the sections a support skill needs', () {
     final text = diagnosticsMarkdown(snapshot());
-    expect(text, contains('# DeepSeek Hermes 本机诊断'));
+    expect(text, contains('# DeepSeek Harness Pro 本机诊断'));
     expect(text, contains('## 环境'));
     expect(text, contains('vivo'));
     expect(text, contains('V2405A'));

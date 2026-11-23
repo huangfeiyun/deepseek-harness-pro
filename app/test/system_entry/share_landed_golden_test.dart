@@ -6,11 +6,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/state/attachments.dart';
-import 'package:deepseek_hermes/state/compose_inbox.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/state/attachments.dart';
+import 'package:deepseek_harness/state/compose_inbox.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/ui/phone/phone_background_guide.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
-import 'package:deepseek_hermes/ui/phone/phone_widgets.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/ui/phone/phone_background_guide.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/ui/phone/phone_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

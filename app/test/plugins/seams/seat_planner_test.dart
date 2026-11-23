@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
 import 'package:dsh_client/dsh_client.dart' show ClientInventoryTier;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

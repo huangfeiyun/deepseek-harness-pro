@@ -12,8 +12,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/engine_settings_state.dart' show credentialRefsOf;
-import 'package:deepseek_hermes/state/media_generation.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart' show credentialRefsOf;
+import 'package:deepseek_harness/state/media_generation.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

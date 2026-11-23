@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/tavern/tavern_sprites.dart';
-import 'package:deepseek_hermes/ui/companion/companion_log.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_vn_view.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_sprites.dart';
+import 'package:deepseek_harness/ui/companion/companion_log.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_vn_view.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

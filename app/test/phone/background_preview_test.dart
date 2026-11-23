@@ -6,9 +6,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/ui/phone/background_preview.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/ui/phone/background_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

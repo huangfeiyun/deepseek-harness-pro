@@ -1,19 +1,19 @@
 // ignore_for_file: depend_on_referenced_packages
-import 'package:deepseek_hermes/links/app_links.dart';
-import 'package:deepseek_hermes/links/share_intake.dart';
-import 'package:deepseek_hermes/ui/web/web_home.dart';
-import 'package:deepseek_hermes/ui/web/dsh_web_launcher.dart';
+import 'package:deepseek_harness/links/app_links.dart';
+import 'package:deepseek_harness/links/share_intake.dart';
+import 'package:deepseek_harness/ui/web/web_home.dart';
+import 'package:deepseek_harness/ui/web/dsh_web_launcher.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../web/support/fake_webview.dart';
 
-import 'package:deepseek_hermes/share_code/share_codec.dart';
-import 'package:deepseek_hermes/share_code/share_link.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/ui/share_code/import_sheet.dart';
-import 'package:deepseek_hermes/ui/share_code/share_code_host.dart';
-import 'package:deepseek_hermes/ui/shell/system_entry_host.dart';
+import 'package:deepseek_harness/share_code/share_codec.dart';
+import 'package:deepseek_harness/share_code/share_link.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/ui/share_code/import_sheet.dart';
+import 'package:deepseek_harness/ui/share_code/share_code_host.dart';
+import 'package:deepseek_harness/ui/shell/system_entry_host.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

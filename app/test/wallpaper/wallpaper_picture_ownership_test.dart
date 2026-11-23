@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/theme/accent.dart';
-import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_look.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_render.dart';
+import 'package:deepseek_harness/ui/theme/accent.dart';
+import 'package:deepseek_harness/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_look.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_render.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

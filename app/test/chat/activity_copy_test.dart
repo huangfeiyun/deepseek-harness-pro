@@ -3,9 +3,9 @@
 // and every easter egg's trigger (after-tool, milestones, holidays, weekend,
 // night, rare, long turns), plus the live activity derived from chat state.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/activity_copy.dart';
-import 'package:deepseek_hermes/ui/chat/run_info.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/activity_copy.dart';
+import 'package:deepseek_harness/ui/chat/run_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/run_info_fixture.dart';

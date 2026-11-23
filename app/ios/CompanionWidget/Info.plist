@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>DeepSeek Hermes</string>
+	<string>DeepSeek Harness Pro</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>DSHCompanionAccessGroup</key>
-	<string>$(AppIdentifierPrefix)com.deepseekhermes.huangfeiyun.companion-widget</string>
+	<string>$(AppIdentifierPrefix)com.deepseekharness.huangfeiyun.companion-widget</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

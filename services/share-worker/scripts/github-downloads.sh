@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GitHub's own download counts for the releases on huangfeiyun/deepseek-hermes: a
+# GitHub's own download counts for the releases on huangfeiyun/deepseek-harness-pro: a
 # supplement to scripts/stats.sh. GitHub counts every download of an asset,
 # from anywhere: the page's GitHub button, the release page, apps updating
 # through GitHub and the accelerator mirrors (update.json counts their checks).
@@ -12,7 +12,7 @@
 #                  any login works; the API is 60 requests an hour without one)
 set -euo pipefail
 
-REPO=huangfeiyun/deepseek-hermes
+REPO=huangfeiyun/deepseek-harness-pro
 DRY=0
 case "${1:-}" in
   '') ;;

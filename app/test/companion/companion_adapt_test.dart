@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/companion/companion_adapt.dart';
-import 'package:deepseek_hermes/companion/companion_light.dart';
+import 'package:deepseek_harness/companion/companion_adapt.dart';
+import 'package:deepseek_harness/companion/companion_light.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

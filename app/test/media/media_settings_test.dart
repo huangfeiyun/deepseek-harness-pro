@@ -1,9 +1,9 @@
 // The 「图像与视频」 page's pure edits (media-generation §5.8): service rows,
 // provider presets, one credential per provider group, per-kind defaults.
 
-import 'package:deepseek_hermes/state/media_catalog.dart';
-import 'package:deepseek_hermes/state/media_generation.dart' show GenerateKind;
-import 'package:deepseek_hermes/state/media_settings.dart';
+import 'package:deepseek_harness/state/media_catalog.dart';
+import 'package:deepseek_harness/state/media_generation.dart' show GenerateKind;
+import 'package:deepseek_harness/state/media_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MediaPreset _preset({

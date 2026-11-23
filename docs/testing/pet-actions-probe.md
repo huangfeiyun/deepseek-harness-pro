@@ -38,10 +38,10 @@ tooling/build-apk.sh --debug -f x64 -t lib/dev/pet_actions_probe_main.dart
 
 # 只对明确指定的模拟器安装。下例假设它已经启动。
 adb -s emulator-5556 install -r app/build/app/outputs/flutter-apk/app-x64-debug.apk
-adb -s emulator-5556 shell appops set com.deepseekhermes.huangfeiyun SYSTEM_ALERT_WINDOW allow
-adb -s emulator-5556 shell pm grant com.deepseekhermes.huangfeiyun android.permission.RECORD_AUDIO
-adb -s emulator-5556 shell am force-stop com.deepseekhermes.huangfeiyun
-adb -s emulator-5556 shell monkey -p com.deepseekhermes.huangfeiyun -c android.intent.category.LAUNCHER 1
+adb -s emulator-5556 shell appops set com.deepseekharness.huangfeiyun SYSTEM_ALERT_WINDOW allow
+adb -s emulator-5556 shell pm grant com.deepseekharness.huangfeiyun android.permission.RECORD_AUDIO
+adb -s emulator-5556 shell am force-stop com.deepseekharness.huangfeiyun
+adb -s emulator-5556 shell monkey -p com.deepseekharness.huangfeiyun -c android.intent.category.LAUNCHER 1
 
 python3 app/tool/pet_actions_probe.py --serial emulator-5556 --output /tmp/pet-actions-probe-result.json
 ```

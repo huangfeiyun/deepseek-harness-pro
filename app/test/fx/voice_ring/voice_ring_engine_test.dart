@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/ui/fx/voice_ring/aura.dart';
-import 'package:deepseek_hermes/ui/fx/voice_ring/frame.dart';
-import 'package:deepseek_hermes/ui/fx/voice_ring/lean.dart';
-import 'package:deepseek_hermes/ui/fx/voice_ring/light.dart';
-import 'package:deepseek_hermes/ui/fx/voice_ring/voice.dart';
-import 'package:deepseek_hermes/ui/fx/voice_ring/voice_ring.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/aura.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/frame.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/lean.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/light.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/voice.dart';
+import 'package:deepseek_harness/ui/fx/voice_ring/voice_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

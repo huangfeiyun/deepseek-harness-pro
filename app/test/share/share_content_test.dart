@@ -1,8 +1,8 @@
 // What goes on a share card: masking, images, code segments, the question
 // and stats from the conversation, and cutting long replies at a boundary.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/share/share_content.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/share/share_content.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

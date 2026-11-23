@@ -4,12 +4,12 @@
 // model chip's 「· 高」 first, then the title down to its first characters
 // and the host, then the model's name down to ✦ ⌄. Measured with real fonts.
 
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/ui/agents/header_agents.dart';
-import 'package:deepseek_hermes/ui/chat/chat_header.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart';
-import 'package:deepseek_hermes/ui/common/status_dot.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart' show GlassSurface;
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/ui/agents/header_agents.dart';
+import 'package:deepseek_harness/ui/chat/chat_header.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart';
+import 'package:deepseek_harness/ui/common/status_dot.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart' show GlassSurface;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

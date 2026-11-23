@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/companion/companion_initiative.dart';
-import 'package:deepseek_hermes/companion/companion_initiative_owner.dart';
-import 'package:deepseek_hermes/companion/companion_elapsed_clock.dart';
+import 'package:deepseek_harness/companion/companion_initiative.dart';
+import 'package:deepseek_harness/companion/companion_initiative_owner.dart';
+import 'package:deepseek_harness/companion/companion_elapsed_clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

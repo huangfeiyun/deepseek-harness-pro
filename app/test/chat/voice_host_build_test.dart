@@ -1,8 +1,8 @@
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_text_controller.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_controller.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_text_controller.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_controller.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

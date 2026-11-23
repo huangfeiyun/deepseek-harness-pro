@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/update/privileged_installer.dart';
+import 'package:deepseek_harness/update/privileged_installer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

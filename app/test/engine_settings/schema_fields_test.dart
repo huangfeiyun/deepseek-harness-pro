@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_fields.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_fields.dart';
 import 'package:dsh_client/dsh_client.dart' show SettingsDescription;
 import 'package:flutter_test/flutter_test.dart';
 

@@ -2,8 +2,8 @@
 // app/tool/pet_actions_probe.py separately requires actual Android overlay UI.
 import 'dart:io';
 
-import 'package:deepseek_hermes/dev/pet_actions_probe_main.dart';
-import 'package:deepseek_hermes/pets/pet_overlay_actions.dart';
+import 'package:deepseek_harness/dev/pet_actions_probe_main.dart';
+import 'package:deepseek_harness/pets/pet_overlay_actions.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

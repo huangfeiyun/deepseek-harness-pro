@@ -3,26 +3,26 @@
 // conversation of test/chat/support/run_info_fixture.dart as 's1', a list of
 // conversations for the sidebar, the layout choices fixed.
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/adaptive_layout_state.dart';
-import 'package:deepseek_hermes/state/attachments.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/state/bots_state.dart' show dsBotApiFactoryProvider;
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/commands_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/drawer_view_state.dart' show drawerClockProvider;
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/notify_state.dart';
-import 'package:deepseek_hermes/state/session_detail_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/usage_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart' show runClock;
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/adaptive_layout_state.dart';
+import 'package:deepseek_harness/state/attachments.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/state/bots_state.dart' show dsBotApiFactoryProvider;
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/commands_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart' show drawerClockProvider;
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/notify_state.dart';
+import 'package:deepseek_harness/state/session_detail_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/usage_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart' show runClock;
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

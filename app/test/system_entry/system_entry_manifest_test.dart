@@ -96,7 +96,7 @@ void main() {
   });
 
   test('MainActivity registers both plugins', () {
-    final source = File('android/app/src/main/kotlin/com/deepseekhermes/huangfeiyun/MainActivity.kt').readAsStringSync();
+    final source = File('android/app/src/main/kotlin/com/deepseekharness/huangfeiyun/MainActivity.kt').readAsStringSync();
     expect(source, contains('engine.plugins.add(SharePlugin())'));
     expect(source, contains('engine.plugins.add(ShortcutsPlugin())'));
     expect(source, contains('LauncherIconPlugin()'));

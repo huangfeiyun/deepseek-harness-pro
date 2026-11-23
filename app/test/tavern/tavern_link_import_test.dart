@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/tavern/tavern_card_sites.dart';
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
-import 'package:deepseek_hermes/tavern/tavern_provider.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_character_page.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_home_page.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_widgets.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_card_sites.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/tavern_provider.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_character_page.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_home_page.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_widgets.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

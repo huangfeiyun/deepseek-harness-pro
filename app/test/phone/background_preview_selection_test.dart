@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/ui/phone/background_preview.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/phone/dnd_mode_page.dart';
+import 'package:deepseek_harness/ui/phone/background_preview.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/phone/dnd_mode_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

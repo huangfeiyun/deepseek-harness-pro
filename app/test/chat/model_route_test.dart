@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

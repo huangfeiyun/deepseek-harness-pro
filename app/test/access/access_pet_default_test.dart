@@ -3,15 +3,15 @@
 // picks the default one, so 「App 外显示」 has something to show (0.9.8 smoke
 // 03j / 03k). A choice already made, 「不显示」 included, stays.
 
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/pets/overlay_channel.dart';
-import 'package:deepseek_hermes/pets/pet_prefs.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/access_state.dart';
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/pets/overlay_channel.dart';
+import 'package:deepseek_harness/pets/pet_prefs.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/access_state.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

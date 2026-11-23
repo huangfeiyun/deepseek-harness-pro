@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/speech/deepseek_speech.dart';
-import 'package:deepseek_hermes/speech/speech_audio.dart';
-import 'package:deepseek_hermes/speech/speech_out.dart';
+import 'package:deepseek_harness/speech/deepseek_speech.dart';
+import 'package:deepseek_harness/speech/speech_audio.dart';
+import 'package:deepseek_harness/speech/speech_out.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 

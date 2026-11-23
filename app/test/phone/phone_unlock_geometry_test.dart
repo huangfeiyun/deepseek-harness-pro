@@ -2,15 +2,15 @@
 // confirmation's hold key and disclaimer, the 「已解除限制」 tag, 确认方式's
 // 「这些由你来操作」 lines, and first run's 确认方式 sheet.
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/onboarding/access_step.dart';
-import 'package:deepseek_hermes/ui/phone/hold_to_confirm.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
-import 'package:deepseek_hermes/ui/phone/phone_unlock_page.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/onboarding/access_step.dart';
+import 'package:deepseek_harness/ui/phone/hold_to_confirm.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/ui/phone/phone_unlock_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

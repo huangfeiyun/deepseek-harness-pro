@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/plugin_load_status.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/plugin_load_status.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

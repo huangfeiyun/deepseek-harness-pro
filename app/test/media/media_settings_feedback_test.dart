@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/state/media_settings.dart';
+import 'package:deepseek_harness/state/media_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

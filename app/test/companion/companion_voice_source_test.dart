@@ -7,9 +7,9 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/companion/companion_state.dart';
-import 'package:deepseek_hermes/companion/companion_voice.dart';
-import 'package:deepseek_hermes/companion/companion_voice_source.dart';
+import 'package:deepseek_harness/companion/companion_state.dart';
+import 'package:deepseek_harness/companion/companion_voice.dart';
+import 'package:deepseek_harness/companion/companion_voice_source.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

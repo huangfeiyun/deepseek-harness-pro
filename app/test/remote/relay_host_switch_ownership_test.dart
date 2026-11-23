@@ -5,10 +5,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/remote/relay/dsh_remote_backend.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart' as app_secrets;
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_harness/remote/relay/dsh_remote_backend.dart';
+import 'package:deepseek_harness/remote/secret_store.dart' as app_secrets;
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:dsh_remote/dsh_remote.dart' as remote;
 import 'package:flutter/foundation.dart' show debugPrint;

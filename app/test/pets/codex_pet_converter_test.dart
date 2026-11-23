@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/pets/codex_pet_converter.dart';
-import 'package:deepseek_hermes/pets/pet_library.dart' hide pngSize;
-import 'package:deepseek_hermes/pets/pet_pack_validator.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
+import 'package:deepseek_harness/pets/codex_pet_converter.dart';
+import 'package:deepseek_harness/pets/pet_library.dart' hide pngSize;
+import 'package:deepseek_harness/pets/pet_pack_validator.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 

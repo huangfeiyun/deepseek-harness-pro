@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/tavern/tavern_script_wire.dart';
+import 'package:deepseek_harness/tavern/tavern_script_wire.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 

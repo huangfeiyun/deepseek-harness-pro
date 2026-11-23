@@ -4,11 +4,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/plugins/native/native_effects.dart';
-import 'package:deepseek_hermes/plugins/native/native_file_platform.dart';
-import 'package:deepseek_hermes/state/wallpaper_state.dart';
-import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_import.dart';
+import 'package:deepseek_harness/plugins/native/native_effects.dart';
+import 'package:deepseek_harness/plugins/native/native_file_platform.dart';
+import 'package:deepseek_harness/state/wallpaper_state.dart';
+import 'package:deepseek_harness/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_import.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

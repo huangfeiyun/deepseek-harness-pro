@@ -3,11 +3,11 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/runtime/ios_guest.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/ios_guest_state.dart';
-import 'package:deepseek_hermes/ui/engine/linux_section.dart';
+import 'package:deepseek_harness/runtime/ios_guest.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/ios_guest_state.dart';
+import 'package:deepseek_harness/ui/engine/linux_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

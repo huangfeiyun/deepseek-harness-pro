@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/chat/render/code_block.dart';
+import 'package:deepseek_harness/ui/chat/render/code_block.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

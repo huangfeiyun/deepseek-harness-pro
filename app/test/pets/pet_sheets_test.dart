@@ -4,8 +4,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/pets/pet_pack.dart';
-import 'package:deepseek_hermes/pets/pet_sheets.dart';
+import 'package:deepseek_harness/pets/pet_pack.dart';
+import 'package:deepseek_harness/pets/pet_sheets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

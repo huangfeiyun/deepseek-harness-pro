@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/attachments.dart';
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/voice_state.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/attachments.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/voice_state.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

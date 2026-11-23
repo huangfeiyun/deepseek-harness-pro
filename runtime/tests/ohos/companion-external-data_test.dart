@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/companion/companion_voice.dart';
-import 'package:deepseek_hermes/companion/companion_voice_source.dart';
-import 'package:deepseek_hermes/speech/deepseek_speech.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_harness/companion/companion_voice.dart';
+import 'package:deepseek_harness/companion/companion_voice_source.dart';
+import 'package:deepseek_harness/speech/deepseek_speech.dart';
+import 'package:deepseek_harness/state/android_features.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

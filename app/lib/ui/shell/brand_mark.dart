@@ -5,7 +5,7 @@ import '../../state/app_info.dart';
 import '../theme/theme.dart';
 import 'brand_glyph.g.dart';
 
-/// The DeepSeek Hermes mark: an H monogram with its dot.
+/// The DeepSeek Harness Pro mark: an H monogram with its dot.
 ///
 /// Vector paths generated from the brand masters in `assets/brand/`
 /// (`brand_glyph.g.dart`, by `tool/make_brand_mark.py`), in the launcher icon's

@@ -1,23 +1,23 @@
 // A phone's header and side panel: the title gets the header's width, the model moves
 // beside the composer, and the panel shows the conversation's panes.
 
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/quick_panel_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_header.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart' show AttachButton;
-import 'package:deepseek_hermes/ui/session/conversation_overview.dart';
-import 'package:deepseek_hermes/ui/session/conversation_panel.dart';
-import 'package:deepseek_hermes/ui/session/conversation_panes.dart';
-import 'package:deepseek_hermes/ui/session/session_tab.dart';
-import 'package:deepseek_hermes/ui/shell/drawer/drawer_destination.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/quick_panel_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_header.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_harness/ui/chat/model_sheet.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart' show AttachButton;
+import 'package:deepseek_harness/ui/session/conversation_overview.dart';
+import 'package:deepseek_harness/ui/session/conversation_panel.dart';
+import 'package:deepseek_harness/ui/session/conversation_panes.dart';
+import 'package:deepseek_harness/ui/session/session_tab.dart';
+import 'package:deepseek_harness/ui/shell/drawer/drawer_destination.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;

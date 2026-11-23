@@ -9,13 +9,13 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:deepseek_hermes/links/launcher_entries.dart';
-import 'package:deepseek_hermes/state/attachments.dart';
+import 'package:deepseek_harness/links/launcher_entries.dart';
+import 'package:deepseek_harness/state/attachments.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/vector_drawable.dart';
 
-const _kotlin = 'android/app/src/main/kotlin/com/deepseekhermes/huangfeiyun';
+const _kotlin = 'android/app/src/main/kotlin/com/deepseekharness/huangfeiyun';
 
 String _source(String relative) => File('$_kotlin/$relative').readAsStringSync();
 

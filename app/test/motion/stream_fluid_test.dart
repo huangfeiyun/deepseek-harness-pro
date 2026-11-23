@@ -3,18 +3,18 @@
 
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_header.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
-import 'package:deepseek_hermes/ui/chat/render/markdown_body.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/stream_pacer.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/thinking_pill.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
-import 'package:deepseek_hermes/ui/common/fluid_bits.dart';
-import 'package:deepseek_hermes/ui/common/streaming_cursor.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_header.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_harness/ui/chat/render/markdown_body.dart';
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/stream_pacer.dart';
+import 'package:deepseek_harness/ui/chat/widgets/thinking_pill.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/common/fluid_bits.dart';
+import 'package:deepseek_harness/ui/common/streaming_cursor.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

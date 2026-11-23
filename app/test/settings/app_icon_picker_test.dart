@@ -9,10 +9,10 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/app_icon_state.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/app_icon_picker.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/app_icon_state.dart';
+import 'package:deepseek_harness/ui/settings/appearance/app_icon_picker.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -303,7 +303,7 @@ void main() {
         return (await frame.image.toByteData())!;
       });
       // Inside the body (108 grid (39, 40)), at 4 px per unit.
-      final at = (40 * 432 + 39) * 4;
+      final at = ((40 * 4) * 432 + (39 * 4)) * 4;
       final pixel = [for (var i = 0; i < 4; i++) rgba!.getUint8(at + i)];
       final mono = AppIconArt.of(AppIcon.ink).mono!;
       expect(pixel[3], 255);

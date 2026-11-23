@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/bots_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/ui/bots/bot_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/bot_details_page.dart';
-import 'package:deepseek_hermes/ui/bots/room_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/room_details_page.dart';
-import 'package:deepseek_hermes/ui/features/feature_kit.dart';
-import 'package:deepseek_hermes/ui/features/feature_widgets.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/bots_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/ui/bots/bot_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/bot_details_page.dart';
+import 'package:deepseek_harness/ui/bots/room_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/room_details_page.dart';
+import 'package:deepseek_harness/ui/features/feature_kit.dart';
+import 'package:deepseek_harness/ui/features/feature_widgets.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

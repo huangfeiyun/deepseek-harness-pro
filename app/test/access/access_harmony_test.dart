@@ -2,22 +2,22 @@
 // the system's dialog, and only what works there is read or offered. Android
 // beside it wherever the OS is a parameter.
 
-import 'package:deepseek_hermes/notify/notify_channel.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/access_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/system_actions_state.dart';
-import 'package:deepseek_hermes/state/voice_model_state.dart';
-import 'package:deepseek_hermes/ui/access/access_walk.dart';
-import 'package:deepseek_hermes/ui/access/phone_mode_sheet.dart';
-import 'package:deepseek_hermes/ui/phone/phone_disclosure_sheet.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/onboarding/access_step.dart';
-import 'package:deepseek_hermes/ui/settings/index/spots.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search.dart';
-import 'package:deepseek_hermes/ui/settings/system_access_page.dart';
+import 'package:deepseek_harness/notify/notify_channel.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/access_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/system_actions_state.dart';
+import 'package:deepseek_harness/state/voice_model_state.dart';
+import 'package:deepseek_harness/ui/access/access_walk.dart';
+import 'package:deepseek_harness/ui/access/phone_mode_sheet.dart';
+import 'package:deepseek_harness/ui/phone/phone_disclosure_sheet.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/onboarding/access_step.dart';
+import 'package:deepseek_harness/ui/settings/index/spots.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search.dart';
+import 'package:deepseek_harness/ui/settings/system_access_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

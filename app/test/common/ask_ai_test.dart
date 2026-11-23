@@ -6,22 +6,22 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/ask_ai.dart';
-import 'package:deepseek_hermes/state/compose_inbox.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/ask_ai.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/features/permission_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/ask_ai.dart';
+import 'package:deepseek_harness/state/compose_inbox.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/ask_ai.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/features/permission_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,7 +63,7 @@ void main() {
 
     test('a remote host that takes files: the matching guide page rides along', () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.attachment, read: _pages);
-      expect(request.text, '关于 DeepSeek Hermes App：手机操控是怎么工作的？有什么风险？\n请按附件里的使用说明回答。');
+      expect(request.text, '关于 DeepSeek Harness Pro App：手机操控是怎么工作的？有什么风险？\n请按附件里的使用说明回答。');
       final file = request.attachments.single;
       expect(file.name, 'dsh-go-guide-phone-control.md');
       expect(file.isImage, isFalse);
@@ -86,9 +86,9 @@ void main() {
         await askAiRequest(AskAiTopic.remote, route: GuideRoute.none, read: _pages),
         await askAiRequest(AskAiTopic.plugins, route: GuideRoute.attachment, read: _pages),
       ]) {
-        expect(request.text, startsWith('关于 DeepSeek Hermes App：'));
+        expect(request.text, startsWith('关于 DeepSeek Harness Pro App：'));
         expect(request.attachments, isEmpty);
-        expect(request.note, '这台主机没有 DeepSeek Hermes 使用说明，回答可能不准确');
+        expect(request.note, '这台主机没有 DeepSeek Harness Pro 使用说明，回答可能不准确');
       }
     });
 
@@ -166,7 +166,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AppPage), findsNothing, reason: 'back at the chat');
       final request = _container(tester).read(composeInboxProvider).single;
-      expect(request.text, startsWith('关于 DeepSeek Hermes App：怎么连接自己的电脑或服务器？'));
+      expect(request.text, startsWith('关于 DeepSeek Harness Pro App：怎么连接自己的电脑或服务器？'));
       expect(request.attachments.single.name, 'dsh-go-guide-engine-hosts.md');
     });
 
@@ -220,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide DeepSeek Hermes 能做什么？我该从哪里开始？');
+      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide DeepSeek Harness Pro 能做什么？我该从哪里开始？');
     });
 
     testWidgets('使用帮助 is not there in 网页模式', (tester) async {

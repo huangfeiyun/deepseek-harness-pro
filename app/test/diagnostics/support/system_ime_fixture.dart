@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/diagnostics/system_ime_evidence.dart';
+import 'package:deepseek_harness/diagnostics/system_ime_evidence.dart';
 
 final systemImeAt = DateTime.utc(2026, 11, 8, 3);
 

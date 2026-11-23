@@ -1,11 +1,11 @@
 // First run with only a custom provider: 「其他模型渠道」 on the connect step
 // opens the add form; saving finishes the step and stops it coming back.
 
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/onboarding_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/onboarding/connect_page.dart';
-import 'package:deepseek_hermes/ui/providers/provider_form_page.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/onboarding_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/onboarding/connect_page.dart';
+import 'package:deepseek_harness/ui/providers/provider_form_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/pets/pet_library.dart';
-import 'package:deepseek_hermes/pets/pet_pack_validator.dart';
-import 'package:deepseek_hermes/workshop/workshop_receipt.dart';
+import 'package:deepseek_harness/pets/pet_library.dart';
+import 'package:deepseek_harness/pets/pet_pack_validator.dart';
+import 'package:deepseek_harness/workshop/workshop_receipt.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart';

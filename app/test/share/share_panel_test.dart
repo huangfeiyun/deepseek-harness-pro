@@ -10,31 +10,31 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/share_code/conversation_share.dart';
-import 'package:deepseek_hermes/state/artifacts.dart' show FilesChannel;
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
-import 'package:deepseek_hermes/ui/replay/conversation_out.dart';
-import 'package:deepseek_hermes/ui/replay/replay_page.dart';
-import 'package:deepseek_hermes/ui/share/share_card.dart';
-import 'package:deepseek_hermes/ui/share/share_content.dart';
-import 'package:deepseek_hermes/ui/share/share_export.dart';
-import 'package:deepseek_hermes/ui/share/share_image_page.dart';
-import 'package:deepseek_hermes/ui/share/share_panel.dart';
-import 'package:deepseek_hermes/ui/share/share_panel_pages.dart';
-import 'package:deepseek_hermes/ui/share/share_picker.dart';
-import 'package:deepseek_hermes/ui/share_code/share_code_panel.dart' show ShareQrPage;
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/share_code/conversation_share.dart';
+import 'package:deepseek_harness/state/artifacts.dart' show FilesChannel;
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/ui/replay/conversation_out.dart';
+import 'package:deepseek_harness/ui/replay/replay_page.dart';
+import 'package:deepseek_harness/ui/share/share_card.dart';
+import 'package:deepseek_harness/ui/share/share_content.dart';
+import 'package:deepseek_harness/ui/share/share_export.dart';
+import 'package:deepseek_harness/ui/share/share_image_page.dart';
+import 'package:deepseek_harness/ui/share/share_panel.dart';
+import 'package:deepseek_harness/ui/share/share_panel_pages.dart';
+import 'package:deepseek_harness/ui/share/share_picker.dart';
+import 'package:deepseek_harness/ui/share_code/share_code_panel.dart' show ShareQrPage;
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData, ProviderScope;
-import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_harness/state/android_features.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -61,7 +61,7 @@ class _Exporter extends ShareExporter {
   Future<String> save(File image) async {
     if (saveError case final error?) throw error;
     saved.add(image);
-    return 'Download/DeepSeek-Hermes/${image.uri.pathSegments.last}';
+    return 'Download/DeepSeek-Harness-Pro/${image.uri.pathSegments.last}';
   }
 }
 
@@ -84,7 +84,7 @@ class _Out extends ConversationOut {
     if (saveError case final error?) throw error;
     final file = await write(name, content);
     saved.add((file, format));
-    return 'Download/DeepSeek-Hermes/${file.uri.pathSegments.last}';
+    return 'Download/DeepSeek-Harness-Pro/${file.uri.pathSegments.last}';
   }
 }
 
@@ -706,11 +706,11 @@ void main() {
     expect(find.text('没能保存，请重试'), findsOneWidget);
   });
 
-  testWidgets('文件: a DeepSeek Hermes file, a web page, Markdown; 预览 opens the replay', (tester) async {
+  testWidgets('文件: a DeepSeek Harness Pro file, a web page, Markdown; 预览 opens the replay', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-file');
     expect(find.text('修复登录重复提交.dshgo'), findsOneWidget);
-    expect(find.text('在 DeepSeek Hermes 里回放、接着聊'), findsOneWidget);
+    expect(find.text('在 DeepSeek Harness Pro 里回放、接着聊'), findsOneWidget);
     await _key(tester, 'share-file-save');
     final (saved, format) = panel.out.saved.single;
     expect(format, ConversationFormat.file);
@@ -725,7 +725,7 @@ void main() {
     expect(pageFormat, ConversationFormat.page);
     expect(page.uri.pathSegments.last, '修复登录重复提交.html');
     final html = page.readAsStringSync();
-    expect(html, contains('<title>修复登录重复提交 · DeepSeek Hermes</title>'));
+    expect(html, contains('<title>修复登录重复提交 · DeepSeek Harness Pro</title>'));
     expect(html, contains("connect-src 'none'"));
 
     await _tap(tester, find.text('Markdown'));
@@ -868,7 +868,7 @@ void main() {
 
       await _key(tester, 'share-to-file');
       expect(tester.takeException(), isNull);
-      for (final label in ['对话文件', '网页', 'Markdown', '保存', '分享', '在 DeepSeek Hermes 里回放、接着聊']) {
+      for (final label in ['对话文件', '网页', 'Markdown', '保存', '分享', '在 DeepSeek Harness Pro 里回放、接着聊']) {
         _expectWhole(tester, label);
       }
       await _back(tester);

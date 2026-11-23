@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/diagnostics/app_error_log.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_markdown.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_publish.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_sections.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/diagnostics/app_error_log.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_markdown.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_publish.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_sections.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DiagnosticsSnapshot snapshot({List<String> engine = const [], Map<String, Object?>? evidence}) => DiagnosticsSnapshot(
@@ -26,7 +26,7 @@ DiagnosticsSnapshot snapshot({List<String> engine = const [], Map<String, Object
               'at': 123,
               'source': 'flutter',
               'errorType': 'StateError',
-              'stack': 'package:deepseek_hermes/speech/call/voice_call.dart:1:2',
+              'stack': 'package:deepseek_harness/speech/call/voice_call.dart:1:2',
               'message': 'PRIVATE_BODY',
             },
           ],
@@ -57,12 +57,12 @@ void main() {
     expect(text, isNot(contains('PRIVATE_')));
     expect(facts['app'], {'versionName': '1.0.16', 'versionCode': 123});
     expect(text, contains('playback_opening'));
-    expect(text, contains('package:deepseek_hermes/speech/call/voice_call.dart:1:2'));
+    expect(text, contains('package:deepseek_harness/speech/call/voice_call.dart:1:2'));
     expect((facts['evidence'] as Map)['availability'], containsPair('processExits', 'unsupported'));
   });
 
   test('all six tool sections are separately bounded valid JSON and preserve newest evidence', () {
-    final location = 'package:deepseek_hermes/${'a' * 105}.dart:1234567:1234567';
+    final location = 'package:deepseek_harness/${'a' * 105}.dart:1234567:1234567';
     final input = snapshot(
       engine: List.generate(2000, (i) => 'line $i ${'long log' * 100}'),
       evidence: {

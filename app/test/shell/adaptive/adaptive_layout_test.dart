@@ -4,7 +4,7 @@
 //
 //   flutter test test/shell/adaptive/adaptive_layout_test.dart
 
-import 'package:deepseek_hermes/ui/shell/adaptive/adaptive_layout.dart';
+import 'package:deepseek_harness/ui/shell/adaptive/adaptive_layout.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 

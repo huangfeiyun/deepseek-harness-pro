@@ -2,15 +2,15 @@
 // for the engine), and the layer over the app comes and goes without the page under it losing
 // its state.
 
-import 'package:deepseek_hermes/app.dart';
-import 'package:deepseek_hermes/launch/launch_state.dart';
-import 'package:deepseek_hermes/launch/startup_trace.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/launch/launch_overlay.dart';
-import 'package:deepseek_hermes/ui/shell/root_gate.dart';
-import 'package:deepseek_hermes/ui/theme/theme_reveal.dart';
+import 'package:deepseek_harness/app.dart';
+import 'package:deepseek_harness/launch/launch_state.dart';
+import 'package:deepseek_harness/launch/startup_trace.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/launch/launch_overlay.dart';
+import 'package:deepseek_harness/ui/shell/root_gate.dart';
+import 'package:deepseek_harness/ui/theme/theme_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

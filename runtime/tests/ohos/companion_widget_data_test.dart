@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/companion/companion_widget.dart';
+import 'package:deepseek_harness/companion/companion_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -2,8 +2,8 @@
 // scripted. A plugin answer belongs to the conversation where the tap began.
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

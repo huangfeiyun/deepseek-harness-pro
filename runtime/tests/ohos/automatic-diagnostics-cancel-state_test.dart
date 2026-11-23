@@ -4,18 +4,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/diagnostics/app_error_log.dart';
-import 'package:deepseek_hermes/diagnostics/automatic_diagnostics.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/notify_state.dart'
+import 'package:deepseek_harness/diagnostics/app_error_log.dart';
+import 'package:deepseek_harness/diagnostics/automatic_diagnostics.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/notify_state.dart'
     show FlagController, appForegroundProvider;
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -402,7 +402,7 @@ void main() {
                 AppErrorSource.platform,
                 StateError('finite owner-state probe'),
                 StackTrace.fromString(
-                  '#0 probe (package:deepseek_hermes/diagnostics/automatic_diagnostics.dart:1:1)',
+                  '#0 probe (package:deepseek_harness/diagnostics/automatic_diagnostics.dart:1:1)',
                 ),
               );
             }

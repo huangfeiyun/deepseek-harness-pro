@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/state/bots_state.dart';
+import 'package:deepseek_harness/state/bots_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/streaming_asr_state.dart';
-import 'package:deepseek_hermes/state/voice_settings.dart';
-import 'package:deepseek_hermes/state/voice_state.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/settings/voice_settings_page.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/streaming_asr_state.dart';
+import 'package:deepseek_harness/state/voice_settings.dart';
+import 'package:deepseek_harness/state/voice_state.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/settings/voice_settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/state/workshop_preferences.dart';
-import 'package:deepseek_hermes/state/workshop_publish_state.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_preferences.dart';
+import 'package:deepseek_harness/state/workshop_publish_state.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';

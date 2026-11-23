@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/tavern/tavern_channels.dart';
-import 'package:deepseek_hermes/tavern/tavern_generation.dart';
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
-import 'package:deepseek_hermes/tavern/tavern_provider.dart';
-import 'package:deepseek_hermes/tavern/tavern_settings.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_channels_page.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_number_tile.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_settings_page.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_channels.dart';
+import 'package:deepseek_harness/tavern/tavern_generation.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/tavern_provider.dart';
+import 'package:deepseek_harness/tavern/tavern_settings.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_channels_page.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_number_tile.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_settings_page.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart' show TavernModelConfig;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

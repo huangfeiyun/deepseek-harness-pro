@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/notify/notify_channel.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
+import 'package:deepseek_harness/notify/notify_channel.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +15,7 @@ void main() {
     group: 'local|s1',
     key: 'phone-1',
     attention: true,
-    title: 'DeepSeek Hermes',
+    title: 'DeepSeek Harness Pro',
     text: 'Task complete',
     publicText: 'Task ended',
     sessionId: 's1',

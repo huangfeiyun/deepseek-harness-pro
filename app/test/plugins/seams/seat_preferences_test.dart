@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/plugins/seams/seat_preferences.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui_config/ui_config.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/plugins/seams/seat_preferences.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui_config/ui_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

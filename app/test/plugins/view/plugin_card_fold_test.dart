@@ -5,14 +5,14 @@
 
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart' show chatClock;
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/turn_process.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart' show chatClock;
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/turn_process.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

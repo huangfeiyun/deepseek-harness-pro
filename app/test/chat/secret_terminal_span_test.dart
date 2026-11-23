@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/chat/secret_mask.dart';
+import 'package:deepseek_harness/ui/chat/secret_mask.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

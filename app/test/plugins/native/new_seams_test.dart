@@ -2,14 +2,14 @@
 // a conversation's actions in 信息, per-turn notes, a panel on the plugin's own page and a panel
 // that opens as a sheet. Older bridges send none of them.
 
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/plugins/native/native_surface.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/plus_panel.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/turn_footnote.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_panel.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_plugin_section.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/plugins/native/native_surface.dart';
+import 'package:deepseek_harness/ui/chat/widgets/plus_panel.dart';
+import 'package:deepseek_harness/ui/chat/widgets/turn_footnote.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_panel.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_plugin_section.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer, ProviderContainer, ProviderScope;

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="33 30 42 48">
-<!-- DeepSeek Hermes glyph · monochrome, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
+<!-- DeepSeek Harness Pro glyph · monochrome, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
 <rect id="bar-left" x="33" y="30" width="12" height="48" rx="6" fill="currentColor"/>
 <rect id="bar-right" x="63" y="30" width="12" height="48" rx="6" fill="currentColor"/>
 <rect id="cross" x="39" y="56" width="30" height="9" rx="4" fill="currentColor"/>

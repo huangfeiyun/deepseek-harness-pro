@@ -5,10 +5,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/update/update_http.dart';
-import 'package:deepseek_hermes/workshop/workshop_http.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/update/update_http.dart';
+import 'package:deepseek_harness/workshop/workshop_http.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 

@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/attachments.dart';
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/attachments.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

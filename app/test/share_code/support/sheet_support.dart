@@ -2,22 +2,22 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/share_code/guest_fs.dart';
-import 'package:deepseek_hermes/share_code/profile_export.dart';
-import 'package:deepseek_hermes/share_code/share_code_state.dart';
-import 'package:deepseek_hermes/share_code/share_import.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
-import 'package:deepseek_hermes/share_code/share_net.dart';
-import 'package:deepseek_hermes/state/artifacts.dart' show FilesChannel;
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/share_code/share_out.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/share_code/guest_fs.dart';
+import 'package:deepseek_harness/share_code/profile_export.dart';
+import 'package:deepseek_harness/share_code/share_code_state.dart';
+import 'package:deepseek_harness/share_code/share_import.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
+import 'package:deepseek_harness/share_code/share_net.dart';
+import 'package:deepseek_harness/state/artifacts.dart' show FilesChannel;
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/share_code/share_out.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-import 'package:deepseek_hermes/state/plugins_state.dart' show MarketEntry;
+import 'package:deepseek_harness/state/plugins_state.dart' show MarketEntry;
 
 import 'fake_engine.dart';
 
@@ -122,7 +122,7 @@ class RecordingShareOut extends ShareOut {
   Future<String> save(String name, String content) async {
     final file = await write(name, content);
     saved.add(file.path);
-    return 'Download/DeepSeek-Hermes/$name';
+    return 'Download/DeepSeek-Harness-Pro/$name';
   }
 }
 

@@ -4,12 +4,12 @@
 // stopped turns, sleep and waking, the two scopes, bubbles and the most
 // relevant conversation.
 
-import 'package:deepseek_hermes/notify/chat_alerts.dart';
-import 'package:deepseek_hermes/pets/pet_mood.dart';
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/chat/run_info.dart';
+import 'package:deepseek_harness/notify/chat_alerts.dart';
+import 'package:deepseek_harness/pets/pet_mood.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/chat/run_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final t0 = DateTime(2026, 10, 25, 15);

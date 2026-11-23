@@ -1,9 +1,9 @@
-import 'package:deepseek_hermes/state/media_generation.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_detail_sheet.dart';
-import 'package:deepseek_hermes/ui/plugins/plugins_screen.dart';
-import 'package:deepseek_hermes/ui/settings/media_settings_page.dart';
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/state/media_generation.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_detail_sheet.dart';
+import 'package:deepseek_harness/ui/plugins/plugins_screen.dart';
+import 'package:deepseek_harness/ui/settings/media_settings_page.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.text('在此主机上安装'));
     await tester.pumpAndSettle();
     expect(find.byType(MarketPluginSheet), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '需要 DeepSeek Hermes 1.0.2 或更高版本')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '需要 DeepSeek Harness Pro 1.0.2 或更高版本')).onPressed, isNull);
     expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
   });
 

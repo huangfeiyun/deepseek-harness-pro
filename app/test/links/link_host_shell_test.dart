@@ -4,19 +4,19 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/links/app_links.dart';
-import 'package:deepseek_hermes/share_code/guest_fs.dart';
-import 'package:deepseek_hermes/share_code/share_code_state.dart';
-import 'package:deepseek_hermes/share_code/share_codec.dart';
-import 'package:deepseek_hermes/share_code/share_import.dart';
-import 'package:deepseek_hermes/share_code/share_link.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
-import 'package:deepseek_hermes/share_code/share_net.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/links/app_links.dart';
+import 'package:deepseek_harness/share_code/guest_fs.dart';
+import 'package:deepseek_harness/share_code/share_code_state.dart';
+import 'package:deepseek_harness/share_code/share_codec.dart';
+import 'package:deepseek_harness/share_code/share_import.dart';
+import 'package:deepseek_harness/share_code/share_link.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
+import 'package:deepseek_harness/share_code/share_net.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -1,12 +1,12 @@
 # 品牌与吉祥物素材
 
-DeepSeek Hermes 的源码以 AGPL-3.0 发布（见 [LICENSE](LICENSE)），但下面这些品牌和美术素材**不在 AGPL-3.0 授权范围内**。原项目的吉祥物与鲸鱼美术（Deepy 小鲸鱼、鲸娘、鲸鱼尾巴等）版权归原作者 ccch1mneyyy（DSH-TUI）所有；本仓库新绘制的 DeepSeek Hermes 品牌标识（H 字母标）归 huangfeiyun 所有。双方均保留所有权利。
+DeepSeek Harness Pro 的源码以 AGPL-3.0 发布（见 [LICENSE](LICENSE)），但下面这些品牌和美术素材**不在 AGPL-3.0 授权范围内**。原项目的吉祥物与鲸鱼美术（Deepy 小鲸鱼、鲸娘、鲸鱼尾巴等）版权归原作者 ccch1mneyyy（DSH-TUI）所有；本仓库新绘制的 DeepSeek Harness Pro 品牌标识（H 字母标）归 huangfeiyun 所有。双方均保留所有权利。
 
 你可以为了构建、测试和运行本仓库而使用它们。如果你以修改版或衍生作品的身份再发布，请换成自己的名称和素材。
 
 | 素材 | 位置 | 来源 |
 |---|---|---|
-| DeepSeek Hermes 品牌标识（H 字母标） | `app/assets/brand/`；由它生成的 `app/lib/ui/shell/brand_glyph.g.dart`、启动图标 `app/android/app/src/main/res/mipmap-*/`、`drawable/ic_launcher_*`，鸿蒙的 `app/ohos/AppScope/resources/base/media/`、`app/ohos/entry/src/main/resources/base/media/`（`tooling/ohos/make-launcher-icons.py`） | 本仓库自己的品牌图形（H 字母标） |
+| DeepSeek Harness Pro 品牌标识（H 字母标） | `app/assets/brand/`；由它生成的 `app/lib/ui/shell/brand_glyph.g.dart`、启动图标 `app/android/app/src/main/res/mipmap-*/`、`drawable/ic_launcher_*`，鸿蒙的 `app/ohos/AppScope/resources/base/media/`、`app/ohos/entry/src/main/resources/base/media/`（`tooling/ohos/make-launcher-icons.py`） | 本仓库自己的品牌图形（H 字母标） |
 | Deepy 小鲸鱼（像素鲸鱼桌宠） | 源文件 `app/tool/pet_src/deepy-whale/`；宠物包 `app/assets/pets/deepy-whale/` | DSH-TUI 的吉祥物。源文件按 [Clawd on Desk](https://github.com/rullerzhou-afk/clawd-on-desk) 的主题包格式制作，只沿用了它的格式 |
 | 鲸娘（像素鲸鱼娘表情） | 源文件 `app/tool/pet_src/whale-girl/`（`index.html` 是 https://dshtui.com/pets/whale-girl-emoji/ 原页面，里面有事件对应关系和逐帧时长）；宠物包 `app/assets/pets/whale-girl/`；求 Star 弹窗的贴纸 `app/assets/star/star_whale.webp` | DSH-TUI 的吉祥物，最初发布在 dshtui.com |
 

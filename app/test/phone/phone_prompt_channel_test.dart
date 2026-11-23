@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/phone/phone_channel.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

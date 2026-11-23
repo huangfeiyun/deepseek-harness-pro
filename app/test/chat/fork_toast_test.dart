@@ -2,12 +2,12 @@
 // toast with 返回原对话 floats above the composer — it neither covers it nor
 // pushes the layout — and goes away on its own.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/composer_toast.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/composer_toast.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart' show SettingsTile;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

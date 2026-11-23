@@ -1,4 +1,4 @@
-// About DeepSeek Hermes: app information, the author's profile, then the brand mark,
+// About DeepSeek Harness Pro: app information, the author's profile, then the brand mark,
 // slogan and unofficial-app disclaimer.
 
 import 'dart:async';

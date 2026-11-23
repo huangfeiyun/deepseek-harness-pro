@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/session/workspace_files.dart';
+import 'package:deepseek_harness/ui/session/workspace_files.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

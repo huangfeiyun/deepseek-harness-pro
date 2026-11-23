@@ -4,8 +4,8 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:deepseek_hermes/launch/custom_launch.dart';
-import 'package:deepseek_hermes/ui/theme/palette.dart';
+import 'package:deepseek_harness/launch/custom_launch.dart';
+import 'package:deepseek_harness/ui/theme/palette.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Color _color(String dir, String name) {

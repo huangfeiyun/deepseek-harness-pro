@@ -2,11 +2,11 @@
 // capsules and back, search across the workspace, long-press actions, live
 // updates from the Host's change feed, pull to refresh.
 
-import 'package:deepseek_hermes/ui/chat/artifact_preview.dart';
-import 'package:deepseek_hermes/ui/common/breadcrumb_row.dart';
-import 'package:deepseek_hermes/ui/files/files_page.dart';
-import 'package:deepseek_hermes/ui/files/workspace_browser.dart';
-import 'package:deepseek_hermes/ui/session/workspace_files.dart';
+import 'package:deepseek_harness/ui/chat/artifact_preview.dart';
+import 'package:deepseek_harness/ui/common/breadcrumb_row.dart';
+import 'package:deepseek_harness/ui/files/files_page.dart';
+import 'package:deepseek_harness/ui/files/workspace_browser.dart';
+import 'package:deepseek_harness/ui/session/workspace_files.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

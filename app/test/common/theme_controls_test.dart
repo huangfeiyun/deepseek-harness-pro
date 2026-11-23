@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/ui/common/capsule_chip.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/common/streaming_cursor.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/common/capsule_chip.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/common/streaming_cursor.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

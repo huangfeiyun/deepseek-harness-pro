@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/diagnostics/diagnostics_markdown.dart' show diagnosticsMarkdownBytes;
-import 'package:deepseek_hermes/phone/phone_self_check.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/ui/phone/phone_self_check_panel.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_markdown.dart' show diagnosticsMarkdownBytes;
+import 'package:deepseek_harness/phone/phone_self_check.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/ui/phone/phone_self_check_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -457,7 +457,7 @@ void main() {
     await copied.future;
     expect(await File(path!).exists(), isTrue);
     expect(content, isNot(contains('never-export')));
-    reply.complete('Download/DeepSeek-Hermes/dsh-phone-self-check.md');
+    reply.complete('Download/DeepSeek-Harness-Pro/dsh-phone-self-check.md');
     await done;
     expect(await File(path!).exists(), isFalse);
     expect(await root.list().toList(), isEmpty);

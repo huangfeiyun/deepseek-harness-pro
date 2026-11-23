@@ -2,8 +2,8 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/launch/launch_state.dart';
-import 'package:deepseek_hermes/launch/startup_trace.dart';
+import 'package:deepseek_harness/launch/launch_state.dart';
+import 'package:deepseek_harness/launch/startup_trace.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

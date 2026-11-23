@@ -2,7 +2,7 @@
 
 > 2026-10-29 · 基于 main `e120b7ca`。范围：公测后邀请用户去 GitHub 给 dsh-go 点 star。入口有两个：一次性的对话框（最多问两次），以及「设置 › 关于」里的一行。替换 10-28 的底部弹层方案（3 天 + 10 次回复）。
 
-**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：鲸娘捧着星星的贴纸、一句「本鱼已经在 DeepSeek Hermes 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，再累计用 **5 小时**后问第二次，第一句写实际时长（「陪你 5 个小时啦~」），之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；公测发版时加 `--dart-define=DSH_STAR_PROMPT=true`。「设置 › 关于 › 给 dsh-go 点个 star」不受开关影响。
+**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：鲸娘捧着星星的贴纸、一句「本鱼已经在 DeepSeek Harness Pro 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，再累计用 **5 小时**后问第二次，第一句写实际时长（「陪你 5 个小时啦~」），之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；公测发版时加 `--dart-define=DSH_STAR_PROMPT=true`。「设置 › 关于 › 给 dsh-go 点个 star」不受开关影响。
 
 ## 1. 出现时机
 
@@ -43,7 +43,7 @@
 ```
 ╭──────────────────────────────────╮
 │            ( 鲸娘 )              │  贴纸 ≤192，背后一圈很淡的主题色光晕
-│      本鱼已经在 DeepSeek Hermes           │  titleLarge · 居中 · 两行等宽（不让「啦~」单独一行）
+│      本鱼已经在 DeepSeek Harness Pro           │  titleLarge · 居中 · 两行等宽（不让「啦~」单独一行）
 │      里陪你半个小时啦~            │
 │   这是一个免费开源的项目，如果它……   │  bodyMedium · onSurfaceVariant · 居中
 │      拜托你啦~ 这真的很重要！！      │  bodyMedium w600 · 主色
@@ -66,8 +66,8 @@
 
 | 位置 | 中文 | English |
 |---|---|---|
-| 第一句 | 本鱼已经在 DeepSeek Hermes 里陪你半个小时啦~ / 一个小时 / N 个小时 | I’ve kept you company in DeepSeek Hermes for half an hour now~ / an hour / N hours |
-| 正文 | 这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对本鱼是很大的鼓励！ | DeepSeek Hermes is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to this little whale! |
+| 第一句 | 本鱼已经在 DeepSeek Harness Pro 里陪你半个小时啦~ / 一个小时 / N 个小时 | I’ve kept you company in DeepSeek Harness Pro for half an hour now~ / an hour / N hours |
+| 正文 | 这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对本鱼是很大的鼓励！ | DeepSeek Harness Pro is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to this little whale! |
 | 请求 | 拜托你啦~ 这真的很重要！！ | Pretty please~ It really matters!! |
 | 主键 | 去 GitHub 点 Star | Star it on GitHub |
 | 次键 | 已经点过啦 | Already starred |
@@ -103,4 +103,4 @@ tooling/build-apk.sh -f all -- --dart-define=DSH_STAR_PROMPT=true
 
 ## 8. 测试
 
-`app/test/star/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、跨启动累加；「下次再说」后 4 小时 59 分不弹、5 小时弹，第一句写实际小时数；返回、点外面等于「下次再说」，第二次后不再问；「去 GitHub 点 Star」打开 `https://github.com/huangfeiyun/deepseek-hermes`、「已经点过啦」都永不再问；打不开浏览器时复制网址；首次引导、对话在跑、有审批、页面盖着、不在前台、手机操控、听写、键盘、草稿、抽屉、本次启动已有提示时都不弹，条件解除后会弹；开关关闭时不读写；偏好读写失败；设置行；360×780 / 360×640 × 1、1.3 倍字号和平板的几何（不溢出、贴纸方正居中、主键通栏、标题两行等宽）；英文；入场动画开关；浅色、深色 golden。
+`app/test/star/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、跨启动累加；「下次再说」后 4 小时 59 分不弹、5 小时弹，第一句写实际小时数；返回、点外面等于「下次再说」，第二次后不再问；「去 GitHub 点 Star」打开 `https://github.com/huangfeiyun/deepseek-harness-pro`、「已经点过啦」都永不再问；打不开浏览器时复制网址；首次引导、对话在跑、有审批、页面盖着、不在前台、手机操控、听写、键盘、草稿、抽屉、本次启动已有提示时都不弹，条件解除后会弹；开关关闭时不读写；偏好读写失败；设置行；360×780 / 360×640 × 1、1.3 倍字号和平板的几何（不溢出、贴纸方正居中、主键通栏、标题两行等宽）；英文；入场动画开关；浅色、深色 golden。

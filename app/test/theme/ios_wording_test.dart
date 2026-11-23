@@ -1,10 +1,10 @@
 // What iOS calls things, and what it doesn't offer. Other platforms keep their wording.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/voice_settings.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/image_actions.dart';
-import 'package:deepseek_hermes/ui/settings/voice_settings_page.dart';
-import 'package:deepseek_hermes/ui/theme/app_theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/voice_settings.dart';
+import 'package:deepseek_harness/ui/chat/widgets/image_actions.dart';
+import 'package:deepseek_harness/ui/settings/voice_settings_page.dart';
+import 'package:deepseek_harness/ui/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

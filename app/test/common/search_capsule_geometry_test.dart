@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/ui/common/search_capsule.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/common/search_capsule.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

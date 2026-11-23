@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/chat/widgets/plus_panel.dart';
+import 'package:deepseek_harness/ui/chat/widgets/plus_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

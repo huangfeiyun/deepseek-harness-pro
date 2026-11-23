@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/companion/companion_file_stream.dart';
+import 'package:deepseek_harness/companion/companion_file_stream.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _settled(Future<dynamic> future) =>

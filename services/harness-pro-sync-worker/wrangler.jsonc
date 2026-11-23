@@ -1,0 +1,28 @@
+// harness-pro-sync: platform accounts and encrypted AI configuration sync for
+// DeepSeek Harness Pro (app/lib/state/sync_api.dart talks to it).
+//
+// Secrets (wrangler secret put): JWT_SECRET, SYNC_ENC_KEY (base64 of 32 bytes).
+// The D1 database is the account's existing one; tables are harness_-prefixed
+// so they cannot collide with other projects on the same database.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harness-pro-sync",
+  "account_id": "34486d6f04f7f4e712b9eaf60139aee8",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fhysyd-db",
+      "database_id": "7f3974c0-9ab8-4560-9916-b1392c5ae566",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TOKEN_TTL_SECONDS": "2592000",
+    "MAX_SNAPSHOT_BYTES": "524288"
+  }
+}

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/media/gallery.dart';
-import 'package:deepseek_hermes/media/video.dart';
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_video_viewer.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/media/gallery.dart';
+import 'package:deepseek_harness/media/video.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/ui/chat/media/media_video_viewer.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -240,14 +240,14 @@ void main() {
     MethodCall? captured;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
       captured = call;
-      return 'Movies/DeepSeek Hermes/movie.mp4';
+      return 'Movies/DeepSeek Harness Pro/movie.mp4';
     });
     addTearDown(
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
     );
     expect(
       await const MediaChannel(channel).saveVideoFile('/phone/movie.mp4', name: 'movie.mp4'),
-      'Movies/DeepSeek Hermes/movie.mp4',
+      'Movies/DeepSeek Harness Pro/movie.mp4',
     );
     expect(captured!.method, 'saveVideoFile');
     expect(captured!.arguments, {'path': '/phone/movie.mp4', 'name': 'movie.mp4'});

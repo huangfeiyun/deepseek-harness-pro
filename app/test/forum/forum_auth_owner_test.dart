@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/forum/forum_auth.dart';
-import 'package:deepseek_hermes/forum/forum_config.dart';
-import 'package:deepseek_hermes/forum/forum_state.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
+import 'package:deepseek_harness/forum/forum_auth.dart';
+import 'package:deepseek_harness/forum/forum_config.dart';
+import 'package:deepseek_harness/forum/forum_state.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

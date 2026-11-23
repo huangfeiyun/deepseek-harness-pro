@@ -3,16 +3,16 @@
 // yet, and flashes its background twice; the row keeps its size the whole
 // time. With animations off the highlight holds still for a second.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/links/page_links.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/settings/index/settings_pages.dart';
-import 'package:deepseek_hermes/ui/settings/index/spot_anchor.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/links/page_links.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/settings/index/settings_pages.dart';
+import 'package:deepseek_harness/ui/settings/index/spot_anchor.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

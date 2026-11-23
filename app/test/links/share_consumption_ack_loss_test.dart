@@ -2,8 +2,8 @@
 // a claim that HMS/device packet loss has been measured.
 import 'dart:io';
 
-import 'package:deepseek_hermes/links/share_intake.dart';
-import 'package:deepseek_hermes/state/compose_inbox.dart';
+import 'package:deepseek_harness/links/share_intake.dart';
+import 'package:deepseek_harness/state/compose_inbox.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

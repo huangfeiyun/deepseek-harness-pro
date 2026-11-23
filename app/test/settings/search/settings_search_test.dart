@@ -4,20 +4,20 @@
 // nothing matched and not in 网页模式, what only Android has on HarmonyOS); and
 // the two ways in (the hub's capsule, ⚙ held down in the drawer).
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/ask_ai.dart';
-import 'package:deepseek_hermes/state/compose_inbox.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/settings/index/spot_anchor.dart';
-import 'package:deepseek_hermes/ui/settings/index/spots.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/shell/sessions_drawer.dart' show IdentityBar;
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/ask_ai.dart';
+import 'package:deepseek_harness/state/compose_inbox.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/settings/index/spot_anchor.dart';
+import 'package:deepseek_harness/ui/settings/index/spots.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/shell/sessions_drawer.dart' show IdentityBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

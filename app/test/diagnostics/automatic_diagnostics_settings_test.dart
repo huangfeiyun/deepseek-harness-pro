@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/diagnostics/automatic_diagnostics.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/diagnostics/automatic_diagnostics.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

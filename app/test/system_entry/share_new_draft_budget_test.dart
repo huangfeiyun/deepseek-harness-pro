@@ -5,17 +5,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/state/attachments.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/state/attachments.dart';
 
-import 'package:deepseek_hermes/links/app_links.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/voice_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/shell/system_entry_host.dart';
+import 'package:deepseek_harness/links/app_links.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/voice_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/shell/system_entry_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';

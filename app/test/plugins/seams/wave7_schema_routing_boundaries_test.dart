@@ -5,15 +5,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart' show PluginConfigScope, pluginConfigScopeProvider;
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_form.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart' show PluginConfigScope, pluginConfigScopeProvider;
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_form.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -3,12 +3,12 @@
 // again (a 304 when nothing changed), and when they come back changed the
 // installed list (设置 › 插件) reads again too.
 
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/ui/plugins/native/composer_capsules.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_composer_bar.dart';
-import 'package:deepseek_hermes/ui_config/ui_config.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/ui/plugins/native/composer_capsules.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_composer_bar.dart';
+import 'package:deepseek_harness/ui_config/ui_config.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

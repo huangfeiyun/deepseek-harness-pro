@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/speech/call/voice_call.dart';
-import 'package:deepseek_hermes/speech/deepseek_speech.dart';
-import 'package:deepseek_hermes/speech/speech_audio.dart';
-import 'package:deepseek_hermes/speech/speech_out.dart';
-import 'package:deepseek_hermes/speech/voice_cloud.dart';
+import 'package:deepseek_harness/speech/call/voice_call.dart';
+import 'package:deepseek_harness/speech/deepseek_speech.dart';
+import 'package:deepseek_harness/speech/speech_audio.dart';
+import 'package:deepseek_harness/speech/speech_out.dart';
+import 'package:deepseek_harness/speech/voice_cloud.dart';
 import 'package:flutter/services.dart';
 
 /// The native side, played by the test: records what was asked, plays back

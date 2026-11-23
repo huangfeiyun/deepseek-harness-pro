@@ -8,10 +8,10 @@
 //
 //   flutter test --update-goldens test/share/share_card_golden_test.dart
 
-import 'package:deepseek_hermes/ui/share/qr_code.dart';
-import 'package:deepseek_hermes/ui/share/share_card.dart';
-import 'package:deepseek_hermes/ui/share/share_content.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/share/qr_code.dart';
+import 'package:deepseek_harness/ui/share/share_card.dart';
+import 'package:deepseek_harness/ui/share/share_content.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart' show ImageAttachment;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,7 +78,7 @@ void main() {
         ),
       );
       expect(find.byType(QrCodeView), findsNothing);
-      expect(find.text('手机上的 DeepSeek Hermes'), findsOneWidget);
+      expect(find.text('手机上的 DeepSeek Harness Pro'), findsOneWidget);
       await expectLater(find.byKey(_cardKey), matchesGoldenFile('goldens/card_plugin_link_${template.name}.png'));
     });
   }

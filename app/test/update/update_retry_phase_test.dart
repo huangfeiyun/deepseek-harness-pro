@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/update/update_config.dart';
-import 'package:deepseek_hermes/update/update_http.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/update/update_config.dart';
+import 'package:deepseek_harness/update/update_http.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

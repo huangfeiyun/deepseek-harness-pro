@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/sync_api.dart';
+import 'package:deepseek_harness/state/sync_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

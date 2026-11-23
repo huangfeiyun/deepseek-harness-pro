@@ -1,8 +1,8 @@
-import 'package:deepseek_hermes/state/workshop_catalog_state.dart';
-import 'package:deepseek_hermes/state/workshop_install_state.dart';
-import 'package:deepseek_hermes/state/workshop_installed_state.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart';
+import 'package:deepseek_harness/state/workshop_catalog_state.dart';
+import 'package:deepseek_harness/state/workshop_install_state.dart';
+import 'package:deepseek_harness/state/workshop_installed_state.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';

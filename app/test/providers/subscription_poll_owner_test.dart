@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/account_state.dart' show accountBrowserProvider;
-import 'package:deepseek_hermes/state/subscriptions_state.dart';
-import 'package:deepseek_hermes/ui/providers/subscription_sheet.dart';
+import 'package:deepseek_harness/state/account_state.dart' show accountBrowserProvider;
+import 'package:deepseek_harness/state/subscriptions_state.dart';
+import 'package:deepseek_harness/ui/providers/subscription_sheet.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

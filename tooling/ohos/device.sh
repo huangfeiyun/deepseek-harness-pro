@@ -19,7 +19,7 @@
 # it shows in this machine's process list then; signing goes through hap-distribution.py.
 set -euo pipefail
 
-BUNDLE=com.deepseekhermes.huangfeiyun
+BUNDLE=com.deepseekharness.huangfeiyun
 # What the engine and the app log about motion, by tag, so app text can't match by accident.
 MOTION='XComFlutterEngine: .*(SetExpectedFrameRateRange|LTPO|VoteTouchValue)|/Dsh(FrameRate|Keyboard): |/LOGLIMIT: '
 MIN_API=26
@@ -74,7 +74,7 @@ cmd_keygen() {
   "$JAVA" -jar "$TOOL" generate-keypair -keyAlias "$ALIAS" -keyAlg ECC -keySize NIST-P-256 \
     -keystoreFile "$SIGN/key.p12" -keyPwd "$pass" -keystorePwd "$pass" >/dev/null
   "$JAVA" -jar "$TOOL" generate-csr -keyAlias "$ALIAS" -signAlg SHA256withECDSA \
-    -subject "CN=$ALIAS,OU=DeepSeek Hermes,O=DeepSeek Hermes,C=CN" \
+    -subject "CN=$ALIAS,OU=DeepSeek Harness Pro,O=DeepSeek Harness Pro,C=CN" \
     -keystoreFile "$SIGN/key.p12" -outFile "$SIGN/debug.csr" -keyPwd "$pass" -keystorePwd "$pass" >/dev/null
   chmod 600 "$SIGN/key.p12"
   echo "Upload $SIGN/debug.csr to AGC, then save the debug certificate and Profile as:"

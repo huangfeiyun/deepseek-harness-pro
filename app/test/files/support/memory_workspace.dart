@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/state/workspace_state.dart';
+import 'package:deepseek_harness/state/workspace_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 
 class MemoryWorkspace implements WorkspaceSource {

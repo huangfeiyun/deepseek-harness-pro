@@ -6,16 +6,16 @@
 
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/pets/pet_sheets.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/pets/pet_perch.dart';
-import 'package:deepseek_hermes/ui/pets/pet_stage.dart';
-import 'package:deepseek_hermes/ui/plugins/native/composer_capsules.dart';
-import 'package:deepseek_hermes/ui/plugins/native/composer_strip.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_composer_bar.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/pets/pet_sheets.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/pets/pet_perch.dart';
+import 'package:deepseek_harness/ui/pets/pet_stage.dart';
+import 'package:deepseek_harness/ui/plugins/native/composer_capsules.dart';
+import 'package:deepseek_harness/ui/plugins/native/composer_strip.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_composer_bar.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

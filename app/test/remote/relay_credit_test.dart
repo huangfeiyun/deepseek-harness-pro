@@ -2,15 +2,15 @@
 // github.com/liguobao/ds-harness-remote; its tap area reaches 48dp tall into
 // the empty space around the line and stays clear of every control near it.
 
-import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/star_prompt.dart' show starLinkOpenerProvider;
-import 'package:deepseek_hermes/ui/common/app_sheet.dart' show SheetGroup;
-import 'package:deepseek_hermes/ui/remote/relay_credit.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/remote/relay/relay_backend.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/star_prompt.dart' show starLinkOpenerProvider;
+import 'package:deepseek_harness/ui/common/app_sheet.dart' show SheetGroup;
+import 'package:deepseek_harness/ui/remote/relay_credit.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

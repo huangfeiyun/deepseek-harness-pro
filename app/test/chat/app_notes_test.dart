@@ -1,11 +1,11 @@
 // The app's notes to the model (a call's instructions, a persona sent inline)
 // go out with the message and are never shown as what the person said.
 
-import 'package:deepseek_hermes/state/app_notes.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:deepseek_harness/state/app_notes.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart' show SettingsTile;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

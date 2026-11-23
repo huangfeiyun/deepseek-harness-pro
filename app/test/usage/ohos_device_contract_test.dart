@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/usage/usage_net.dart';
-import 'package:deepseek_hermes/usage/usage_ledger.dart';
-import 'package:deepseek_hermes/usage/usage_stats.dart';
+import 'package:deepseek_harness/usage/usage_net.dart';
+import 'package:deepseek_harness/usage/usage_ledger.dart';
+import 'package:deepseek_harness/usage/usage_stats.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

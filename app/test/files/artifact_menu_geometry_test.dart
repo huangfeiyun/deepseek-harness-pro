@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/artifact_card.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/ui/chat/widgets/artifact_card.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

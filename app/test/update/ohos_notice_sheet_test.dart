@@ -1,14 +1,14 @@
 // HarmonyOS only tells: the update sheet offers the release page the feed
 // names, never a download, and says the page may not have a package yet.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/ui/update/update_sheet.dart';
-import 'package:deepseek_hermes/ui/update/update_tiles.dart';
-import 'package:deepseek_hermes/update/release.dart';
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/ui/update/update_sheet.dart';
+import 'package:deepseek_harness/ui/update/update_tiles.dart';
+import 'package:deepseek_harness/update/release.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

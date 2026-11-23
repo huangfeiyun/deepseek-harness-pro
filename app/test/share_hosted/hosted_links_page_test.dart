@@ -2,13 +2,13 @@
 // geometry, and light / dark goldens. Regenerate the goldens with
 // `flutter test --update-goldens test/share_hosted/hosted_links_page_test.dart`.
 
-import 'package:deepseek_hermes/share_hosted/hosted_client.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_crypto.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_link.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_links_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/share_hosted/hosted_links_page.dart';
+import 'package:deepseek_harness/share_hosted/hosted_client.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/share_hosted/hosted_crypto.dart';
+import 'package:deepseek_harness/share_hosted/hosted_link.dart';
+import 'package:deepseek_harness/share_hosted/hosted_links_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/share_hosted/hosted_links_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +17,7 @@ import '../chat/support/harness.dart';
 import '../secrets/hosted_storage_recovery_test.dart' show FaultStorage;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
 
 import '../support/english_preview.dart' show useEnglish, inEnglish;
 import 'hosted_client_test.dart' show FakeHost;
@@ -61,6 +61,7 @@ Future<(FakeHost, MemoryStore)> _pump(
       HostedLinksPage(clock: () => _now),
       brightness: brightness,
       overrides: [
+        hostedLinksClockProvider.overrideWithValue(() => _now),
         hostedLinkStoreProvider.overrideWithValue(store),
         hostedShareClientProvider.overrideWithValue(
           HostedShareClient(client: host.client, origin: 'https://go.example'),
@@ -82,6 +83,7 @@ void main() {
         testApp(
           english ? inEnglish(const HostedLinksPage()) : const HostedLinksPage(),
           overrides: [
+            hostedLinksClockProvider.overrideWithValue(() => _now),
             operatingSystemProvider.overrideWithValue('ohos'),
             hostedLinkStoreProvider.overrideWithValue(SecureHostedLinkStore(storage)),
           ],
@@ -108,6 +110,7 @@ void main() {
     final storage = FaultStorage([_links.first])..readError = PlatformException(code: 'locked');
     final container = ProviderContainer(
       overrides: [
+        hostedLinksClockProvider.overrideWithValue(() => _now),
         operatingSystemProvider.overrideWithValue('ohos'),
         hostedLinkStoreProvider.overrideWithValue(SecureHostedLinkStore(storage)),
       ],
@@ -146,6 +149,7 @@ void main() {
       testApp(
         const HostedLinksPage(),
         overrides: [
+          hostedLinksClockProvider.overrideWithValue(() => _now),
           operatingSystemProvider.overrideWithValue('ohos'),
           hostedLinkStoreProvider.overrideWithValue(SecureHostedLinkStore(storage)),
           hostedShareClientProvider.overrideWithValue(

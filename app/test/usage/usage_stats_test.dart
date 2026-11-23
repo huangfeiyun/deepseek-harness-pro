@@ -7,10 +7,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/usage/usage_ledger.dart';
-import 'package:deepseek_hermes/usage/usage_net.dart';
-import 'package:deepseek_hermes/usage/usage_stats.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/usage/usage_ledger.dart';
+import 'package:deepseek_harness/usage/usage_net.dart';
+import 'package:deepseek_harness/usage/usage_stats.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

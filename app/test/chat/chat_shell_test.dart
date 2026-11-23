@@ -7,17 +7,17 @@
 
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/empty_actions.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart';
-import 'package:deepseek_hermes/ui/chat/slash_palette.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart' show runClock;
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/empty_actions.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart';
+import 'package:deepseek_harness/ui/chat/slash_palette.dart';
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart' show runClock;
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

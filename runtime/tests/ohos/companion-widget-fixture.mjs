@@ -17,7 +17,7 @@ export async function until(check) {
   const deadline = Date.now() + 5000;
   while (!check()) { assert(Date.now() < deadline, 'fixture observation timed out'); await settle(); }
 }
-export const running = (formId = 'own-1', fields = {}) => ({ formId, bundleName: 'com.deepseekhermes.huangfeiyun',
+export const running = (formId = 'own-1', fields = {}) => ({ formId, bundleName: 'com.deepseekharness.huangfeiyun',
   moduleName: 'entry', abilityName: 'CompanionFormAbility', formName: 'companion_room', ...fields });
 
 export async function widgetFixture(t, options = {}) {
@@ -29,7 +29,7 @@ export async function widgetFixture(t, options = {}) {
   const temporary = !options.root;
   const root = options.root ?? await fsp.mkdtemp(resolve(os.tmpdir(), 'dsh-widget-'));
   const opt = { ...options }, channels = [], calls = [], updates = [], errors = [], fds = new Map(), instances = [];
-  const application = { filesDir: root + '/application', applicationInfo: { name: 'com.deepseekhermes.huangfeiyun' } };
+  const application = { filesDir: root + '/application', applicationInfo: { name: 'com.deepseekharness.huangfeiyun' } };
   application.getApplicationContext = () => application;
   const context = { filesDir: root + '/module', getApplicationContext: () => application };
   await fsp.mkdir(application.filesDir, { recursive: true });

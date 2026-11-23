@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/app_info.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/update/installer.dart';
-import 'package:deepseek_hermes/update/update_config.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/app_info.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/update/installer.dart';
+import 'package:deepseek_harness/update/update_config.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

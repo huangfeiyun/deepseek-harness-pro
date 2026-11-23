@@ -7,8 +7,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/ui/theme/dsh_glyphs.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/theme/dsh_glyphs.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

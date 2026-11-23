@@ -6,9 +6,9 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/remote/link_status.dart';
-import 'package:deepseek_hermes/remote/ssh/remote_bootstrap.dart';
-import 'package:deepseek_hermes/remote/ssh/remote_shell.dart';
+import 'package:deepseek_harness/remote/link_status.dart';
+import 'package:deepseek_harness/remote/ssh/remote_bootstrap.dart';
+import 'package:deepseek_harness/remote/ssh/remote_shell.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A stand-in `dsh`: records its args and normally delays the launch line.

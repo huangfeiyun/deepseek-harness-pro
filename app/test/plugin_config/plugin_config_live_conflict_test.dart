@@ -4,9 +4,9 @@
 // (review_live_conflict_test), where both edits went out against r1 four
 // times and never landed.
 
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart' show installedPluginsProvider;
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart' show installedPluginsProvider;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

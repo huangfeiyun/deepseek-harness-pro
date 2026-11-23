@@ -1,9 +1,9 @@
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/shell/sessions_drawer.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/shell/sessions_drawer.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

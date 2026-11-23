@@ -5,7 +5,7 @@
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-		<string>$(AppIdentifierPrefix)com.deepseekhermes.huangfeiyun.companion-widget</string>
+		<string>$(AppIdentifierPrefix)com.deepseekharness.huangfeiyun.companion-widget</string>
 	</array>
 </dict>
 </plist>

@@ -9,9 +9,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/ui/companion/companion_stage.dart';
-import 'package:deepseek_hermes/ui/plugins/islands/island_platform.dart';
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/ui/companion/companion_stage.dart';
+import 'package:deepseek_harness/ui/plugins/islands/island_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';

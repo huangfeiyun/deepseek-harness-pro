@@ -3,11 +3,11 @@
 // embedding contract probe in the G53 evidence bundle.
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/providers_state.dart';
-import 'package:deepseek_hermes/ui/providers/provider_form_page.dart';
-import 'package:deepseek_hermes/ui/providers/provider_widgets.dart';
-import 'package:deepseek_hermes/ui/providers/providers_page.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/providers_state.dart';
+import 'package:deepseek_harness/ui/providers/provider_form_page.dart';
+import 'package:deepseek_harness/ui/providers/provider_widgets.dart';
+import 'package:deepseek_harness/ui/providers/providers_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

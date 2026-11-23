@@ -9,7 +9,7 @@
 #   tooling/emu.sh wait-boot         block until the emulator finished booting
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-PKG=com.deepseekhermes.huangfeiyun
+PKG=com.deepseekharness.huangfeiyun
 SHOTS="$(dirname "$0")/shots"
 
 case "${1:-}" in

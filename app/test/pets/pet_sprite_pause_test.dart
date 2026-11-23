@@ -1,9 +1,9 @@
 // Frozen playback tests. Fake time exercises Timer cancellation, not the
 // Stopwatch-derived exact remaining milliseconds (which need a real clock).
-import 'package:deepseek_hermes/pets/pet_pack.dart';
-import 'package:deepseek_hermes/pets/pet_sheets.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/ui/pets/pet_sprite.dart';
+import 'package:deepseek_harness/pets/pet_pack.dart';
+import 'package:deepseek_harness/pets/pet_sheets.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/ui/pets/pet_sprite.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

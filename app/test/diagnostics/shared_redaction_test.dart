@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/diagnostics/redact.dart';
+import 'package:deepseek_harness/diagnostics/redact.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

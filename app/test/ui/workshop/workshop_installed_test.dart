@@ -3,18 +3,18 @@
 // first and passes the row's own object, what a refused or failed uninstall
 // says, and that no code or exception text reaches the screen.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/workshop_catalog_state.dart';
-import 'package:deepseek_hermes/state/workshop_install_state.dart';
-import 'package:deepseek_hermes/state/workshop_installed_state.dart';
-import 'package:deepseek_hermes/ui/common/empty_view.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_installed.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_screen.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_installed_sheet.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_item_sheet.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/workshop_catalog_state.dart';
+import 'package:deepseek_harness/state/workshop_install_state.dart';
+import 'package:deepseek_harness/state/workshop_installed_state.dart';
+import 'package:deepseek_harness/ui/common/empty_view.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_installed.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_screen.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_installed_sheet.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_item_sheet.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

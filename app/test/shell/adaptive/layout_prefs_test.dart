@@ -3,8 +3,8 @@
 //
 //   flutter test test/shell/adaptive/layout_prefs_test.dart
 
-import 'package:deepseek_hermes/state/adaptive_layout_state.dart';
-import 'package:deepseek_hermes/ui/session/session_tab.dart';
+import 'package:deepseek_harness/state/adaptive_layout_state.dart';
+import 'package:deepseek_harness/ui/session/session_tab.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

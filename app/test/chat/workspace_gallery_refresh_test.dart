@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/ui/chat/artifact_preview.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/ui/chat/artifact_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

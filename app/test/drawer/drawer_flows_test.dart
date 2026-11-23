@@ -4,17 +4,17 @@
 //
 //   flutter test test/drawer/drawer_flows_test.dart
 
-import 'package:deepseek_hermes/state/drawer_view_state.dart';
-import 'package:deepseek_hermes/state/session_attention_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/common/capsule_chip.dart';
-import 'package:deepseek_hermes/ui/shell/drawer/drawer_filter_bar.dart';
-import 'package:deepseek_hermes/ui/shell/drawer/folder_header.dart';
-import 'package:deepseek_hermes/ui/shell/drawer/selection_bars.dart';
-import 'package:deepseek_hermes/ui/shell/drawer/session_tile.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart';
+import 'package:deepseek_harness/state/session_attention_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/common/capsule_chip.dart';
+import 'package:deepseek_harness/ui/shell/drawer/drawer_filter_bar.dart';
+import 'package:deepseek_harness/ui/shell/drawer/folder_header.dart';
+import 'package:deepseek_harness/ui/shell/drawer/selection_bars.dart';
+import 'package:deepseek_harness/ui/shell/drawer/session_tile.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

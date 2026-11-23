@@ -7,11 +7,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/launch/custom_launch.dart';
-import 'package:deepseek_hermes/launch/launch_import.dart';
-import 'package:deepseek_hermes/launch/launch_media.dart';
-import 'package:deepseek_hermes/plugins/native/native_effects.dart';
-import 'package:deepseek_hermes/plugins/native/native_file_platform.dart';
+import 'package:deepseek_harness/launch/custom_launch.dart';
+import 'package:deepseek_harness/launch/launch_import.dart';
+import 'package:deepseek_harness/launch/launch_media.dart';
+import 'package:deepseek_harness/plugins/native/native_effects.dart';
+import 'package:deepseek_harness/plugins/native/native_file_platform.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

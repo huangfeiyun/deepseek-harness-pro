@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/link_status.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspace_state.dart';
-import 'package:deepseek_hermes/ui/chat/artifact_preview.dart';
-import 'package:deepseek_hermes/ui/common/side_insets.dart';
-import 'package:deepseek_hermes/ui/session/workspace_files.dart';
+import 'package:deepseek_harness/remote/link_status.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspace_state.dart';
+import 'package:deepseek_harness/ui/chat/artifact_preview.dart';
+import 'package:deepseek_harness/ui/common/side_insets.dart';
+import 'package:deepseek_harness/ui/session/workspace_files.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart' show FlutterError, FlutterErrorDetails, debugPrintSynchronously;
 import 'package:flutter/material.dart';

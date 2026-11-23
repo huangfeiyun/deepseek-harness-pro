@@ -1,4 +1,4 @@
-// The download page: DeepSeek Hermes, the latest build and the routes it can be
+// The download page: DeepSeek Harness Pro, the latest build and the routes it can be
 // fetched from (docs/design/share-links.md §14).
 //
 //  - key mode, /beta: an access key in; /beta/api/unlock answers with the
@@ -52,7 +52,7 @@ interface Text {
 const TEXT: Record<Lang, Text> = {
   zh: {
     htmlLang: 'zh-CN',
-    title: { key: 'DeepSeek Hermes 内测', public: '下载 DeepSeek Hermes' },
+    title: { key: 'DeepSeek Harness Pro 内测', public: '下载 DeepSeek Harness Pro' },
     tag: { key: '内测', public: '公测' },
     slogan: '随时随刻，想go就Go！',
     pitch: ['手机上直接跑 DeepSeek Harness，', '也能遥控电脑上的那一个。'],
@@ -85,7 +85,7 @@ const TEXT: Record<Lang, Text> = {
   },
   en: {
     htmlLang: 'en',
-    title: { key: 'DeepSeek Hermes beta', public: 'Download DeepSeek Hermes' },
+    title: { key: 'DeepSeek Harness Pro beta', public: 'Download DeepSeek Harness Pro' },
     tag: { key: 'Beta', public: 'Public beta' },
     slogan: 'Anytime, anywhere. Just Go!',
     pitch: ['Run DeepSeek Harness on your phone,', 'or drive the one on your computer.'],
@@ -150,7 +150,7 @@ function hero(t: Text, mode: Mode): string {
   return `
   <header class="hero">
     ${ICON}
-    <h1>DeepSeek Hermes<span class="tag">${t.tag[mode]}</span></h1>
+    <h1>DeepSeek Harness Pro<span class="tag">${t.tag[mode]}</span></h1>
     <p class="slogan">${t.slogan}</p>
     <p class="pitch">${t.pitch.map((p) => `<span>${p}</span>`).join(t.htmlLang === 'en' ? ' ' : '')}</p>
   </header>`;

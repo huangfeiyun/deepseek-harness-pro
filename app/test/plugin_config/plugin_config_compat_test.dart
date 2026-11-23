@@ -8,17 +8,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_memory.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_hub.dart';
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_entries.dart';
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_page.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_detail_sheet.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart' show SettingsTile;
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_memory.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_hub.dart';
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_entries.dart';
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_page.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_detail_sheet.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

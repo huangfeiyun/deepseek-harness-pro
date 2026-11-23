@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/ui/phone/dnd_mode_page.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/ui/phone/dnd_mode_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

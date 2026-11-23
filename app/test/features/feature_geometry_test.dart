@@ -2,13 +2,13 @@
 // a tile's corners, and the list-page row (left and right insets, the glyph
 // column, group titles on the page's 24 column).
 
-import 'package:deepseek_hermes/ui/common/feature_tile.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/overview_card.dart';
-import 'package:deepseek_hermes/ui/common/tile_grid.dart';
-import 'package:deepseek_hermes/ui/providers/providers_page.dart' show LoginCapsule;
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/common/feature_tile.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/overview_card.dart';
+import 'package:deepseek_harness/ui/common/tile_grid.dart';
+import 'package:deepseek_harness/ui/providers/providers_page.dart' show LoginCapsule;
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

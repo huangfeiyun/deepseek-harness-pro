@@ -1,6 +1,6 @@
 import 'dart:ui' show Color;
 
-import 'package:deepseek_hermes/state/table_tint_state.dart';
+import 'package:deepseek_harness/state/table_tint_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

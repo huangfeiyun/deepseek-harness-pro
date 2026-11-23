@@ -7,17 +7,17 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/launch/custom_launch.dart';
-import 'package:deepseek_hermes/launch/launch_import.dart';
-import 'package:deepseek_hermes/state/app_icon_state.dart';
-import 'package:deepseek_hermes/state/launch_screen_state.dart';
-import 'package:deepseek_hermes/launch/launch_media.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/launch/launch_editor_page.dart';
-import 'package:deepseek_hermes/ui/launch/launch_overlay.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/appearance_page.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/launch_screen_section.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/launch/custom_launch.dart';
+import 'package:deepseek_harness/launch/launch_import.dart';
+import 'package:deepseek_harness/state/app_icon_state.dart';
+import 'package:deepseek_harness/state/launch_screen_state.dart';
+import 'package:deepseek_harness/launch/launch_media.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/launch/launch_editor_page.dart';
+import 'package:deepseek_harness/ui/launch/launch_overlay.dart';
+import 'package:deepseek_harness/ui/settings/appearance/appearance_page.dart';
+import 'package:deepseek_harness/ui/settings/appearance/launch_screen_section.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

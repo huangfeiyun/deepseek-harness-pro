@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/features/schedule_editor/time_zones.dart';
+import 'package:deepseek_harness/ui/features/schedule_editor/time_zones.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

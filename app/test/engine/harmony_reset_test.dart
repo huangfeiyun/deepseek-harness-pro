@@ -2,21 +2,21 @@
 // reset's three answers (saved, not saved, can't tell) each read as what they are,
 // through the app reopening. On Android none of this shows.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/engine_control.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/safe_mode_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/engine/engine_status.dart';
-import 'package:deepseek_hermes/ui/engine/reset_outcome.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/safe_mode/engine_failure_card.dart';
-import 'package:deepseek_hermes/ui/settings/index/spots.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/engine_control.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/safe_mode_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/engine/engine_status.dart';
+import 'package:deepseek_harness/ui/engine/reset_outcome.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/safe_mode/engine_failure_card.dart';
+import 'package:deepseek_harness/ui/settings/index/spots.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

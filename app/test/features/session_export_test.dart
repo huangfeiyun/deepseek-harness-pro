@@ -5,12 +5,12 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/session_export.dart';
-import 'package:deepseek_hermes/ui/features/session_export_page.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/session_export.dart';
+import 'package:deepseek_harness/ui/features/session_export_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,7 +28,7 @@ class _Channel extends FilesChannel {
   @override
   Future<String> saveToDownloads(String hostPath, {required String name, required String mime}) async {
     saved.add((hostPath, name, mime));
-    return 'Download/DeepSeek-Hermes/$name';
+    return 'Download/DeepSeek-Harness-Pro/$name';
   }
 }
 
@@ -68,7 +68,7 @@ class _Recording extends SessionLogExporter {
   Future<String> saveToDownloads(String sessionId) async {
     calls.add('save $sessionId');
     if (failure case final error?) throw error;
-    return savedAt ?? 'Download/DeepSeek-Hermes/${sessionLogZipName(sessionId)}';
+    return savedAt ?? 'Download/DeepSeek-Harness-Pro/${sessionLogZipName(sessionId)}';
   }
 }
 
@@ -141,7 +141,7 @@ void main() {
       () => _withRealHttp(() async {
         final channel = _Channel();
         final exporter = SessionLogExporter(connection: host(), channel: channel, cacheRoot: () async => cache);
-        expect(await exporter.saveToDownloads('s1'), 'Download/DeepSeek-Hermes/dsh-session-s1.zip');
+        expect(await exporter.saveToDownloads('s1'), 'Download/DeepSeek-Harness-Pro/dsh-session-s1.zip');
         expect(channel.saved.single.$2, 'dsh-session-s1.zip');
         expect(channel.saved.single.$3, 'application/zip');
       }),
@@ -169,8 +169,8 @@ void main() {
       await tester.tap(find.text('存到「下载」'));
       await pumpFrames(tester);
       expect(exporter.calls, ['share s1', 'save s1']);
-      expect(find.text('已存到 Download/DeepSeek-Hermes/dsh-session-s1.zip'), findsOneWidget);
-      expect(find.text('存进 下载/DeepSeek-Hermes'), findsOneWidget);
+      expect(find.text('已存到 Download/DeepSeek-Harness-Pro/dsh-session-s1.zip'), findsOneWidget);
+      expect(find.text('存进 下载/DeepSeek-Harness-Pro'), findsOneWidget);
     });
 
     List<Override> onHarmony(_Recording exporter) => [
@@ -184,7 +184,7 @@ void main() {
       await _pump(tester, overrides: onHarmony(exporter));
       expect(find.text('选择保存位置'), findsOneWidget);
       expect(find.text('存到「下载」'), findsNothing);
-      expect(find.text('存进 下载/DeepSeek-Hermes'), findsNothing);
+      expect(find.text('存进 下载/DeepSeek-Harness-Pro'), findsNothing);
       await tester.tap(find.text('保存到文件'));
       await pumpFrames(tester);
       expect(exporter.calls, ['save s1']);

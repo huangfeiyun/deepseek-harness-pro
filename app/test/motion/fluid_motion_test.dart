@@ -1,14 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/ui/chat/widgets/stream_motion.dart';
-import 'package:deepseek_hermes/ui/common/app_dialog.dart';
-import 'package:deepseek_hermes/ui/common/fade_in.dart';
-import 'package:deepseek_hermes/ui/common/fluid_bits.dart';
-import 'package:deepseek_hermes/ui/common/pressable.dart';
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
-import 'package:deepseek_hermes/ui/common/tile_grid.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/chat/widgets/stream_motion.dart';
+import 'package:deepseek_harness/ui/common/app_dialog.dart';
+import 'package:deepseek_harness/ui/common/fade_in.dart';
+import 'package:deepseek_harness/ui/common/fluid_bits.dart';
+import 'package:deepseek_harness/ui/common/pressable.dart';
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/ui/common/tile_grid.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

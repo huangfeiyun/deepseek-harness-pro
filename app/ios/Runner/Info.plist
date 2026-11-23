@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>DSHCompanionAccessGroup</key>
-	<string>$(AppIdentifierPrefix)com.deepseekhermes.huangfeiyun.companion-widget</string>
+	<string>$(AppIdentifierPrefix)com.deepseekharness.huangfeiyun.companion-widget</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).continued.*</string>
@@ -22,7 +22,7 @@
 		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>DeepSeek Hermes</string>
+	<string>DeepSeek Harness Pro</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,7 +30,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>DeepSeek Hermes</string>
+	<string>DeepSeek Harness Pro</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>NSHumanReadableCopyright</key>
@@ -72,7 +72,7 @@
 			<key>UIApplicationShortcutItemTitle</key>
 			<string>New chat</string>
 			<key>UIApplicationShortcutItemType</key>
-			<string>com.deepseekhermes.huangfeiyun.new</string>
+			<string>com.deepseekharness.huangfeiyun.new</string>
 		</dict>
 		<dict>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
@@ -80,7 +80,7 @@
 			<key>UIApplicationShortcutItemTitle</key>
 			<string>Voice input</string>
 			<key>UIApplicationShortcutItemType</key>
-			<string>com.deepseekhermes.huangfeiyun.voice</string>
+			<string>com.deepseekharness.huangfeiyun.voice</string>
 		</dict>
 	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
@@ -106,7 +106,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.deepseekhermes.huangfeiyun</string>
+			<string>com.deepseekharness.huangfeiyun</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>dshgo</string>
@@ -117,14 +117,14 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>DeepSeek Hermes share</string>
+			<string>DeepSeek Harness Pro share</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.deepseekhermes.huangfeiyun.share</string>
+				<string>com.deepseekharness.huangfeiyun.share</string>
 			</array>
 		</dict>
 	</array>
@@ -136,9 +136,9 @@
 				<string>public.json</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>DeepSeek Hermes share</string>
+			<string>DeepSeek Harness Pro share</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.deepseekhermes.huangfeiyun.share</string>
+			<string>com.deepseekharness.huangfeiyun.share</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

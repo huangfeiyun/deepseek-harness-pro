@@ -7,15 +7,15 @@
 // `flutter test --dart-define=PERF_REPORT=true test/plugin_config/plugin_config_perf_test.dart`
 // prints the numbers as well.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_memory.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_documentation.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_form.dart';
-import 'package:deepseek_hermes/ui/features/feature_widgets.dart' show FeatureLoading;
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_layout.dart';
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_page.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_memory.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_documentation.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_form.dart';
+import 'package:deepseek_harness/ui/features/feature_widgets.dart' show FeatureLoading;
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_layout.dart';
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

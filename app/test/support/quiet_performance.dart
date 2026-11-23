@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/performance/performance_state.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
 
 /// A performance channel with no device behind it: it answers at once that
 /// nothing is available, so no test waits on (or leaves a timer for) a

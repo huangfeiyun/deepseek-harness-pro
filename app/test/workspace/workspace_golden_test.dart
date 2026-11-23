@@ -4,11 +4,11 @@
 // a workspace's sheet. Regenerate with
 //   flutter test --update-goldens test/workspace/workspace_golden_test.dart
 
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/workspace/directory_picker.dart';
-import 'package:deepseek_hermes/ui/workspace/workspace_switcher.dart';
-import 'package:deepseek_hermes/ui/workspace/workspaces_page.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/workspace/directory_picker.dart';
+import 'package:deepseek_harness/ui/workspace/workspace_switcher.dart';
+import 'package:deepseek_harness/ui/workspace/workspaces_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

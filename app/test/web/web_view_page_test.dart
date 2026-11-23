@@ -9,11 +9,11 @@
 
 import 'dart:convert';
 
-import 'package:deepseek_hermes/ui/chat/render/mermaid_preview.dart';
-import 'package:deepseek_hermes/ui/common/side_insets.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
-import 'package:deepseek_hermes/ui/web/web_handle.dart';
-import 'package:deepseek_hermes/ui/web/web_view_page.dart';
+import 'package:deepseek_harness/ui/chat/render/mermaid_preview.dart';
+import 'package:deepseek_harness/ui/common/side_insets.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/ui/web/web_handle.dart';
+import 'package:deepseek_harness/ui/web/web_view_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

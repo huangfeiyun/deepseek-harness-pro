@@ -2,9 +2,9 @@
 // seam here; actual native worker/activation ordering is tested in Kotlin.
 import 'dart:io';
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/ui_config/ui_skill.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/ui_config/ui_skill.dart';
 
 class SkillFileBridge extends RuntimeBridge {
   @override

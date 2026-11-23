@@ -9,12 +9,12 @@
 
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/links/app_links.dart';
-import 'package:deepseek_hermes/links/page_links.dart';
-import 'package:deepseek_hermes/state/cot_translation_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/render/markdown_body.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/thinking_pill.dart';
+import 'package:deepseek_harness/links/app_links.dart';
+import 'package:deepseek_harness/links/page_links.dart';
+import 'package:deepseek_harness/state/cot_translation_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/render/markdown_body.dart';
+import 'package:deepseek_harness/ui/chat/widgets/thinking_pill.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

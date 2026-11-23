@@ -1,4 +1,4 @@
-// 账号与同步: a platform account on hermes-sync-worker, used to keep this
+// 账号与同步: a platform account on harness-pro-sync-worker, used to keep this
 // phone's provider profiles and API keys across resets and new phones.
 // Signing in uploads what is here; 从云端恢复 writes the cloud copy back into
 // the connected engine.

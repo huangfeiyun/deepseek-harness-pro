@@ -4,15 +4,15 @@
 // eyeballed; goldens in light and dark. Regenerate with
 // `flutter test --update-goldens test/chat/empty_actions_test.dart`.
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/empty_actions.dart';
-import 'package:deepseek_hermes/ui/chat/empty_state.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/empty_actions.dart';
+import 'package:deepseek_harness/ui/chat/empty_state.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

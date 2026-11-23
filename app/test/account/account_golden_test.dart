@@ -2,13 +2,13 @@
 //
 //   flutter test --update-goldens test/account
 
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/ui/account/account_page.dart';
-import 'package:deepseek_hermes/ui/account/account_widgets.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/onboarding/connect_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_scaffold.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/ui/account/account_page.dart';
+import 'package:deepseek_harness/ui/account/account_widgets.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/onboarding/connect_page.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_scaffold.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

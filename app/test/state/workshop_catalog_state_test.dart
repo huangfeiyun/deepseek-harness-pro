@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/workshop_catalog_state.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_catalog_state.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'workshop_state_support.dart';

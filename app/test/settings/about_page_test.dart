@@ -1,12 +1,12 @@
 import 'dart:ui' show SemanticsAction;
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/star_prompt.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/ui/settings/about_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/star_prompt.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/ui/settings/about_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,7 +134,7 @@ void main() {
   testWidgets('the separate project star still opens the repository', (tester) async {
     await pump(tester);
     await tap(tester, 'settings-star');
-    expect(opened.map((uri) => uri.toString()), ['https://github.com/huangfeiyun/deepseek-hermes']);
+    expect(opened.map((uri) => uri.toString()), ['https://github.com/huangfeiyun/deepseek-harness-pro']);
     expect(store.writes.last.finished, isTrue);
   });
 

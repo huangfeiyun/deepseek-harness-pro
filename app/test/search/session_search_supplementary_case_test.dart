@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/state/session_search.dart';
+import 'package:deepseek_harness/state/session_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

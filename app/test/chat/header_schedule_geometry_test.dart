@@ -4,14 +4,14 @@
 // 12 from the edges, every piece centred on one line), and the model chip
 // gives up the room, so a five-character status still fits where it did.
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/header_schedule_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_header.dart';
-import 'package:deepseek_hermes/ui/chat/header_schedule.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart';
-import 'package:deepseek_hermes/ui/common/status_dot.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/header_schedule_state.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_header.dart';
+import 'package:deepseek_harness/ui/chat/header_schedule.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart';
+import 'package:deepseek_harness/ui/common/status_dot.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

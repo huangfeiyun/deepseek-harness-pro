@@ -4,13 +4,13 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/pets/pet_library.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_preview.dart';
-import 'package:deepseek_hermes/workshop/workshop_receipt.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart';
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/pets/pet_library.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_preview.dart';
+import 'package:deepseek_harness/workshop/workshop_receipt.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../state/workshop_state_support.dart' show StatePackages;

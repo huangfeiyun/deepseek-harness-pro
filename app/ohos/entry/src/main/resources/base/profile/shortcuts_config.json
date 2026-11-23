@@ -6,7 +6,7 @@
       "icon": "$media:shortcut_new_chat",
       "wants": [
         {
-          "bundleName": "com.deepseekhermes.huangfeiyun",
+          "bundleName": "com.deepseekharness.huangfeiyun",
           "moduleName": "entry",
           "abilityName": "EntryAbility",
           "parameters": {
@@ -21,7 +21,7 @@
       "icon": "$media:shortcut_voice",
       "wants": [
         {
-          "bundleName": "com.deepseekhermes.huangfeiyun",
+          "bundleName": "com.deepseekharness.huangfeiyun",
           "moduleName": "entry",
           "abilityName": "EntryAbility",
           "parameters": {

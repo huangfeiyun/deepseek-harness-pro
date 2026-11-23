@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/state/ui_mode_state.dart';
-import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_harness/state/ui_mode_state.dart';
+import 'package:deepseek_harness/ui/web/web_target.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

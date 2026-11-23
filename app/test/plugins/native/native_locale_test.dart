@@ -4,9 +4,9 @@
 // asked again in it. A stream made again while the app is away (a late host,
 // a system language change) still closes after the background grace.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/state/locale_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/state/locale_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

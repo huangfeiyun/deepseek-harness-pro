@@ -5,9 +5,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:deepseek_hermes/state/provider_keys.dart';
-import 'package:deepseek_hermes/state/providers_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/state/provider_keys.dart';
+import 'package:deepseek_harness/state/providers_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

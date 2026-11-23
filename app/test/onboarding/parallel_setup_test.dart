@@ -4,21 +4,21 @@
 // early waits on its own page; a sign-in waits for the runtime; failures,
 // resuming after the app went away, and the remote way.
 
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/appearance_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/onboarding_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/onboarding/access_step.dart';
-import 'package:deepseek_hermes/ui/onboarding/appearance_step.dart';
-import 'package:deepseek_hermes/ui/onboarding/connect_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_flow.dart';
-import 'package:deepseek_hermes/ui/onboarding/runtime_setup_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/setup_progress.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/shell/root_gate.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/appearance_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/onboarding_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/onboarding/access_step.dart';
+import 'package:deepseek_harness/ui/onboarding/appearance_step.dart';
+import 'package:deepseek_harness/ui/onboarding/connect_page.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_flow.dart';
+import 'package:deepseek_harness/ui/onboarding/runtime_setup_page.dart';
+import 'package:deepseek_harness/ui/onboarding/setup_progress.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/shell/root_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,14 +142,14 @@ void main() {
       expect(rig.runtime.calls, ['install']);
     });
 
-    testWidgets('after 外观, what DeepSeek Hermes should do: step 3 of 4, beside the unpack, kept on a relaunch', (tester) async {
+    testWidgets('after 外观, what DeepSeek Harness Pro should do: step 3 of 4, beside the unpack, kept on a relaunch', (tester) async {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester);
       rig.runtime.unpack(0.3);
       await tester.tap(find.widgetWithText(FilledButton, '继续'));
       await frames(tester);
       expect(find.byType(AccessStepPage), findsOneWidget);
-      expect(find.text('想让 DeepSeek Hermes 帮你做哪些事'), findsOneWidget);
+      expect(find.text('想让 DeepSeek Harness Pro 帮你做哪些事'), findsOneWidget);
       expect(find.bySemanticsLabel('第 3 步，共 4 步'), findsOneWidget);
       expect(_capsuleText('运行环境 30%'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.access);

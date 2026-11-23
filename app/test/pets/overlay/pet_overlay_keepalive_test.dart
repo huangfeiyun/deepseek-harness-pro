@@ -1,10 +1,10 @@
-import 'package:deepseek_hermes/pets/pet_overlay_actions.dart';
-import 'package:deepseek_hermes/pets/pet_overlay_bridge.dart';
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/pets/pet_prefs.dart';
-import 'package:deepseek_hermes/ui/pets/pet_stage.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/state/live_activity_state.dart';
+import 'package:deepseek_harness/pets/pet_overlay_actions.dart';
+import 'package:deepseek_harness/pets/pet_overlay_bridge.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/pets/pet_prefs.dart';
+import 'package:deepseek_harness/ui/pets/pet_stage.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/state/live_activity_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

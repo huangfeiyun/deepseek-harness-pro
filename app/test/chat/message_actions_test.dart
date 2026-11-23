@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/draft_store.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart' show SettingsTile;
-import 'package:deepseek_hermes/ui/share/share_panel.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/draft_store.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:deepseek_harness/ui/share/share_panel.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

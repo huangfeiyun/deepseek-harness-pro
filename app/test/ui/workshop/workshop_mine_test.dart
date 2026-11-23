@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/workshop_account_state.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/workshop_submissions_state.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_mine.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_publish_page.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_account_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/workshop_submissions_state.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_mine.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_publish_page.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

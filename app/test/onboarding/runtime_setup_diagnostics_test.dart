@@ -2,24 +2,24 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/diagnostics/diagnostics_bundle.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_channel.dart';
-import 'package:deepseek_hermes/diagnostics/diagnostics_export.dart';
-import 'package:deepseek_hermes/runtime/local_footprint.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/onboarding_state.dart';
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/side_insets.dart';
-import 'package:deepseek_hermes/ui/engine/diagnostics_export_card.dart';
-import 'package:deepseek_hermes/ui/onboarding/runtime_setup_page.dart';
-import 'package:deepseek_hermes/ui/shell/root_gate.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_bundle.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_channel.dart';
+import 'package:deepseek_harness/diagnostics/diagnostics_export.dart';
+import 'package:deepseek_harness/runtime/local_footprint.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/onboarding_state.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/side_insets.dart';
+import 'package:deepseek_harness/ui/engine/diagnostics_export_card.dart';
+import 'package:deepseek_harness/ui/onboarding/runtime_setup_page.dart';
+import 'package:deepseek_harness/ui/shell/root_gate.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -119,7 +119,7 @@ class _Files extends FilesChannel {
   @override
   Future<String> saveToDownloads(String hostPath, {required String name, required String mime}) async {
     saved.add((name: name, mime: mime, bytes: await File(hostPath).readAsBytes()));
-    return 'Download/DeepSeek-Hermes/$name';
+    return 'Download/DeepSeek-Harness-Pro/$name';
   }
 }
 
@@ -345,7 +345,7 @@ void main() {
     expect(fixture.native.logReads, 1);
     expect(fixture.bridge.logReads, 0);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('已存到 下载/DeepSeek-Hermes/${saved.name}'), findsOneWidget);
+    expect(find.text('已存到 下载/DeepSeek-Harness-Pro/${saved.name}'), findsOneWidget);
     expect(fixture.cache.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     fixture.expectNoExportSideEffects();

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/link_status.dart';
-import 'package:deepseek_hermes/remote/relay/relay_backend.dart';
+import 'package:deepseek_harness/remote/link_status.dart';
+import 'package:deepseek_harness/remote/relay/relay_backend.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

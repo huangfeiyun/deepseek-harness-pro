@@ -166,6 +166,6 @@ final class PetOverlayFrameRenderer {
 
   private static var pausedLine: String {
     Locale.preferredLanguages.first?.hasPrefix("zh") == true
-      ? "已暂停 · 返回 DeepSeek Hermes 继续或停止" : "Paused · Return to DeepSeek Hermes to continue or stop"
+      ? "已暂停 · 返回 DeepSeek Harness Pro 继续或停止" : "Paused · Return to DeepSeek Harness Pro to continue or stop"
   }
 }

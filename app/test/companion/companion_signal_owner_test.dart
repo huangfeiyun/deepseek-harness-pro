@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/companion/companion_initiative.dart';
-import 'package:deepseek_hermes/companion/companion_initiative_owner.dart';
+import 'package:deepseek_harness/companion/companion_initiative.dart';
+import 'package:deepseek_harness/companion/companion_initiative_owner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';

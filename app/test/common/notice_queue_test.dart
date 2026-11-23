@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/ui/chat/composer_toast.dart';
-import 'package:deepseek_hermes/ui/common/brief_notice.dart';
+import 'package:deepseek_harness/ui/chat/composer_toast.dart';
+import 'package:deepseek_harness/ui/common/brief_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

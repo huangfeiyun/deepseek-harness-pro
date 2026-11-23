@@ -2,11 +2,11 @@
 // mirrored stepper and its two equal buttons, row heights, the trailing edge
 // shared by switches and capsules, and the 已修改 tag centred on its title.
 
-import 'package:deepseek_hermes/ui/engine_settings/field_row.dart';
-import 'package:deepseek_hermes/ui/engine_settings/field_sheets.dart';
-import 'package:deepseek_hermes/ui/engine_settings/general_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_row.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_sheets.dart';
+import 'package:deepseek_harness/ui/engine_settings/general_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

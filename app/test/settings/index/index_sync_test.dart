@@ -5,36 +5,36 @@
 // with a moment's state are named below). Add a row without registering it,
 // or drop one and leave it in the index, and this fails.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_hub.dart';
-import 'package:deepseek_hermes/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:deepseek_hermes/ui/engine_settings/subagent_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/web_search_page.dart';
-import 'package:deepseek_hermes/ui/features/permission_page.dart';
-import 'package:deepseek_hermes/ui/pets/pet_settings_page.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
-import 'package:deepseek_hermes/ui/phone/phone_widgets.dart';
-import 'package:deepseek_hermes/ui/providers/providers_page.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/appearance_page.dart';
-import 'package:deepseek_hermes/ui/settings/about_page.dart';
-import 'package:deepseek_hermes/ui/settings/background_guide_page.dart';
-import 'package:deepseek_hermes/ui/settings/notification_settings.dart';
-import 'package:deepseek_hermes/ui/settings/interface_page.dart';
-import 'package:deepseek_hermes/ui/settings/performance_page.dart';
-import 'package:deepseek_hermes/ui/settings/personalization_page.dart';
-import 'package:deepseek_hermes/ui/settings/privacy_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/state/app_info.dart';
-import 'package:deepseek_hermes/ui/settings/index/spots.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_hub.dart';
+import 'package:deepseek_harness/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:deepseek_harness/ui/engine_settings/subagent_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/web_search_page.dart';
+import 'package:deepseek_harness/ui/features/permission_page.dart';
+import 'package:deepseek_harness/ui/pets/pet_settings_page.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/ui/phone/phone_widgets.dart';
+import 'package:deepseek_harness/ui/providers/providers_page.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/settings/appearance/appearance_page.dart';
+import 'package:deepseek_harness/ui/settings/about_page.dart';
+import 'package:deepseek_harness/ui/settings/background_guide_page.dart';
+import 'package:deepseek_harness/ui/settings/notification_settings.dart';
+import 'package:deepseek_harness/ui/settings/interface_page.dart';
+import 'package:deepseek_harness/ui/settings/performance_page.dart';
+import 'package:deepseek_harness/ui/settings/personalization_page.dart';
+import 'package:deepseek_harness/ui/settings/privacy_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/state/app_info.dart';
+import 'package:deepseek_harness/ui/settings/index/spots.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -233,7 +233,7 @@ void main() {
     );
   });
 
-  testWidgets('关于 DeepSeek Hermes', (tester) async {
+  testWidgets('关于 DeepSeek Harness Pro', (tester) async {
     await _check(tester, SettingsPageId.about, () => _app(tester, const AboutPage(), _running()));
   });
 

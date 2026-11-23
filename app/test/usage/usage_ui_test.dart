@@ -1,5 +1,5 @@
 // Where the person is told and can say no: first run's welcome page (over
-// 「开始」) and 设置 › 隐私与分享 › 改进 DeepSeek Hermes. Measured, not eyeballed: the
+// 「开始」) and 设置 › 隐私与分享 › 改进 DeepSeek Harness Pro. Measured, not eyeballed: the
 // welcome row's text starts 16 in from the button's left edge and the switch
 // track ends 16 in from its right, both centred on the row, the row as far
 // from either screen edge; at 320 dp with large text in both languages
@@ -8,13 +8,13 @@
 //
 //   flutter test --update-goldens test/usage/usage_ui_test.dart
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/ui/onboarding/usage_notice_row.dart';
-import 'package:deepseek_hermes/ui/onboarding/welcome_page.dart';
-import 'package:deepseek_hermes/ui/settings/usage_stats_section.dart';
-import 'package:deepseek_hermes/ui/settings/privacy_page.dart';
-import 'package:deepseek_hermes/usage/usage_stats.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/ui/onboarding/usage_notice_row.dart';
+import 'package:deepseek_harness/ui/onboarding/welcome_page.dart';
+import 'package:deepseek_harness/ui/settings/usage_stats_section.dart';
+import 'package:deepseek_harness/ui/settings/privacy_page.dart';
+import 'package:deepseek_harness/usage/usage_stats.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

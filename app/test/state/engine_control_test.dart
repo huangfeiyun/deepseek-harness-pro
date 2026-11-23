@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart' show operatingSystemProvider;
-import 'package:deepseek_hermes/state/engine_control.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/android_features.dart' show operatingSystemProvider;
+import 'package:deepseek_harness/state/engine_control.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

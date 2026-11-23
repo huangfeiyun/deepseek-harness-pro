@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

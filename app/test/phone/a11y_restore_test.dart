@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/ui/phone/a11y_restore_sheet.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/ui/phone/a11y_restore_sheet.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'harness.dart';
 import 'support.dart';
 
-const command = 'adb shell pm grant com.deepseekhermes.huangfeiyun android.permission.WRITE_SECURE_SETTINGS';
+const command = 'adb shell pm grant com.deepseekharness.huangfeiyun android.permission.WRITE_SECURE_SETTINGS';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

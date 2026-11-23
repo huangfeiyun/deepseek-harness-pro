@@ -5,12 +5,12 @@
 //
 //   flutter test --update-goldens test/shell/adaptive/adaptive_home_test.dart
 
-import 'package:deepseek_hermes/state/adaptive_layout_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
-import 'package:deepseek_hermes/ui/shell/adaptive/detail_sheet.dart';
-import 'package:deepseek_hermes/ui/shell/sessions_drawer.dart';
+import 'package:deepseek_harness/state/adaptive_layout_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/ui/shell/adaptive/detail_sheet.dart';
+import 'package:deepseek_harness/ui/shell/sessions_drawer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,9 +1,9 @@
 // First two cases reproduce independent reviewer R1 regressions.
 // The additional cases check hidden ancestors and visible sibling preservation.
 // ignore_for_file: depend_on_referenced_packages
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_form.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_form.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

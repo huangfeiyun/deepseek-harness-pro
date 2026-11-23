@@ -4,15 +4,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/state/commands_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/usage_state.dart';
-import 'package:deepseek_hermes/ui/chat/balance_widgets.dart';
-import 'package:deepseek_hermes/ui/chat/slash_palette.dart';
-import 'package:deepseek_hermes/ui/chat/usage_sheet.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/state/commands_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/usage_state.dart';
+import 'package:deepseek_harness/ui/chat/balance_widgets.dart';
+import 'package:deepseek_harness/ui/chat/slash_palette.dart';
+import 'package:deepseek_harness/ui/chat/usage_sheet.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

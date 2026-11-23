@@ -5,9 +5,9 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/replay/replay_page.dart';
-import 'package:deepseek_hermes/ui/share_code/share_code_host.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/replay/replay_page.dart';
+import 'package:deepseek_harness/ui/share_code/share_code_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

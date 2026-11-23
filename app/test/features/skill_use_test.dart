@@ -4,17 +4,17 @@
 // Goldens: the skill sheet, light and dark. Regenerate with
 // `flutter test --update-goldens test/features/skill_use_test.dart`.
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/composer_insert.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/features_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/workspaces_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/engine_settings/field_sheets.dart' show SheetActions;
-import 'package:deepseek_hermes/ui/features/skill_use.dart';
-import 'package:deepseek_hermes/ui/features/skills_page.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/composer_insert.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/features_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/workspaces_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_sheets.dart' show SheetActions;
+import 'package:deepseek_harness/ui/features/skill_use.dart';
+import 'package:deepseek_harness/ui/features/skills_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

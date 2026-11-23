@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/tavern/tavern_vn_view.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_vn_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// [n] sentences of about 25 characters each.

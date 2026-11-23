@@ -1,12 +1,12 @@
 // 宠物设置's 「App 外显示」 group and the overlay flavour of the restricted-settings
 // guide (docs/design/pets.md §6.4, §8).
 
-import 'package:deepseek_hermes/companion/companion_float.dart';
-import 'package:deepseek_hermes/pets/pet_prefs.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/pets/overlay_settings_tile.dart';
-import 'package:deepseek_hermes/ui/phone/restricted_settings_guide.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/companion/companion_float.dart';
+import 'package:deepseek_harness/pets/pet_prefs.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/pets/overlay_settings_tile.dart';
+import 'package:deepseek_harness/ui/phone/restricted_settings_guide.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -281,8 +281,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RestrictedSettingsGuidePage), findsOneWidget);
     expect(find.text('侧载的 App 要先放行这一项，悬浮窗开关才点得动'), findsOneWidget);
-    expect(find.textContaining('先去「悬浮窗」设置里点一次 DeepSeek Hermes 的开关'), findsOneWidget);
-    expect(find.text('回到「悬浮窗」设置，打开 DeepSeek Hermes。'), findsOneWidget);
+    expect(find.textContaining('先去「悬浮窗」设置里点一次 DeepSeek Harness Pro 的开关'), findsOneWidget);
+    expect(find.text('回到「悬浮窗」设置，打开 DeepSeek Harness Pro。'), findsOneWidget);
     expect(find.text('去开悬浮窗'), findsOneWidget);
   });
 

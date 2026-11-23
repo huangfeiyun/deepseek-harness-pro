@@ -3,13 +3,13 @@
 // goldens (light + dark). Regenerate the goldens with
 // `flutter test --update-goldens test/cordis`.
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/cordis_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/cordis/cordis_page.dart';
-import 'package:deepseek_hermes/ui/cordis/cordis_plugin_sheet.dart';
-import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/cordis_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/cordis/cordis_page.dart';
+import 'package:deepseek_harness/ui/cordis/cordis_plugin_sheet.dart';
+import 'package:deepseek_harness/ui/web/web_target.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

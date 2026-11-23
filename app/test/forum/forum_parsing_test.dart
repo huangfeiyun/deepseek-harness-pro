@@ -2,12 +2,12 @@
 // dsh-go forum, anonymised: user01… usernames, no real names or avatars, filler
 // prose; shapes, ids, counts, emoji and code kept) and cooked post HTML.
 
-import 'package:deepseek_hermes/forum/discourse_client.dart';
-import 'package:deepseek_hermes/forum/emoji.dart';
-import 'package:deepseek_hermes/forum/forum_models.dart';
-import 'package:deepseek_hermes/forum/forum_share.dart';
-import 'package:deepseek_hermes/forum/render/cooked.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
+import 'package:deepseek_harness/forum/discourse_client.dart';
+import 'package:deepseek_harness/forum/emoji.dart';
+import 'package:deepseek_harness/forum/forum_models.dart';
+import 'package:deepseek_harness/forum/forum_share.dart';
+import 'package:deepseek_harness/forum/render/cooked.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

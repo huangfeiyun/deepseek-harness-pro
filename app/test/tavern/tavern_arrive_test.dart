@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/tavern/tavern_arrive.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_arrive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

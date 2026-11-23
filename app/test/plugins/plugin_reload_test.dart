@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/plugins/native/native_surface.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugin_reload.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/plugins/native/native_surface.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugin_reload.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

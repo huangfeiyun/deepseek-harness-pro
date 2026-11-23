@@ -1,18 +1,18 @@
 // 模型渠道 list and 渠道详情: what each state shows, where taps go, delete
 // with confirmation, the connection test, and measured row geometry.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/providers_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/page_hero.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/providers/provider_detail_page.dart';
-import 'package:deepseek_hermes/ui/providers/provider_form_page.dart';
-import 'package:deepseek_hermes/ui/providers/provider_widgets.dart' show Monogram;
-import 'package:deepseek_hermes/ui/providers/providers_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/providers_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/page_hero.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/providers/provider_detail_page.dart';
+import 'package:deepseek_harness/ui/providers/provider_form_page.dart';
+import 'package:deepseek_harness/ui/providers/provider_widgets.dart' show Monogram;
+import 'package:deepseek_harness/ui/providers/providers_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

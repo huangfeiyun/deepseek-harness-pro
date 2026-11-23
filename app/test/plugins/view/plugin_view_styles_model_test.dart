@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_style.dart' show DshUiPalette;
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_style.dart' show DshUiPalette;
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DshUiView parseStyle(Object view, {Object? data, PluginViewBudget budget = PluginViewBudget.panel}) {

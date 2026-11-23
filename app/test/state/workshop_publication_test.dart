@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/state/workshop_publication.dart';
-import 'package:deepseek_hermes/state/workshop_publish_sources.dart';
+import 'package:deepseek_harness/state/workshop_publication.dart';
+import 'package:deepseek_harness/state/workshop_publish_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 WorkshopPublicationInput _valid() => WorkshopPublicationInput(

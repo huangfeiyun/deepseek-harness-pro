@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/voice_settings.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_controller.dart';
+import 'package:deepseek_harness/state/voice_settings.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_controller.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

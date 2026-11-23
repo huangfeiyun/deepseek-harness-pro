@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_plugin_styles.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiContrast;
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_blocks.dart' show DshUiProgressBlock, DshUiListBlock;
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_widgets.dart' show DshUiOptionRow;
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_plugin_styles.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiContrast;
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_blocks.dart' show DshUiProgressBlock, DshUiListBlock;
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_widgets.dart' show DshUiOptionRow;
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

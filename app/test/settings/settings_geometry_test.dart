@@ -6,18 +6,18 @@
 // text starts where the title does; the engine's three capsules share the
 // width evenly.
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/overview_card.dart';
-import 'package:deepseek_hermes/ui/common/sheet_title_bar.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/settings/background_guide_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/overview_card.dart';
+import 'package:deepseek_harness/ui/common/sheet_title_bar.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/settings/background_guide_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

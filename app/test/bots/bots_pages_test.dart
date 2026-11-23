@@ -3,18 +3,18 @@
 // the new Bot form and the new group sheet create, memory is edited in place,
 // a member's work is stopped.
 
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/ui/bots/bot_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/bot_details_page.dart';
-import 'package:deepseek_hermes/ui/bots/bots_page.dart';
-import 'package:deepseek_hermes/ui/bots/drawer_row.dart';
-import 'package:deepseek_hermes/ui/bots/new_bot_page.dart';
-import 'package:deepseek_hermes/ui/bots/new_room_sheet.dart';
-import 'package:deepseek_hermes/ui/bots/room_chat_page.dart';
-import 'package:deepseek_hermes/ui/bots/room_details_page.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui.dart';
-import 'package:deepseek_hermes/ui/shell/page_frame.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/ui/bots/bot_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/bot_details_page.dart';
+import 'package:deepseek_harness/ui/bots/bots_page.dart';
+import 'package:deepseek_harness/ui/bots/drawer_row.dart';
+import 'package:deepseek_harness/ui/bots/new_bot_page.dart';
+import 'package:deepseek_harness/ui/bots/new_room_sheet.dart';
+import 'package:deepseek_harness/ui/bots/room_chat_page.dart';
+import 'package:deepseek_harness/ui/bots/room_details_page.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui.dart';
+import 'package:deepseek_harness/ui/shell/page_frame.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

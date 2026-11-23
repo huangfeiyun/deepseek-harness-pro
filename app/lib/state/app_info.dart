@@ -16,11 +16,11 @@ abstract final class AppInfo {
 
   /// The app's name as the phone shows it: launcher, Recents, notifications, system
   /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
-  static const name = 'DeepSeek Hermes';
+  static const name = 'DeepSeek Harness Pro';
 
   /// The in-app wordmark: the drawer's lockup, the welcome page and the brand mark's
   /// spoken label.
-  static const wordmark = 'HERMES';
+  static const wordmark = 'HARNESS';
 
   /// Required wording: the app is built on DSH but is not an official DeepSeek product.
   /// Shown on the About and licence pages.
@@ -41,9 +41,9 @@ abstract final class AppInfo {
   static const remoteConsole = 'https://dsh.r2049.cn/app';
 
   /// The default address of the account and configuration-sync service
-  /// (services/hermes-sync-worker). Editable in 设置 › 账号与同步, because
+  /// (services/harness-pro-sync-worker). Editable in 设置 › 账号与同步, because
   /// *.workers.dev is not always reachable from mainland China.
-  static const syncBaseUrl = 'https://hermes-sync.2865956237.workers.dev';
+  static const syncBaseUrl = 'https://harness-pro-sync.2865956237.workers.dev';
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/links/launcher_entries.dart';
+import 'package:deepseek_harness/links/launcher_entries.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

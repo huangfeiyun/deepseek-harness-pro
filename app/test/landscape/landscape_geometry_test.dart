@@ -7,25 +7,25 @@
 //
 //   flutter test test/landscape/landscape_geometry_test.dart
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/session_search.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/bots/bot_sheets.dart' show confirmDelete;
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/dock/dock_stack.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart' show ModelChip;
-import 'package:deepseek_hermes/ui/chat/widgets/approval_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
-import 'package:deepseek_hermes/ui/common/app_sheet.dart' show SheetDragHandle;
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/shell/session_search_page.dart';
-import 'package:deepseek_hermes/ui/terminal/terminal_keys.dart';
-import 'package:deepseek_hermes/ui/terminal/terminal_page.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/session_search.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/bots/bot_sheets.dart' show confirmDelete;
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/dock/dock_stack.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart' show ModelChip;
+import 'package:deepseek_harness/ui/chat/widgets/approval_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
+import 'package:deepseek_harness/ui/common/app_sheet.dart' show SheetDragHandle;
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/shell/session_search_page.dart';
+import 'package:deepseek_harness/ui/terminal/terminal_keys.dart';
+import 'package:deepseek_harness/ui/terminal/terminal_page.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

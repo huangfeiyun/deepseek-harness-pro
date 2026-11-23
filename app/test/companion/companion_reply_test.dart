@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/companion/companion_reply.dart';
+import 'package:deepseek_harness/companion/companion_reply.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

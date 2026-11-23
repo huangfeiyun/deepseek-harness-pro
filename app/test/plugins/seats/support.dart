@@ -2,13 +2,13 @@
 // a budget that says which islands may open, and a stand-in for the island
 // (a WebView can't draw in a widget test).
 
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/ui/plugins/seats/seat_links.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
-import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/ui/plugins/seats/seat_links.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/web/web_target.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

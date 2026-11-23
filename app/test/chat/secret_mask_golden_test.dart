@@ -2,8 +2,8 @@
 // optimistic (masked, no eye), and each mask shape (prefixed key, address
 // password, private key block, JWT).
 
-import 'package:deepseek_hermes/ui/chat/widgets/user_bubble.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/chat/widgets/user_bubble.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

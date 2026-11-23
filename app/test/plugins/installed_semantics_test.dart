@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/plugins/installed_tab.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_detail_sheet.dart';
-import 'package:deepseek_hermes/ui/plugins/plugins_screen.dart';
+import 'package:deepseek_harness/ui/plugins/installed_tab.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_detail_sheet.dart';
+import 'package:deepseek_harness/ui/plugins/plugins_screen.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

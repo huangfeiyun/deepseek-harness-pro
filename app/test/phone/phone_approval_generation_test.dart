@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/phone/phone_approval.dart';
+import 'package:deepseek_harness/phone/phone_approval.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

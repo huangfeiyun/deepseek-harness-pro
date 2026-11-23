@@ -1,8 +1,8 @@
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/state/artifacts.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/ui/chat/render/markdown_body.dart';
-import 'package:deepseek_hermes/ui/chat/render/markdown_image.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/state/artifacts.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/ui/chat/render/markdown_body.dart';
+import 'package:deepseek_harness/ui/chat/render/markdown_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

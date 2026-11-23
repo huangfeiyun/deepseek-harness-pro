@@ -8,7 +8,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/ui/share/qr_code.dart';
+import 'package:deepseek_harness/ui/share/qr_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 QrEcc _level(String l) => switch (l) {
@@ -53,8 +53,8 @@ void main() {
   }
 
   test('picks the lowest-penalty mask and keeps the finder patterns', () {
-    final code = QrCode.encode('https://github.com/huangfeiyun/deepseek-hermes');
-    expect(code.version, 3);
+    final code = QrCode.encode('https://github.com/huangfeiyun/deepseek-harness-pro');
+    expect(code.version, 4);
     expect(code.ecc, QrEcc.medium);
     // Finder corners: dark outer ring, light separator.
     for (final (x, y) in [(0, 0), (code.size - 1, 0), (0, code.size - 1)]) {

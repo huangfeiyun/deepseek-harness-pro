@@ -4,15 +4,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/remote/relay/dsh_remote_backend.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart' as app_secrets;
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/remote/relay_login_sheet.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/remote/relay/dsh_remote_backend.dart';
+import 'package:deepseek_harness/remote/secret_store.dart' as app_secrets;
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/remote/relay_login_sheet.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_remote/dsh_remote.dart' as remote;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

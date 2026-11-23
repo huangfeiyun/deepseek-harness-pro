@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/links/app_links.dart';
+import 'package:deepseek_harness/links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

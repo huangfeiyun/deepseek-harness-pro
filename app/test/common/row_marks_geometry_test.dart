@@ -3,15 +3,15 @@
 // chip in front of a chevron — ends on the same edge, 16dp in from the card.
 // Glyphs are measured by their ink (Material path extents), not their boxes.
 
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/ui/agents/agent_widgets.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/overview_card.dart';
-import 'package:deepseek_hermes/ui/common/row_marks.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_inventory_page.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/ui/agents/agent_widgets.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/overview_card.dart';
+import 'package:deepseek_harness/ui/common/row_marks.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_inventory_page.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

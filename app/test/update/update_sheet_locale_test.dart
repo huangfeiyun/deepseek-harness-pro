@@ -3,12 +3,12 @@
 // written as 「### 中文 … ### English …」, Chinese when the release has
 // nothing in the app's language. The split survives the cached offer.
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/ui/update/update_sheet.dart';
-import 'package:deepseek_hermes/update/release.dart';
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/ui/update/update_sheet.dart';
+import 'package:deepseek_harness/update/release.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

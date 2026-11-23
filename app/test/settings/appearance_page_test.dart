@@ -6,14 +6,14 @@
 //
 // The goldens show the whole page, tile styles, launcher icons and launch screen included.
 
-import 'package:deepseek_hermes/app.dart';
-import 'package:deepseek_hermes/state/app_icon_state.dart';
-import 'package:deepseek_hermes/state/appearance_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/tile_style_state.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/appearance_page.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/tile_style_picker.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/app.dart';
+import 'package:deepseek_harness/state/app_icon_state.dart';
+import 'package:deepseek_harness/state/appearance_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/tile_style_state.dart';
+import 'package:deepseek_harness/ui/settings/appearance/appearance_page.dart';
+import 'package:deepseek_harness/ui/settings/appearance/tile_style_picker.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

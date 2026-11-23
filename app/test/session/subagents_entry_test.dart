@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/session_detail_state.dart';
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/session_detail_state.dart';
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chat/support/harness.dart';

@@ -11,10 +11,10 @@
 
 import 'dart:ui' show Tristate;
 
-import 'package:deepseek_hermes/state/tile_style_state.dart';
-import 'package:deepseek_hermes/ui/common/feature_tile.dart';
-import 'package:deepseek_hermes/ui/settings/appearance/tile_style_picker.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/state/tile_style_state.dart';
+import 'package:deepseek_harness/ui/common/feature_tile.dart';
+import 'package:deepseek_harness/ui/settings/appearance/tile_style_picker.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

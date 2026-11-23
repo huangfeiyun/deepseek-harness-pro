@@ -4,7 +4,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 KOTLINC="${KOTLINC:-kotlinc}"
 OUT="${1:?output jar path required}"
-RUNTIME="$REPO/app/android/app/src/main/kotlin/com/deepseekhermes/huangfeiyun/runtime"
+RUNTIME="$REPO/app/android/app/src/main/kotlin/com/deepseekharness/huangfeiyun/runtime"
 mkdir -p "$(dirname "$OUT")"
 "$KOTLINC" "$RUNTIME/DshProcess.kt" "$RUNTIME/LogRedactor.kt" "$RUNTIME/ProotTempFiles.kt" "$RUNTIME/LaunchDiagnostics.kt" "$RUNTIME/DirectLaunch.kt" "$RUNTIME/L2sMigration.kt" "$RUNTIME/RuntimeProcessOwnership.kt" "$RUNTIME/SpeechGuest.kt" \
   "$HERE/cleanup-probe/"*.kt -include-runtime -d "$OUT"

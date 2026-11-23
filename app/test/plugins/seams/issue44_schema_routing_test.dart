@@ -3,15 +3,15 @@
 
 // ignore_for_file: depend_on_referenced_packages
 
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_form.dart';
-import 'package:deepseek_hermes/ui/plugins/islands/islands.dart';
-import 'package:deepseek_hermes/ui/plugins/seats/plugin_seat_page.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_form.dart';
+import 'package:deepseek_harness/ui/plugins/islands/islands.dart';
+import 'package:deepseek_harness/ui/plugins/seats/plugin_seat_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/tavern/tavern_book_entry.dart';
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
-import 'package:deepseek_hermes/tavern/tavern_provider.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_library_book_page.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_lorebook_page.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_lorebooks_page.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_book_entry.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/tavern_provider.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_library_book_page.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_lorebook_page.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_lorebooks_page.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

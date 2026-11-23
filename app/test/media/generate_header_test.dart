@@ -5,7 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/ui/chat/media/generate_header.dart';
+import 'package:deepseek_harness/ui/chat/media/generate_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _golden =

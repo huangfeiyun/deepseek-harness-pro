@@ -60,7 +60,7 @@ export class SecretVault {
   }
 
   private header(): Uint8Array { return new Uint8Array([68, 83, 72, 83, 1, 0, 0, 0]); }
-  private aad(): Uint8Array { return new util.TextEncoder().encodeInto('DeepSeek-Hermes private secrets vault v1'); }
+  private aad(): Uint8Array { return new util.TextEncoder().encodeInto('DeepSeek-Harness-Pro private secrets vault v1'); }
 
   private generationParameters(): huks.HuksParam[] {
     return [

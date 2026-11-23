@@ -4,8 +4,8 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/ui/common/third_party_licenses.dart';
-import 'package:deepseek_hermes/ui/settings/font_licenses.dart';
+import 'package:deepseek_harness/ui/common/third_party_licenses.dart';
+import 'package:deepseek_harness/ui/settings/font_licenses.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,14 +3,14 @@
 // running, and the way to the switch is that system's. Its half-sheet may bring
 // no resume, so the status is read again when it closes.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/notify/notify_channel.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/state/notify_state.dart' show notifyChannelProvider;
-import 'package:deepseek_hermes/ui/settings/notification_settings.dart';
-import 'package:deepseek_hermes/ui/settings/settings_widgets.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/notify/notify_channel.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/state/notify_state.dart' show notifyChannelProvider;
+import 'package:deepseek_harness/ui/settings/notification_settings.dart';
+import 'package:deepseek_harness/ui/settings/settings_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

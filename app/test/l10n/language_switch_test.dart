@@ -2,12 +2,12 @@
 // once, also text read through appL10n (no BuildContext dependency), and the
 // choice is stored for the next launch and for the native side.
 
-import 'package:deepseek_hermes/app.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/appearance_state.dart';
-import 'package:deepseek_hermes/state/locale_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/settings/language_tile.dart';
+import 'package:deepseek_harness/app.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/appearance_state.dart';
+import 'package:deepseek_harness/state/locale_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/settings/language_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

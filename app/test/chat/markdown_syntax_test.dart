@@ -1,9 +1,9 @@
 // Source preparation for the reply renderer: maths delimiters (with the
 // currency guard) and the streaming-tail repair.
 
-import 'package:deepseek_hermes/ui/chat/render/math_syntax.dart';
-import 'package:deepseek_hermes/ui/chat/render/stream_repair.dart';
-import 'package:deepseek_hermes/ui/chat/render/table_syntax.dart';
+import 'package:deepseek_harness/ui/chat/render/math_syntax.dart';
+import 'package:deepseek_harness/ui/chat/render/stream_repair.dart';
+import 'package:deepseek_harness/ui/chat/render/table_syntax.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

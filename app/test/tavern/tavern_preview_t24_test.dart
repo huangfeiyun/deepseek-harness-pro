@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/tavern/tavern_preview.dart';
+import 'package:deepseek_harness/tavern/tavern_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The preview keeps T24's contract in memory: a deletion returns a token

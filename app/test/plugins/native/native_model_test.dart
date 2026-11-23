@@ -2,9 +2,9 @@
 // its own second line of limits, non-native plugins empty, issue codes in
 // the app's words.
 
-import 'package:deepseek_hermes/plugins/native/native_icons.dart';
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/plugins/native/native_icons.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

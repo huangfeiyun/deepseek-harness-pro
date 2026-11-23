@@ -1,13 +1,13 @@
 // `@` references in the composer: the grammar, chips that edit as one unit,
 // and the bubble that shows them after sending.
 
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_chip.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_syntax.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_text_controller.dart';
-import 'package:deepseek_hermes/ui/chat/secret_mask.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/user_bubble.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_chip.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_syntax.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_text_controller.dart';
+import 'package:deepseek_harness/ui/chat/secret_mask.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/chat/widgets/user_bubble.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

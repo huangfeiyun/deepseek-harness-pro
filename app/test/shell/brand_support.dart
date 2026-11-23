@@ -6,7 +6,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/shell/brand_mark.dart';
+import 'package:deepseek_harness/ui/shell/brand_mark.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 

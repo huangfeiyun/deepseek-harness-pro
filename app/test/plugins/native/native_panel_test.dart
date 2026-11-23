@@ -4,15 +4,15 @@
 // that revision, and its controls go back to the plugin with the action
 // name and value; `patch` and `stale` land on it.
 
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/plugins/seams/seams.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_panel.dart';
-import 'package:deepseek_hermes/ui/plugins/seats/plugin_seat_page.dart';
-import 'package:deepseek_hermes/ui/plugins/seats/session_plugins_tab.dart';
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/plugins/seams/seams.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_panel.dart';
+import 'package:deepseek_harness/ui/plugins/seats/plugin_seat_page.dart';
+import 'package:deepseek_harness/ui/plugins/seats/session_plugins_tab.dart';
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

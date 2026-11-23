@@ -6,10 +6,10 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/launch/custom_launch.dart';
-import 'package:deepseek_hermes/launch/launch_state.dart';
-import 'package:deepseek_hermes/ui/launch/launch_overlay.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/launch/custom_launch.dart';
+import 'package:deepseek_harness/launch/launch_state.dart';
+import 'package:deepseek_harness/ui/launch/launch_overlay.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

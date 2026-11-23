@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:deepseek_hermes/launch/custom_launch.dart';
-import 'package:deepseek_hermes/launch/launch_import.dart';
-import 'package:deepseek_hermes/plugins/native/native_file_platform.dart';
+import 'package:deepseek_harness/launch/custom_launch.dart';
+import 'package:deepseek_harness/launch/launch_import.dart';
+import 'package:deepseek_harness/plugins/native/native_file_platform.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

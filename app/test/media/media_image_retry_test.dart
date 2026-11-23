@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/artifact_files.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_card.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_image_feedback.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_viewer.dart';
-import 'package:deepseek_hermes/ui/chat/render/markdown_image.dart';
+import 'package:deepseek_harness/state/artifact_files.dart';
+import 'package:deepseek_harness/ui/chat/media/media_card.dart';
+import 'package:deepseek_harness/ui/chat/media/media_image_feedback.dart';
+import 'package:deepseek_harness/ui/chat/media/media_viewer.dart';
+import 'package:deepseek_harness/ui/chat/render/markdown_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:deepseek_hermes/workshop/workshop_http.dart';
+import 'package:deepseek_harness/workshop/workshop_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

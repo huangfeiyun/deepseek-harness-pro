@@ -3,10 +3,10 @@
 // (one credential per provider), the key written into the credential store,
 // and deleting a service clearing the defaults that named it.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/engine_settings_state.dart';
-import 'package:deepseek_hermes/state/media_generation.dart';
-import 'package:deepseek_hermes/ui/settings/media_settings_page.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/engine_settings_state.dart';
+import 'package:deepseek_harness/state/media_generation.dart';
+import 'package:deepseek_harness/ui/settings/media_settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

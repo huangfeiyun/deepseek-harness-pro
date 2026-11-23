@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/ui/engine/log_view.dart';
-import 'package:deepseek_hermes/ui/features/jobs_page.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/ui/engine/log_view.dart';
+import 'package:deepseek_harness/ui/features/jobs_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

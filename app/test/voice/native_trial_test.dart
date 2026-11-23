@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:deepseek_hermes/voice/native_trial.dart';
+import 'package:deepseek_harness/voice/native_trial.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

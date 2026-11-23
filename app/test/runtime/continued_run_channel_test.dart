@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/runtime/continued_run.dart';
-import 'package:deepseek_hermes/state/android_features.dart';
+import 'package:deepseek_harness/runtime/continued_run.dart';
+import 'package:deepseek_harness/state/android_features.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

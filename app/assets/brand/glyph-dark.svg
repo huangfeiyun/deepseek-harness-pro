@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="33 30 42 48">
-<!-- DeepSeek Hermes glyph · colour, for dark backgrounds, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
+<!-- DeepSeek Harness Pro glyph · colour, for dark backgrounds, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
 <defs>
   <linearGradient id="bars" gradientUnits="userSpaceOnUse" x1="33" y1="30" x2="75" y2="78">
     <stop offset="0" stop-color="#F4F0FF"/>

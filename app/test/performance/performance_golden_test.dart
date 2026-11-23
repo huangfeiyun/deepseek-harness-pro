@@ -1,7 +1,7 @@
-import 'package:deepseek_hermes/app.dart';
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/state/locale_state.dart';
-import 'package:deepseek_hermes/ui/settings/performance_page.dart';
+import 'package:deepseek_harness/app.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/state/locale_state.dart';
+import 'package:deepseek_harness/ui/settings/performance_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

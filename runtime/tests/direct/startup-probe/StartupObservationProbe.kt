@@ -1,4 +1,4 @@
-package com.deepseekhermes.huangfeiyun.runtime
+package com.deepseekharness.huangfeiyun.runtime
 
 import android.content.Context
 import android.os.Process as AndroidProcess

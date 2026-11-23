@@ -4,15 +4,15 @@
 // Regenerate with
 // `flutter test --update-goldens test/chat/dock/dock_golden_test.dart`.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/goal_dock_state.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
-import 'package:deepseek_hermes/ui/chat/dock/dock_pill.dart';
-import 'package:deepseek_hermes/ui/chat/dock/goal_bar.dart';
-import 'package:deepseek_hermes/ui/chat/dock/todo_bar.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/activity_strip.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/goal_dock_state.dart';
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_harness/ui/chat/dock/dock_pill.dart';
+import 'package:deepseek_harness/ui/chat/dock/goal_bar.dart';
+import 'package:deepseek_harness/ui/chat/dock/todo_bar.dart';
+import 'package:deepseek_harness/ui/chat/widgets/activity_strip.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

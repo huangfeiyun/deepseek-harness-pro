@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/ui/common/overview_card.dart' show OverviewChevron;
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/field_row.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_collapsed_groups.dart';
-import 'package:deepseek_hermes/ui/engine_settings/schema_fields.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/common/overview_card.dart' show OverviewChevron;
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_row.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_collapsed_groups.dart';
+import 'package:deepseek_harness/ui/engine_settings/schema_fields.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

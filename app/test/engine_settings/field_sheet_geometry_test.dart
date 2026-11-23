@@ -2,8 +2,8 @@
 // grid spanning the field with equal outer insets, and an array row's ⊖
 // inked to the trailing edge of 添加 under it.
 
-import 'package:deepseek_hermes/ui/engine_settings/field_sheets.dart';
-import 'package:deepseek_hermes/ui/engine_settings/sequence_field.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_sheets.dart';
+import 'package:deepseek_harness/ui/engine_settings/sequence_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

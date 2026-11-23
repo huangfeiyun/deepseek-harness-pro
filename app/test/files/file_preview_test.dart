@@ -4,10 +4,10 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/ui/chat/artifact_preview.dart';
-import 'package:deepseek_hermes/ui/chat/render/code_block.dart';
-import 'package:deepseek_hermes/ui/files/table_view.dart';
-import 'package:deepseek_hermes/ui/session/workspace_files.dart';
+import 'package:deepseek_harness/ui/chat/artifact_preview.dart';
+import 'package:deepseek_harness/ui/chat/render/code_block.dart';
+import 'package:deepseek_harness/ui/files/table_view.dart';
+import 'package:deepseek_harness/ui/session/workspace_files.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

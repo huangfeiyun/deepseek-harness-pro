@@ -5,14 +5,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/forum/discourse_client.dart';
-import 'package:deepseek_hermes/forum/forum_auth.dart';
-import 'package:deepseek_hermes/forum/forum_config.dart';
-import 'package:deepseek_hermes/forum/forum_crypto.dart';
-import 'package:deepseek_hermes/forum/forum_state.dart';
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/state/account_state.dart' show accountBrowserProvider;
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/forum/discourse_client.dart';
+import 'package:deepseek_harness/forum/forum_auth.dart';
+import 'package:deepseek_harness/forum/forum_config.dart';
+import 'package:deepseek_harness/forum/forum_crypto.dart';
+import 'package:deepseek_harness/forum/forum_state.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/state/account_state.dart' show accountBrowserProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

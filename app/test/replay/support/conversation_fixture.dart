@@ -3,8 +3,8 @@
 
 import 'dart:convert';
 
-import 'package:deepseek_hermes/share_code/conversation_export.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
+import 'package:deepseek_harness/share_code/conversation_export.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 
 final t0 = DateTime.utc(2026, 10, 24, 14, 0, 0);

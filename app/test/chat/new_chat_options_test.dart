@@ -3,15 +3,15 @@
 // session before its prompt — and does not send under defaults the person
 // did not choose when applying fails, not even after a restart.
 
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart' show pendingModelProvider;
-import 'package:deepseek_hermes/state/new_chat_modes.dart';
-import 'package:deepseek_hermes/state/features_state.dart' show PermissionOption, PermissionState, agentPresetsProvider;
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/empty_actions.dart';
-import 'package:deepseek_hermes/ui/chat/model_sheet.dart' show ModelChip;
-import 'package:deepseek_hermes/ui/chat/new_chat_options.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/models_state.dart' show pendingModelProvider;
+import 'package:deepseek_harness/state/new_chat_modes.dart';
+import 'package:deepseek_harness/state/features_state.dart' show PermissionOption, PermissionState, agentPresetsProvider;
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/empty_actions.dart';
+import 'package:deepseek_harness/ui/chat/model_sheet.dart' show ModelChip;
+import 'package:deepseek_harness/ui/chat/new_chat_options.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -2,15 +2,15 @@
 // step of the sign-in sheet against a fake bridge, polling that stops with
 // the sheet, and the signed-in page's sign-out.
 
-import 'package:deepseek_hermes/state/android_features.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/account_state.dart' show accountBrowserProvider;
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/subscriptions_state.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/providers/providers_page.dart';
-import 'package:deepseek_hermes/ui/providers/subscription_page.dart';
-import 'package:deepseek_hermes/ui/providers/subscription_sheet.dart';
+import 'package:deepseek_harness/state/android_features.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/account_state.dart' show accountBrowserProvider;
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/subscriptions_state.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/providers/providers_page.dart';
+import 'package:deepseek_harness/ui/providers/subscription_page.dart';
+import 'package:deepseek_harness/ui/providers/subscription_sheet.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

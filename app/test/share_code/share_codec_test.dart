@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/share_code/settings_sanitizer.dart';
-import 'package:deepseek_hermes/share_code/share_codec.dart';
-import 'package:deepseek_hermes/share_code/share_link.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
+import 'package:deepseek_harness/share_code/settings_sanitizer.dart';
+import 'package:deepseek_harness/share_code/share_codec.dart';
+import 'package:deepseek_harness/share_code/share_link.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

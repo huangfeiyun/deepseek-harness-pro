@@ -3,8 +3,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/fx/image_gen/image_generation.dart';
-import 'package:deepseek_hermes/ui/fx/image_gen/renderer.dart';
+import 'package:deepseek_harness/ui/fx/image_gen/image_generation.dart';
+import 'package:deepseek_harness/ui/fx/image_gen/renderer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

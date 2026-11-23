@@ -6,13 +6,13 @@
 
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/theme/accent.dart';
-import 'package:deepseek_hermes/ui/theme/app_theme.dart';
-import 'package:deepseek_hermes/ui/theme/palette.dart';
-import 'package:deepseek_hermes/ui/theme/semantic_colors.dart';
-import 'package:deepseek_hermes/wallpaper/custom_wallpaper.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_look.dart';
-import 'package:deepseek_hermes/wallpaper/wallpaper_render.dart';
+import 'package:deepseek_harness/ui/theme/accent.dart';
+import 'package:deepseek_harness/ui/theme/app_theme.dart';
+import 'package:deepseek_harness/ui/theme/palette.dart';
+import 'package:deepseek_harness/ui/theme/semantic_colors.dart';
+import 'package:deepseek_harness/wallpaper/custom_wallpaper.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_look.dart';
+import 'package:deepseek_harness/wallpaper/wallpaper_render.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

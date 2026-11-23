@@ -4,13 +4,13 @@
 //
 //   flutter test --update-goldens test/phone/phone_golden_test.dart
 
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/ui/phone/app_rules_page.dart';
-import 'package:deepseek_hermes/ui/phone/a11y_restore_sheet.dart';
-import 'package:deepseek_hermes/ui/phone/hold_to_confirm.dart';
-import 'package:deepseek_hermes/ui/phone/phone_control_screen.dart';
-import 'package:deepseek_hermes/ui/phone/phone_unlock_page.dart';
-import 'package:deepseek_hermes/ui/phone/restricted_settings_guide.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/ui/phone/app_rules_page.dart';
+import 'package:deepseek_harness/ui/phone/a11y_restore_sheet.dart';
+import 'package:deepseek_harness/ui/phone/hold_to_confirm.dart';
+import 'package:deepseek_harness/ui/phone/phone_control_screen.dart';
+import 'package:deepseek_harness/ui/phone/phone_unlock_page.dart';
+import 'package:deepseek_harness/ui/phone/restricted_settings_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,7 +54,7 @@ void main() {
         'a11yKeeper': {
           'granted': false,
           'path': 'shizuku',
-          'command': 'adb shell pm grant com.deepseekhermes.huangfeiyun android.permission.WRITE_SECURE_SETTINGS',
+          'command': 'adb shell pm grant com.deepseekharness.huangfeiyun android.permission.WRITE_SECURE_SETTINGS',
         },
       },
     ),

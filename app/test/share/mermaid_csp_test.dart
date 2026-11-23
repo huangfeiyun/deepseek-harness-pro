@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/chat/render/mermaid_preview.dart';
+import 'package:deepseek_harness/ui/chat/render/mermaid_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/speech/call/turn_words.dart';
+import 'package:deepseek_harness/speech/call/turn_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

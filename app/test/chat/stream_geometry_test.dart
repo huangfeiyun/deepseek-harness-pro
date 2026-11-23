@@ -6,20 +6,20 @@
 // card's two buttons are equal and mirrored, and the reply actions' first
 // icon sits on the text edge with the footnote's chevron on the right one.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/turn_summary.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/approval_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/change_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/chat_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/command_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/notice_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/question_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/thinking_pill.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
-import 'package:deepseek_hermes/ui/common/think_glyph.dart';
-import 'package:deepseek_hermes/ui/common/tool_glyph.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/turn_summary.dart';
+import 'package:deepseek_harness/ui/chat/widgets/approval_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/change_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/chat_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/command_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/notice_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/question_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/thinking_pill.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/common/think_glyph.dart';
+import 'package:deepseek_harness/ui/common/tool_glyph.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

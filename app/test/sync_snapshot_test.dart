@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/state/provider_backend.dart';
-import 'package:deepseek_hermes/state/provider_keys.dart';
-import 'package:deepseek_hermes/sync/snapshot.dart';
+import 'package:deepseek_harness/state/provider_backend.dart';
+import 'package:deepseek_harness/state/provider_keys.dart';
+import 'package:deepseek_harness/sync/snapshot.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

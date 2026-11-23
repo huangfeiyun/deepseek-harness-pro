@@ -1,25 +1,25 @@
 // Goldens of the regrouped settings (docs/design/settings-ia.md §4.2–4.3):
 // the whole hub on a tall phone, with values in its rows, and the pages it
-// gained — 个性化, 界面, 隐私与分享, 关于 DeepSeek Hermes — light and dark.
+// gained — 个性化, 界面, 隐私与分享, 关于 DeepSeek Harness Pro — light and dark.
 //
 //   flutter test --update-goldens test/settings/settings_ia_golden_test.dart
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/share_code/guest_fs.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/update_state.dart';
-import 'package:deepseek_hermes/ui/settings/about_page.dart';
-import 'package:deepseek_hermes/ui/settings/interface_page.dart';
-import 'package:deepseek_hermes/ui/settings/personalization_page.dart';
-import 'package:deepseek_hermes/ui/settings/privacy_page.dart';
-import 'package:deepseek_hermes/ui/settings/reply_prefs_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/share_code/guest_fs.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/update_state.dart';
+import 'package:deepseek_harness/ui/settings/about_page.dart';
+import 'package:deepseek_harness/ui/settings/interface_page.dart';
+import 'package:deepseek_harness/ui/settings/personalization_page.dart';
+import 'package:deepseek_harness/ui/settings/privacy_page.dart';
+import 'package:deepseek_harness/ui/settings/reply_prefs_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

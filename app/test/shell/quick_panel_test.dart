@@ -8,22 +8,22 @@
 
 import 'dart:ui' show GestureSettings;
 
-import 'package:deepseek_hermes/state/adaptive_layout_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/quick_panel_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/render/code_block.dart';
-import 'package:deepseek_hermes/ui/engine/engine_screen.dart';
-import 'package:deepseek_hermes/ui/features/all_features_page.dart';
-import 'package:deepseek_hermes/ui/plugins/plugins_screen.dart';
-import 'package:deepseek_hermes/ui/remote/remote_screen.dart';
-import 'package:deepseek_hermes/ui/session/session_detail_page.dart';
-import 'package:deepseek_hermes/ui/settings/search/settings_search_page.dart';
-import 'package:deepseek_hermes/ui/settings/settings_screen.dart';
-import 'package:deepseek_hermes/ui/shell/home_shell.dart';
-import 'package:deepseek_hermes/ui/shell/quick_panel.dart';
-import 'package:deepseek_hermes/ui/shell/sessions_drawer.dart';
-import 'package:deepseek_hermes/ui/web/local_web_screen.dart';
+import 'package:deepseek_harness/state/adaptive_layout_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/quick_panel_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/render/code_block.dart';
+import 'package:deepseek_harness/ui/engine/engine_screen.dart';
+import 'package:deepseek_harness/ui/features/all_features_page.dart';
+import 'package:deepseek_harness/ui/plugins/plugins_screen.dart';
+import 'package:deepseek_harness/ui/remote/remote_screen.dart';
+import 'package:deepseek_harness/ui/session/session_detail_page.dart';
+import 'package:deepseek_harness/ui/settings/search/settings_search_page.dart';
+import 'package:deepseek_harness/ui/settings/settings_screen.dart';
+import 'package:deepseek_harness/ui/shell/home_shell.dart';
+import 'package:deepseek_harness/ui/shell/quick_panel.dart';
+import 'package:deepseek_harness/ui/shell/sessions_drawer.dart';
+import 'package:deepseek_harness/ui/web/local_web_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

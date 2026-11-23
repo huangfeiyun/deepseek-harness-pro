@@ -7,18 +7,18 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/share_code/conversation_share.dart';
-import 'package:deepseek_hermes/state/artifacts.dart' show FilesChannel;
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
-import 'package:deepseek_hermes/ui/replay/conversation_out.dart';
-import 'package:deepseek_hermes/ui/replay/replay_page.dart';
-import 'package:deepseek_hermes/ui/share/share_card.dart';
-import 'package:deepseek_hermes/ui/share/share_content.dart';
-import 'package:deepseek_hermes/ui/share/share_image_page.dart';
-import 'package:deepseek_hermes/ui/share/share_panel.dart';
-import 'package:deepseek_hermes/ui/share/share_panel_pages.dart';
+import 'package:deepseek_harness/share_code/conversation_share.dart';
+import 'package:deepseek_harness/state/artifacts.dart' show FilesChannel;
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/ui/replay/conversation_out.dart';
+import 'package:deepseek_harness/ui/replay/replay_page.dart';
+import 'package:deepseek_harness/ui/share/share_card.dart';
+import 'package:deepseek_harness/ui/share/share_content.dart';
+import 'package:deepseek_harness/ui/share/share_image_page.dart';
+import 'package:deepseek_harness/ui/share/share_panel.dart';
+import 'package:deepseek_harness/ui/share/share_panel_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

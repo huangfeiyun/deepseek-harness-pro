@@ -2,7 +2,7 @@
 // TZ=America/New_York flutter test test/drawer/drawer_calendar_test.dart
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/drawer_view_state.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,23 +3,23 @@
 // page that runs beside the unpack at 320 dp with 1.3× and 2× text, in both
 // languages, without an overflow or a cut-off line.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/drawer_view_state.dart';
-import 'package:deepseek_hermes/state/onboarding_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/balance_state.dart';
-import 'package:deepseek_hermes/ui/common/progress_halo.dart';
-import 'package:deepseek_hermes/ui/common/side_insets.dart';
-import 'package:deepseek_hermes/ui/onboarding/appearance_step.dart';
-import 'package:deepseek_hermes/ui/onboarding/connect_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_scaffold.dart';
-import 'package:deepseek_hermes/ui/onboarding/runtime_setup_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/setup_progress.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/drawer_view_state.dart';
+import 'package:deepseek_harness/state/onboarding_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/balance_state.dart';
+import 'package:deepseek_harness/ui/common/progress_halo.dart';
+import 'package:deepseek_harness/ui/common/side_insets.dart';
+import 'package:deepseek_harness/ui/onboarding/appearance_step.dart';
+import 'package:deepseek_harness/ui/onboarding/connect_page.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_scaffold.dart';
+import 'package:deepseek_harness/ui/onboarding/runtime_setup_page.dart';
+import 'package:deepseek_harness/ui/onboarding/setup_progress.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

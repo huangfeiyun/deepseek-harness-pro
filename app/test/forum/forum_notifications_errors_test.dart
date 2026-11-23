@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/forum/discourse_client.dart';
-import 'package:deepseek_hermes/forum/forum_models.dart';
-import 'package:deepseek_hermes/forum/forum_state.dart';
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/ui/forum/forum_notifications_page.dart';
-import 'package:deepseek_hermes/ui/forum/forum_widgets.dart';
+import 'package:deepseek_harness/forum/discourse_client.dart';
+import 'package:deepseek_harness/forum/forum_models.dart';
+import 'package:deepseek_harness/forum/forum_state.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/ui/forum/forum_notifications_page.dart';
+import 'package:deepseek_harness/ui/forum/forum_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

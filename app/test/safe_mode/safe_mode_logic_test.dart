@@ -1,16 +1,16 @@
 // Safe mode, Dart side: parsing the native status, the failure card's decision table,
 // the repair prompt, and the platform-channel calls.
 
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/engine_control.dart';
-import 'package:deepseek_hermes/state/safe_mode_state.dart';
-import 'package:deepseek_hermes/ui/common/status_dot.dart';
-import 'package:deepseek_hermes/ui/engine/engine_status.dart';
-import 'package:deepseek_hermes/ui/safe_mode/engine_failure_card.dart';
-import 'package:deepseek_hermes/ui/safe_mode/safe_mode_actions.dart';
-import 'package:deepseek_hermes/ui/safe_mode/safe_mode_banner.dart';
-import 'package:deepseek_hermes/ui/safe_mode/safe_mode_card.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/engine_control.dart';
+import 'package:deepseek_harness/state/safe_mode_state.dart';
+import 'package:deepseek_harness/ui/common/status_dot.dart';
+import 'package:deepseek_harness/ui/engine/engine_status.dart';
+import 'package:deepseek_harness/ui/safe_mode/engine_failure_card.dart';
+import 'package:deepseek_harness/ui/safe_mode/safe_mode_actions.dart';
+import 'package:deepseek_harness/ui/safe_mode/safe_mode_banner.dart';
+import 'package:deepseek_harness/ui/safe_mode/safe_mode_card.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

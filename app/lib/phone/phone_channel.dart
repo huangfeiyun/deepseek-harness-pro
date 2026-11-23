@@ -938,7 +938,7 @@ enum PhoneUnlock {
   /// Password, verification-code and payment-code inputs.
   secretFields,
 
-  /// DeepSeek Hermes's own screens.
+  /// DeepSeek Harness Pro's own screens.
   ownApp,
 }
 

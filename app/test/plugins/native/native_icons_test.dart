@@ -5,10 +5,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/plugins/native/native_icons.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_plugin.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/plugins/native/native_icons.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_plugin.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -4,14 +4,14 @@
 //
 //   flutter test --update-goldens test/agents/team_page_test.dart
 
-import 'package:deepseek_hermes/state/agents_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/models_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/agents/team_page.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/live_clock.dart';
-import 'package:deepseek_hermes/ui/common/segmented_pill.dart';
+import 'package:deepseek_harness/state/agents_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/models_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/agents/team_page.dart';
+import 'package:deepseek_harness/ui/chat/widgets/live_clock.dart';
+import 'package:deepseek_harness/ui/common/segmented_pill.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

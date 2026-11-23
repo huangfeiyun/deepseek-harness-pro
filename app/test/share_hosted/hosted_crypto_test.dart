@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/share_hosted/hosted_crypto.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_link.dart';
+import 'package:deepseek_harness/share_hosted/hosted_crypto.dart';
+import 'package:deepseek_harness/share_hosted/hosted_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _fixtures = '${Directory.current.path}/test/share_hosted/fixtures';

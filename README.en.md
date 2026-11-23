@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
-    <img src="docs/assets/hero-en-light.webp" alt="DeepSeek Hermes: DeepSeek Harness, in your pocket" width="100%">
+    <img src="docs/assets/hero-en-light.webp" alt="DeepSeek Harness Pro: DeepSeek Harness, in your pocket" width="100%">
   </picture>
 </p>
 
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-hermes/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
   <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
 </p>
 
@@ -39,12 +39,12 @@
 <br>
 
 <a id="download"></a>
-<h3 align="center">Download DeepSeek Hermes</h3>
+<h3 align="center">Download DeepSeek Harness Pro</h3>
 
 <p align="center">Get the latest APK from GitHub Releases. Most phones need the arm64 package.</p>
 
 <p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-hermes/releases/latest"><img alt="Download from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest"><img alt="Download from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-hermes/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/huangfeiyun/deepseek-hermes?style=flat-square&logo=github&label=Star&color=4B67B4&labelColor=2B3245"></a>
+  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/huangfeiyun/deepseek-harness-pro?style=flat-square&logo=github&label=Star&color=4B67B4&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -168,12 +168,12 @@
 
 ## Features
 
-DeepSeek Hermes combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
+DeepSeek Harness Pro combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
 
 - **On-device runtime:** install Ubuntu, Node.js and DSH from the app without Root or a separate Termux installation.
 - **Remote connections:** use DSH on a computer or server through SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote), developed by Li Guobao (liguobao).
 - **Chat and tools:** switch models, send images, use voice input, and respond to tool approvals and questions. Chat and web interfaces are available.
-- **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for DeepSeek Hermes. This repository includes an SDK, guides and examples.
+- **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for DeepSeek Harness Pro. This repository includes an SDK, guides and examples.
 - **Phone control:** after you enable the required permissions, let the local engine read the screen, tap and type. You can stop it at any time.
 - **Sharing and appearance:** share, export and replay conversations, and customize themes, icons and pets.
 
@@ -183,7 +183,7 @@ Capabilities depend on the host and connection. DSHarness Remote currently accep
 
 Installation requires Android 8.0 (API 26) or later. The **arm64** package on the Releases page is for typical 64-bit Android phones; the x64 package for x86_64 devices and emulators is under “Other builds” at the end of the release notes. This repository has no 32-bit ARM build.
 
-1. Download the APK for your device architecture from [GitHub Releases](https://github.com/huangfeiyun/deepseek-hermes/releases/latest), and follow Android's prompt to allow that installation source.
+1. Download the APK for your device architecture from [GitHub Releases](https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest), and follow Android's prompt to allow that installation source.
 2. On first launch, choose an on-device runtime or a remote host.
 3. Configure a model and its credentials for the selected host, then start a conversation. Some remote providers must be configured on the host itself.
 
@@ -197,11 +197,11 @@ Model requests go to the provider you configure. During phone-control tasks, rel
 
 “Send anonymous usage statistics” is on by default. You can turn it off during onboarding or in Settings → Privacy and sharing. See [Troubleshooting](docs/guide/en/11-faq.md) for the fields collected and what happens when it is disabled. Review content before sharing it; recipients can save a copy of a shared link or file's contents.
 
-Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/hermes-sync-worker`), so they survive a reset or a new phone. Conversations are never uploaded; the server stores one AES-256-GCM-encrypted snapshot per account and keeps only a salted PBKDF2 hash of the password. Not signing in disables nothing, and the default server address can be changed on the same page.
+Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/harness-pro-sync-worker`), so they survive a reset or a new phone. Conversations are never uploaded; the server stores one AES-256-GCM-encrypted snapshot per account and keeps only a salted PBKDF2 hash of the password. Not signing in disables nothing, and the default server address can be changed on the same page.
 
 ## Risks and disclaimer
 
-DeepSeek Hermes is an unofficial community project. It is not affiliated with, endorsed by, or a representative of DeepSeek. Before using it, please understand:
+DeepSeek Harness Pro is an unofficial community project. It is not affiliated with, endorsed by, or a representative of DeepSeek. Before using it, please understand:
 
 - **AI is fallible:** answers, code and actions may be wrong, and malicious instructions in web pages, messages or files may mislead it. Verify important results; do not rely solely on AI output for high-stakes medical, legal or investment decisions.
 - **Tools have real effects:** commands and file changes on local or remote hosts, as well as phone control, may cause data loss, privacy breaches, or harm to accounts, funds or devices. Skipping confirmations, relaxing app rules or lifting limits reduces safeguards; confirmation and blocking mechanisms cannot eliminate all risks. Keep default protections, grant only necessary permissions, and avoid lifting limits on devices holding payment or banking details. See the [phone-control guide](docs/guide/en/04-phone-control.md).
@@ -215,7 +215,7 @@ DeepSeek Hermes is an unofficial community project. It is not affiliated with, e
 <summary><b>Is this an official DeepSeek app?</b></summary>
 <br>
 
-No. DeepSeek Hermes is an unofficial client made by the community, built on the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). DSH itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
+No. DeepSeek Harness Pro is an unofficial client made by the community, built on the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). DSH itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
 
 </details>
 
@@ -231,7 +231,7 @@ The local web interface only answers to the app itself. Shared links are end-to-
 <summary><b>Will the system kill it in the background?</b></summary>
 <br>
 
-Some battery savers hold apps back. When that happens, DeepSeek Hermes tells you and opens the right setting, on vivo, Xiaomi, Huawei, Honor and OPPO.
+Some battery savers hold apps back. When that happens, DeepSeek Harness Pro tells you and opens the right setting, on vivo, Xiaomi, Huawei, Honor and OPPO.
 
 </details>
 
@@ -247,7 +247,7 @@ Android 8 or later. On a phone, download the package on the Releases page; the x
 <summary><b>Is it open source?</b></summary>
 <br>
 
-Yes. The code is in this repository under [AGPL-3.0](LICENSE); `sdk/` and `examples/` are MIT. The DeepSeek Hermes name and logo, and the mascots Deepy and Whale girl, are not covered by the open-source license; see [ASSETS.md](ASSETS.md). Credit requirements for forks and redistributed builds are in [License scope and redistribution](#license-scope-and-redistribution).
+Yes. The code is in this repository under [AGPL-3.0](LICENSE); `sdk/` and `examples/` are MIT. The DeepSeek Harness Pro name and logo, and the mascots Deepy and Whale girl, are not covered by the open-source license; see [ASSETS.md](ASSETS.md). Credit requirements for forks and redistributed builds are in [License scope and redistribution](#license-scope-and-redistribution).
 
 </details>
 
@@ -258,7 +258,7 @@ The following workflow targets **Linux x86_64**. The toolchain script currently 
 Start with the complete source tree and project assets. Fonts, images and other files declared in `app/pubspec.yaml` are build inputs. The following script generates the runtime bundle.
 
 ```bash
-git clone https://github.com/huangfeiyun/deepseek-hermes.git
+git clone https://github.com/huangfeiyun/deepseek-harness-pro.git
 cd dsh-go
 
 bash tooling/setup-toolchain.sh
@@ -306,7 +306,7 @@ DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh --dry-run -f all
 
 ## Contribute
 
-Report bugs and suggest improvements in [Issues](https://github.com/huangfeiyun/deepseek-hermes/issues). For code, documentation and translation changes, start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Plugin authors can use the [plugin guides](docs/plugins/en/README.md) and [SDK](sdk/plugin-kit/README.en.md).
+Report bugs and suggest improvements in [Issues](https://github.com/huangfeiyun/deepseek-harness-pro/issues). For code, documentation and translation changes, start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Plugin authors can use the [plugin guides](docs/plugins/en/README.md) and [SDK](sdk/plugin-kit/README.en.md).
 
 Report security issues through [SECURITY.en.md](SECURITY.en.md). Keep vulnerability details and credentials out of public issues.
 
@@ -318,16 +318,16 @@ This is a personal fork and does not maintain its own community. See the [upstre
 
 ## Friends' Links
 
-- **[DSH-TUI](https://dshtui.com/)**: the upstream author's interactive terminal UI for DeepSeek Harness — the desktop counterpart to DeepSeek Hermes, with a pixel whale, live status and time travel ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)).
+- **[DSH-TUI](https://dshtui.com/)**: the upstream author's interactive terminal UI for DeepSeek Harness — the desktop counterpart to DeepSeek Harness Pro, with a pixel whale, live status and time travel ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)).
 
 ## License scope and redistribution
 
 The code is open source under [AGPL-3.0](LICENSE), and forking it to study, self-host or build on is welcome. Please respect the upstream author and project origin:
 
-- **Please contact the author before making modifications.** If you plan to modify this project, develop it further or publish a derivative product, please contact this fork's author, huangfeiyun, through [Issues](https://github.com/huangfeiyun/deepseek-hermes/issues) in advance and describe your intended use and plans.
-- **Please credit the upstream repository and author in forks.** When publishing a modified version, please clearly credit <https://github.com/huangfeiyun/deepseek-hermes>, the upstream project [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) and this fork's author, [huangfeiyun](https://github.com/huangfeiyun), in the repository README, in-app About screen and release page. Retain copyright, license and modification notices as required by the applicable license.
+- **Please contact the author before making modifications.** If you plan to modify this project, develop it further or publish a derivative product, please contact this fork's author, huangfeiyun, through [Issues](https://github.com/huangfeiyun/deepseek-harness-pro/issues) in advance and describe your intended use and plans.
+- **Please credit the upstream repository and author in forks.** When publishing a modified version, please clearly credit <https://github.com/huangfeiyun/deepseek-harness-pro>, the upstream project [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) and this fork's author, [huangfeiyun](https://github.com/huangfeiyun), in the repository README, in-app About screen and release page. Retain copyright, license and modification notices as required by the applicable license.
 - **No unauthorized commercial reskins.** Do not use this project's brand graphics or protected assets, including Deepy and Whale girl, in reskinned products for sale, paid distribution or other commercial products without permission. Do not violate the applicable license by removing required copyright and license notices or distributing derivative code without the required source, or impersonate the original author or an official release.
-- **The name and assets are separate.** This fork's DeepSeek Hermes name and H mark belong to huangfeiyun; the upstream Deepy and Whale girl mascots are not covered by AGPL-3.0. Ship a modified build under your own name and assets; see [ASSETS.md](ASSETS.md).
+- **The name and assets are separate.** This fork's DeepSeek Harness Pro name and H mark belong to huangfeiyun; the upstream Deepy and Whale girl mascots are not covered by AGPL-3.0. Ship a modified build under your own name and assets; see [ASSETS.md](ASSETS.md).
 
 **License clarification:** AGPL-3.0 permits modification, redistribution and commercial use subject to its terms. Advance contact and the requested credit locations above are collaboration requests from the author, not additional restrictions on the code license. Brand and asset use remains subject to their own terms; this notice does not change the licenses of `sdk/`, `examples/` or third-party content.
 
@@ -335,17 +335,17 @@ The code is open source under [AGPL-3.0](LICENSE), and forking it to study, self
 
 This project is licensed under [AGPL-3.0](LICENSE). `sdk/` and `examples/` remain **MIT**. Third-party code and assets retain the terms stated in their own notices.
 
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent DeepSeek Hermes runs and connects to.
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent DeepSeek Harness Pro runs and connects to.
 - [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI): home of the mascots, Deepy and Whale girl.
 
 Code derived from Phase is used under the MIT License with the author's permission. DeepSeek Harness, PiPilot, DS Bot, DSH Remote and other third-party components and assets retain their own licenses and attribution. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for sources and terms.
 
-The DeepSeek Hermes name, logo and mascots (Deepy and Whale girl) are not covered by the AGPL; see [ASSETS.md](ASSETS.md) for their terms.
+The DeepSeek Harness Pro name, logo and mascots (Deepy and Whale girl) are not covered by the AGPL; see [ASSETS.md](ASSETS.md) for their terms.
 
 <sub>Remote connections follow the [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (MIT) protocol; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for sources and terms.</sub>
 
 <br>
 
-<p align="center"><sub>DeepSeek Hermes is an unofficial client made by the community. It is not affiliated with or endorsed by DeepSeek. DeepSeek names and marks belong to their owners.</sub></p>
+<p align="center"><sub>DeepSeek Harness Pro is an unofficial client made by the community. It is not affiliated with or endorsed by DeepSeek. DeepSeek names and marks belong to their owners.</sub></p>
 
 <p align="center"><sub>© 2026 Huangfeiyun Studio (荒废云工作室). All rights reserved. Copyright and modification notices are in <a href="NOTICE">NOTICE</a>.</sub></p>

@@ -4,14 +4,14 @@
 //
 //   flutter test --update-goldens test/onboarding/parallel_setup_golden_test.dart
 
-import 'package:deepseek_hermes/performance/performance_state.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/account_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/onboarding/appearance_step.dart';
-import 'package:deepseek_hermes/ui/onboarding/connect_page.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_scaffold.dart';
-import 'package:deepseek_hermes/ui/onboarding/runtime_setup_page.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/account_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/onboarding/appearance_step.dart';
+import 'package:deepseek_harness/ui/onboarding/connect_page.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_scaffold.dart';
+import 'package:deepseek_harness/ui/onboarding/runtime_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

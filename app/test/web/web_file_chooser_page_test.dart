@@ -4,8 +4,8 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/ui/plugins/islands/island_platform.dart';
-import 'package:deepseek_hermes/ui/web/web_view_page.dart';
+import 'package:deepseek_harness/ui/plugins/islands/island_platform.dart';
+import 'package:deepseek_harness/ui/web/web_view_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

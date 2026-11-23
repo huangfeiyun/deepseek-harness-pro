@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/workshop_account_state.dart';
-import 'package:deepseek_hermes/state/workshop_auth_state.dart';
-import 'package:deepseek_hermes/state/workshop_preferences.dart';
-import 'package:deepseek_hermes/state/workshop_publish_sources.dart';
-import 'package:deepseek_hermes/state/workshop_publish_state.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_account_state.dart';
+import 'package:deepseek_harness/state/workshop_auth_state.dart';
+import 'package:deepseek_harness/state/workshop_preferences.dart';
+import 'package:deepseek_harness/state/workshop_publish_sources.dart';
+import 'package:deepseek_harness/state/workshop_publish_state.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart' show FakeWorkshopHttp, workshopCaps, workshopJsonResponse, workshopSubmissionJson;

@@ -2,13 +2,13 @@
 // 全部功能 before the cards moved to 设置 still opens the same page: every
 // such id resolves through the settings index.
 
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:deepseek_hermes/ui/features/feature_catalog.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_taps.dart' show openNativePage;
-import 'package:deepseek_hermes/ui/settings/index/settings_pages.dart';
-import 'package:deepseek_hermes/ui_config/ui_config_schema.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:deepseek_harness/ui/features/feature_catalog.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_taps.dart' show openNativePage;
+import 'package:deepseek_harness/ui/settings/index/settings_pages.dart';
+import 'package:deepseek_harness/ui_config/ui_config_schema.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

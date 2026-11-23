@@ -1,19 +1,19 @@
-// Goldens for first run's 「想让 DeepSeek Hermes 帮你做哪些事」 beside the unpack (the
+// Goldens for first run's 「想让 DeepSeek Harness Pro 帮你做哪些事」 beside the unpack (the
 // pick, a step, a step after a denial, a maker's switch after the trip, the
 // restricted-settings steps, the summary) and 设置 › 系统权限, on a vivo.
 //
 //   flutter test --update-goldens test/access/access_golden_test.dart
 
-import 'package:deepseek_hermes/phone/phone_channel.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/access_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/access/access_pick_page.dart';
-import 'package:deepseek_hermes/ui/access/access_summary_page.dart';
-import 'package:deepseek_hermes/ui/access/access_walk.dart';
-import 'package:deepseek_hermes/ui/onboarding/access_step.dart';
-import 'package:deepseek_hermes/ui/onboarding/onboarding_scaffold.dart';
-import 'package:deepseek_hermes/ui/settings/system_access_page.dart';
+import 'package:deepseek_harness/phone/phone_channel.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/access_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/access/access_pick_page.dart';
+import 'package:deepseek_harness/ui/access/access_summary_page.dart';
+import 'package:deepseek_harness/ui/access/access_walk.dart';
+import 'package:deepseek_harness/ui/onboarding/access_step.dart';
+import 'package:deepseek_harness/ui/onboarding/onboarding_scaffold.dart';
+import 'package:deepseek_harness/ui/settings/system_access_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;

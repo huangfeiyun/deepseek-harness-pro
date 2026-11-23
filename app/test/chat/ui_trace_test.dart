@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/ui/common/ui_trace.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/common/ui_trace.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

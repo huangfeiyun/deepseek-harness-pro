@@ -4,12 +4,12 @@
 
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/workshop_dependencies.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_widgets.dart' show PluginAvatar;
-import 'package:deepseek_hermes/ui/theme/theme.dart';
-import 'package:deepseek_hermes/ui/workshop/workshop_widgets.dart';
-import 'package:deepseek_hermes/workshop/workshop_client.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
+import 'package:deepseek_harness/state/workshop_dependencies.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_widgets.dart' show PluginAvatar;
+import 'package:deepseek_harness/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/workshop/workshop_widgets.dart';
+import 'package:deepseek_harness/workshop/workshop_client.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

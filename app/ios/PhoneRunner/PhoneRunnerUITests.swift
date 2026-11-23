@@ -117,7 +117,7 @@ final class PhoneServer {
     if let path = ProcessInfo.processInfo.environment["DSH_PHONE_RUNNER_DIR"] {
       return URL(fileURLWithPath: path, isDirectory: true)
     }
-    guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.deepseekhermes.huangfeiyun") else {
+    guard let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.deepseekharness.huangfeiyun") else {
       throw CocoaError(.fileNoSuchFile)
     }
     return group.appendingPathComponent("phone-runner", isDirectory: true)

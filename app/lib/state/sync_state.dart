@@ -1,7 +1,7 @@
 // The platform account and the configuration backup behind 设置 › 账号与同步.
 //
 // Signing in uploads this phone's provider profiles, their API keys and the
-// DeepSeek platform key to services/hermes-sync-worker, so a reset or a new
+// DeepSeek platform key to services/harness-pro-sync-worker, so a reset or a new
 // phone can restore them. The token lives in secure storage; the engine is the
 // source of truth for what is uploaded.
 
@@ -79,10 +79,10 @@ class SyncState {
 final syncControllerProvider = NotifierProvider<SyncController, SyncState>(SyncController.new);
 
 class SyncController extends Notifier<SyncState> {
-  static const tokenKey = 'hermes_sync_token';
-  static const emailKey = 'hermes_sync_email';
-  static const baseUrlKey = 'hermes_sync_base_url';
-  static const lastSyncKey = 'hermes_sync_last_at';
+  static const tokenKey = 'harness_sync_token';
+  static const emailKey = 'harness_sync_email';
+  static const baseUrlKey = 'harness_sync_base_url';
+  static const lastSyncKey = 'harness_sync_last_at';
 
   final AppSecureStorage _storage = const AppSecureStorage();
   Timer? _debounce;

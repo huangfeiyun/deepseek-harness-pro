@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/tavern/tavern_interact.dart';
-import 'package:deepseek_hermes/ui/tavern/tavern_interact_view.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/tavern/tavern_interact.dart';
+import 'package:deepseek_harness/ui/tavern/tavern_interact_view.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

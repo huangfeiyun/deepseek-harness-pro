@@ -2,9 +2,9 @@
 // person's palette, still corrected to ≥ 4.5:1 on every painted background,
 // and parses again when the palette changes.
 
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_model.dart';
-import 'package:deepseek_hermes/ui/plugins/view/plugin_view.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_model.dart';
+import 'package:deepseek_harness/ui/plugins/view/plugin_view.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -3,16 +3,16 @@
 // subagent models, the web-search switch, the plugin detail's 设置 row and
 // the plugin inventory.
 
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/ui/common/status_chip.dart';
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_hub.dart';
-import 'package:deepseek_hermes/ui/engine_settings/engine_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/general_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:deepseek_hermes/ui/engine_settings/subagent_settings_page.dart';
-import 'package:deepseek_hermes/ui/engine_settings/web_search_page.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_detail_sheet.dart';
-import 'package:deepseek_hermes/ui/plugins/plugin_inventory_page.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/ui/common/status_chip.dart';
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_hub.dart';
+import 'package:deepseek_harness/ui/engine_settings/engine_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/general_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:deepseek_harness/ui/engine_settings/subagent_settings_page.dart';
+import 'package:deepseek_harness/ui/engine_settings/web_search_page.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_detail_sheet.dart';
+import 'package:deepseek_harness/ui/plugins/plugin_inventory_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

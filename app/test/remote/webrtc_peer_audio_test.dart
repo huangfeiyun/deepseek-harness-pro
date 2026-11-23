@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/relay/webrtc_peer.dart';
+import 'package:deepseek_harness/remote/relay/webrtc_peer.dart';
 import 'package:dsh_remote/dsh_remote.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

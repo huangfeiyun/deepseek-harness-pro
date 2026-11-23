@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:deepseek_hermes/update/downloader.dart';
-import 'package:deepseek_hermes/update/update_config.dart';
-import 'package:deepseek_hermes/update/update_http.dart';
+import 'package:deepseek_harness/update/downloader.dart';
+import 'package:deepseek_harness/update/update_config.dart';
+import 'package:deepseek_harness/update/update_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _bytes = List<int>.generate(64, (i) => (i * 17) & 255);

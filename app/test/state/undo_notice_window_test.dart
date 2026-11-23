@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/ui/common/brief_notice.dart';
-import 'package:deepseek_hermes/ui/common/undo_notice_window.dart';
+import 'package:deepseek_harness/ui/common/brief_notice.dart';
+import 'package:deepseek_harness/ui/common/undo_notice_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

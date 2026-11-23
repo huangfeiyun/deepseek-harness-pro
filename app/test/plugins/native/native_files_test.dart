@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/plugins/native/native_capabilities.dart';
-import 'package:deepseek_hermes/plugins/native/native_effects.dart';
-import 'package:deepseek_hermes/plugins/native/native_file_platform.dart';
-import 'package:deepseek_hermes/plugins/native/native_files.dart';
-import 'package:deepseek_hermes/plugins/native/native_model.dart';
-import 'package:deepseek_hermes/plugins/native/native_platform.dart';
-import 'package:deepseek_hermes/plugins/native/native_state.dart';
-import 'package:deepseek_hermes/ui/plugins/native/native_taps.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/plugins/native/native_capabilities.dart';
+import 'package:deepseek_harness/plugins/native/native_effects.dart';
+import 'package:deepseek_harness/plugins/native/native_file_platform.dart';
+import 'package:deepseek_harness/plugins/native/native_files.dart';
+import 'package:deepseek_harness/plugins/native/native_model.dart';
+import 'package:deepseek_harness/plugins/native/native_platform.dart';
+import 'package:deepseek_harness/plugins/native/native_state.dart';
+import 'package:deepseek_harness/ui/plugins/native/native_taps.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_list.dart';
-import 'package:deepseek_hermes/ui/chat/chat_rows.dart';
-import 'package:deepseek_hermes/ui/chat/media/media_paths.dart';
-import 'package:deepseek_hermes/ui/chat/tool_view.dart' show ToolCardPlacement;
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/turn_process.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_list.dart';
+import 'package:deepseek_harness/ui/chat/chat_rows.dart';
+import 'package:deepseek_harness/ui/chat/media/media_paths.dart';
+import 'package:deepseek_harness/ui/chat/tool_view.dart' show ToolCardPlacement;
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/turn_process.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

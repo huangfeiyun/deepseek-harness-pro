@@ -2,7 +2,7 @@
 // app-wide visual test configuration unchanged; this scope does not render UI.
 import 'dart:async';
 
-import 'package:deepseek_hermes/performance/performance_state.dart';
+import 'package:deepseek_harness/performance/performance_state.dart';
 
 import '../support/quiet_performance.dart';
 

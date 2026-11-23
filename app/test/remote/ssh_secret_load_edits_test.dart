@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/remote/secret_store.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/ui/common/discard_guard.dart';
-import 'package:deepseek_hermes/ui/remote/ssh_host_form.dart';
+import 'package:deepseek_harness/remote/secret_store.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/ui/common/discard_guard.dart';
+import 'package:deepseek_harness/ui/remote/ssh_host_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

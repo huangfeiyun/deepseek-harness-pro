@@ -1,5 +1,5 @@
 // Thin client for the account and configuration-sync service
-// (services/hermes-sync-worker). Wire:
+// (services/harness-pro-sync-worker). Wire:
 //
 //   POST /api/v1/auth/register {email, password} -> {token, user, expiresAt}
 //   POST /api/v1/auth/login    {email, password} -> {token, user, expiresAt}

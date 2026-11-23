@@ -1,10 +1,10 @@
 // What makes the shared UI feel at home on iOS, and stay as it was elsewhere.
 
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/overscroll_forwarder.dart';
-import 'package:deepseek_hermes/ui/theme/app_theme.dart';
-import 'package:deepseek_hermes/ui/theme/motion.dart';
-import 'package:deepseek_hermes/ui/theme/sheet_recede.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/overscroll_forwarder.dart';
+import 'package:deepseek_harness/ui/theme/app_theme.dart';
+import 'package:deepseek_harness/ui/theme/motion.dart';
+import 'package:deepseek_harness/ui/theme/sheet_recede.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_test/flutter_test.dart';

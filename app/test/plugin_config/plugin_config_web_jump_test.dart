@@ -7,15 +7,15 @@
 
 import 'dart:async';
 
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_memory.dart';
-import 'package:deepseek_hermes/state/plugin_config/plugin_config_state.dart';
-import 'package:deepseek_hermes/state/plugins_state.dart' show installedPluginsProvider;
-import 'package:deepseek_hermes/state/ui_mode_state.dart';
-import 'package:deepseek_hermes/ui/engine_settings/field_row.dart';
-import 'package:deepseek_hermes/ui/plugins/config/plugin_config_page.dart';
-import 'package:deepseek_hermes/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
-import 'package:deepseek_hermes/ui/web/dsh_web_launcher.dart';
-import 'package:deepseek_hermes/ui/web/web_target.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_memory.dart';
+import 'package:deepseek_harness/state/plugin_config/plugin_config_state.dart';
+import 'package:deepseek_harness/state/plugins_state.dart' show installedPluginsProvider;
+import 'package:deepseek_harness/state/ui_mode_state.dart';
+import 'package:deepseek_harness/ui/engine_settings/field_row.dart';
+import 'package:deepseek_harness/ui/plugins/config/plugin_config_page.dart';
+import 'package:deepseek_harness/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
+import 'package:deepseek_harness/ui/web/dsh_web_launcher.dart';
+import 'package:deepseek_harness/ui/web/web_target.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

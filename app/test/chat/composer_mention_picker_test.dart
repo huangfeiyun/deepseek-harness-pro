@@ -3,18 +3,18 @@
 // by tap / send key / hardware keys, opening folders, and what is sent.
 // Goldens: `flutter test --update-goldens test/chat/composer_mention_picker_test.dart`.
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/settings_state.dart';
-import 'package:deepseek_hermes/state/mention_state.dart';
-import 'package:deepseek_hermes/state/voice_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_screen.dart';
-import 'package:deepseek_hermes/ui/chat/composer.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_chip.dart';
-import 'package:deepseek_hermes/ui/chat/mention/mention_picker.dart';
-import 'package:deepseek_hermes/ui/chat/slash_palette.dart';
-import 'package:deepseek_hermes/ui/chat/voice/voice_bridge.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/whale_tail.dart';
-import 'package:deepseek_hermes/ui/theme/app_icons.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/settings_state.dart';
+import 'package:deepseek_harness/state/mention_state.dart';
+import 'package:deepseek_harness/state/voice_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_screen.dart';
+import 'package:deepseek_harness/ui/chat/composer.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_chip.dart';
+import 'package:deepseek_harness/ui/chat/mention/mention_picker.dart';
+import 'package:deepseek_harness/ui/chat/slash_palette.dart';
+import 'package:deepseek_harness/ui/chat/voice/voice_bridge.dart';
+import 'package:deepseek_harness/ui/chat/widgets/whale_tail.dart';
+import 'package:deepseek_harness/ui/theme/app_icons.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

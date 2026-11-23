@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   check-contributor:
-    if: github.repository == 'huangfeiyun/deepseek-hermes'
+    if: github.repository == 'huangfeiyun/deepseek-harness-pro'
     runs-on: ubuntu-latest
     permissions:
       contents: read

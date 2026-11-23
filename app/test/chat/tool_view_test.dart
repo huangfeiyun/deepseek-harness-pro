@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/ui/chat/render/ansi_text.dart';
-import 'package:deepseek_hermes/ui/chat/render/diff_view.dart';
-import 'package:deepseek_hermes/ui/chat/tool_view.dart';
+import 'package:deepseek_harness/ui/chat/render/ansi_text.dart';
+import 'package:deepseek_harness/ui/chat/render/diff_view.dart';
+import 'package:deepseek_harness/ui/chat/tool_view.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

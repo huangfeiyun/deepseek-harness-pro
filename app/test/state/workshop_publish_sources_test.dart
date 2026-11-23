@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show Rect, Size;
 
-import 'package:deepseek_hermes/companion/companion_float.dart' show companionFloatStoreProvider;
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/pets/pet_library.dart';
-import 'package:deepseek_hermes/pets/pet_pack.dart';
-import 'package:deepseek_hermes/state/workshop_dependencies.dart';
-import 'package:deepseek_hermes/state/workshop_preferences.dart';
-import 'package:deepseek_hermes/state/workshop_publication.dart';
-import 'package:deepseek_hermes/state/workshop_publish_sources.dart';
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_preview.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart';
+import 'package:deepseek_harness/companion/companion_float.dart' show companionFloatStoreProvider;
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/pets/pet_library.dart';
+import 'package:deepseek_harness/pets/pet_pack.dart';
+import 'package:deepseek_harness/state/workshop_dependencies.dart';
+import 'package:deepseek_harness/state/workshop_preferences.dart';
+import 'package:deepseek_harness/state/workshop_publication.dart';
+import 'package:deepseek_harness/state/workshop_publish_sources.dart';
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_preview.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

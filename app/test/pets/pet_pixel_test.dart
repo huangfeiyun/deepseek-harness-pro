@@ -7,10 +7,10 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/pets/pet_pack.dart';
-import 'package:deepseek_hermes/pets/pet_sheets.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/ui/pets/pet_sprite.dart';
+import 'package:deepseek_harness/pets/pet_pack.dart';
+import 'package:deepseek_harness/pets/pet_sheets.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/ui/pets/pet_sprite.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,7 +146,7 @@ void main() {
     // The floating pet (Kotlin PetPack.screenScale / devicePixels) must draw
     // at these numbers too, else it is a size off from the chat page. The
     // same table is asserted in
-    // app/android/app/src/test/kotlin/com/deepseekhermes/huangfeiyun/pet/PetPackTest.kt
+    // app/android/app/src/test/kotlin/com/deepseekharness/huangfeiyun/pet/PetPackTest.kt
     // (`screenScaleMatchesTheAppForTheShippedPacks`): change one, change both.
     const expected = [
       ('whale-girl', 2.0, [1, 2, 3]),

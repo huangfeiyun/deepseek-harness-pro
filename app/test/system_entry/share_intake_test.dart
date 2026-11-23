@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/links/share_intake.dart';
-import 'package:deepseek_hermes/share_code/share_link.dart';
+import 'package:deepseek_harness/links/share_intake.dart';
+import 'package:deepseek_harness/share_code/share_link.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

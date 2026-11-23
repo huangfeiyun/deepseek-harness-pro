@@ -4,15 +4,15 @@
 
 import 'dart:typed_data';
 
-import 'package:deepseek_hermes/state/attachments.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/attachments.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/assistant_message.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/notice_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/question_card.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/thinking_pill.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/user_bubble.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/state/attachments.dart';
+import 'package:deepseek_harness/ui/chat/widgets/attachments.dart';
+import 'package:deepseek_harness/ui/chat/widgets/assistant_message.dart';
+import 'package:deepseek_harness/ui/chat/widgets/notice_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/question_card.dart';
+import 'package:deepseek_harness/ui/chat/widgets/thinking_pill.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/chat/widgets/user_bubble.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

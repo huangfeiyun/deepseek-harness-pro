@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/forum/render/cooked.dart';
-import 'package:deepseek_hermes/ui/forum/forum_post_body.dart';
+import 'package:deepseek_harness/forum/render/cooked.dart';
+import 'package:deepseek_harness/ui/forum/forum_post_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

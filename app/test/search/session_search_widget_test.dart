@@ -2,9 +2,9 @@
 //
 //   flutter test test/search
 
-import 'package:deepseek_hermes/state/session_search.dart';
-import 'package:deepseek_hermes/state/sessions_state.dart';
-import 'package:deepseek_hermes/ui/shell/session_search_page.dart';
+import 'package:deepseek_harness/state/session_search.dart';
+import 'package:deepseek_harness/state/sessions_state.dart';
+import 'package:deepseek_harness/ui/shell/session_search_page.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

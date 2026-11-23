@@ -1,10 +1,10 @@
 // A long tool output is clipped in the chat row and whole on its own page.
 
-import 'package:deepseek_hermes/ui/chat/output_page.dart';
-import 'package:deepseek_hermes/ui/chat/render/ansi_text.dart';
-import 'package:deepseek_hermes/ui/chat/render/long_text.dart';
-import 'package:deepseek_hermes/ui/chat/tool_view.dart';
-import 'package:deepseek_hermes/ui/chat/widgets/tool_row.dart';
+import 'package:deepseek_harness/ui/chat/output_page.dart';
+import 'package:deepseek_harness/ui/chat/render/ansi_text.dart';
+import 'package:deepseek_harness/ui/chat/render/long_text.dart';
+import 'package:deepseek_harness/ui/chat/tool_view.dart';
+import 'package:deepseek_harness/ui/chat/widgets/tool_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

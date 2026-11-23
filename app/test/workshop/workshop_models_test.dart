@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/workshop/workshop_models.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart' show WorkshopPublication;
+import 'package:deepseek_harness/workshop/workshop_models.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart' show WorkshopPublication;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

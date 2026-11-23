@@ -2,14 +2,14 @@
 // the background, where Flutter draws no frames: the out-of-app pet must see
 // the turn end, or it keeps working and swallows the turn's 做完了.
 
-import 'package:deepseek_hermes/pets/pet_overlay_bridge.dart';
-import 'package:deepseek_hermes/pets/pet_prefs.dart';
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/pets/pet_state.dart';
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/ui_mode_state.dart';
-import 'package:deepseek_hermes/ui/pets/pet_stage.dart';
+import 'package:deepseek_harness/pets/pet_overlay_bridge.dart';
+import 'package:deepseek_harness/pets/pet_prefs.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/pets/pet_state.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/ui_mode_state.dart';
+import 'package:deepseek_harness/ui/pets/pet_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/ui/chat/widgets/turn_failure_text.dart';
+import 'package:deepseek_harness/ui/chat/widgets/turn_failure_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:deepseek_hermes/pets/pet_mood.dart';
-import 'package:deepseek_hermes/pets/pet_signals.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/notify_state.dart';
+import 'package:deepseek_harness/pets/pet_mood.dart';
+import 'package:deepseek_harness/pets/pet_signals.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/notify_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

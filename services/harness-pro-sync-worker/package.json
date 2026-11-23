@@ -1,0 +1,21 @@
+{
+  "name": "harness-pro-sync-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Account and encrypted AI configuration sync for DeepSeek Harness Pro.",
+  "author": "荒废云工作室 (Huangfeiyun Studio)",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261008.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10",
+    "wrangler": "4.149.0"
+  }
+}

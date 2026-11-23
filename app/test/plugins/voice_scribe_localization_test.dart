@@ -1,6 +1,6 @@
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/state/voice_scribe_settings.dart';
-import 'package:deepseek_hermes/ui/plugins/voice_scribe_settings_page.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/state/voice_scribe_settings.dart';
+import 'package:deepseek_harness/ui/plugins/voice_scribe_settings_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

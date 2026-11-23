@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:deepseek_hermes/companion/companion_pack.dart';
-import 'package:deepseek_hermes/workshop/workshop_receipt.dart';
-import 'package:deepseek_hermes/workshop/workshop_repository.dart' show workshopLocalError;
+import 'package:deepseek_harness/companion/companion_pack.dart';
+import 'package:deepseek_harness/workshop/workshop_receipt.dart';
+import 'package:deepseek_harness/workshop/workshop_repository.dart' show workshopLocalError;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart';

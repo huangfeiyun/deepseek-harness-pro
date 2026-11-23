@@ -1,4 +1,4 @@
-import 'package:deepseek_hermes/update/version.dart';
+import 'package:deepseek_harness/update/version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AppVersion v(String s) => AppVersion.tryParse(s)!;

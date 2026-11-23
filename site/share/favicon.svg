@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
-<!-- DeepSeek Hermes glyph · app tile, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
+<!-- DeepSeek Harness Pro glyph · app tile, in the launcher's 108 grid. app/tool/make_brand_mark.py turns these files into app/lib/ui/shell/brand_glyph.g.dart. -->
 <defs>
   <linearGradient id="tile-bg" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="90" y2="90">
     <stop offset="0" stop-color="#7B5CFF"/>

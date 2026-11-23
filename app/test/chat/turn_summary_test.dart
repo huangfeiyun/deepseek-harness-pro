@@ -6,10 +6,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/state/chat_state.dart';
-import 'package:deepseek_hermes/ui/chat/chat_rows.dart';
-import 'package:deepseek_hermes/ui/chat/render/diff_view.dart';
-import 'package:deepseek_hermes/ui/chat/turn_summary.dart';
+import 'package:deepseek_harness/state/chat_state.dart';
+import 'package:deepseek_harness/ui/chat/chat_rows.dart';
+import 'package:deepseek_harness/ui/chat/render/diff_view.dart';
+import 'package:deepseek_harness/ui/chat/turn_summary.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 

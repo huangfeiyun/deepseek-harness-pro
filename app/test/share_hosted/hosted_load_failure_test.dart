@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:deepseek_hermes/share_hosted/hosted_client.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_crypto.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_link.dart';
-import 'package:deepseek_hermes/share_hosted/hosted_links_state.dart';
+import 'package:deepseek_harness/share_hosted/hosted_client.dart';
+import 'package:deepseek_harness/share_hosted/hosted_crypto.dart';
+import 'package:deepseek_harness/share_hosted/hosted_link.dart';
+import 'package:deepseek_harness/share_hosted/hosted_links_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

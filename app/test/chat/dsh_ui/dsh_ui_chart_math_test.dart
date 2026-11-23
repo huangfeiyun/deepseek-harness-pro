@@ -1,5 +1,5 @@
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_chart.dart';
-import 'package:deepseek_hermes/ui/chat/dsh_ui/dsh_ui_skeleton.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_chart.dart';
+import 'package:deepseek_harness/ui/chat/dsh_ui/dsh_ui_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

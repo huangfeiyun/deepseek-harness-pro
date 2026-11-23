@@ -52,6 +52,11 @@ final hostedShareClientProvider = Provider<HostedShareClient>((ref) {
   return client;
 });
 
+/// Clock used to prune expired links. Injectable so tests with fixed-date
+/// fixtures don't depend on the wall clock (which would prune fixtures whose
+/// expiry is more than 30 days before the real today).
+final hostedLinksClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 /// A delete that didn't go through; the link is back in the list.
 class HostedDeleteFailure {
   const HostedDeleteFailure(this.link, this.error);
@@ -150,7 +155,7 @@ class HostedLinksController extends Notifier<HostedLinksState> {
     try {
       final saved = await ref.read(hostedLinkStoreProvider).load();
       if (!ref.mounted) return false;
-      final cutoff = DateTime.now().subtract(keepExpired);
+      final cutoff = ref.read(hostedLinksClockProvider)().subtract(keepExpired);
       final links = [
         for (final l in saved)
           if (l.expiresAt == null || l.expiresAt!.isAfter(cutoff)) l,
@@ -340,7 +345,7 @@ class HostedLinksController extends Notifier<HostedLinksState> {
     if (!ref.mounted) return;
     _canSave = true;
     _plainPersisted.addAll(saved.map((link) => link.id));
-    final cutoff = DateTime.now().subtract(keepExpired);
+    final cutoff = ref.read(hostedLinksClockProvider)().subtract(keepExpired);
     final links = [
       for (final l in saved)
         if (l.expiresAt == null || l.expiresAt!.isAfter(cutoff)) l,

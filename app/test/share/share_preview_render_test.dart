@@ -6,9 +6,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:deepseek_hermes/ui/share/share_card.dart';
-import 'package:deepseek_hermes/ui/share/share_content.dart';
-import 'package:deepseek_hermes/ui/theme/theme.dart';
+import 'package:deepseek_harness/ui/share/share_card.dart';
+import 'package:deepseek_harness/ui/share/share_content.dart';
+import 'package:deepseek_harness/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart' show ImageAttachment;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

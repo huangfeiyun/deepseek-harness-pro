@@ -4,13 +4,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:deepseek_hermes/forum/discourse_client.dart';
-import 'package:deepseek_hermes/forum/forum_auth.dart';
-import 'package:deepseek_hermes/forum/forum_models.dart';
-import 'package:deepseek_hermes/forum/forum_state.dart';
-import 'package:deepseek_hermes/share_code/share_codec.dart';
-import 'package:deepseek_hermes/share_code/share_link.dart';
-import 'package:deepseek_hermes/share_code/share_models.dart';
+import 'package:deepseek_harness/forum/discourse_client.dart';
+import 'package:deepseek_harness/forum/forum_auth.dart';
+import 'package:deepseek_harness/forum/forum_models.dart';
+import 'package:deepseek_harness/forum/forum_state.dart';
+import 'package:deepseek_harness/share_code/share_codec.dart';
+import 'package:deepseek_harness/share_code/share_link.dart';
+import 'package:deepseek_harness/share_code/share_models.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 Object? fixture(String name) => jsonDecode(File('test/forum/fixtures/$name').readAsStringSync());

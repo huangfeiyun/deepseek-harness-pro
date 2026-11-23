@@ -1,10 +1,10 @@
-import 'package:deepseek_hermes/diagnostics/automatic_diagnostics.dart';
-import 'package:deepseek_hermes/runtime/runtime_bridge.dart';
-import 'package:deepseek_hermes/runtime/runtime_state.dart';
-import 'package:deepseek_hermes/state/connection_state.dart';
-import 'package:deepseek_hermes/state/hosts_state.dart';
-import 'package:deepseek_hermes/state/notify_state.dart' show FlagController, appForegroundProvider;
-import 'package:deepseek_hermes/state/settings_state.dart';
+import 'package:deepseek_harness/diagnostics/automatic_diagnostics.dart';
+import 'package:deepseek_harness/runtime/runtime_bridge.dart';
+import 'package:deepseek_harness/runtime/runtime_state.dart';
+import 'package:deepseek_harness/state/connection_state.dart';
+import 'package:deepseek_harness/state/hosts_state.dart';
+import 'package:deepseek_harness/state/notify_state.dart' show FlagController, appForegroundProvider;
+import 'package:deepseek_harness/state/settings_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

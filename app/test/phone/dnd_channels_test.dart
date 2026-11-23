@@ -4,14 +4,14 @@
 // in-use channel's own switch, and that an old native module keeps the
 // three-way page.
 
-import 'package:deepseek_hermes/l10n/l10n.dart';
-import 'package:deepseek_hermes/ui/phone/background_preview.dart';
-import 'package:deepseek_hermes/state/phone_state.dart';
-import 'package:deepseek_hermes/ui/common/app_sheet.dart';
-import 'package:deepseek_hermes/ui/common/list_page_row.dart';
-import 'package:deepseek_hermes/ui/common/risk_notice.dart';
-import 'package:deepseek_hermes/ui/phone/dnd_mode_page.dart';
-import 'package:deepseek_hermes/ui/phone/phone_widgets.dart';
+import 'package:deepseek_harness/l10n/l10n.dart';
+import 'package:deepseek_harness/ui/phone/background_preview.dart';
+import 'package:deepseek_harness/state/phone_state.dart';
+import 'package:deepseek_harness/ui/common/app_sheet.dart';
+import 'package:deepseek_harness/ui/common/list_page_row.dart';
+import 'package:deepseek_harness/ui/common/risk_notice.dart';
+import 'package:deepseek_harness/ui/phone/dnd_mode_page.dart';
+import 'package:deepseek_harness/ui/phone/phone_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -297,8 +297,8 @@ void main() {
 
     await open(tester, 'Sui');
     expect(find.text('Sui 接口可用'), findsNothing);
-    expect(find.text('授权给 DeepSeek Hermes'), findsOneWidget);
-    await tester.tap(find.text('授权给 DeepSeek Hermes'));
+    expect(find.text('授权给 DeepSeek Harness Pro'), findsOneWidget);
+    await tester.tap(find.text('授权给 DeepSeek Harness Pro'));
     await tester.pumpAndSettle();
     expect(h.native!.callsOf('requestShizukuPermission').single.arguments, {'provider': 'sui'});
     expect(h.native!.callsOf('setBackgroundMode'), isEmpty);
@@ -310,7 +310,7 @@ void main() {
     expect(find.text('Sui'), findsNothing);
     await open(tester, 'Sui');
     expect(find.textContaining('没有检测到 Sui'), findsOneWidget);
-    expect(find.text('授权给 DeepSeek Hermes'), findsNothing);
+    expect(find.text('授权给 DeepSeek Harness Pro'), findsNothing);
     await open(tester, 'Shizuku');
     expect(find.text('打开 Shizuku 官网'), findsOneWidget);
   });
