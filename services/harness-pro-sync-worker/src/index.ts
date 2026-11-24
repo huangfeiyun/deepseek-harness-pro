@@ -30,6 +30,8 @@ export interface Env {
   DB: D1Database;
   /** Password for the administrator console (wrangler secret put ADMIN_PASSWORD). */
   ADMIN_PASSWORD?: string;
+  /** Release APK, stored as chunks and reassembled by GET /download/apk. */
+  APK_KV?: KVNamespace;
   TOKEN_TTL_SECONDS?: string;
   MAX_SNAPSHOT_BYTES?: string;
   ALLOWED_ORIGIN?: string;
@@ -834,6 +836,59 @@ function adminPage(): Response {
 }
 
 /* -------------------------------------------------------------------------- */
+/* APK download                                                                */
+/* -------------------------------------------------------------------------- */
+
+const APK_META_KEY = 'apkcurrent-meta';
+
+interface ApkMeta {
+  size: number;
+  sha256: string;
+  chunks: number;
+  filename: string;
+  version: string;
+}
+
+/// Serves the release APK as one continuous file. The binary lives in KV as
+/// ~24 MiB chunks (KV caps a value at 25 MiB); they are pulled one at a time so
+/// the worker never holds more than a chunk or two in memory.
+async function serveApk(env: Env, request: Request): Promise<Response> {
+  const kv = env.APK_KV;
+  if (!kv) return fail('not_found', 'APK download is not configured.', 404);
+  const raw = await kv.get(APK_META_KEY, 'text');
+  if (!raw) return fail('not_found', 'APK is not available.', 404);
+  const meta = JSON.parse(raw) as ApkMeta;
+
+  const headers: Record<string, string> = {
+    'content-type': 'application/vnd.android.package-archive',
+    'content-length': String(meta.size),
+    'content-disposition': `attachment; filename="${meta.filename}"`,
+    'cache-control': 'public, max-age=86400',
+    etag: `"${meta.sha256}"`,
+    'accept-ranges': 'none',
+  };
+  if (request.method === 'HEAD') return new Response(null, { headers });
+
+  let index = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (index >= meta.chunks) {
+        controller.close();
+        return;
+      }
+      const chunk = await kv.get(`apkcurrent-${index}`, 'arrayBuffer');
+      if (!chunk) {
+        controller.error(new Error(`APK chunk ${index} is missing`));
+        return;
+      }
+      controller.enqueue(new Uint8Array(chunk));
+      index += 1;
+    },
+  });
+  return new Response(stream, { headers });
+}
+
+/* -------------------------------------------------------------------------- */
 /* Router                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -886,10 +941,13 @@ export default {
           '/api/v1/me',
           '/api/v1/sync',
           '/admin',
+          '/download/apk',
         ],
       });
     } else if (path === '/health' && method === 'GET') {
       response = json({ ok: true, service: SERVICE, version: SERVICE_VERSION, time: Date.now() });
+    } else if ((path === '/download/apk' || path === '/apk') && (method === 'GET' || method === 'HEAD')) {
+      response = await serveApk(env, request);
     } else if (path === '/api/v1/auth/register' && method === 'POST') {
       response = await register(env, request);
     } else if (path === '/api/v1/auth/login' && method === 'POST') {

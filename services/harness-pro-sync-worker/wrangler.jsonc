@@ -29,6 +29,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  // The release APK is 228 MB, over Gitee's 100 MB per-attachment limit. It is
+  // stored here as ~24 MiB chunks and reassembled on the fly at GET /download/apk
+  // so users get one file they can install directly instead of split archives.
+  "kv_namespaces": [
+    { "binding": "APK_KV", "id": "e599ae61bf84437c86c0aeb7d0bba234" }
+  ],
   "vars": {
     "TOKEN_TTL_SECONDS": "2592000",
     "MAX_SNAPSHOT_BYTES": "524288"
