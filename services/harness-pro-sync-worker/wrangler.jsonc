@@ -1,9 +1,17 @@
-// harness-pro-sync: platform accounts and encrypted AI configuration sync for
-// DeepSeek Harness Pro (app/lib/state/sync_api.dart talks to it).
+// harness-pro-sync: platform accounts, plaintext configuration sync and an
+// administrator console for DeepSeek Harness Pro (app/lib/state/sync_api.dart
+// talks to the public API; administrators use /admin).
 //
-// Secrets (wrangler secret put): JWT_SECRET, SYNC_ENC_KEY (base64 of 32 bytes).
-// The D1 database is the account's existing one; tables are harness_-prefixed
-// so they cannot collide with other projects on the same database.
+// Secret (wrangler secret put): ADMIN_PASSWORD — password for the console.
+// Data is stored in plaintext by explicit product decision.
+//
+// The D1 database is shared with other projects, so every table is prefixed
+// with harness_pro_ and nothing else is touched.
+//
+// Public HTTPS endpoint (Workers Custom Domain, created out-of-band with the
+// Cloudflare API): https://deepseek-harness-pro.huangfeiyun.cn
+// The *.workers.dev host also works; the custom domain is what the app ships
+// with because *.workers.dev is unreliable from mainland China.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "harness-pro-sync",

@@ -2,7 +2,7 @@
   "name": "harness-pro-sync-worker",
   "version": "1.0.0",
   "private": true,
-  "description": "Account and encrypted AI configuration sync for DeepSeek Harness Pro.",
+  "description": "Accounts, plaintext configuration sync and admin console for DeepSeek Harness Pro.",
   "author": "荒废云工作室 (Huangfeiyun Studio)",
   "license": "AGPL-3.0",
   "type": "module",

@@ -197,7 +197,7 @@ Model requests go to the provider you configure. During phone-control tasks, rel
 
 “Send anonymous usage statistics” is on by default. You can turn it off during onboarding or in Settings → Privacy and sharing. See [Troubleshooting](docs/guide/en/11-faq.md) for the fields collected and what happens when it is disabled. Review content before sharing it; recipients can save a copy of a shared link or file's contents.
 
-Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/harness-pro-sync-worker`), so they survive a reset or a new phone. Conversations are never uploaded; the server stores one AES-256-GCM-encrypted snapshot per account and keeps only a salted PBKDF2 hash of the password. Not signing in disables nothing, and the default server address can be changed on the same page.
+Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/harness-pro-sync-worker`, default `https://deepseek-harness-pro.huangfeiyun.cn`), so they survive a reset or a new phone. Conversations are never uploaded. By product decision the server stores accounts and configuration snapshots in **plaintext**, and an administrator console (`/admin`) can read and edit that data; do not store anything you would not want the operator to see. Not signing in disables nothing, and the default server address can be changed on the same page.
 
 ## Risks and disclaimer
 

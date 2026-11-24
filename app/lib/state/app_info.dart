@@ -41,9 +41,8 @@ abstract final class AppInfo {
   static const remoteConsole = 'https://dsh.r2049.cn/app';
 
   /// The default address of the account and configuration-sync service
-  /// (services/harness-pro-sync-worker). Editable in 设置 › 账号与同步, because
-  /// *.workers.dev is not always reachable from mainland China.
-  static const syncBaseUrl = 'https://harness-pro-sync.2865956237.workers.dev';
+  /// (services/harness-pro-sync-worker). Editable in 设置 › 账号与同步.
+  static const syncBaseUrl = 'https://deepseek-harness-pro.huangfeiyun.cn';
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
