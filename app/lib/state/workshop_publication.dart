@@ -66,7 +66,7 @@ class WorkshopPublicationInput {
       titleEn: en.isEmpty ? zh : titleEn,
       author: author.trim().isEmpty && account != null ? account : author,
       license: license.isEmpty ? workshopDefaultLicense : license,
-      source: source.trim().isEmpty && account != null ? 'https://github.com/$account' : source,
+      source: source.trim().isEmpty && account != null ? 'https://deepseek-harness-pro.huangfeiyun.cn/u/$account' : source,
     );
   }
 

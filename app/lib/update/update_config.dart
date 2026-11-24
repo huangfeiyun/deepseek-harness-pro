@@ -20,32 +20,31 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
-/// GitHub repository the releases live in.
+/// Release repository label (kept for display / compat; all URLs now point to
+/// the owner's own server).
 const updateRepo = 'huangfeiyun/deepseek-harness-pro';
+const _ownerBase = 'https://deepseek-harness-pro.huangfeiyun.cn';
 
-/// `releases/latest` of the REST API: tag, notes, assets with sizes and
-/// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
-final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');
+/// Owner-hosted update manifest (replaces the old GitHub REST endpoint).
+final githubLatestApi = Uri.parse('$_ownerBase/update.json');
 
-/// The latest release's page, for "open in browser".
-final githubReleasesPage = Uri.parse('https://github.com/$updateRepo/releases/latest');
+/// Owner-hosted release page, for "open in browser".
+final githubReleasesPage = Uri.parse('$_ownerBase/about');
 
-/// A file attached to the latest release. github.com redirects to the asset
-/// CDN; not rate limited like the API and reachable through download mirrors.
-Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/releases/latest/download/$name');
+/// Owner-hosted asset URL.
+Uri githubLatestAsset(String name) => Uri.parse('$_ownerBase/download/$name');
 
-/// A file attached to the release tagged [tag].
-Uri githubReleaseAsset(String tag, String name) =>
-    Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
+/// Owner-hosted asset URL for a tagged release.
+Uri githubReleaseAsset(String tag, String name) => Uri.parse('$_ownerBase/download/$name');
 
 /// The share host (services/share-worker). It serves the beta channel under
 /// `/beta/`; public files come from [updateDownloadOrigin].
-const updateMirrorOrigin = 'https://go.dshtui.com';
+const updateMirrorOrigin = 'https://deepseek-harness-pro.huangfeiyun.cn';
 
 /// Our public copy of the release files (an R2 bucket): `/update.json`, the
 /// latest public manifest with absolute asset URLs, and
 /// `/download/<version>/<file>` for every file of every release.
-const updateDownloadOrigin = 'https://dl.dshtui.com';
+const updateDownloadOrigin = 'https://deepseek-harness-pro.huangfeiyun.cn';
 
 /// The beta channel: `<origin>/beta/update.json` and `<origin>/beta/<version>/<file>`,
 /// both behind `Authorization: Bearer <token>`. The token is compiled into beta
@@ -171,6 +170,7 @@ UpdateSources buildUpdateSources({
   String? accelerators,
   String channelToken = '',
   String channelOrigin = updateMirrorOrigin,
+  bool useGithubApi = true,
 }) {
   final origin = mirror.trim().replaceFirst(RegExp(r'/+$'), '');
   final own = origin.isEmpty ? null : UpdateMirror.selfHosted(origin);
@@ -184,7 +184,8 @@ UpdateSources buildUpdateSources({
   return UpdateSources(
     channel: UpdateChannel.tryCreate(token: channelToken, origin: channelOrigin),
     feed: feedUrl.isEmpty ? null : Uri.tryParse(feedUrl),
-    mirrors: [?own, UpdateMirror.github, ...public],
+    useGithubApi: useGithubApi,
+    mirrors: [?own, if (useGithubApi) UpdateMirror.github, ...public],
   );
 }
 

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../update/update_config.dart' show updateRepo;
 import '../update/update_http.dart';
 
 /// The 社区 hub's content: picked plugins, prompt ideas, group links and
@@ -30,7 +29,7 @@ const communityRefreshInterval = Duration(hours: 6);
 /// The largest feed accepted.
 const communityMaxBytes = 256 * 1024;
 
-const _feedDefine = String.fromEnvironment('DSH_COMMUNITY_FEED');
+const _feedDefine = String.fromEnvironment('DSH_COMMUNITY_FEED', defaultValue: 'https://deepseek-harness-pro.huangfeiyun.cn/community.json');
 
 /// Where `community.json` is fetched from, in order: a self-hosted copy (when
 /// built with one), GitHub raw, then jsDelivr's two CDNs (they serve the
@@ -38,9 +37,6 @@ const _feedDefine = String.fromEnvironment('DSH_COMMUNITY_FEED');
 /// reachable where GitHub is not).
 List<CommunitySource> defaultCommunitySources() => [
   if (_feedDefine.isNotEmpty) ?_selfHosted(_feedDefine),
-  CommunitySource('github', Uri.parse('https://raw.githubusercontent.com/$updateRepo/main/community.json')),
-  CommunitySource('jsdelivr', Uri.parse('https://cdn.jsdelivr.net/gh/$updateRepo@main/community.json')),
-  CommunitySource('fastly', Uri.parse('https://fastly.jsdelivr.net/gh/$updateRepo@main/community.json')),
 ];
 
 CommunitySource? _selfHosted(String url) => switch (Uri.tryParse(url)) {

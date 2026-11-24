@@ -278,7 +278,7 @@ class _SectionNote extends StatelessWidget {
 }
 
 /// The market repository's submission guide (GitHub), at the bottom.
-const marketSubmitUrl = 'https://github.com/huangfeiyun/deepseek-harness-pro-market#提交插件';
+const marketSubmitUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/market/submit';
 
 class _SubmitPlugin extends StatelessWidget {
   const _SubmitPlugin();

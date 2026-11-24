@@ -17,8 +17,8 @@ import 'workshop_client.dart' show workshopResponseJson, workshopTransportError;
 import 'workshop_http.dart';
 import 'workshop_models.dart';
 
-final githubWebOrigin = Uri.parse('https://github.com');
-final githubApiOrigin = Uri.parse('https://api.github.com');
+final githubWebOrigin = Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn');
+final githubApiOrigin = Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn');
 final _token = RegExp(r'^[A-Za-z0-9_]{1,255}$');
 
 class GitHubDeviceCode {
@@ -63,7 +63,7 @@ class GitHubDeviceFlow {
     final interval = m['interval'] ?? 5;
     final verification = m['verification_uri'] is String ? Uri.tryParse(m['verification_uri'] as String) : null;
     if (!workshopText(device, 255) || user is! String || !RegExp(r'^[A-Z0-9-]{1,32}$').hasMatch(user) ||
-        verification == null || verification.scheme != 'https' || verification.host != 'github.com' ||
+        verification == null || verification.scheme != 'https' || verification.host != 'deepseek-harness-pro.huangfeiyun.cn' ||
         verification.hasPort || verification.userInfo.isNotEmpty ||
         expires is! int || expires < 1 || interval is! int || interval < 1) {
       workshopInvalid('workshop_account_unavailable');

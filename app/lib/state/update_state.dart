@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../config/remote_config.dart' show AppConfig;
 import '../update/checker.dart';
 import '../update/downloader.dart';
 import '../update/installer.dart';
@@ -29,7 +30,18 @@ import 'artifacts.dart';
 final updateHttpProvider = Provider<UpdateHttp>((ref) => IoUpdateHttp());
 final updateInstallerProvider = Provider<UpdateInstaller>((ref) => const ChannelUpdateInstaller());
 final privilegedInstallerProvider = Provider<PrivilegedInstaller>((ref) => const ChannelPrivilegedInstaller());
-final updateSourcesProvider = Provider<UpdateSources>((ref) => defaultUpdateSources());
+final updateSourcesProvider = Provider<UpdateSources>((ref) {
+  final cfg = AppConfig.instance;
+  // Only our own mirror/feed; disable GitHub API + public accelerators so an
+  // update can never resolve to the upstream official APK.
+  return buildUpdateSources(
+    mirror: cfg.updateMirror,
+    feed: cfg.updateManifest,
+    accelerators: '', // no public GitHub accelerators
+    channelToken: '', // no beta channel from upstream
+    useGithubApi: false,
+  );
+});
 final updateClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Flutter's `appFlavor` (`--flavor arm64`); the native ABI is the fallback.

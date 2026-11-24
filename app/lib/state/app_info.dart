@@ -35,10 +35,10 @@ abstract final class AppInfo {
   /// The app's author and their profile, not the project page.
   static const author = 'huangfeiyun';
   static const studio = '荒废云工作室';
-  static const authorGithubUrl = 'https://github.com/huangfeiyun';
+  static const authorGithubUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/about';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
-  static const remoteConsole = 'https://dsh.r2049.cn/app';
+  static const remoteConsole = 'https://deepseek-harness-pro.huangfeiyun.cn/app';
 
   /// The default address of the account and configuration-sync service
   /// (services/harness-pro-sync-worker). Editable in 设置 › 账号与同步.
@@ -47,5 +47,5 @@ abstract final class AppInfo {
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
   static const remoteProject = 'liguobao/ds-harness-remote';
-  static const remoteProjectUrl = 'https://github.com/$remoteProject';
+  static const remoteProjectUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/about';
 }

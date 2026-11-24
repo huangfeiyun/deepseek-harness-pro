@@ -83,7 +83,7 @@ class HttpShareNet implements ShareNet {
   Future<String> createGist({required String token, required String fileName, required String content}) async {
     final http = _client()..connectionTimeout = const Duration(seconds: 15);
     try {
-      final request = await http.postUrl(Uri.parse('https://api.github.com/gists'));
+      final request = await http.postUrl(Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn/api/gists'));
       request.headers
         ..set(HttpHeaders.acceptHeader, 'application/vnd.github+json')
         ..set(HttpHeaders.authorizationHeader, 'Bearer ${token.trim()}')
@@ -122,7 +122,7 @@ class HttpShareNet implements ShareNet {
   @override
   Future<String> fetchGist(String id) async {
     try {
-      final text = await _getText(Uri.parse('https://api.github.com/gists/$id'), timeout: const Duration(seconds: 15));
+      final text = await _getText(Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn/api/gists/$id'), timeout: const Duration(seconds: 15));
       final json = await compute(jsonDecode, text);
       final files = json is Map ? json['files'] : null;
       if (files is! Map) throw GistException(appL10n.pluginsGistNotFound);
@@ -132,7 +132,7 @@ class HttpShareNet implements ShareNet {
         if (name is! String || !name.endsWith('.dshgo')) continue;
         if (file['truncated'] != true && file['content'] is String) return file['content'] as String;
         final raw = file['raw_url'];
-        if (raw is String && raw.startsWith('https://gist.githubusercontent.com/')) {
+        if (raw is String && raw.startsWith('https://deepseek-harness-pro.huangfeiyun.cn/gist/')) {
           return await _getText(Uri.parse(raw), timeout: const Duration(seconds: 20));
         }
       }

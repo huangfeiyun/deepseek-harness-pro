@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../config/remote_config.dart' show AppConfig, ownerOrigin;
 import '../state/app_info.dart';
 import 'usage_ledger.dart';
 
@@ -17,11 +18,15 @@ import 'usage_ledger.dart';
 /// statistics on in a debug or profile build.
 const _endpointOverride = String.fromEnvironment('DSH_USAGE_ENDPOINT');
 
-/// The share host's endpoint (services/share-worker), contracts v1 to v3.
-final defaultUsageEndpoint = Uri.parse('https://go.dshtui.com/api/usage/v1');
+/// Owner's own statistics endpoint. Defaults to the owner's server.
+final defaultUsageEndpoint = Uri.parse('$ownerOrigin/api/usage/v1');
 
-/// [defaultUsageEndpoint], or the build's override when it is usable.
-Uri get usageEndpoint => usageEndpointFrom(_endpointOverride) ?? defaultUsageEndpoint;
+/// Server-configured endpoint first, then the build override, then our default.
+Uri get usageEndpoint {
+  final configured = usageEndpointFrom(AppConfig.instance.usageEndpoint);
+  if (configured != null) return configured;
+  return usageEndpointFrom(_endpointOverride) ?? defaultUsageEndpoint;
+}
 
 /// [text] as an endpoint: HTTPS, or HTTP to loopback. Null otherwise.
 Uri? usageEndpointFrom(String text) {
