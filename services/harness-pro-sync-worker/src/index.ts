@@ -840,6 +840,7 @@ function adminPage(): Response {
 /* -------------------------------------------------------------------------- */
 
 const APK_META_KEY = 'apkcurrent-meta';
+const APK_CHUNK_SIZE = 24 * 1024 * 1024;
 
 interface ApkMeta {
   size: number;
@@ -849,9 +850,35 @@ interface ApkMeta {
   version: string;
 }
 
+/// Returns null when no usable Range header is present, 'invalid' for a
+/// malformed/unsatisfiable one, otherwise the inclusive byte span to serve.
+function parseByteRange(header: string | null, size: number): { start: number; end: number } | null | 'invalid' {
+  if (!header) return null;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return 'invalid';
+  const startRaw = match[1] ?? '';
+  const endRaw = match[2] ?? '';
+  if (startRaw === '' && endRaw === '') return 'invalid';
+  let start: number;
+  let end: number;
+  if (startRaw === '') {
+    const suffix = Number(endRaw);
+    if (!Number.isFinite(suffix) || suffix <= 0) return 'invalid';
+    start = Math.max(0, size - suffix);
+    end = size - 1;
+  } else {
+    start = Number(startRaw);
+    end = endRaw === '' ? size - 1 : Number(endRaw);
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= size) return 'invalid';
+  if (end >= size) end = size - 1;
+  return { start, end };
+}
+
 /// Serves the release APK as one continuous file. The binary lives in KV as
 /// ~24 MiB chunks (KV caps a value at 25 MiB); they are pulled one at a time so
-/// the worker never holds more than a chunk or two in memory.
+/// the worker never holds more than a chunk or two in memory. Range requests are
+/// supported so a download can resume on a flaky connection.
 async function serveApk(env: Env, request: Request): Promise<Response> {
   const kv = env.APK_KV;
   if (!kv) return fail('not_found', 'APK download is not configured.', 404);
@@ -859,33 +886,50 @@ async function serveApk(env: Env, request: Request): Promise<Response> {
   if (!raw) return fail('not_found', 'APK is not available.', 404);
   const meta = JSON.parse(raw) as ApkMeta;
 
+  const range = parseByteRange(request.headers.get('range'), meta.size);
+  if (range === 'invalid') {
+    return new Response(null, {
+      status: 416,
+      headers: { 'content-range': `bytes */${meta.size}`, 'accept-ranges': 'bytes' },
+    });
+  }
+
+  const start = range ? range.start : 0;
+  const end = range ? range.end : meta.size - 1;
   const headers: Record<string, string> = {
     'content-type': 'application/vnd.android.package-archive',
-    'content-length': String(meta.size),
+    'content-length': String(end - start + 1),
     'content-disposition': `attachment; filename="${meta.filename}"`,
     'cache-control': 'public, max-age=86400',
+    'accept-ranges': 'bytes',
     etag: `"${meta.sha256}"`,
-    'accept-ranges': 'none',
   };
-  if (request.method === 'HEAD') return new Response(null, { headers });
+  if (range) headers['content-range'] = `bytes ${start}-${end}/${meta.size}`;
+  const status = range ? 206 : 200;
+  if (request.method === 'HEAD') return new Response(null, { status, headers });
 
-  let index = 0;
+  let cursor = start;
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
-      if (index >= meta.chunks) {
+      if (cursor > end) {
         controller.close();
         return;
       }
+      const index = Math.floor(cursor / APK_CHUNK_SIZE);
       const chunk = await kv.get(`apkcurrent-${index}`, 'arrayBuffer');
       if (!chunk) {
         controller.error(new Error(`APK chunk ${index} is missing`));
         return;
       }
-      controller.enqueue(new Uint8Array(chunk));
-      index += 1;
+      const bytes = new Uint8Array(chunk);
+      const base = index * APK_CHUNK_SIZE;
+      const from = cursor - base;
+      const to = Math.min(bytes.length, end - base + 1);
+      controller.enqueue(bytes.subarray(from, to));
+      cursor = base + to;
     },
   });
-  return new Response(stream, { headers });
+  return new Response(stream, { status, headers });
 }
 
 /* -------------------------------------------------------------------------- */
