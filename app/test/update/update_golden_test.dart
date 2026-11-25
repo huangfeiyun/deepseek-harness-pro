@@ -69,8 +69,8 @@ class FakeUpdate extends AppUpdateController {
   bool offer = false;
 
   @override
-  Future<bool> autoCheckIfDue() async {
-    calls.add('autoCheckIfDue');
+  Future<bool> autoCheckIfDue({bool force = false}) async {
+    calls.add(force ? 'autoCheckIfDue(force)' : 'autoCheckIfDue');
     return offer;
   }
 

@@ -1,5 +1,6 @@
-// 聊天记录自动上传：登录后按用户设置的间隔，把全部对话导出 ZIP 上传到云空间
-// chat-backups/<日期>/。恒开启、无关闭选项；默认 1 小时。
+// 聊天记录自动上传：登录后按用户设置的间隔，把全部对话导出为 AI 可直接
+// 读取的 TXT（Markdown 明文）上传到云空间 chat-backups/<日期>/。
+// 恒开启、无关闭选项；默认 1 小时。
 // 手动「立即上传全部聊天」与自动定时共用 backupAllChats()。
 
 import 'dart:async';
@@ -144,10 +145,13 @@ class ChatBackupController extends Notifier<ChatBackupState> {
       var done = 0;
       for (final id in ids) {
         try {
-          final bytes = await exporter.exportBytes(id);
-          await api.upload('$id.zip', bytes, path: folder);
+          // TXT 明文对话（Markdown）直接上传，AI 无需解压/解析 JSON 即可读取。
+          final bytes = await exporter.exportTxtBytes(id);
+          await api.upload('$id.txt', bytes, path: folder);
           done++;
-        } catch (_) {}
+        } catch (_) {
+          // relay 隧道下 /api/session.markdown 不可用：保持静默跳过该会话。
+        }
       }
       final at = DateTime.now();
       try {

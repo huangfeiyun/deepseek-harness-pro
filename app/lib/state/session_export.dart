@@ -45,6 +45,14 @@ class SessionLogExporter {
     return await conn.client.exportSessionLog(sessionId);
   }
 
+  /// A plain, AI-readable Markdown transcript (.txt) for one conversation.
+  /// Used by cloud backup so the uploaded files need no unzip/JSON parsing.
+  Future<Uint8List> exportTxtBytes(String sessionId) async {
+    final conn = connection;
+    if (conn == null) throw const DshTransportException('offline');
+    return await conn.client.exportSessionMarkdown(sessionId);
+  }
+
   /// The system share sheet with this export's own archive. share_plus gives
   /// data-backed files unique temporary paths; its result is not a receipt
   /// that the native worker has finished reading the source.

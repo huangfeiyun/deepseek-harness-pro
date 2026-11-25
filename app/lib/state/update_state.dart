@@ -632,7 +632,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
   /// The launch check: runs only when enabled and due ([isAutoCheckDue]).
   /// True when the caller should offer the update (newer and not skipped).
-  Future<bool> autoCheckIfDue() async {
+  ///
+  /// [force] bypasses the "once a day" schedule: used by the every-launch
+  /// full check the owner asked for, while still honouring the person's own
+  /// auto-check switch and a running download.
+  Future<bool> autoCheckIfDue({bool force = false}) async {
     await ready;
     final prefs = _prefs;
     if (!ref.mounted || prefs == null || !state.checkable || !state.autoCheck || state.busy) return false;
@@ -641,7 +645,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
     }
 
-    if (!isAutoCheckDue(now: _now(), lastChecked: at(_checkedKey), lastAttempt: at(_attemptKey))) return false;
+    if (!force && !isAutoCheckDue(now: _now(), lastChecked: at(_checkedKey), lastAttempt: at(_attemptKey))) return false;
     await check();
     // Switched off while the check was in flight: keep the result, skip the offer.
     return ref.mounted && state.autoCheck && state.hasUpdate && !state.isSkipped &&
@@ -881,10 +885,14 @@ class AppUpdateController extends Notifier<AppUpdateState> {
       if (owns()) state = state.copyWith(task: UpdateTaskPhase.verifying);
     }
 
-    // A file of this release: where the manifest puts it, then the GitHub
-    // release asset through every mirror.
-    List<DownloadUrl> urls(Uri own, String name) =>
-        sources.downloadUrls([own, githubReleaseAsset(release.tag, name)], preferredMirror: mirror);
+    // A file of this release: every source the manifest names (Gitee / GitHub /
+    // DAV, primary first), then the GitHub release asset through every mirror.
+    // downloadUrls() falls through to the next candidate on failure, so one
+    // dead mirror never blocks the update.
+    List<DownloadUrl> urls(Uri own, String name) {
+      final candidates = <Uri>[own, ...asset.allUrls.where((u) => u != own), githubReleaseAsset(release.tag, name)];
+      return sources.downloadUrls(candidates, preferredMirror: mirror);
+    }
 
     // An APK already here (built or downloaded before) is checked and kept.
     var outcome = patch != null && base != null && !await File('${dir.path}/${asset.name}').exists()

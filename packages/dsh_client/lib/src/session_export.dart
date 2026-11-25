@@ -15,6 +15,10 @@ import 'session_api.dart';
 /// The archive's file name, as the Host and the official client name it.
 String sessionLogZipName(String sessionId) => 'dsh-session-${sessionId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.zip';
 
+/// Plain-text (Markdown) transcript file name for [sessionId]. AI-readable
+/// directly — no unzip, no JSON parsing.
+String sessionLogTxtName(String sessionId) => 'dsh-chat-${sessionId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.txt';
+
 extension DshSessionExport on DshClient {
   /// Whether [exportSessionLog] can reach the Host's download route.
   bool get canExportSessionLog => carrier is DshHttpCarrier;
@@ -40,6 +44,32 @@ extension DshSessionExport on DshClient {
     throw DshRemoteException(
       'session-export/http-${response.statusCode}',
       'session.export: HTTP ${response.statusCode} ${response.text}'.trim(),
+      {'sessionId': sessionId},
+    );
+  }
+
+  /// One conversation as a plain Markdown transcript (UTF-8 text), produced
+  /// by the engine's `/api/session.markdown` route. Directly readable by an AI
+  /// without unzipping or parsing JSON. Throws like [exportSessionLog] when the
+  /// route is unreachable (relay tunnel) or the host refuses it.
+  Future<Uint8List> exportSessionMarkdown(String sessionId) async {
+    final carrier = this.carrier;
+    if (carrier is! DshHttpCarrier) {
+      throw DshRemoteException(
+        'session-export/unsupported',
+        'The session markdown export is an HTTP route; this connection cannot fetch it.',
+        {'sessionId': sessionId},
+      );
+    }
+    final response = await carrier.connection.get(
+      '/api/session.markdown',
+      query: {'sessionId': sessionId},
+      timeout: const Duration(minutes: 5),
+    );
+    if (response.statusCode == 200) return response.body;
+    throw DshRemoteException(
+      'session-export/http-${response.statusCode}',
+      'session.markdown: HTTP ${response.statusCode} ${response.text}'.trim(),
       {'sessionId': sessionId},
     );
   }

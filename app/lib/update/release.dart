@@ -34,7 +34,7 @@ final _fileName = RegExp(r'^[0-9A-Za-z][0-9A-Za-z._+-]*$');
 
 /// One downloadable APK.
 class ReleaseAsset {
-  const ReleaseAsset({required this.name, required this.url, this.size, this.sha256});
+  const ReleaseAsset({required this.name, required this.url, this.size, this.sha256, this.altUrls = const []});
 
   final String name;
   final Uri url;
@@ -45,7 +45,16 @@ class ReleaseAsset {
   /// Lowercase hex; null until resolved (GitHub API without a digest).
   final String? sha256;
 
-  ReleaseAsset withSha256(String sha256) => ReleaseAsset(name: name, url: url, size: size, sha256: sha256);
+  /// Extra download sources for the same file (Gitee / GitHub / DAV). The
+  /// downloader tries [url] first, then these in order, falling through on
+  /// failure. Kept separate from [url] so mirrors only rewrite GitHub URLs.
+  final List<Uri> altUrls;
+
+  /// Every distinct place this file can be downloaded from, primary first.
+  Iterable<Uri> get allUrls => [url, ...altUrls];
+
+  ReleaseAsset withSha256(String sha256) =>
+      ReleaseAsset(name: name, url: url, size: size, sha256: sha256, altUrls: altUrls);
 }
 
 /// A `DSHDLT01` patch (lib/update/delta.dart) that builds a release's APK from
@@ -252,11 +261,25 @@ ReleaseInfo parseUpdateManifest(Object? json, {Uri? base}) {
       final raw = value['url'] as String?;
       final url = raw == null ? githubReleaseAsset(tag, name) : (base?.resolve(raw) ?? Uri.tryParse(raw));
       if (url == null || !url.hasScheme || !_fileName.hasMatch(name)) continue;
+      // Multiple download sources (Gitee / GitHub / DAV). Each entry may be a
+      // plain URL string or an object with a `url` field; the primary `url`
+      // above is kept first and duplicates are dropped.
+      final alt = <Uri>[];
+      final sources = value['sources'];
+      if (sources is List) {
+        for (final entry in sources) {
+          final s = entry is String ? entry : (entry is Map ? entry['url'] : null);
+          if (s is! String) continue;
+          final u = base?.resolve(s) ?? Uri.tryParse(s);
+          if (u != null && u.hasScheme && u != url && !alt.contains(u)) alt.add(u);
+        }
+      }
       apks[flavor] = ReleaseAsset(
         name: name,
         url: url,
         size: (value['size'] as num?)?.toInt(),
         sha256: normalizeSha256(value['sha256']),
+        altUrls: alt,
       );
     }
   }
