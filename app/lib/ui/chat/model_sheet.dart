@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/auto_model_state.dart';
 import '../../state/models_state.dart';
 import '../../state/settings_state.dart';
 import '../common/app_sheet.dart';
@@ -44,6 +45,7 @@ String shortModelName(String raw) {
 /// 胶囊上的模型短名;没有选择时是「选择模型」。
 String modelShortName(ModelSelection? selection, ModelCatalog? catalog) {
   if (selection == null) return appL10n.viewModelSelect;
+  if (isAutoSelection(selection)) return appL10n.viewAutoTitle;
   return shortModelName(findModel(catalog, selection)?.name ?? selection.model);
 }
 
@@ -468,6 +470,19 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
     if (!widget.confirmSelection) widget.onSelected(next);
   }
 
+  /// Auto 是一张卡：点它进入自动轮换模式。它不下发引擎，只把哨兵选择交给
+  /// 调用方（ChatController.setModel 会据此开启 Auto）。要求目录里有模型。
+  void _pickAuto() {
+    final view = ref.read(modelListViewProvider);
+    if (!_active || view.readOnly) return;
+    if (view.value == null || view.value!.models.isEmpty) return;
+    setState(() {
+      _selection = autoSelection;
+      _channel = null;
+    });
+    if (!widget.confirmSelection) widget.onSelected(autoSelection);
+  }
+
   void _pickEffort(String effort) {
     final view = ref.read(modelListViewProvider);
     if (!_active || view.readOnly) return;
@@ -593,6 +608,16 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
           )
         else
           SheetSectionLabel(shown.name),
+        // Auto 卡片：位于渠道之上、整行宽；只在当前目录确有模型时可选。
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: inset),
+          child: _AutoCard(
+            selected: isAutoSelection(_selection),
+            enabled: !readOnly && (ref.read(modelListViewProvider).value?.models.isNotEmpty ?? false),
+            onTap: readOnly ? null : _pickAuto,
+          ),
+        ),
+        const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: inset),
           child: SmoothSize(
@@ -911,6 +936,83 @@ class _ModelCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: dsh.textTertiary),
                   ),
                 ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Auto（自动）卡片：整行宽，说明"随机尝试全部模型，自动换到可用的"。
+/// 选中时与模型卡同一套主色描边和对勾，保持这一屏唯一的实心主色风格。
+class _AutoCard extends StatelessWidget {
+  const _AutoCard({required this.selected, required this.enabled, required this.onTap});
+
+  final bool selected;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  static const radius = BorderRadius.all(Radius.circular(AppShape.lg));
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dsh = DshColors.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final duration = AppMotion.of(context, AppMotion.quick);
+    final l10n = context.l10n;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      label: enabled ? context.l10n.viewDescribedValue(l10n.viewAutoTitle, l10n.viewAutoDesc) : l10n.viewAutoTitle,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: GlassSurface(
+          tier: GlassTier.card,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: AppMotion.std,
+            padding: const EdgeInsets.all(16),
+            decoration: ShapeDecoration(
+              color: selected
+                  ? colors.primary.withValues(alpha: dark ? 0.14 : 0.07)
+                  : colors.primary.withValues(alpha: 0),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: radius,
+                side: BorderSide(
+                  color: selected ? colors.primary.withValues(alpha: dark ? 0.7 : 0.55) : colors.primary.withValues(alpha: 0),
+                  width: 1.5,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.auto_awesome, size: 22, color: selected ? colors.primary : dsh.textTertiary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.viewAutoTitle, style: theme.textTheme.titleSmall?.copyWith(height: 1.3)),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.viewAutoDesc,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: dsh.textTertiary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _CheckMark(selected: selected),
               ],
             ),
           ),

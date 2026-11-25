@@ -9,6 +9,7 @@ import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
 import '../usage/usage_stats.dart';
 import 'attachments.dart';
+import 'auto_model_state.dart';
 import 'chat_error_text.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
@@ -471,6 +472,18 @@ class ChatController extends Notifier<ChatState> {
   bool _dirty = false;
   ModelSelection? _model;
   Object? _modelChange;
+
+  /// Auto（自动）模式：发消息时把目录里的模型随机排队，某个失败就换下一个重发。
+  /// 与全局 [autoModeProvider] 同步；这里按会话保留一份，避免 watch 造成的重建。
+  bool _autoMode = false;
+
+  /// 当前正在进行的 Auto 重试（一次发送一个）；非 Auto 时为 null。
+  /// 记录候选队列、当前尝试到第几个、以及原始消息，失败时接着往下试。
+  AutoRun? _autoRun;
+
+  /// 上一次请求实际使用的真实模型（Auto 模式下 _model 是哨兵，用它还原 UI 展示）。
+  ModelSelection? _autoLastReal;
+
   bool _defaultModelSaveFailed = false;
   Object? _historyRead;
   List<PendingPrompt> _pending = const [];
@@ -564,6 +577,13 @@ class ChatController extends Notifier<ChatState> {
 
   @override
   ChatState build() {
+    // Mirror the persisted Auto switch once per controller lifetime. Use read
+    // (not watch): changing it in setModel must not rebuild this controller and
+    // tear down a live stream. Later picks update both field and provider.
+    _autoMode = ref.read(autoModeProvider);
+    if (_autoMode && _model != null && !isAutoSelection(_model)) {
+      _model = autoSelection;
+    }
     // Session ids and consent belong to one selected Host. A dependency
     // rebuild may reuse this Notifier for an identically named session there.
     // Reconnecting to the same Host keeps the existing conversation consent.
@@ -885,6 +905,7 @@ class ChatController extends Notifier<ChatState> {
             };
             for (final end in endings) {
               _settleClaims(end);
+              _onAutoTurnEnd(end);
             }
             if (event is UserMessageEvent) {
               _dropEchoed([event]);
@@ -1140,7 +1161,12 @@ class ChatController extends Notifier<ChatState> {
   void _trackModel(DshEvent event) {
     switch (event) {
       case ModelSelectedEvent(:final selection?):
-        _model = selection;
+        if (_autoMode && !isAutoSelection(selection)) {
+          // Auto 轮换时引擎上报的真实模型：记住它，但 UI 仍展示 Auto 哨兵。
+          _autoLastReal = selection;
+        } else {
+          _model = selection;
+        }
       case SessionSnapshotEvent(:final events, :final projections, :final isResync):
         ModelSelection? latest;
         for (final e in events) {
@@ -1148,7 +1174,12 @@ class ChatController extends Notifier<ChatState> {
             latest = e.selection;
           }
         }
-        _model = latest ?? (isResync ? _model : null) ?? projections.nextModel ?? _model;
+        final resolved = latest ?? (isResync ? _model : null) ?? projections.nextModel ?? _model;
+        if (_autoMode && resolved != null && !isAutoSelection(resolved)) {
+          _autoLastReal = resolved;
+        } else {
+          _model = resolved;
+        }
       default:
         break;
     }
@@ -1326,6 +1357,11 @@ class ChatController extends Notifier<ChatState> {
     final body = verbatim ? text : trimmed;
     if (!_canControl && (mode == SendMode.interrupt || !await waitForSync())) return false;
     if (!ref.mounted || !identical(client, _client) || !_canControl) return false;
+    // Auto: a fresh user send starts a new candidate queue. Auto's own retries
+    // reuse the existing [_autoRun] (already advanced) and skip this.
+    if (_autoMode && _autoRun == null) {
+      _autoRun = startAutoRun(ref.read(modelCatalogProvider).value, body, attachments);
+    }
     final operation = _ChatOperation(ref, client, _syncScope);
     final content = _contentKey(body, attachments);
     final retrying = _unsettled?.content == content;
@@ -1362,6 +1398,22 @@ class ChatController extends Notifier<ChatState> {
       clearNotice: true,
     );
     try {
+      // Auto mode: before the first delivery of a turn, rotate to a concrete
+      // model from the shuffled candidate queue. A retry of the same turn
+      // ([_autoRun] already advanced) switches again further down.
+      if (_autoMode && _autoRun != null) {
+        final switched = await _switchAutoModel(operation, requestId);
+        if (!_currentOperation(operation)) return retire();
+        if (!switched) {
+          // No usable model in the catalog: drop this send quietly and say why.
+          _pending = List.unmodifiable(_pending.where((p) => p.requestId != requestId));
+          state = state.copyWith(
+            pending: _placePending(),
+            error: appL10n.stateChatModelSwitchFailed,
+          );
+          return false;
+        }
+      }
       if (beforeDeliver != null) {
         final go = await beforeDeliver(requestId);
         if (!_currentOperation(operation)) return retire();
@@ -1404,6 +1456,11 @@ class ChatController extends Notifier<ChatState> {
         deliveryAllowed: deliveryAllowed,
       );
       _sent();
+      // Auto: remember the transcript watermark so only the turn this send
+      // drives can trigger a retry (not an older one replayed in a snapshot).
+      if (_autoMode && _autoRun != null) {
+        _autoRun!.drivenAtSeq = _transcript.newestSeq ?? 0;
+      }
       // Delivered: sent, even if the watch moved on meanwhile (its echo comes on the new one).
       if (!_currentOperation(operation)) return true;
       state = state.copyWith(error: stopFailed, notice: notice);
@@ -1467,6 +1524,84 @@ class ChatController extends Notifier<ChatState> {
     } finally {
       _retryingFailed.remove(prompt.requestId);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auto（自动）模式。发消息时把目录里的模型随机排队，逐个尝试：某个模型让本轮
+  // 以 error 结束，就换下一个候选重发同一条消息，直到成功或全部试完。
+
+  /// Switch the engine to [run]'s current concrete model. Returns false when
+  /// there is no usable candidate at all. The engine echo travels through
+  /// [_trackModel] and is stored as [_autoLastReal], leaving the UI on Auto.
+  Future<bool> _switchAutoModel(_ChatOperation operation, String requestId) async {
+    final run = _autoRun;
+    if (run == null) return false;
+    final selection = run.current;
+    final client = operation.client;
+    try {
+      final result = await client.setModelResult(
+        sessionId,
+        provider: selection.provider,
+        model: selection.model,
+        reasoningEffort: selection.reasoningEffort,
+      );
+      if (!_currentOperation(operation)) return false;
+      _autoLastReal = result.selected;
+      return true;
+    } catch (_) {
+      if (!_currentOperation(operation)) return false;
+      return false;
+    }
+  }
+
+  /// Called for every `turn/end`. When the just-ended turn failed and it was
+  /// driven by Auto, advance to the next candidate and resend the same prompt.
+  /// Stops after the last candidate. The prompt is retried with the same text
+  /// and attachments; DSH dedups by request id where possible.
+  void _onAutoTurnEnd(TurnEndedEvent end) {
+    final run = _autoRun;
+    if (!_autoMode || run == null) return;
+    // Only react to a turn newer than the watermark, and never twice for the
+    // same end (snapshots replay turn/end). Advance the watermark on handling.
+    if (end.seq <= (run.drivenAtSeq ?? 0)) return;
+    run.drivenAtSeq = end.seq;
+    if (!end.reason.isError) {
+      // The turn completed (or was aborted by the person): this queue is done.
+      _autoRun = null;
+      return;
+    }
+    if (!run.advance()) {
+      // Every configured model failed: stop, keep the last error visible.
+      _autoRun = null;
+      return;
+    }
+    unawaited(_autoResend(run));
+  }
+
+  /// Resend [run]'s original message with the next candidate model. Prefers
+  /// the failed-prompt path (same request id, no duplicate bubble) when the
+  /// prompt is still claimable; otherwise sends a fresh verbatim message.
+  Future<void> _autoResend(AutoRun run) async {
+    final client = _client;
+    if (client == null || !ref.mounted) return;
+    final operation = _ChatOperation(ref, client, _syncScope);
+    if (!await waitForSync() || !_currentOperation(operation)) return;
+    // A new guess needs a fresh turn identity: the previous request id may
+    // already be echoed, so reuse it only if its bubble is still failed.
+    final failed = _pending.where((p) => p.text == run.text && p.failed).toList();
+    // Remember which concrete model is being tried; surface it in the hint so
+    // the person can see that Auto really moved to another route.
+    _autoLastReal = run.current;
+    final modelName = findModel(ref.read(modelCatalogProvider).value, _autoLastReal)?.name ?? _autoLastReal!.model;
+    final notice = '${appL10n.viewAutoTrying(run.index + 1, run.total)} · $modelName';
+    state = state.copyWith(notice: notice, clearError: true);
+    if (failed.isNotEmpty) {
+      final ok = await retryFailed(failed.last, run.text);
+      if (ok) return;
+    }
+    // Fallback: send verbatim as a new prompt (new request id).
+    run.drivenAtSeq = _transcript.newestSeq;
+    await send(run.text, attachments: run.attachments, verbatim: true);
   }
 
   /// The watch this send was started against is gone (a new follow, another
@@ -1923,11 +2058,31 @@ class ChatController extends Notifier<ChatState> {
   }
 
   /// Switches the model for this session (takes effect on the next request).
+  /// Picking the Auto sentinel turns on automatic model rotation instead:
+  /// no route is sent to the engine here — a concrete model is chosen at send time.
   Future<bool> setModel(ModelSelection selection) async {
     final owner = ref;
     if (!owner.mounted) return false;
+    if (isAutoSelection(selection)) {
+      _autoMode = true;
+      _autoRun = null;
+      _model = selection;
+      state = state.copyWith(model: selection);
+      // Persist the switch so it survives restart / new sessions.
+      await ref.read(autoModeProvider.notifier).set(true);
+      return true;
+    }
+    // Any concrete pick leaves Auto mode.
+    _autoMode = false;
+    _autoRun = null;
+    _autoLastReal = null;
+    await ref.read(autoModeProvider.notifier).set(false);
     final client = _client;
-    if (client == null) return false;
+    if (client == null) {
+      _model = selection;
+      state = state.copyWith(model: selection);
+      return false;
+    }
     final generation = client.mux.generation;
     final attempt = Object();
     _modelChange = attempt;

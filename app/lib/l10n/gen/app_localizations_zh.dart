@@ -25973,6 +25973,23 @@ class L10nZh extends L10n {
   String get viewUiDialectNote => '在网页版查看';
 
   @override
+  String get viewAutoTitle => 'Auto（自动）';
+
+  @override
+  String get viewAutoDesc => '随机尝试全部模型，自动换到可用的';
+
+  @override
+  String get viewAutoOn => '自动模式已开启';
+
+  @override
+  String get viewAutoOff => '自动模式已关闭';
+
+  @override
+  String viewAutoTrying(int index, int total) {
+    return '自动切换模型重试（$index/$total）';
+  }
+
+  @override
   String get voiceSettingsTitle => '语音';
 
   @override

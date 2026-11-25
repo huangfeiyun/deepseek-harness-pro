@@ -47348,6 +47348,36 @@ abstract class L10n {
   /// **'在网页版查看'**
   String get viewUiDialectNote;
 
+  /// No description provided for @viewAutoTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Auto（自动）'**
+  String get viewAutoTitle;
+
+  /// No description provided for @viewAutoDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机尝试全部模型，自动换到可用的'**
+  String get viewAutoDesc;
+
+  /// No description provided for @viewAutoOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动模式已开启'**
+  String get viewAutoOn;
+
+  /// No description provided for @viewAutoOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动模式已关闭'**
+  String get viewAutoOff;
+
+  /// No description provided for @viewAutoTrying.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动切换模型重试（{index}/{total}）'**
+  String viewAutoTrying(int index, int total);
+
   /// No description provided for @voiceSettingsTitle.
   ///
   /// In zh, this message translates to:

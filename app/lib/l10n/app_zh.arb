@@ -16145,6 +16145,21 @@
   "viewUiDialectKindOther": "这部分",
   "viewUiDialectInvalid": "这块内容在网页版查看",
   "viewUiDialectNote": "在网页版查看",
+  "viewAutoTitle": "Auto（自动）",
+  "viewAutoDesc": "随机尝试全部模型，自动换到可用的",
+  "viewAutoOn": "自动模式已开启",
+  "viewAutoOff": "自动模式已关闭",
+  "viewAutoTrying": "自动切换模型重试（{index}/{total}）",
+  "@viewAutoTrying": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "voiceSettingsTitle": "语音",
   "voiceModeAuto": "自动",
   "voiceModeSystem": "系统",

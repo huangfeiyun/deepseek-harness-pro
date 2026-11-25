@@ -129,6 +129,11 @@ ModelInfo? findModel(ModelCatalog? catalog, ModelSelection? selection) {
 /// Selection validation must use the fresh route and effort list together.
 /// A retained current selection can outlive an adapter's effort edits.
 bool isValidModelSelection(ModelCatalog? catalog, ModelSelection? selection) {
+  // Auto 哨兵是合法选择：目录非空即可（真正模型在发送时才解析）。
+  if (selection != null &&
+      (selection.provider == '__dshp_auto__' || selection.model == '__auto__')) {
+    return catalog != null && catalog.models.isNotEmpty;
+  }
   final model = findModel(catalog, selection);
   if (model == null) return false;
   final effort = selection?.reasoningEffort;

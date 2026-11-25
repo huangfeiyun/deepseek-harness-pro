@@ -27397,6 +27397,23 @@ class L10nEn extends L10n {
   String get viewUiDialectNote => 'Shown in DeepSeek Assistant Web';
 
   @override
+  String get viewAutoTitle => 'Auto';
+
+  @override
+  String get viewAutoDesc => 'Try every model at random, switch to one that works';
+
+  @override
+  String get viewAutoOn => 'Auto mode on';
+
+  @override
+  String get viewAutoOff => 'Auto mode off';
+
+  @override
+  String viewAutoTrying(int index, int total) {
+    return 'Switching model and retrying ($index/$total)';
+  }
+
+  @override
   String get voiceSettingsTitle => 'Voice';
 
   @override
