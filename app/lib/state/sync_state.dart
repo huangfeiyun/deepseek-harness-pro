@@ -94,6 +94,7 @@ class SyncController extends Notifier<SyncState> {
   final AppSecureStorage _storage = const AppSecureStorage();
   Timer? _debounce;
   Timer? _autoBackupTimer;
+  Timer? _autoBackupStartDelay;
   StreamSubscription<void>? _changes;
   bool _applying = false;
 
@@ -102,6 +103,7 @@ class SyncController extends Notifier<SyncState> {
     ref.onDispose(() {
       _debounce?.cancel();
       _autoBackupTimer?.cancel();
+      _autoBackupStartDelay?.cancel();
       unawaited(_changes?.cancel());
     });
     ref.listen<ProviderBackend?>(providerBackendProvider, (_, next) => _bind(next), fireImmediately: true);
@@ -151,13 +153,21 @@ class SyncController extends Notifier<SyncState> {
   /// 根据当前间隔安排周期性自动备份（配置与设置同步到云端）。恒开启，无关闭选项。
   void _scheduleAutoBackup() {
     _autoBackupTimer?.cancel();
+    _autoBackupStartDelay?.cancel();
     final hours = _validInterval(state.backupIntervalHours);
     if (state.account == null) return;
     final duration = Duration(milliseconds: (hours * 3600 * 1000).round());
-    _autoBackupTimer = Timer.periodic(duration, (_) {
-      if (ref.mounted && state.account != null && !state.busy && !_applying) {
-        unawaited(pushNow(silent: true));
-      }
+    // 抖动：首轮延迟打散到间隔的前 25%，避免多用户同时启动 App 时
+    // 集体触发自动备份冲击免费版 Worker/D1 额度。
+    final seed = (DateTime.now().microsecondsSinceEpoch % 1000000) / 1000000.0;
+    final jitterMs = (duration.inMilliseconds * 0.25 * seed).round();
+    _autoBackupStartDelay = Timer(Duration(milliseconds: jitterMs), () {
+      if (!ref.mounted || state.account == null) return;
+      _autoBackupTimer = Timer.periodic(duration, (_) {
+        if (ref.mounted && state.account != null && !state.busy && !_applying) {
+          unawaited(pushNow(silent: true));
+        }
+      });
     });
   }
 
@@ -252,6 +262,7 @@ class SyncController extends Notifier<SyncState> {
 
   Future<void> _forgetSession() async {
     _autoBackupTimer?.cancel();
+    _autoBackupStartDelay?.cancel();
     try {
       await _storage.delete(key: tokenKey);
       await _storage.delete(key: emailKey);

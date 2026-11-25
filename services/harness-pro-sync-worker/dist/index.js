@@ -743,9 +743,11 @@ __name2(adminLogout, "adminLogout");
 async function adminUsers(env) {
   const rows = await env.DB.prepare(
     `SELECT u.id, u.email, u.password, u.created_at, u.updated_at,
-            s.version, s.updated_at AS snapshot_updated_at, s.data
+            s.version, s.updated_at AS snapshot_updated_at, s.data,
+            c.balance AS balance
        FROM harness_pro_users u
        LEFT JOIN harness_pro_snapshots s ON s.user_id = u.id
+       LEFT JOIN harness_pro_credits c ON c.user_id = u.id
       ORDER BY u.created_at DESC`
   ).all();
   const users = (rows.results || []).map((row) => ({
@@ -756,7 +758,8 @@ async function adminUsers(env) {
     updatedAt: row.updated_at,
     version: row.version ?? 0,
     snapshotUpdatedAt: row.snapshot_updated_at,
-    snapshot: row.data ?? null
+    snapshot: row.data ?? null,
+    balance: row.balance ?? null
   }));
   return json({ count: users.length, users });
 }
@@ -853,680 +856,416 @@ var ADMIN_PAGE = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeepSeek Harness Pro \xB7 \u7BA1\u7406\u540E\u53F0</title>
+<title>DeepSeek Harness Pro · 管理后台</title>
 <style>
-  :root {
-    --bg: #0e1116; --panel: #161b22; --panel-2: #1c232c; --line: #2a3340;
-    --text: #e6edf3; --muted: #8b98a5; --accent: #4c8dff; --danger: #f06a6a; --ok: #3fb950;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); }
-  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
-  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .2px; }
-  header .spacer { flex: 1; }
-  .badge { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
-  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .login { max-width: 380px; margin: 8vh auto; }
-  .login h2 { margin: 0 0 4px; font-size: 18px; }
-  .login p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
-  input, textarea, button { font: inherit; }
-  input, textarea { width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 10px 12px; outline: none; }
-  input:focus, textarea:focus { border-color: var(--accent); }
-  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
-  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
-  button.danger { background: transparent; border: 1px solid #4a2a2a; color: var(--danger); }
-  button.small { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
-  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .stat { display: flex; gap: 26px; margin-bottom: 16px; flex-wrap: wrap; }
-  .stat div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; min-width: 140px; }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { color: var(--muted); font-size: 12px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  tr:hover td { background: #1a2029; }
-  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-  .muted { color: var(--muted); }
-  .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; }
-  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(720px, 100%); background: var(--panel); border-left: 1px solid var(--line); padding: 20px; overflow: auto; transform: translateX(100%); transition: transform .18s ease; }
-  .drawer.open { transform: none; }
-  .drawer h3 { margin: 0 0 14px; font-size: 16px; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }
-  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #222b36; border: 1px solid var(--line); padding: 10px 18px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  .toast.show { opacity: 1; }
-  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .tab { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 6px 12px; font-size: 12px; border-radius: 7px; }
-  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  textarea.tall { min-height: 420px; }
-  .kvnote { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+:root{--bg:#f4f5f7;--card:#fff;--line:#e5e7eb;--line2:#eef0f3;--text:#111827;--muted:#6b7280;--faint:#9ca3af;--primary:#2563eb;--primary-d:#1d4ed8;--primary-soft:#eff6ff;--danger:#dc2626;--danger-soft:#fef2f2;--ok:#059669;--soft:#f9fafb}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+a{color:var(--primary)}
+.layout{display:flex;min-height:100vh}
+/* 侧边栏 */
+.side{width:224px;flex:0 0 224px;background:#101827;color:#cbd5e1;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .brand{padding:22px 20px;border-bottom:1px solid #1f2a3a}
+.side .brand b{display:block;color:#fff;font-size:15px;letter-spacing:.3px}
+.side .brand span{font-size:11px;color:#64748b}
+.nav{padding:12px 10px;flex:1;overflow:auto}
+.nav button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#94a3b8;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;font-size:13px}
+.nav button:hover{background:#1a2434;color:#e2e8f0}
+.nav button.active{background:var(--primary);color:#fff}
+.nav button small{display:block;color:inherit;opacity:.6;font-size:11px;font-weight:400;margin-top:1px}
+.nav button.active small{opacity:.85}
+.side .foot{padding:14px 20px;border-top:1px solid #1f2a3a;font-size:11px;color:#64748b}
+.side .foot button{background:transparent;border:1px solid #334155;color:#94a3b8;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;width:100%}
+/* 主区 */
+.main{flex:1;min-width:0}
+.topbar{display:none;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.topbar b{font-size:14px}
+.topbar .spacer{flex:1}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 26px 80px}
+.page{display:none}
+.page.active{display:block}
+.page-head{margin-bottom:18px}
+.page-head h2{margin:0;font-size:20px;font-weight:650}
+.page-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.card>.lead{margin:0 0 16px;color:var(--muted);font-size:12px}
+.divider{height:1px;background:var(--line2);margin:18px 0}
+/* 字段 */
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:13px;font-weight:550;margin-bottom:3px}
+.field .desc{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-bottom:7px}
+.field input,.field textarea,.field select,.input{width:100%;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;outline:none;color:var(--text);font-size:13px}
+.field input:focus,.field textarea:focus,.field select:focus,.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.field textarea{min-height:120px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.field .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+/* 按钮 */
+.btn{background:var(--primary);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:550}
+.btn:hover{background:var(--primary-d)}
+.btn.ghost{background:#fff;border:1px solid #d1d5db;color:var(--text)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.danger{background:#fff;border:1px solid #fecaca;color:var(--danger)}
+.btn.danger:hover{background:var(--danger-soft)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+/* 提示条 */
+.note{background:var(--primary-soft);border:1px solid #dbeafe;color:#1e40af;border-radius:8px;padding:10px 13px;font-size:12px;margin-bottom:16px}
+.note.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:23px;font-weight:650;line-height:1.2}
+.stat span{color:var(--muted);font-size:12px}
+/* 表格 */
+.tablewrap{overflow:auto;border:1px solid var(--line2);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{background:var(--soft);color:var(--muted);font-weight:550;font-size:12px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.empty{text-align:center;color:var(--faint);padding:26px;font-size:13px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar .input{width:auto;flex:1;min-width:200px}
+/* 折叠配置卡 */
+.cfg{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.cfg>.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--soft);cursor:pointer}
+.cfg>.hd b{font-size:13px}
+.cfg>.hd .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.cfg>.hd .spacer{flex:1}
+.cfg>.bd{padding:16px 14px;display:none}
+.cfg.open>.bd{display:block}
+/* 充值/配额行 */
+.kvrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.kvrow:last-child{border-bottom:0}
+.kvrow .grow{flex:1;min-width:120px}
+.badge{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.badge.on{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
+.badge.off{background:var(--danger-soft);color:var(--danger);border-color:#fecaca}
+/* 抽屉 */
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:8}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .2s ease;z-index:9;overflow:auto;padding:22px}
+.drawer.open{transform:none}
+.drawer h3{margin:0 0 16px;font-size:17px}
+/* 登录 */
+.loginbox{max-width:380px;margin:9vh auto}
+.loginbox .card{padding:28px}
+.loginbox h2{margin:0 0 6px;font-size:20px}
+.loginbox p{margin:0 0 20px;color:var(--muted);font-size:13px}
+.err{color:var(--danger);font-size:12px;min-height:18px;margin-top:10px}
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(12px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--danger)}
 </style>
 </head>
 <body>
-<header>
-  <h1>DeepSeek Harness Pro \xB7 \u7BA1\u7406\u540E\u53F0</h1>
-  <span class="badge">\u660E\u6587\u6570\u636E</span>
-  <div class="spacer"></div>
-  <nav id="tabs" style="display:none;gap:6px">
-    <button class="tab active" data-tab="users">\u7528\u6237\u914D\u7F6E</button>
-    <button class="tab" data-tab="config">\u670D\u52A1\u5730\u5740\u914D\u7F6E</button>
-    <button class="tab" data-tab="update">\u66F4\u65B0\u6E05\u5355</button>
-    <button class="tab" data-tab="usage">\u4F7F\u7528\u7EDF\u8BA1</button>
-    <button class="tab" data-tab="ai">AI \u4E0E\u5145\u503C</button>
-    <button class="tab" data-tab="storage">\u7F51\u7EDC\u5B58\u50A8</button>
-  </nav>
-  <button class="ghost small" id="logout" style="display:none">\u9000\u51FA\u767B\u5F55</button>
-</header>
+<div class="layout">
+  <aside class="side">
+    <div class="brand"><b>DeepSeek Harness Pro</b><span>管理后台 · 明文数据</span></div>
+    <nav class="nav" id="nav">
+      <button data-page="dash" class="active">总览<small>平台运行状态一览</small></button>
+      <button data-page="users">用户配置<small>账号、密码、云端配置</small></button>
+      <button data-page="ai">AI 与计费<small>上游线路、扣费、充值</small></button>
+      <button data-page="storage">网络存储<small>WebDAV 与用户容量</small></button>
+      <button data-page="app">服务地址<small>下发给 App 的地址</small></button>
+      <button data-page="update">更新清单<small>APK 版本与下载地址</small></button>
+      <button data-page="usage">使用统计<small>近 30 天匿名记录</small></button>
+    </nav>
+    <div class="foot"><button id="logout">退出登录</button></div>
+  </aside>
 
-<main>
-  <section class="card login" id="loginView">
-    <h2>\u7BA1\u7406\u5458\u767B\u5F55</h2>
-    <p>\u8BF7\u8F93\u5165\u7BA1\u7406\u8D26\u53F7\u548C\u5BC6\u7801\u3002\u4F1A\u8BDD\u6709\u6548 12 \u5C0F\u65F6\u3002</p>
-    <div class="field">
-      <label for="adminUsername">\u8D26\u53F7</label>
-      <input id="adminUsername" type="text" autocomplete="username" placeholder="\u7BA1\u7406\u8D26\u53F7" value="admin">
-    </div>
-    <div class="field">
-      <label for="adminPassword">\u5BC6\u7801</label>
-      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="\u7BA1\u7406\u5BC6\u7801">
-    </div>
-    <button id="loginBtn" style="width:100%">\u767B\u5F55</button>
-    <div class="hint" id="loginHint"></div>
-  </section>
+  <div class="main">
+    <div class="topbar"><b>DeepSeek Harness Pro · 管理后台</b><div class="spacer"></div><button class="btn ghost sm" id="logoutTop">退出</button></div>
 
-  <section id="appView" style="display:none">
-   <div class="panel active" data-panel="users">
-    <div class="stat">
-      <div><b id="statUsers">-</b><span>\u6CE8\u518C\u7528\u6237</span></div>
-      <div><b id="statSnapshots">-</b><span>\u5DF2\u4FDD\u5B58\u914D\u7F6E</span></div>
-      <div><b id="statUpdated">-</b><span>\u6700\u8FD1\u66F4\u65B0</span></div>
-    </div>
-    <div class="card">
-      <div class="row" style="margin-bottom:12px">
-        <input id="search" placeholder="\u6309\u90AE\u7BB1\u6216 ID \u641C\u7D22" style="flex:1;min-width:220px">
-        <button class="ghost small" id="refresh">\u5237\u65B0</button>
+    <div id="loginView" class="loginbox">
+      <div class="card">
+        <h2>管理员登录</h2>
+        <p>输入后台账号和密码。登录状态保持 12 小时。</p>
+        <div class="field"><label for="lgUser">账号</label><span class="desc">后台管理员账号，可在「服务地址 → 管理员账号」中修改。</span><input id="lgUser" autocomplete="username" value="admin"></div>
+        <div class="field"><label for="lgPass">密码</label><span class="desc">后台管理员密码，默认 admin@2026，建议登录后修改。</span><input id="lgPass" type="password" autocomplete="current-password"></div>
+        <button class="btn" id="loginBtn" style="width:100%">登录</button>
+        <div class="err" id="loginErr"></div>
       </div>
-      <div style="overflow:auto">
-        <table>
-          <thead>
-            <tr><th>\u90AE\u7BB1</th><th>\u5BC6\u7801</th><th>\u6CE8\u518C\u65F6\u95F4</th><th>\u914D\u7F6E\u7248\u672C</th><th>\u66F4\u65B0\u65F6\u95F4</th><th></th></tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-      <div class="hint" id="emptyHint" style="display:none">\u6682\u65E0\u7528\u6237\u3002</div>
     </div>
-   </div>
 
-   <div class="panel" data-panel="config">
-    <div class="kvnote">\u8FD9\u91CC\u7684\u5730\u5740\u4F1A\u4E0B\u53D1\u7ED9 App\uFF0C\u8986\u76D6\u5176\u5185\u7F6E\u7684\u9ED8\u8BA4\u5730\u5740\u3002\u4FEE\u6539\u540E\u4FDD\u5B58\uFF0CApp \u4E0B\u6B21\u542F\u52A8\u5373\u751F\u6548\u3002\u660E\u6587\u5B58\u50A8\u3002</div>
-    <div class="card">
-      <div class="field"><label>App \u670D\u52A1\u5730\u5740\u914D\u7F6E\uFF08JSON\uFF09</label>
-        <textarea id="cfgApp" class="tall" spellcheck="false"></textarea></div>
-      <button id="saveCfgApp">\u4FDD\u5B58\u670D\u52A1\u5730\u5740\u914D\u7F6E</button>
-    </div>
-    <div class="card">
-      <div class="kvnote">\u540E\u53F0\u767B\u5F55\u8D26\u53F7\u548C\u5BC6\u7801\uFF08\u660E\u6587\u5B58\u50A8\uFF0C\u4FEE\u6539\u540E\u4F7F\u7528\u65B0\u8D26\u53F7\u5BC6\u7801\u767B\u5F55\uFF09\u3002</div>
-      <div class="field"><label>\u8D26\u53F7</label><input id="cfgAdminUser" type="text"></div>
-      <div class="field"><label>\u5BC6\u7801</label><input id="cfgAdminPass" type="text"></div>
-      <button id="saveCfgAdmin">\u4FDD\u5B58\u7BA1\u7406\u5458\u8D26\u53F7\u5BC6\u7801</button>
-    </div>
-   </div>
+    <div id="appView" class="wrap" style="display:none">
 
-   <div class="panel" data-panel="update">
-    <div class="kvnote">\u5E94\u7528\u5185\u66F4\u65B0\u6E05\u5355\u3002APK \u4E0B\u8F7D\u5730\u5740\u6307\u5411\u81EA\u6709\u670D\u52A1\u5668\u7684 <code>/download/apk</code>\u3002\u4FEE\u6539\u7248\u672C\u53F7/SHA256 \u540E\u4FDD\u5B58\u5373\u751F\u6548\u3002</div>
-    <div class="card">
-      <div class="field"><label>\u66F4\u65B0\u6E05\u5355\uFF08\u5355\u4E2A JSON\uFF09</label>
-        <textarea id="cfgUpdate" class="tall" spellcheck="false"></textarea></div>
-      <button id="saveCfgUpdate">\u4FDD\u5B58\u66F4\u65B0\u6E05\u5355</button>
-    </div>
-   </div>
+      <!-- 总览 -->
+      <section class="page active" data-page="dash">
+        <div class="page-head"><h2>总览</h2><p>平台关键数据一览。数据为明文存储在 Cloudflare D1，仅保留最近 30 天的统计明细。</p></div>
+        <div class="stats">
+          <div class="stat"><b id="sUsers">—</b><span>注册用户</span></div>
+          <div class="stat"><b id="sSnaps">—</b><span>已保存配置</span></div>
+          <div class="stat"><b id="sAiCalls">—</b><span>AI 调用次数</span></div>
+          <div class="stat"><b id="sAiCost">—</b><span>累计消耗积分</span></div>
+        </div>
+        <div class="card">
+          <h3>快速开始</h3>
+          <p class="lead">按左侧菜单管理平台的各个部分。</p>
+          <div class="note">首次使用建议：① 在「AI 与计费」配置上游线路和计费方式 → ② 在「服务地址」修改管理员密码 → ③ 在「更新清单」确认 APK 下载地址 → ④ 用户在 App 内登录平台账号后即可使用内置 AI、自动备份和网络存储。</div>
+          <div class="note warn">所有账号、密码、配置快照均以明文保存。请勿填入不希望运营方看到的内容。</div>
+        </div>
+      </section>
 
-   <div class="panel" data-panel="ai">
-    <div class="kvnote">配置平台内置 AI。明文存储，保存即生效。支持多套配置，Auto 模式会依次尝试直到成功。</div>
-    <div class="card">
-      <div class="field"><label>Auto 自动模式</label><select id="aiAuto"><option value="0">关闭（APK 指定配置）</option><option value="1">开启（依次尝试全部）</option></select></div>
-      <div class="field"><label>计费方式</label><select id="aiBillingMode" onchange="toggleBillingFields()">
-        <option value="per_request">按次计费（每次固定扣积分）</option>
-        <option value="per_token">按 Token 积分（按用量扣）</option>
-        <option value="per_time">按时间计费（按时长扣）</option>
-        <option value="free">免费（不扣积分）</option>
-      </select></div>
-      <div class="billing-fields" data-mode="per_request">
-        <div class="field"><label>每次请求消耗积分</label><input id="aiCost" type="number" value="1" min="0"></div>
-      </div>
-      <div class="billing-fields" data-mode="per_token" style="display:none">
-        <div class="field"><label>每多少 Token 为一个计费单位</label><input id="aiTokenUnit" type="number" value="1000" min="1"></div>
-        <div class="field"><label>每个单位消耗积分</label><input id="aiTokenPrice" type="number" value="1" min="0" step="0.01"></div>
-        <div class="hint">按上游返回的实际 Token 用量计费（含输入+输出，向上取整）</div>
-      </div>
-      <div class="billing-fields" data-mode="per_time" style="display:none">
-        <div class="field"><label>每多少秒为一个计费单位</label><input id="aiTimeUnit" type="number" value="60" min="1"></div>
-        <div class="field"><label>每个单位消耗积分</label><input id="aiTimePrice" type="number" value="1" min="0" step="0.01"></div>
-        <div class="hint">按单次请求耗时计费（向上取整）</div>
-      </div>
-      <div class="billing-fields" data-mode="free" style="display:none">
-        <div class="hint">免费模式：所有用户调用平台 AI 均不扣积分。</div>
-      </div>
-      <div id="aiConfigs"></div>
-      <button id="addAiCfg" style="margin-top:8px">+ 添加配置</button>
-      <button id="saveAiCfg" style="margin-top:8px">保存全部配置</button>
-    </div>
-    <div class="card">
-      <div class="kvnote">给用户充值（设置额度）。</div>
-      <div class="field"><label>用户 ID / 邮箱</label><input id="creditUid" type="text"></div>
-      <div class="field"><label>额度</label><input id="creditVal" type="number" value="100"></div>
-      <button id="saveCredit">设置额度</button>
-      <div id="creditList" style="margin-top:12px"></div>
-    </div>
-   </div>
+      <!-- 用户 -->
+      <section class="page" data-page="users">
+        <div class="page-head"><h2>用户配置</h2><p>查看平台账号，编辑账号密码、云端配置快照与积分额度。点击行末「查看 / 编辑」打开详情。</p></div>
+        <div class="card">
+          <div class="toolbar">
+            <input class="input" id="uSearch" placeholder="按邮箱或 ID 搜索">
+            <button class="btn ghost sm" id="uRefresh">刷新</button>
+          </div>
+          <div class="tablewrap">
+            <table><thead><tr><th>邮箱</th><th>密码（明文）</th><th>注册时间</th><th>配置版本</th><th>最近更新</th><th>积分</th><th></th></tr></thead>
+            <tbody id="uRows"></tbody></table>
+          </div>
+          <div class="empty" id="uEmpty" style="display:none">暂无用户。用户在 App 内注册后会出现在这里。</div>
+        </div>
+      </section>
 
-   <div class="panel" data-panel="storage">
-    <div class="kvnote">\u914D\u7F6E\u5E73\u53F0\u7F51\u7EDC\u5B58\u50A8\uFF08WebDAV\uFF09\u3002\u6240\u6709\u4FE1\u606F\u660E\u6587\u5B58\u50A8\uFF0C\u540E\u53F0\u53EF\u6539\u3002\u7528\u6237\u6587\u4EF6\u6309\u8D26\u53F7\u9694\u79BB\uFF0CAI \u4E0E\u7528\u6237\u5747\u53EF\u901A\u8FC7\u5E73\u53F0 API \u64CD\u4F5C\u3002</div>
-    <div class="card">
-      <div class="field"><label>WebDAV \u5730\u5740</label><input id="stBaseUrl" type="text" placeholder="https://webdav.123pan.cn/webdav"></div>
-      <div class="field"><label>\u8D26\u53F7</label><input id="stUser" type="text"></div>
-      <div class="field"><label>\u5BC6\u7801\uFF08\u660E\u6587\uFF09</label><input id="stPass" type="text"></div>
-      <div class="field"><label>\u6839\u76EE\u5F55</label><input id="stRoot" type="text" placeholder="hpsp-cloud"></div>
-      <div class="field"><label>\u9ED8\u8BA4\u5BB9\u91CF\uFF08MB\uFF0C0=\u9650\u5236\uFF09</label><input id="stQuota" type="number" min="0" placeholder="100"></div>
-      <div class="field"><label>\u542F\u7528</label><select id="stEnabled"><option value="1">\u662F</option><option value="0">\u5426</option></select></div>
-      <button id="saveStorage">\u4FDD\u5B58\u5B58\u50A8\u914D\u7F6E</button>
-    </div>
-    <h3 style="margin-top:18px">\u7528\u6237\u5BB9\u91CF\u4E0E\u7528\u91CF</h3>
-    <div id="storageUsers" style="margin-top:10px"></div>
-   </div>
+      <!-- AI -->
+      <section class="page" data-page="ai">
+        <div class="page-head"><h2>AI 与计费</h2><p>配置平台内置 AI 的上游线路、计费方式和用户充值。保存后立即生效。</p></div>
 
-   <div class="panel" data-panel="usage">
-    <div class="kvnote">\u533F\u540D\u4F7F\u7528\u7EDF\u8BA1\uFF0C\u660E\u6587\u5B58\u50A8\uFF0C\u4EC5\u4FDD\u7559\u6700\u8FD1 30 \u5929\u3002</div>
-    <div class="card">
-      <div class="row" style="margin-bottom:12px">
-        <b id="usageCount">-</b><span class="muted">\u6761\u8BB0\u5F55</span>
-        <div class="spacer" style="flex:1"></div>
-        <button class="ghost small" id="usageRefresh">\u5237\u65B0</button>
-        <button class="danger small" id="usageClean">\u6E05\u7406\u8FC7\u671F</button>
-      </div>
-      <div style="overflow:auto">
-        <table><thead><tr><th>\u65F6\u95F4</th><th>\u4E8B\u4EF6</th><th>IP</th><th>\u5185\u5BB9\uFF08\u660E\u6587\uFF09</th></tr></thead>
-        <tbody id="usageRows"></tbody></table>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px">
-      <div class="row" style="margin-bottom:12px"><b>AI 用量与积分消耗</b><div class="spacer" style="flex:1"></div><button class="ghost small" id="aiUsageRefresh">刷新</button></div>
-      <div style="overflow:auto">
-        <table><thead><tr><th>时间</th><th>用户</th><th>模型</th><th>计费</th><th>Token</th><th>耗时</th><th>积分</th></tr></thead>
-        <tbody id="aiUsageRows"></tbody></table>
-      </div>
-    </div>
-   </div>
-  </section>
-</main>
+        <div class="card">
+          <h3>运行模式与计费</h3>
+          <p class="lead">决定平台 AI 如何选线路、如何扣积分。</p>
+          <div class="grid2">
+            <div class="field"><label>Auto 自动模式</label><span class="desc">开启后，App 使用 AI 时会依次尝试所有启用的线路，直到某条成功；关闭时由 App 指定某一条线路。</span>
+              <select id="aiAuto"><option value="0">关闭 — 使用 App 指定线路</option><option value="1">开启 — 依次尝试全部线路</option></select></div>
+            <div class="field"><label>计费方式</label><span class="desc">选择积分如何扣除。修改后对之后的请求生效。</span>
+              <select id="aiMode" onchange="toggleBilling()">
+                <option value="per_request">按次 — 每次请求固定扣积分</option>
+                <option value="per_token">按 Token — 按实际用量扣</option>
+                <option value="per_time">按时间 — 按请求时长扣</option>
+                <option value="free">免费 — 不扣积分</option>
+              </select></div>
+          </div>
+          <div class="divider"></div>
+          <div class="grid2" id="billBox">
+            <div class="field" data-bill="per_request"><label>每次请求扣多少积分</label><span class="desc">用户每发起一次 AI 请求就扣除该积分，简单可控，推荐新手使用。</span><input id="aiPerReq" type="number" min="0" value="1"></div>
+            <div class="field" data-bill="per_token" style="display:none"><label>每多少 Token 为一个计费单位</label><span class="desc">按上游返回的实际 Token（输入+输出）计费，向上取整。例如填 1000 表示每千 Token 结算一次。</span><input id="aiTokUnit" type="number" min="1" value="1000"></div>
+            <div class="field" data-bill="per_token" style="display:none"><label>每个单位扣多少积分</label><span class="desc">每个计费单位扣除的积分，可填小数（如 0.5）。不足一个单位按一个单位算。</span><input id="aiTokPrice" type="number" min="0" step="0.01" value="1"></div>
+            <div class="field" data-bill="per_time" style="display:none"><label>每多少秒为一个计费单位</label><span class="desc">按单次请求耗时计费，向上取整。例如填 60 表示每分钟结算一次。</span><input id="aiTimeUnit" type="number" min="1" value="60"></div>
+            <div class="field" data-bill="per_time" style="display:none"><label>每个单位扣多少积分</label><span class="desc">每个时间单位扣除的积分，可填小数。</span><input id="aiTimePrice" type="number" min="0" step="0.01" value="1"></div>
+          </div>
+          <div class="note" id="freeNote" style="display:none">免费模式：所有用户调用平台 AI 均不扣积分，适合推广期。</div>
+          <div class="actions"><button class="btn" id="aiSaveMode">保存模式与计费</button></div>
+        </div>
 
-<div class="drawer-backdrop" id="drawerBackdrop"></div>
-<aside class="drawer" id="drawer">
-  <h3>\u7528\u6237\u8BE6\u60C5</h3>
-  <div class="field"><label>\u7528\u6237 ID</label><input id="dId" readonly></div>
-  <div class="field"><label>\u90AE\u7BB1</label><input id="dEmail"></div>
-  <div class="field"><label>\u5BC6\u7801\uFF08\u660E\u6587\uFF09</label><input id="dPassword"></div>
-  <div class="field">
-    <label>\u914D\u7F6E\u5FEB\u7167\uFF08JSON \u660E\u6587\uFF0C\u53EF\u76F4\u63A5\u7F16\u8F91\uFF09</label>
-    <textarea id="dSnapshot" spellcheck="false"></textarea>
-    <div class="hint" id="dMeta"></div>
+        <div class="card">
+          <h3>上游线路</h3>
+          <p class="lead">每条线路 = 一个上游 AI 接口。可添加多条实现备用 / Auto 切换。点击线路标题展开编辑。</p>
+          <div id="aiCfgs"></div>
+          <div class="actions"><button class="btn ghost" id="aiAdd">+ 添加线路</button><button class="btn" id="aiSaveCfgs">保存全部线路</button></div>
+        </div>
+
+        <div class="card">
+          <h3>用户充值</h3>
+          <p class="lead">给用户设置积分额度（直接覆盖为输入值）。输入用户 ID 或邮箱，填额度后点「设置」。</p>
+          <div class="grid2">
+            <div class="field"><label>用户 ID / 邮箱</label><span class="desc">在「用户配置」表格中可复制用户 ID 或邮箱。</span><input id="crUid" placeholder="邮箱或用户 ID"></div>
+            <div class="field"><label>积分额度</label><span class="desc">设置为该数值（不是增加）。设为 0 表示用完。</span><input id="crVal" type="number" min="0" value="100"></div>
+          </div>
+          <div class="actions"><button class="btn" id="crSet">设置额度</button></div>
+          <div class="divider"></div>
+          <b style="font-size:13px">当前额度</b>
+          <div id="crList" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <!-- 存储 -->
+      <section class="page" data-page="storage">
+        <div class="page-head"><h2>网络存储</h2><p>配置平台网络存储（WebDAV）。用户文件按账号隔离，App 与平台 AI 都可通过 API 操作。</p></div>
+        <div class="card">
+          <h3>WebDAV 配置</h3>
+          <p class="lead">所有信息明文存储。修改后保存即可。</p>
+          <div class="grid2">
+            <div class="field"><label>WebDAV 地址</label><span class="desc">WebDAV 服务根地址，例如 https://webdav.example.com/webdav</span><input id="stUrl" placeholder="https://..."></div>
+            <div class="field"><label>账号</label><span class="desc">WebDAV 登录用户名。</span><input id="stUser"></div>
+            <div class="field"><label>密码（明文）</label><span class="desc">WebDAV 登录密码，明文保存。</span><input id="stPass"></div>
+            <div class="field"><label>根目录</label><span class="desc">在网盘中存放平台文件的目录名，默认 hpsp-cloud。</span><input id="stRoot" placeholder="hpsp-cloud"></div>
+            <div class="field"><label>默认容量（MB）</label><span class="desc">新用户的默认空间大小；0 表示不限制。单个用户可在下方单独设置。</span><input id="stQuota" type="number" min="0" placeholder="100"></div>
+            <div class="field"><label>启用</label><span class="desc">关闭后 App 的网络存储功能不可用。</span><select id="stEnabled"><option value="1">启用</option><option value="0">关闭</option></select></div>
+          </div>
+          <div class="actions"><button class="btn" id="stSave">保存存储配置</button></div>
+        </div>
+        <div class="card">
+          <h3>用户容量与用量</h3>
+          <p class="lead">查看每个用户已用空间，设置个人容量（MB，0 = 不限制）。</p>
+          <div id="stUsers"></div>
+        </div>
+      </section>
+
+      <!-- 服务地址 -->
+      <section class="page" data-page="app">
+        <div class="page-head"><h2>服务地址</h2><p>这里配置的地址会下发给 App，覆盖 App 内置默认值。保存后 App 下次启动生效。</p></div>
+        <div class="card">
+          <h3>App 服务地址配置</h3>
+          <p class="lead">JSON 格式，包含同步服务、AI、存储等服务地址。改完点保存。</p>
+          <div class="field"><label>配置（JSON）</label><span class="desc">键名保持原有结构即可，不要删除已有字段。</span><textarea id="cfgApp" spellcheck="false"></textarea></div>
+          <div class="actions"><button class="btn" id="cfgAppSave">保存服务地址配置</button></div>
+        </div>
+        <div class="card">
+          <h3>管理员账号与密码</h3>
+          <p class="lead">修改后台登录用的账号和密码，保存后需用新凭据重新登录。</p>
+          <div class="grid2">
+            <div class="field"><label>账号</label><span class="desc">后台登录用户名。</span><input id="cfgUser"></div>
+            <div class="field"><label>密码</label><span class="desc">后台登录密码，明文保存，请妥善保管。</span><input id="cfgPass"></div>
+          </div>
+          <div class="actions"><button class="btn" id="cfgAdminSave">保存管理员账号密码</button></div>
+        </div>
+      </section>
+
+      <!-- 更新清单 -->
+      <section class="page" data-page="update">
+        <div class="page-head"><h2>更新清单</h2><p>App 内更新检查读取这份清单，决定最新版本、更新说明和 APK 下载地址。</p></div>
+        <div class="note">APK 下载地址指向公开的 GitHub Release 直链。修改版本号 / SHA256 / size 后保存即生效；App 会据此判断是否提示更新。</div>
+        <div class="card">
+          <h3>更新清单（JSON）</h3>
+          <p class="lead">包含 version、notes、assets.arm64.url / size / sha256 等字段。</p>
+          <div class="field"><label>清单内容（JSON）</label><span class="desc">务必保证 JSON 合法，保存前可先在JSON校验工具里检查。</span><textarea id="cfgUpdate" spellcheck="false" style="min-height:260px"></textarea></div>
+          <div class="actions"><button class="btn" id="cfgUpdateSave">保存更新清单</button></div>
+        </div>
+      </section>
+
+      <!-- 统计 -->
+      <section class="page" data-page="usage">
+        <div class="page-head"><h2>使用统计</h2><p>匿名使用记录与 AI 用量。明文存储，仅保留最近 30 天。</p></div>
+        <div class="card">
+          <div class="toolbar"><b id="usCount" style="font-size:13px">—</b><span class="muted" style="color:var(--muted);font-size:12px">条记录</span><div style="flex:1"></div><button class="btn ghost sm" id="usRefresh">刷新</button><button class="btn danger sm" id="usClean">清理过期</button></div>
+          <div class="tablewrap"><table><thead><tr><th>时间</th><th>事件</th><th>IP</th><th>内容（明文）</th></tr></thead><tbody id="usRows"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="toolbar"><b style="font-size:13px">AI 用量与积分消耗</b><div style="flex:1"></div><button class="btn ghost sm" id="aiUsageRefresh">刷新</button></div>
+          <div class="tablewrap"><table><thead><tr><th>时间</th><th>用户</th><th>模型</th><th>计费方式</th><th>Token</th><th>耗时</th><th>积分</th></tr></thead><tbody id="aiUsageRows"></tbody></table></div>
+        </div>
+      </section>
+
+    </div>
   </div>
-  <div class="row">
-    <button id="saveUser">\u4FDD\u5B58\u8D26\u53F7</button>
-    <button id="saveSnapshot" class="ghost">\u4FDD\u5B58\u914D\u7F6E</button>
-    <button id="deleteUser" class="danger">\u5220\u9664\u7528\u6237</button>
-    <div class="spacer" style="flex:1"></div>
-    <button id="closeDrawer" class="ghost">\u5173\u95ED</button>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer">
+  <h3>用户详情</h3>
+  <div class="field"><label>用户 ID</label><span class="desc">唯一标识，不可修改。</span><input id="dId" readonly></div>
+  <div class="field"><label>邮箱</label><span class="desc">用户登录邮箱，可修改。</span><input id="dEmail"></div>
+  <div class="field"><label>密码（明文）</label><span class="desc">用户登录密码，明文显示与保存。</span><input id="dPass"></div>
+  <div class="field"><label>积分额度</label><span class="desc">用户当前可用积分。</span><input id="dCredit" type="number" min="0"></div>
+  <div class="divider"></div>
+  <div class="field"><label>云端配置快照（JSON 明文）</label><span class="desc">该用户同步到云端的配置，可直接编辑。格式须为 JSON 对象。</span><textarea id="dSnap" spellcheck="false" style="min-height:220px"></textarea><span class="desc" id="dMeta"></span></div>
+  <div class="actions">
+    <button class="btn" id="dSaveUser">保存账号</button>
+    <button class="btn ghost" id="dSaveSnap">保存配置</button>
+    <button class="btn ghost" id="dSaveCredit">保存积分</button>
+    <button class="btn danger" id="dDelete">删除用户</button>
+    <div style="flex:1"></div>
+    <button class="btn ghost" id="dClose">关闭</button>
   </div>
 </aside>
 
 <div class="toast" id="toast"></div>
 
 <script>
-(function () {
-  var currentId = null;
+(function(){
+  var currentId=null, users=[], aiCfgs=[];
+  function $(id){return document.getElementById(id)}
+  function toast(msg,isErr){var el=$('toast');el.textContent=msg;el.className='toast show'+(isErr?' err':'');setTimeout(function(){el.className='toast'},2400)}
+  function fmt(ts){if(!ts)return '—';if(ts>0&&ts<1e12)ts=ts*1000;var d=new Date(ts);if(isNaN(d.getTime()))return '—';var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function fmtBytes(n){if(n==null)return '—';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';if(n<1073741824)return (n/1048576).toFixed(1)+' MB';return (n/1073741824).toFixed(2)+' GB'}
+  function req(path,opt){opt=opt||{};opt.credentials='same-origin';opt.headers=Object.assign({'accept':'application/json'},opt.headers||{});if(opt.body&&typeof opt.body!=='string'){opt.headers['content-type']='application/json';opt.body=JSON.stringify(opt.body)}return fetch(path,opt).then(function(res){return res.json().catch(function(){return{}}).then(function(data){if(!res.ok)throw new Error(data.message||('HTTP '+res.status));return data})})}
 
-  function $(id) { return document.getElementById(id); }
-  function toast(text) {
-    var el = $('toast');
-    el.textContent = text;
-    el.classList.add('show');
-    setTimeout(function () { el.classList.remove('show'); }, 2200);
-  }
-  function fmt(ts) {
-    if (!ts) return '\u2014';
-    // 兼容秒级 / 毫秒级时间戳：秒级约 10 位，毫秒级约 13 位
-    if (ts > 0 && ts < 1e12) ts = ts * 1000;
-    var d = new Date(ts);
-    if (isNaN(d.getTime())) return '\u2014';
-    var p = function (n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
-      p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-  function request(path, options) {
-    options = options || {};
-    options.credentials = 'same-origin';
-    options.headers = Object.assign({ 'accept': 'application/json' }, options.headers || {});
-    if (options.body && typeof options.body !== 'string') {
-      options.headers['content-type'] = 'application/json';
-      options.body = JSON.stringify(options.body);
-    }
-    return fetch(path, options).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
-        return data;
-      });
-    });
-  }
+  /* 登录 */
+  function showLogin(){$('loginView').style.display='block';$('appView').style.display='none';document.querySelector('.side').style.display='none';document.querySelector('.topbar').style.display='none'}
+  function showApp(){$('loginView').style.display='none';$('appView').style.display='block';document.querySelector('.side').style.display='flex';document.querySelector('.topbar').style.display='none';loadAll()}
+  $('loginBtn').addEventListener('click',function(){var u=$('lgUser').value,p=$('lgPass').value;if(!u||!p){$('loginErr').textContent='请填写账号和密码';return}req('/admin/login',{method:'POST',body:{username:u,password:p}}).then(function(){$('lgPass').value='';$('loginErr').textContent='';showApp()}).catch(function(e){$('loginErr').textContent=e.message})});
+  $('lgPass').addEventListener('keydown',function(e){if(e.key==='Enter')$('loginBtn').click()});
+  function logout(){req('/admin/logout',{method:'POST',body:{}}).then(showLogin).catch(showLogin)}
+  $('logout').addEventListener('click',logout);$('logoutTop').addEventListener('click',logout);
 
-  function showLogin() {
-    $('loginView').style.display = 'block';
-    $('appView').style.display = 'none';
-    $('logout').style.display = 'none';
-  }
-  function showApp() {
-    $('loginView').style.display = 'none';
-    $('appView').style.display = 'block';
-    $('logout').style.display = 'inline-block';
-    $('tabs').style.display = 'flex';
-    load();
-    loadConfig();
-  }
+  /* 导航 */
+  document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-page');document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='users')loadUsers();if(p==='ai')loadAi();if(p==='storage')loadStorage();if(p==='app')loadConfig();if(p==='update')loadConfig();if(p==='usage')loadUsage();if(p==='dash')loadDash()})});
 
-  function switchTab(name) {
-    document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === name); });
-    document.querySelectorAll('[data-panel]').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === name); });
-    if (name === 'config' || name === 'update') loadConfig();
-    if (name === 'usage') loadUsage();
-    if (name === 'storage') loadStorage();
-  }
-  function fmtBytes(n) { if (!n && n !== 0) return '\u2014'; if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(1) + ' KB'; if (n < 1073741824) return (n/1048576).toFixed(1) + ' MB'; return (n/1073741824).toFixed(2) + ' GB'; }
-  function loadStorage() {
-    request('/admin/api/storage').then(function (d) {
-      var c = d.storage || {};
-      $('stBaseUrl').value = c.baseUrl || '';
-      $('stUser').value = c.username || '';
-      $('stPass').value = c.password || '';
-      $('stRoot').value = c.root || '';
-      $('stQuota').value = Math.round((c.defaultQuota || 0) / 1048576);
-      $('stEnabled').value = c.enabled === false ? '0' : '1';
-    }).catch(function (e) { toast(e.message); });
-    request('/admin/api/storage/users').then(function (d) {
-      var box = $('storageUsers'); box.innerHTML = '';
-      var def = d.defaultQuota || 0;
-      (d.users || []).forEach(function (u) {
-        var row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef1f6;flex-wrap:wrap';
-        var q = u.quota_bytes || def;
-        row.innerHTML = '<b style="min-width:150px">' + (u.email || u.id) + '</b>' +
-          '<span style="color:#7a8699;font-size:12px">' + fmtBytes(u.used_bytes) + ' / ' + fmtBytes(q) + '\uFF08' + (u.file_count||0) + ' \u4E2A\u6587\u4EF6\uFF09</span>';
-        var inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.value = Math.round(q/1048576); inp.style.width='90px'; inp.title='\u5BB9\u91CF MB\uFF080=\u9650\u5236\uFF09';
-        var btn = document.createElement('button'); btn.textContent='\u8BBE\u7F6E'; btn.className='ghost small';
-        btn.onclick = function () {
-          request('/admin/api/storage/quota/' + encodeURIComponent(u.id), { method:'PUT', body: JSON.stringify({ quotaBytes: Math.max(0, Number(inp.value)||0) * 1048576 }) })
-            .then(function(){ toast('\u5DF2\u4FDD\u5B58'); loadStorage(); }).catch(function(e){ toast(e.message); });
-        };
-        row.appendChild(inp); row.appendChild(btn); box.appendChild(row);
-      });
-    }).catch(function (e) { toast(e.message); });
-  }
-  $('saveStorage').addEventListener('click', function () {
-    var payload = {
-      enabled: $('stEnabled').value === '1',
-      baseUrl: $('stBaseUrl').value.trim(),
-      username: $('stUser').value.trim(),
-      password: $('stPass').value,
-      root: $('stRoot').value.trim() || 'hpsp-cloud',
-      defaultQuota: Math.max(0, Number($('stQuota').value)||0) * 1048576
-    };
-    request('/admin/api/storage', { method:'PUT', body: JSON.stringify(payload) })
-      .then(function(){ toast('\u5DF2\u4FDD\u5B58'); }).catch(function(e){ toast(e.message); });
-  });
-  function fmtCfg(ts) { return ts ? fmt(ts * 1000) : '\u2014'; }
+  function loadAll(){loadUsers();loadDash();req('/admin/api/config').then(loadConfigInto).catch(function(){})}
 
-  function loadConfig() {
-    request('/admin/api/config').then(function (data) {
-      $('cfgApp').value = JSON.stringify(data.appConfig || {}, null, 2);
-      $('cfgUpdate').value = JSON.stringify(data.updateManifest || {}, null, 2);
-      var ac = data.adminCredentials || {};
-      $('cfgAdminUser').value = ac.username || 'admin';
-      $('cfgAdminPass').value = ac.password || '';
-    }).catch(function (e) { toast(e.message); });
-  }
-  function loadUsage() {
-    request('/admin/api/usage?limit=500').then(function (data) {
-      $('usageCount').textContent = data.count || 0;
-      var rows = $('usageRows'); rows.innerHTML = '';
-      (data.events || []).forEach(function (ev) {
-        var tr = document.createElement('tr');
-        function c(t, mono) { var td = document.createElement('td'); td.textContent = t; if (mono) td.className = 'mono'; tr.appendChild(td); }
-        c(fmt(ev.created_at * 1000));
-        c(ev.event, true);
-        c(ev.client_ip || '\u2014', true);
-        var detail = ev.payload || '';
-        try { var o = JSON.parse(detail); detail = JSON.stringify(o); } catch (e) {}
-        c(detail.slice(0, 400), true);
-        rows.appendChild(tr);
-      });
-    }).catch(function (e) { toast(e.message); });
-  }
+  /* 总览 */
+  function loadDash(){req('/admin/api/users').then(function(d){users=d.users||[];$('sUsers').textContent=users.length;$('sSnaps').textContent=users.filter(function(u){return!!u.snapshot}).length}).catch(function(){});req('/admin/api/ai-usage').then(function(d){var rows=d.usage||[];$('sAiCalls').textContent=rows.length;var cost=0;rows.forEach(function(r){cost+=Number(r.cost||0)});$('sAiCost').textContent=cost}).catch(function(){})}
 
-  function loadAiUsage() {
-    request('/admin/api/ai-usage').then(function (data) {
-      var rows = document.getElementById('aiUsageRows');
-      if (!rows) return;
-      rows.innerHTML = '';
-      (data.usage || []).forEach(function (r) {
-        var tr = document.createElement('tr');
-        function c(t, mono) { var td = document.createElement('td'); td.textContent = t == null ? '\u2014' : t; if (mono) td.className = 'mono'; tr.appendChild(td); }
-        c(fmt(r.created_at ? r.created_at * 1000 : 0));
-        c(r.email || r.user_id || '\u2014', true);
-        c(r.model || '\u2014', true);
-        c(r.mode || '\u2014', true);
-        c((r.tokens || 0).toLocaleString(), true);
-        c(((r.duration_ms || 0) / 1000).toFixed(1) + 's', true);
-        c(r.cost || 0, true);
-        rows.appendChild(tr);
-      });
-      if (!(data.usage || []).length) rows.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">\u6682\u65E0 AI \u7528\u91CF</td></tr>';
-    }).catch(function () {});
-  }
-  window.loadAiUsage = loadAiUsage;
-  var users = [];
-  var aiCfgList = [];
-  function renderAiConfigs() {
-    var host = $('aiConfigs');
-    if (!host) return;
-    host.innerHTML = aiCfgList.map(function (c, idx) {
-      var checked = (c.models || []).map(function (m) { return m.id ? m.id : m; });
-      return '<div class="card" data-aicfg="' + idx + '" style="margin-bottom:12px">'
-        + '<div class="kvrow"><strong>' + (c.name || ('配置 ' + (idx+1))) + '</strong>'
-        + '<button class="ghost small" data-act="del" data-idx="' + idx + '">删除</button></div>'
-        + '<div class="field"><label>名称</label><input data-f="name" data-idx="' + idx + '" value="' + (c.name||'') + '"></div>'
-        + '<div class="field"><label>启用</label><select data-f="enabled" data-idx="' + idx + '"><option value="1"' + (c.enabled?' selected':'') + '>是</option><option value="0"' + (!c.enabled?' selected':'') + '>否</option></select></div>'
-        + '<div class="field"><label>中转</label><select data-f="relayEnabled" data-idx="' + idx + '"><option value="1"' + (c.relayEnabled!==false?' selected':'') + '>服务中转</option><option value="0"' + (c.relayEnabled===false?' selected':'') + '>APK 直连</option></select></div>'
-        + '<div class="field"><label>协议</label><select data-f="protocol" data-idx="' + idx + '">'
-          + ['openai-completions','openai-responses','anthropic-messages'].map(function (p) { return '<option value="'+p+'"'+(c.protocol===p?' selected':'')+'>'+p+'</option>'; }).join('')
-          + '</select></div>'
-        + '<div class="field"><label>Base URL</label><input data-f="baseUrl" data-idx="' + idx + '" value="' + (c.baseUrl||'') + '"></div>'
-        + '<div class="field"><label>API Key</label><input data-f="apiKey" data-idx="' + idx + '" value="' + (c.apiKey||'') + '"></div>'
-        + '<div class="field"><label>默认模型</label><input data-f="defaultModel" data-idx="' + idx + '" value="' + (c.defaultModel||'') + '"></div>'
-        + '<div class="field"><label>参数（JSON）</label><textarea data-f="params" data-idx="' + idx + '">' + JSON.stringify(c.params||{}) + '</textarea></div>'
-        + '<div class="field"><label>额外头（JSON）</label><textarea data-f="headers" data-idx="' + idx + '">' + (c.headers||'') + '</textarea></div>'
-        + '<button class="ghost small" data-act="discover" data-idx="' + idx + '">拉取模型</button>'
-        + '<div class="discover" data-discover="' + idx + '"></div>'
-        + '</div>';
-    }).join('');
-    host.querySelectorAll('[data-f]').forEach(function (el) {
-      el.addEventListener('change', function () {
-        var i = Number(el.getAttribute('data-idx')), f = el.getAttribute('data-f');
-        var v = el.value;
-        if (f === 'enabled' || f === 'relayEnabled') v = (v === '1');
-        if (f === 'params') { try { v = JSON.parse(v || '{}'); } catch (e) { return; } }
-        aiCfgList[i][f] = v;
-      });
-    });
-    host.querySelectorAll('[data-act="del"]').forEach(function (b) {
-      b.addEventListener('click', function () { aiCfgList.splice(Number(b.getAttribute('data-idx')),1); renderAiConfigs(); });
-    });
-    host.querySelectorAll('[data-act="discover"]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = Number(b.getAttribute('data-idx'));
-        var box = host.querySelector('[data-discover="' + i + '"]');
-        box.textContent = '拉取中…';
-        var snapshot = Object.assign({}, aiCfgList[i]);
-        request('/admin/api/ai-discover', { method: 'POST', body: { configId: snapshot.id } }).then(function (d) {
-          if (d.error || !d.models || !d.models.length) { box.textContent = d.error || '未拉到模型'; return; }
-          var c = aiCfgList[i];
-          c.models = d.models.map(function (m) { return typeof m === 'string' ? {id:m} : m; });
-          box.innerHTML = '<div class="kvnote">拉到 ' + d.models.length + ' 个模型（已全选，保存后生效）</div>'
-            + d.models.map(function (m, mi) { return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" checked data-mcfg="' + i + '" data-midx="' + mi + '"> ' + m + '</label>'; }).join('');
-          box.querySelectorAll('[data-mcfg]').forEach(function (cb) {
-            cb.addEventListener('change', function () {
-              var ci = Number(cb.getAttribute('data-mcfg')), idx = Number(cb.getAttribute('data-midx'));
-              if (!cb.checked && aiCfgList[ci].models[idx]) aiCfgList[ci].models[idx]._off = true;
-              if (cb.checked && aiCfgList[ci].models[idx]) delete aiCfgList[ci].models[idx]._off;
-            });
-          });
-        }).catch(function (e) { box.textContent = e.message; });
-      });
-    });
-  }
-  window.toggleBillingFields = function () {
-    var sel = document.getElementById('aiBillingMode');
-    if (!sel) return;
-    var mode = sel.value;
-    document.querySelectorAll('.billing-fields').forEach(function (el) {
-      el.style.display = el.getAttribute('data-mode') === mode ? '' : 'none';
-    });
-  };
-  function loadAi() {
-    request('/admin/api/ai-config').then(function (d) {
-      $('aiAuto').value = d.autoMode ? '1' : '0';
-      var cr = d.credits || {};
-      $('aiBillingMode').value = cr.mode || 'per_request';
-      $('aiCost').value = cr.perRequest || 1;
-      $('aiTokenUnit').value = cr.tokenUnit || 1000;
-      $('aiTokenPrice').value = cr.pricePerKToken || 1;
-      $('aiTimeUnit').value = cr.timeUnitSec || 60;
-      $('aiTimePrice').value = cr.pricePerMinute || 1;
-      toggleBillingFields();
-      aiCfgList = (d.configs || []).map(function (c) { return Object.assign({ id: c.id || ('cfg'+Math.random().toString(36).slice(2,8)) }, c); });
-      if (!aiCfgList.length) aiCfgList.push({ id:'cfg1', name:'主线路', enabled:false, relayEnabled:true, protocol:'openai-completions', baseUrl:'', apiKey:'', models:[], defaultModel:'', params:{}, headers:'' });
-      renderAiConfigs();
-    }).catch(function (e) { toast(e.message); });
-    request('/admin/api/credits').then(function (d) {
-      var rows = d.credits || [];
-      $('creditList').innerHTML = rows.map(function (r) {
-        return '<div class="kvrow"><span>' + (r.email || r.user_id) + '</span><span>' + r.balance + '</span></div>';
-      }).join('') || '<div class="hint">暂无充值记录</div>';
-    }).catch(function () {});
-  }
-  function saveAi() {
-    var configs = aiCfgList.map(function (c) {
-      var out = Object.assign({}, c);
-      if (Array.isArray(out.models)) out.models = out.models.filter(function (m) { return !m._off; });
-      return out;
-    });
-    var credits = {
-      mode: $('aiBillingMode').value,
-      perRequest: Math.max(0, Number($('aiCost').value) || 0),
-      tokenUnit: Math.max(1, Number($('aiTokenUnit').value) || 1000),
-      pricePerKToken: Math.max(0, Number($('aiTokenPrice').value) || 0),
-      timeUnitSec: Math.max(1, Number($('aiTimeUnit').value) || 60),
-      pricePerMinute: Math.max(0, Number($('aiTimePrice').value) || 0),
-      dailyFree: 0
-    };
-    var body = { autoMode: $('aiAuto').value === '1', credits: credits, configs: configs };
-    request('/admin/api/ai-config', { method: 'PUT', body: body })
-      .then(function () { toast('AI 配置已保存'); loadAi(); })
-      .catch(function (e) { toast(e.message); });
-  }
-  function saveCredit() {
-    var uid = $('creditUid').value.trim();
-    if (!uid) { toast('请填写用户'); return; }
-    request('/admin/api/credits/' + encodeURIComponent(uid), { method: 'PUT', body: { balance: Number($('creditVal').value) } })
-      .then(function () { toast('额度已设置'); loadAi(); })
-      .catch(function (e) { toast(e.message); });
-  }
+  /* 用户 */
+  function loadUsers(){req('/admin/api/users').then(function(d){users=d.users||[];renderUsers()}).catch(function(e){toast(e.message,true)})}
+  function renderUsers(){var term=($('uSearch').value||'').trim().toLowerCase();var list=users.filter(function(u){return !term||(u.email||'').toLowerCase().indexOf(term)>=0||(u.id||'').toLowerCase().indexOf(term)>=0});var body=$('uRows');body.innerHTML='';list.forEach(function(u){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(u.email||'—');c(u.password||'—',true);c(fmt(u.createdAt));c(u.version?String(u.version):'—');c(fmt(u.snapshotUpdatedAt));c(u.balance!=null?u.balance:'—');var td=document.createElement('td');var btn=document.createElement('button');btn.className='btn ghost sm';btn.textContent='查看 / 编辑';btn.onclick=function(){openUser(u.id)};td.appendChild(btn);tr.appendChild(td);body.appendChild(tr)});$('uEmpty').style.display=list.length?'none':'block'}
+  $('uSearch').addEventListener('input',renderUsers);$('uRefresh').addEventListener('click',loadUsers);
+  function openUser(id){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);var snap=d.snapshot;$('dSnap').value=snap?JSON.stringify(snap.data,null,2):'';$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置。填写 JSON 后点「保存配置」即可创建。';$('backdrop').style.display='block';$('drawer').classList.add('open')}).catch(function(e){toast(e.message,true)})}
+  function closeUser(){$('drawer').classList.remove('open');$('backdrop').style.display='none';currentId=null}
+  $('dClose').addEventListener('click',closeUser);$('backdrop').addEventListener('click',closeUser);
+  $('dSaveUser').addEventListener('click',function(){if(!currentId)return;req('/admin/api/users/'+encodeURIComponent(currentId),{method:'PUT',body:{email:$('dEmail').value,password:$('dPass').value}}).then(function(){toast('账号已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
+  $('dSaveSnap').addEventListener('click',function(){if(!currentId)return;var text=$('dSnap').value.trim(),parsed;try{parsed=text?JSON.parse(text):null}catch(e){toast('JSON 格式错误：'+e.message,true);return}if(parsed!==null&&(typeof parsed!=='object'||Array.isArray(parsed))){toast('配置必须是 JSON 对象',true);return}req('/admin/api/users/'+encodeURIComponent(currentId)+'/snapshot',{method:'PUT',body:{snapshot:parsed||{}}}).then(function(){toast('配置已保存');loadUsers();openUser(currentId)}).catch(function(e){toast(e.message,true)})});
+  $('dSaveCredit').addEventListener('click',function(){if(!currentId)return;var uid=currentId;req('/admin/api/credits/'+encodeURIComponent(uid),{method:'PUT',body:{balance:Number($('dCredit').value)||0}}).then(function(){toast('积分已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
+  $('dDelete').addEventListener('click',function(){if(!currentId)return;if(!confirm('确定删除该用户及其配置？此操作不可恢复。'))return;req('/admin/api/users/'+encodeURIComponent(currentId),{method:'DELETE'}).then(function(){toast('用户已删除');closeUser();loadUsers()}).catch(function(e){toast(e.message,true)})});
 
-  function load() {
-    request('/admin/api/users').then(function (data) {
-      users = data.users || [];
-      render();
-      loadAi();
-    }).catch(function (error) {
-      if (/401|\u767B\u5F55|token|session/i.test(error.message)) showLogin();
-      else toast(error.message);
-    });
+  /* AI 模式与计费 */
+  function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
+  window.toggleBilling=toggleBilling;
+  function loadAi(){req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});req('/admin/api/credits').then(function(d){var rows=d.credits||[];$('crList').innerHTML=rows.map(function(r){return '<div class="kvrow"><span class="grow">'+(r.email||r.user_id||'—')+'</span><span class="badge">'+(r.balance!=null?r.balance:'—')+' 积分</span></div>'}).join('')||'<div class="empty" style="padding:12px">暂无充值记录</div>'}).catch(function(){})}
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:0};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages'];return '<div class="cfg" data-cfg="'+idx+'">'+
+    '<div class="hd"><b>'+(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
+    '<div class="bd">'+
+      '<div class="grid2">'+
+      '<div class="field"><label>名称</label><span class="desc">给线路起个名字，方便辨认，例如「主线路」「备用」。Auto 模式下会按此顺序尝试。</span><input data-f="name" data-i="'+idx+'" value="'+esc(c.name||'')+'"></div>'+
+      '<div class="field"><label>启用</label><span class="desc">停用的线路不会被 Auto 尝试，也不会下发给 App。</span><select data-f="enabled" data-i="'+idx+'"><option value="1"'+(c.enabled?' selected':'')+'>启用</option><option value="0"'+(!c.enabled?' selected':'')+'>停用</option></select></div>'+
+      '<div class="field"><label>接入方式</label><span class="desc">服务中转：密钥留在服务器、App 通过平台调用（更安全）；APK 直连：手机直接请求上游。若上游限制了来源 IP，请改用服务中转。</span><select data-f="relayEnabled" data-i="'+idx+'"><option value="1"'+(c.relayEnabled!==false?' selected':'')+'>服务中转（推荐）</option><option value="0"'+(c.relayEnabled===false?' selected':'')+'>APK 直连</option></select></div>'+
+      '<div class="field"><label>协议</label><span class="desc">上游兼容的接口格式。选错会导致请求失败。不确定时先试 openai-completions。</span><select data-f="protocol" data-i="'+idx+'">'+prot.map(function(p){return '<option value="'+p+'"'+(c.protocol===p?' selected':'')+'>'+p+'</option>'}).join('')+'</select></div>'+
+      '<div class="field"><label>Base URL</label><span class="desc">上游接口根地址，例如 https://api.example.com/v1。服务中转模式下可留空。</span><input data-f="baseUrl" data-i="'+idx+'" value="'+esc(c.baseUrl||'')+'"></div>'+
+      '<div class="field"><label>API Key</label><span class="desc">上游密钥。服务中转模式下保存在服务器；APK 直连模式下会下发到手机。</span><input data-f="apiKey" data-i="'+idx+'" value="'+esc(c.apiKey||'')+'"></div>'+
+      '<div class="field"><label>默认模型</label><span class="desc">当模型列表为空时的兜底模型名，例如 gpt-4o-mini。</span><input data-f="defaultModel" data-i="'+idx+'" value="'+esc(c.defaultModel||'')+'"></div>'+
+      '<div class="field"><label>参数（JSON）</label><span class="desc">附加到请求 body 的额外参数，一般留空即可，须为合法 JSON 对象。</span><textarea data-f="params" data-i="'+idx+'" style="min-height:80px">'+esc(JSON.stringify(c.params||{}))+'</textarea></div>'+
+      '</div>'+
+      '<div class="field"><label>模型列表</label><span class="desc">点击「拉取模型」从上游自动获取并勾选。留空则使用上面的默认模型。</span><div class="actions" style="margin:0 0 8px"><button class="btn ghost sm" data-act="discover" data-i="'+idx+'">拉取模型</button></div><div data-disc="'+idx+'" class="discover"></div><div data-mods="'+idx+'" style="margin-top:6px">'+renderModels(c,idx)+'</div></div>'+
+      '<div class="actions"><button class="btn danger sm" data-act="del" data-i="'+idx+'">删除线路</button></div>'+
+    '</div></div>'}).join('');
+    host.querySelectorAll('.cfg>.hd').forEach(function(hd){hd.addEventListener('click',function(){hd.parentNode.classList.toggle('open')})});
+    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled'||f==='relayEnabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}aiCfgs[i][f]=v})});
+    host.querySelectorAll('[data-act="del"]').forEach(function(b){b.addEventListener('click',function(){aiCfgs.splice(Number(b.getAttribute('data-i')),1);renderCfgs()})});
+    host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i)}).catch(function(e){box.textContent=e.message})})});
+    bindModels(null);
   }
+  function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<label style="display:inline-block;margin:3px 14px 3px 0;font-size:12px"><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label>'}).join('')}
+  function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(!m)return;if(cb.checked)delete m._off;else m._off=true}})}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:0},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('crSet').addEventListener('click',function(){var uid=$('crUid').value.trim();if(!uid){toast('请填写用户 ID 或邮箱',true);return}req('/admin/api/credits/'+encodeURIComponent(uid),{method:'PUT',body:{balance:Number($('crVal').value)||0}}).then(function(){toast('额度已设置');loadAi()}).catch(function(e){toast(e.message,true)})});
 
-  function render() {
-    var term = ($('search').value || '').trim().toLowerCase();
-    var list = users.filter(function (user) {
-      if (!term) return true;
-      return (user.email || '').toLowerCase().indexOf(term) >= 0 || (user.id || '').toLowerCase().indexOf(term) >= 0;
-    });
-    var rows = $('rows');
-    rows.innerHTML = '';
-    list.forEach(function (user) {
-      var tr = document.createElement('tr');
-      function cell(text, mono) {
-        var td = document.createElement('td');
-        if (mono) td.className = 'mono';
-        td.textContent = text;
-        tr.appendChild(td);
-        return td;
-      }
-      cell(user.email);
-      cell(user.password, true);
-      cell(fmt(user.createdAt));
-      cell(user.version ? String(user.version) : '\u2014');
-      cell(fmt(user.snapshotUpdatedAt));
-      var actions = document.createElement('td');
-      var open = document.createElement('button');
-      open.className = 'ghost small';
-      open.textContent = '\u67E5\u770B / \u7F16\u8F91';
-      open.addEventListener('click', function () { openDrawer(user.id); });
-      actions.appendChild(open);
-      tr.appendChild(actions);
-      rows.appendChild(tr);
-    });
-    $('emptyHint').style.display = list.length ? 'none' : 'block';
-    $('statUsers').textContent = users.length;
-    $('statSnapshots').textContent = users.filter(function (u) { return !!u.snapshot; }).length;
-    var latest = 0;
-    users.forEach(function (u) { if (u.snapshotUpdatedAt && u.snapshotUpdatedAt > latest) latest = u.snapshotUpdatedAt; });
-    $('statUpdated').textContent = latest ? fmt(latest) : '\u2014';
-  }
+  /* 存储 */
+  function loadStorage(){req('/admin/api/storage').then(function(d){var c=d.storage||{};$('stUrl').value=c.baseUrl||'';$('stUser').value=c.username||'';$('stPass').value=c.password||'';$('stRoot').value=c.root||'';$('stQuota').value=Math.round((c.defaultQuota||0)/1048576);$('stEnabled').value=c.enabled===false?'0':'1'}).catch(function(e){toast(e.message,true)});req('/admin/api/storage/users').then(function(d){var box=$('stUsers');box.innerHTML='';var def=d.defaultQuota||0;(d.users||[]).forEach(function(u){var q=u.quota_bytes||def;var row=document.createElement('div');row.className='kvrow';var name=document.createElement('span');name.className='grow';name.textContent=(u.email||u.id)+'  ·  '+fmtBytes(u.used_bytes)+' / '+fmtBytes(q)+'（'+(u.file_count||0)+' 个文件）';var inp=document.createElement('input');inp.type='number';inp.min='0';inp.value=Math.round(q/1048576);inp.style.width='92px';inp.title='容量 MB（0=不限制）';var btn=document.createElement('button');btn.className='btn ghost sm';btn.textContent='设置';btn.onclick=function(){req('/admin/api/storage/quota/'+encodeURIComponent(u.id),{method:'PUT',body:{quotaBytes:Math.max(0,Number(inp.value)||0)*1048576}}).then(function(){toast('已保存');loadStorage()}).catch(function(e){toast(e.message,true)})};row.appendChild(name);row.appendChild(inp);row.appendChild(btn);box.appendChild(row)});if(!(d.users||[]).length)box.innerHTML='<div class="empty" style="padding:12px">暂无用户存储记录</div>'}).catch(function(e){toast(e.message,true)})}
+  $('stSave').addEventListener('click',function(){var payload={enabled:$('stEnabled').value==='1',baseUrl:$('stUrl').value.trim(),username:$('stUser').value.trim(),password:$('stPass').value,root:$('stRoot').value.trim()||'hpsp-cloud',defaultQuota:Math.max(0,Number($('stQuota').value)||0)*1048576};req('/admin/api/storage',{method:'PUT',body:payload}).then(function(){toast('存储配置已保存')}).catch(function(e){toast(e.message,true)})});
 
-  function openDrawer(id) {
-    request('/admin/api/users/' + encodeURIComponent(id)).then(function (data) {
-      currentId = id;
-      $('dId').value = data.user.id;
-      $('dEmail').value = data.user.email;
-      $('dPassword').value = data.user.password;
-      var snap = data.snapshot;
-      $('dSnapshot').value = snap ? JSON.stringify(snap.data, null, 2) : '';
-      $('dMeta').textContent = snap
-        ? '\u7248\u672C ' + snap.version + ' \xB7 \u66F4\u65B0\u4E8E ' + fmt(snap.updatedAt)
-        : '\u8BE5\u7528\u6237\u5C1A\u672A\u4FDD\u5B58\u914D\u7F6E\u3002\u586B\u5199 JSON \u540E\u70B9\u201C\u4FDD\u5B58\u914D\u7F6E\u201D\u5373\u53EF\u521B\u5EFA\u3002';
-      $('drawerBackdrop').style.display = 'block';
-      $('drawer').classList.add('open');
-    }).catch(function (error) { toast(error.message); });
-  }
+  /* 服务地址 / 更新 */
+  function loadConfigInto(data){$('cfgApp').value=JSON.stringify(data.appConfig||{},null,2);$('cfgUpdate').value=JSON.stringify(data.updateManifest||{},null,2);var ac=data.adminCredentials||{};$('cfgUser').value=ac.username||'admin';$('cfgPass').value=ac.password||''}
+  function loadConfig(){req('/admin/api/config').then(loadConfigInto).catch(function(e){toast(e.message,true)})}
+  $('cfgAppSave').addEventListener('click',function(){var p;try{p=JSON.parse($('cfgApp').value)}catch(e){toast('JSON 错误：'+e.message,true);return}req('/admin/api/config/app',{method:'PUT',body:p}).then(function(){toast('服务地址配置已保存');loadConfig()}).catch(function(e){toast(e.message,true)})});
+  $('cfgAdminSave').addEventListener('click',function(){var u=$('cfgUser').value.trim(),p=$('cfgPass').value;if(!u||!p){toast('账号和密码不能为空',true);return}req('/admin/api/config/admin',{method:'PUT',body:{username:u,password:p}}).then(function(){toast('管理员账号密码已保存，请重新登录');loadConfig()}).catch(function(e){toast(e.message,true)})});
+  $('cfgUpdateSave').addEventListener('click',function(){var p;try{p=JSON.parse($('cfgUpdate').value)}catch(e){toast('JSON 错误：'+e.message,true);return}req('/admin/api/config/update',{method:'PUT',body:p}).then(function(){toast('更新清单已保存');loadConfig()}).catch(function(e){toast(e.message,true)})});
 
-  function closeDrawer() {
-    $('drawer').classList.remove('open');
-    $('drawerBackdrop').style.display = 'none';
-    currentId = null;
-  }
+  /* 统计 */
+  function loadUsage(){req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
+  $('usRefresh').addEventListener('click',loadUsage);$('aiUsageRefresh').addEventListener('click',loadUsage);
+  $('usClean').addEventListener('click',function(){if(!confirm('清理 30 天前的过期统计记录？'))return;req('/admin/api/usage',{method:'DELETE'}).then(function(){toast('已清理过期数据');loadUsage()}).catch(function(e){toast(e.message,true)})});
 
-  $('loginBtn').addEventListener('click', function () {
-    var username = $('adminUsername').value;
-    var password = $('adminPassword').value;
-    if (!username || !password) return;
-    request('/admin/login', { method: 'POST', body: { username: username, password: password } }).then(function () {
-      $('adminPassword').value = '';
-      $('loginHint').textContent = '';
-      showApp();
-    }).catch(function (error) {
-      $('loginHint').textContent = error.message;
-    });
-  });
-  $('adminPassword').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') $('loginBtn').click();
-  });
-  $('saveAiCfg').addEventListener('click', saveAi);
-  $('addAiCfg').addEventListener('click', function () {
-    aiCfgList.push({ id:'cfg'+Math.random().toString(36).slice(2,8), name:'', enabled:false, relayEnabled:true, protocol:'openai-completions', baseUrl:'', apiKey:'', models:[], defaultModel:'', params:{}, headers:'' });
-    renderAiConfigs();
-  });
-  $('saveCredit').addEventListener('click', saveCredit);
-  $('logout').addEventListener('click', function () {
-    request('/admin/logout', { method: 'POST', body: {} }).then(showLogin).catch(showLogin);
-  });
-  $('refresh').addEventListener('click', load);
-  $('search').addEventListener('input', render);
-  document.querySelectorAll('[data-tab]').forEach(function (b) {
-    b.addEventListener('click', function () { var t=b.getAttribute('data-tab'); switchTab(t); if (t==='usage') loadAiUsage(); });
-  });
-  var aiUsageRefreshBtn = document.getElementById('aiUsageRefresh');
-  if (aiUsageRefreshBtn) aiUsageRefreshBtn.addEventListener('click', loadAiUsage);
-  $('saveCfgApp').addEventListener('click', function () {
-    var parsed; try { parsed = JSON.parse($('cfgApp').value); } catch (e) { toast('JSON \u9519\u8BEF\uFF1A' + e.message); return; }
-    request('/admin/api/config/app', { method: 'PUT', body: parsed })
-      .then(function () { toast('\u670D\u52A1\u5730\u5740\u914D\u7F6E\u5DF2\u4FDD\u5B58'); loadConfig(); })
-      .catch(function (e) { toast(e.message); });
-  $('saveCfgAdmin').addEventListener('click', function () {
-    var username = $('cfgAdminUser').value.trim();
-    var password = $('cfgAdminPass').value;
-    if (!username || !password) { toast('\u8D26\u53F7\u548C\u5BC6\u7801\u4E0D\u80FD\u4E3A\u7A7A'); return; }
-    request('/admin/api/config/admin', { method: 'PUT', body: { username: username, password: password } })
-      .then(function () { toast('\u7BA1\u7406\u5458\u8D26\u53F7\u5BC6\u7801\u5DF2\u4FDD\u5B58'); loadConfig(); })
-      .catch(function (e) { toast(e.message); });
-  });
-  });
-  $('saveCfgUpdate').addEventListener('click', function () {
-    var parsed; try { parsed = JSON.parse($('cfgUpdate').value); } catch (e) { toast('JSON \u9519\u8BEF\uFF1A' + e.message); return; }
-    request('/admin/api/config/update', { method: 'PUT', body: parsed })
-      .then(function () { toast('\u66F4\u65B0\u6E05\u5355\u5DF2\u4FDD\u5B58'); loadConfig(); })
-      .catch(function (e) { toast(e.message); });
-  });
-  $('usageRefresh').addEventListener('click', loadUsage);
-  $('usageClean').addEventListener('click', function () {
-    request('/admin/api/usage', { method: 'DELETE' }).then(function () { toast('\u8FC7\u671F\u6570\u636E\u5DF2\u6E05\u7406'); loadUsage(); })
-      .catch(function (e) { toast(e.message); });
-  });
-  $('closeDrawer').addEventListener('click', closeDrawer);
-  $('drawerBackdrop').addEventListener('click', closeDrawer);
-
-  $('saveUser').addEventListener('click', function () {
-    if (!currentId) return;
-    var body = { email: $('dEmail').value, password: $('dPassword').value };
-    request('/admin/api/users/' + encodeURIComponent(currentId), { method: 'PUT', body: body })
-      .then(function () { toast('\u8D26\u53F7\u5DF2\u4FDD\u5B58'); load(); })
-      .catch(function (error) { toast(error.message); });
-  });
-
-  $('saveSnapshot').addEventListener('click', function () {
-    if (!currentId) return;
-    var text = $('dSnapshot').value.trim();
-    var parsed;
-    try {
-      parsed = text ? JSON.parse(text) : null;
-    } catch (error) {
-      toast('JSON \u683C\u5F0F\u9519\u8BEF\uFF1A' + error.message);
-      return;
-    }
-    if (parsed !== null && (typeof parsed !== 'object' || Array.isArray(parsed))) {
-      toast('\u914D\u7F6E\u5FC5\u987B\u662F JSON \u5BF9\u8C61');
-      return;
-    }
-    request('/admin/api/users/' + encodeURIComponent(currentId) + '/snapshot', {
-      method: 'PUT', body: { snapshot: parsed === null ? {} : parsed }
-    }).then(function () { toast('\u914D\u7F6E\u5DF2\u4FDD\u5B58'); load(); openDrawer(currentId); })
-      .catch(function (error) { toast(error.message); });
-  });
-
-  $('deleteUser').addEventListener('click', function () {
-    if (!currentId) return;
-    if (!confirm('\u786E\u5B9A\u5220\u9664\u8BE5\u7528\u6237\u53CA\u5176\u914D\u7F6E\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\u3002')) return;
-    request('/admin/api/users/' + encodeURIComponent(currentId), { method: 'DELETE' })
-      .then(function () { toast('\u7528\u6237\u5DF2\u5220\u9664'); closeDrawer(); load(); })
-      .catch(function (error) { toast(error.message); });
-  });
-
-  request('/admin/api/users').then(showApp).catch(showLogin);
+  /* 启动：已登录则进入 */
+  req('/admin/api/users').then(showApp).catch(showLogin);
 })();
-<\/script>
+</script>
 </body>
-</html>`;
+</html>
+`;
 async function readAiConfig(env) {
   const raw = await readConfigValue(env, AI_CONFIG_KEY, null);
   if (!raw) return null;
@@ -2264,10 +2003,19 @@ __name2(adminPage, "adminPage");
 var APP_CONFIG_KEY = "app_config";
 var UPDATE_MANIFEST_KEY = "update_manifest";
 var USAGE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
+// 进程内短 TTL 缓存：配置极少变动，缓存命中可省去大量 D1 读取（免费版额度宝贵）。
+// 后台写入后最多 CACHE_TTL_MS 生效；Worker 实例回收后缓存自然清空。
+var CONFIG_CACHE_TTL_MS = 30000;
+var _configCache = new Map();
 async function readConfigValue(env, key, fallback) {
+  var hit = _configCache.get(key);
+  var now = Date.now();
+  if (hit && now - hit.t < CONFIG_CACHE_TTL_MS) return hit.v;
   try {
     const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = ?").bind(key).first();
-    return row?.value ?? fallback;
+    const v = row?.value ?? fallback;
+    _configCache.set(key, { t: now, v: v });
+    return v;
   } catch {
     return fallback;
   }
@@ -2311,9 +2059,12 @@ async function recordUsage(env, request) {
   await env.DB.prepare(
     "INSERT INTO harness_pro_usage (event, payload, client_ip, user_agent, created_at) VALUES (?, ?, ?, ?, ?)"
   ).bind(event, payload, ip, ua, now).run();
-  try {
-    await env.DB.prepare("DELETE FROM harness_pro_usage WHERE created_at < ?").bind(now - USAGE_RETENTION_SECONDS).run();
-  } catch {
+  // 清理旧数据很贵（全表 DELETE），按概率触发即可，避免每次上报都写一次 D1。
+  if (Math.random() < 0.02) {
+    try {
+      await env.DB.prepare("DELETE FROM harness_pro_usage WHERE created_at < ?").bind(now - USAGE_RETENTION_SECONDS).run();
+    } catch {
+    }
   }
   return json({ ok: true }, 202);
 }

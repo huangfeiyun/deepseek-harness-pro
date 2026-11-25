@@ -51,6 +51,7 @@ class ChatBackupController extends Notifier<ChatBackupState> {
 
   final AppSecureStorage _storage = const AppSecureStorage();
   Timer? _timer;
+  Timer? _startDelay;
   bool _inFlight = false;
 
   /// 非法/关闭值一律回退到默认 1 小时。无关闭选项。
@@ -59,7 +60,10 @@ class ChatBackupController extends Notifier<ChatBackupState> {
 
   @override
   ChatBackupState build() {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      _startDelay?.cancel();
+    });
     // 账号变化（登录/退出）时重新安排定时器；未登录不执行上传。
     ref.listen<String?>(
       syncControllerProvider.select((s) => s.account?.token),
@@ -86,14 +90,26 @@ class ChatBackupController extends Notifier<ChatBackupState> {
 
   void _schedule() {
     _timer?.cancel();
+    _startDelay?.cancel();
     final token = ref.read(syncControllerProvider).account?.token;
     if (token == null || token.isEmpty) return;
     final hours = _validInterval(state.intervalHours);
     final duration = Duration(milliseconds: (hours * 3600 * 1000).round());
-    _timer = Timer.periodic(duration, (_) {
-      if (ref.mounted) unawaited(backupAllChats(silent: true));
+    // 抖动：把首轮执行时间打散到间隔的前 25%，避免大量用户装 App 后
+    // 同时触发上传形成"惊群"，冲击免费版 Worker/D1 额度。
+    final jitterMs = (duration.inMilliseconds * 0.25 * (_jitterSeed())).round();
+    _startDelay = Timer(Duration(milliseconds: jitterMs), () {
+      if (!ref.mounted) return;
+      if (ref.read(syncControllerProvider).account?.token == null) return;
+      if (duration.inMilliseconds > 0) unawaited(backupAllChats(silent: true));
+      _timer = Timer.periodic(duration, (_) {
+        if (ref.mounted) unawaited(backupAllChats(silent: true));
+      });
     });
   }
+
+  /// 0.0~1.0 的伪随机种子，用微秒时间派生，避免引入 dart:math。
+  double _jitterSeed() => (DateTime.now().microsecondsSinceEpoch % 1000000) / 1000000.0;
 
   Future<void> setIntervalHours(double hours) async {
     final v = _validInterval(hours);
