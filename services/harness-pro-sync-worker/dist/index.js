@@ -2352,12 +2352,12 @@ __name2(getGist, "getGist");
 var APK_CHUNK_SIZE = 24 * 1024 * 1024;
 var APK_RELEASE_KEY = "apk_release";
 var APK_RELEASE_DEFAULT = {
-  size: 237597241,
+  size: 237601937,
   partSize: 16777216,
-  sha256: "220aabf3dfb489f78a53f44c285f60594690aad9ee558d1ccfd15862011508e0",
+  sha256: "9dd30c92ddccc40bac80d0a9cf59d349caaad448fbbf0385bd6ffa5b1c674a61",
   filename: "DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk",
-  url: "https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk",
-  parts: [ "https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk" ]
+  url: "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk",
+  parts: [ "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk" ]
 };
 function parseByteRange(header, size) {
   if (!header) return null;
