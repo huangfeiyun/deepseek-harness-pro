@@ -47378,6 +47378,30 @@ abstract class L10n {
   /// **'自动切换模型重试（{index}/{total}）'**
   String viewAutoTrying(int index, int total);
 
+  /// No description provided for @viewAnnouncementTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'平台公告'**
+  String get viewAnnouncementTitle;
+
+  /// No description provided for @viewAnnouncementGotIt.
+  ///
+  /// In zh, this message translates to:
+  /// **'知道了'**
+  String get viewAnnouncementGotIt;
+
+  /// No description provided for @viewAnnouncementNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'有新公告'**
+  String get viewAnnouncementNew;
+
+  /// No description provided for @viewPlatformSupport.
+  ///
+  /// In zh, this message translates to:
+  /// **'客服 / 支持'**
+  String get viewPlatformSupport;
+
   /// No description provided for @voiceSettingsTitle.
   ///
   /// In zh, this message translates to:

@@ -16160,6 +16160,10 @@
       }
     }
   },
+  "viewAnnouncementTitle": "平台公告",
+  "viewAnnouncementGotIt": "知道了",
+  "viewAnnouncementNew": "有新公告",
+  "viewPlatformSupport": "客服 / 支持",
   "voiceSettingsTitle": "语音",
   "voiceModeAuto": "自动",
   "voiceModeSystem": "系统",

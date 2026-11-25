@@ -25990,6 +25990,18 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get viewAnnouncementTitle => '平台公告';
+
+  @override
+  String get viewAnnouncementGotIt => '知道了';
+
+  @override
+  String get viewAnnouncementNew => '有新公告';
+
+  @override
+  String get viewPlatformSupport => '客服 / 支持';
+
+  @override
   String get voiceSettingsTitle => '语音';
 
   @override

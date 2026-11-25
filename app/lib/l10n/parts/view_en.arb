@@ -398,5 +398,9 @@
       "index": { "type": "int" },
       "total": { "type": "int" }
     }
-  }
+  },
+  "viewAnnouncementTitle": "Announcement",
+  "viewAnnouncementGotIt": "Got it",
+  "viewAnnouncementNew": "New announcement",
+  "viewPlatformSupport": "Support"
 }

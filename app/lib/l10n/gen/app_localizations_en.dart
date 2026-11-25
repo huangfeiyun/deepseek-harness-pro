@@ -27414,6 +27414,18 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get viewAnnouncementTitle => 'Announcement';
+
+  @override
+  String get viewAnnouncementGotIt => 'Got it';
+
+  @override
+  String get viewAnnouncementNew => 'New announcement';
+
+  @override
+  String get viewPlatformSupport => 'Support';
+
+  @override
   String get voiceSettingsTitle => 'Voice';
 
   @override

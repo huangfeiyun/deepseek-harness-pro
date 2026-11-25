@@ -1394,5 +1394,9 @@
       "index": { "type": "int" },
       "total": { "type": "int" }
     }
-  }
+  },
+  "viewAnnouncementTitle": "平台公告",
+  "viewAnnouncementGotIt": "知道了",
+  "viewAnnouncementNew": "有新公告",
+  "viewPlatformSupport": "客服 / 支持"
 }
