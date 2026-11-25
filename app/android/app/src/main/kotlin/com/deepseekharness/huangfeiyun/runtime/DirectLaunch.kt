@@ -122,7 +122,7 @@ object DirectLaunch {
         return "$path:$path"
     }
 
-    private const val ALIAS_MARKER = ".dsh-go-direct-path-alias"
+    private const val ALIAS_MARKER = ".dshp-direct-path-alias"
 
     private fun hasGeneratedConfig(rootfs: File): Boolean =
         listOf("opt", "opt/dsh-app", OWNED).all {
@@ -259,25 +259,25 @@ object DirectLaunch {
         val mounts = mounts(proot, rootPath)
         val prefix = buildString {
             append("#!$hostShell\nset -e\n")
-            append("unset DSH_GO_DIRECT_MAIN DSH_GO_DIRECT_ROOTFS LD_PRELOAD\n")
-            append("export DSH_GO_RUNTIME_ROOT=${quote(rootPath)}\n")
+            append("unset DSHP_DIRECT_MAIN DSHP_DIRECT_ROOTFS LD_PRELOAD\n")
+            append("export DSHP_RUNTIME_ROOT=${quote(rootPath)}\n")
             append("guest_path=${quote(guestPath)}\n")
-            append("if [ \"\${DSH_GO_GUEST_PATH+x}\" = x ]; then guest_path=\"\$DSH_GO_GUEST_PATH\"; fi\n")
+            append("if [ \"\${DSHP_GUEST_PATH+x}\" = x ]; then guest_path=\"\$DSHP_GUEST_PATH\"; fi\n")
             for (key in listOf("LD_LIBRARY_PATH", "PROOT_LOADER", "PROOT_TMP_DIR", "PROOT_L2S_DIR")) {
                 hostEnv[key]?.let { append("export $key=${quote(it)}\n") }
             }
             append("exec ")
             append(proot.joinToString(" ", transform = ::quote))
-            append(" --cwd=\"\$(pwd -P)\" /usr/bin/env -u LD_LIBRARY_PATH -u LD_PRELOAD -u PROOT_LOADER -u PROOT_TMP_DIR -u PROOT_L2S_DIR -u DSH_GO_GUEST_PATH ")
+            append(" --cwd=\"\$(pwd -P)\" /usr/bin/env -u LD_LIBRARY_PATH -u LD_PRELOAD -u PROOT_LOADER -u PROOT_TMP_DIR -u PROOT_L2S_DIR -u DSHP_GUEST_PATH ")
             append("\"PATH=\$guest_path\"")
             append(" 'SHELL=/bin/bash' 'TMPDIR=/tmp' \"\$@\"\n")
         }
         write(File(bin, "guest"), prefix, executable = true)
         for (shell in listOf("sh", "bash")) write(File(bin, shell), "#!$hostShell\nexec ${quote("$bin/guest")} ${quote("/bin/$shell")} \"\$@\"\n", true)
-        val nodeScript = "#!$hostShell\nunset DSH_GO_DIRECT_MAIN\n" +
+        val nodeScript = "#!$hostShell\nunset DSHP_DIRECT_MAIN\n" +
             "if [ -z \"\${HOME:-}\" ]; then export HOME=${quote("$rootPath/root")}; fi\n" +
             "if [ -z \"\${TMPDIR:-}\" ]; then export TMPDIR=${quote("$rootPath/tmp")}; fi\n" +
-            "export DSH_GO_RUNTIME_ROOT=${quote(rootPath)} DSH_GO_DIRECT_ROOTFS=${quote(rootPath)}\nexec ${quote(loader)} --library-path ${quote(libraries)} ${quote(node)} ${quote("--import=$preload")} \"\$@\"\n"
+            "export DSHP_RUNTIME_ROOT=${quote(rootPath)} DSHP_DIRECT_ROOTFS=${quote(rootPath)}\nexec ${quote(loader)} --library-path ${quote(libraries)} ${quote(node)} ${quote("--import=$preload")} \"\$@\"\n"
         write(File(bin, "node"), nodeScript, true)
         for (name in listOf("pnpm", "pnpx")) write(File(bin, name),
             "#!$hostShell\nexport pnpm_config_package_import_method=copy npm_config_package_import_method=copy\nexec ${quote("$bin/node")} ${quote("$rootPath/usr/local/lib/node_modules/pnpm/bin/$name.mjs")} \"\$@\"\n", true)
@@ -314,9 +314,9 @@ object DirectLaunch {
         directEnv["SHELL"] = "$bin/bash"
         directEnv["PATH"] = bin + ":" + guestPath.split(':').joinToString(":", transform = ::hostPath)
         directEnv["TZDIR"] = "$rootPath/usr/share/zoneinfo"
-        directEnv["DSH_GO_RUNTIME_ROOT"] = rootPath
-        directEnv["DSH_GO_DIRECT_ROOTFS"] = rootPath
-        directEnv["DSH_GO_DIRECT_MAIN"] = "1"
+        directEnv["DSHP_RUNTIME_ROOT"] = rootPath
+        directEnv["DSHP_DIRECT_ROOTFS"] = rootPath
+        directEnv["DSHP_DIRECT_MAIN"] = "1"
         val launch = listOf(loader, "--library-path", libraries, node, "--import=$preload", "$rootPath/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js") + web
         return Plan(launch, directEnv, File(root, "root"))
     }

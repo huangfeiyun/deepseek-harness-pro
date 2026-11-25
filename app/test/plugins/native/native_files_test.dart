@@ -78,7 +78,7 @@ class _Transport implements NativeFileTransport {
 
   /// Thrown once, by the next complete.
   Object? completeError;
-  DshGoInvokeResult response = const DshGoInvokeResult();
+  DshpInvokeResult response = const DshpInvokeResult();
   @override
   Future<void> upload(String request, String stream, NativeSelectedFile file, Uint8List data) async {
     expect(request, _request);
@@ -89,7 +89,7 @@ class _Transport implements NativeFileTransport {
   }
 
   @override
-  Future<DshGoInvokeResult> complete(String request, String stream, String status) async {
+  Future<DshpInvokeResult> complete(String request, String stream, String status) async {
     statuses.add(status);
     final error = completeError;
     completeError = null;
@@ -98,7 +98,7 @@ class _Transport implements NativeFileTransport {
   }
 }
 
-Future<DshGoInvokeResult?> _execute(
+Future<DshpInvokeResult?> _execute(
   NativeFileCoordinator runtime, {
   bool gesture = true,
   DateTime? now,
@@ -393,9 +393,9 @@ void main() {
           ..answer = (_) {
             // The person switched away before the bridge answered.
             current = false;
-            return const DshGoInvokeResult(effects: [_wire]);
+            return const DshpInvokeResult(effects: [_wire]);
           };
-    final stream = DshGoStream(() async => _FileSocket(), features: const ['files']);
+    final stream = DshpStream(() async => _FileSocket(), features: const ['files']);
     final runtime = NativeFileCoordinator(platform: platform, transport: transport, gate: NativeFileGate());
     Future<bool>? tapped;
     await tester.pumpWidget(
@@ -461,7 +461,7 @@ void main() {
     platform.files = [
       platform.file([1, 2, 3]),
     ];
-    transport.response = const DshGoInvokeResult(
+    transport.response = const DshpInvokeResult(
       effects: [
         {'type': 'copy', 'text': 'must not copy'},
         _wire,
@@ -479,8 +479,8 @@ void main() {
           'capabilities': ['files'],
         },
       ]),
-    )..answer = (_) => const DshGoInvokeResult(effects: [_wire]);
-    final stream = DshGoStream(() async => _FileSocket(), features: const ['files']);
+    )..answer = (_) => const DshpInvokeResult(effects: [_wire]);
+    final stream = DshpStream(() async => _FileSocket(), features: const ['files']);
     final runtime = NativeFileCoordinator(platform: platform, transport: transport, gate: NativeFileGate());
     var gesture = false;
     var current = true;

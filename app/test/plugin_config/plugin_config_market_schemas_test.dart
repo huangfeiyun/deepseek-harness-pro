@@ -149,8 +149,8 @@ void main() {
   });
 
   group('Chinese first, then English, then the key', () {
-    test('@ccch1mneyyy/dsh-media 0.2.1: a long Chinese description names the field', () {
-      final view = _view('ccch1mneyyy-dsh-media-0.2.1');
+    test('@huangfeiyun/dsh-media 0.2.1: a long Chinese description names the field', () {
+      final view = _view('huangfeiyun-dsh-media-0.2.1');
       expect(_label(view, 'defaults.serviceId'), '默认服务 ID');
       expect(_hint(view, 'defaults.serviceId'), '留空使用首个已配置服务');
       expect(_label(view, 'budget.unknownPriceHoldCny'), '无可靠价格时每次预留金额');

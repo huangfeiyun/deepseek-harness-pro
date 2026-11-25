@@ -1,4 +1,4 @@
-// Where a shared conversation goes — a `.dshgo` file, a self-contained `.html`
+// Where a shared conversation goes — a `.dshp` file, a self-contained `.html`
 // or Markdown (the Android share sheet, or Download/DeepSeek-Harness-Pro), plain text, or a
 // hosted link (the share host's client, app/lib/share_hosted/). Seams: tests
 // record instead.
@@ -24,7 +24,7 @@ export '../share_hosted/manage_links_button.dart' show ManageLinksButton;
 
 /// The file forms of a shared conversation.
 enum ConversationFormat {
-  /// `.dshgo`: opens in dsh-go (replay, 「接着聊」) and on the landing page.
+  /// `.dshp`: opens in dshp (replay, 「接着聊」) and on the landing page.
   file,
 
   /// `.html`: opens in any browser, offline.
@@ -45,7 +45,7 @@ enum ConversationFormat {
     markdown => 'text/markdown',
   };
 
-  /// Carries the `.dshgo` file (and so its size limit).
+  /// Carries the `.dshp` file (and so its size limit).
   bool get carriesFile => this != markdown;
 }
 
@@ -65,7 +65,7 @@ class ConversationOut {
     await SharePlus.instance.share(params);
   }
 
-  /// 「修复登录重复提交.dshgo」.
+  /// 「修复登录重复提交.dshp」.
   static String fileName(String title, ConversationFormat format) => '${fileStem(title)}.${format.extension}';
 
   /// Writes [content] into the cache's `conversation/` (keeping the last few).
@@ -154,7 +154,7 @@ class ConversationLink {
   /// The share host's id, for [ConversationLinkMaker.revoke].
   final String? id;
 
-  /// `go.dshtui.com/c/a1B2c3D4e5`: the link without its scheme and key.
+  /// `deepseek-harness-pro.huangfeiyun.cn/c/a1B2c3D4e5`: the link without its scheme and key.
   String get display => '${url.host}${url.path}';
 }
 
@@ -169,7 +169,7 @@ class ConversationLinkRestoreUnsaved implements Exception {
 }
 
 abstract class ConversationLinkMaker {
-  /// [fileBytes] is the `.dshgo` file's UTF-8 text; [title] names it in
+  /// [fileBytes] is the `.dshp` file's UTF-8 text; [title] names it in
   /// 「我的分享链接」. Throws [HostedShareException] (its `message` is for the
   /// person).
   Future<ConversationLink> upload(Uint8List fileBytes, LinkExpiry expiry, {required String title});

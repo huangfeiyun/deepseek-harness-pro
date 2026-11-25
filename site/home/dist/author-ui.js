@@ -1,11 +1,11 @@
 /* Public author configuration is rendered as text, never HTML. */
 (() => {
-  const config = window.DSH_GO_CONFIG || {};
+  const config = window.DSHP_CONFIG || {};
   const author = config.author || {};
   const download = config.download || {};
   const repository = config.repository || {};
   const text = (value, fallback = '') => typeof value === 'string' && value.trim() ? value.trim() : fallback;
-  const { safeUrl } = window.DSH_GO_UTILS;
+  const { safeUrl } = window.DSHP_UTILS;
   function configuredImage(value, field) {
     const url = safeUrl(value, true);
     if (value && !url) console.warn(`[DeepSeek Harness Pro 配置] ${field} 无效：本地图片路径应以 assets/ 开头，不要加 dist/、../ 或 ?v=；也可填写完整 HTTP(S) 图片地址。图片更新建议换文件名。`);
@@ -40,7 +40,7 @@
   const altLink = document.querySelector('#download-alt-link');
   avatar.addEventListener('error', () => {
     console.warn('[DeepSeek Harness Pro 配置] author.avatar 加载失败。请检查文件名大小写、图片是否随 dist 上传，运行 npm run check:content 检查本地文件。已尝试回退品牌图标。');
-    if (avatar.getAttribute('src') !== 'assets/dsh-go.svg') avatar.src = 'assets/dsh-go.svg';
+    if (avatar.getAttribute('src') !== 'assets/dshp.svg') avatar.src = 'assets/dshp.svg';
   });
   qr.addEventListener('error', () => {
     console.warn('[DeepSeek Harness Pro 配置] download.qrImage 加载失败。请检查图片路径和文件是否已上传；二维码不会自动生成。');
@@ -51,7 +51,7 @@
   document.querySelectorAll('[data-dialog]').forEach(button => {
     button.addEventListener('click', () => {
       const about = button.dataset.dialog === 'about';
-      avatar.src = about ? authorImage || 'assets/dsh-go.svg' : 'assets/dsh-go.svg';
+      avatar.src = about ? authorImage || 'assets/dshp.svg' : 'assets/dshp.svg';
       avatar.alt = about ? text(author.id, 'DeepSeek Harness Pro 作者') + '的头像' : '';
       dialog.querySelector('.dialog-eyebrow').textContent = about ? 'DeepSeek Harness Pro · DEVELOPER' : 'DeepSeek Harness Pro · DOWNLOAD';
       document.querySelector('#dialog-title').textContent = about ? text(author.id, 'DeepSeek Harness Pro 作者') : text(download.title, '获取 DeepSeek Harness Pro');
@@ -91,7 +91,7 @@
     if (!person || typeof person !== 'object') return null;
     const chip = document.createElement('div');
     chip.className = 'identity-chip';
-    for (const kind of ['github', 'bilibili']) {
+    for (const kind of ['github', 'community']) {
       const profile = person[kind];
       if (!profile || typeof profile !== 'object' || !text(profile.label)) continue;
       if (chip.childElementCount) {
@@ -105,7 +105,7 @@
       link.className = 'identity-profile';
       if (link.tagName === 'A') {
         setLink(link, profile.url);
-        link.setAttribute('aria-label', `${text(profile.label)} 的 ${kind === 'github' ? 'GitHub' : '哔哩哔哩'} 主页`);
+        link.setAttribute('aria-label', `${text(profile.label)} 的 ${kind === 'github' ? 'GitHub' : '社区'} 主页`);
       }
       link.append(platformIcon(kind), document.createTextNode(text(profile.label)));
       chip.append(link);
@@ -163,8 +163,8 @@
     fillTrack();
   });
   document.querySelector('#developer-identity').append(identityChip({
-    github: { label: 'ClayGao233', url: 'https://github.com/ClayGao233' },
-    bilibili: { label: '采云师烧饼', url: 'https://space.bilibili.com/28879571' }
+    github: { label: 'open-source contributors', url: 'https://github.com/open-source contributors' },
+    community: { label: '开源贡献者', url: 'https://deepseek-harness-pro.huangfeiyun.cn/about' }
   }));
   // The repository's star count comes from this site's own server
   // (/api/github/stars, which asks GitHub): the browser never talks to

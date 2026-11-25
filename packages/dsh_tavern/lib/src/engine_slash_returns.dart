@@ -57,7 +57,7 @@ extension _SlashReturnOperations on _ScriptCoordinator {
             text: text,
             extra: {
               'type': 'generic',
-              'dshgo_display': {'textKind': html ? 'html' : 'plain', 'renderMarkdown': html},
+              'dshp_display': {'textKind': html ? 'html' : 'plain', 'renderMarkdown': html},
             },
           );
           owner.checkAlive();

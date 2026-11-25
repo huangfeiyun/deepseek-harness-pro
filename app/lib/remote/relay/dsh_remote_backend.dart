@@ -12,7 +12,7 @@ import '../secret_store.dart';
 import 'relay_backend.dart';
 import 'network_route.dart';
 
-/// [RelayBackend] over `packages/dsh_remote` (ds-harness-remote by 李国宝:
+/// [RelayBackend] over `packages/dsh_remote` (remote-protocol by 荒废云工作室:
 /// account login, Host directory with key pinning, Noise IK over the Relay).
 ///
 /// Host trust works like SSH: a Host seen for the first time is only pinned

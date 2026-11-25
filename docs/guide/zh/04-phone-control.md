@@ -5,7 +5,7 @@
 ## iPhone / iOS
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
-`设置 › 手机操控` · [打开](dshgo://open/phone)
+`设置 › 手机操控` · [打开](dshp://open/phone)
 
 iPhone 使用本机开发者连接，默认路线是 CoreDevice；不是 Android 无障碍，也没有 Android 的不打扰后台屏。
 
@@ -31,7 +31,7 @@ iOS 开启「完成后返回 DeepSeek Harness Pro」后，任务结束会尝试�
 ## 开启
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
-`设置 › 手机操控` · [打开](dshgo://open/phone)
+`设置 › 手机操控` · [打开](dshp://open/phone)
 
 1. 打开页面顶部的开关。第一次会说明读取哪些内容、发给谁，点**同意并开启**。开关时，运行中的引擎会重启，正在生成的回复会中断。
 2. 在**准备**里，**无障碍服务**一行点**去开启**，在系统无障碍设置里打开「DSH 手机操控」。侧载安装的 App 打不开时，点**无障碍开关点不动？**，按品牌查看「允许受限制的设置」的做法。
@@ -152,7 +152,7 @@ iOS 开启「完成后返回 DeepSeek Harness Pro」后，任务结束会尝试�
 ## 解除限制
 
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneUnlockTitle -->
-`设置 › 手机操控 › 解除限制` · [打开](dshgo://open/phone-unlocks)
+`设置 › 手机操控 › 解除限制` · [打开](dshp://open/phone-unlocks)
 
 三项默认都关闭，可以分别开启：
 

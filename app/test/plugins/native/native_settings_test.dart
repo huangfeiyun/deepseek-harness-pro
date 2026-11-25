@@ -78,7 +78,7 @@ void main() {
       await pumpSection(
         tester,
         FakeBridge(contributions([voice])),
-        'dsh-go-example-quick',
+        'dshp-example-quick',
         overrides: [
           operatingSystemProvider.overrideWithValue('android'),
           nativeMediaPlatformProvider.overrideWithValue(platform),
@@ -93,7 +93,7 @@ void main() {
       await pumpSection(
         tester,
         FakeBridge(contributions([voice])),
-        'dsh-go-example-quick',
+        'dshp-example-quick',
         overrides: [
           operatingSystemProvider.overrideWithValue('ohos'),
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio', 'voice'})),
@@ -109,7 +109,7 @@ void main() {
       await pumpSection(
         tester,
         FakeBridge(contributions([voice])),
-        'dsh-go-example-quick',
+        'dshp-example-quick',
         overrides: [
           operatingSystemProvider.overrideWithValue('ohos'),
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio'})),
@@ -124,7 +124,7 @@ void main() {
   });
 
   testWidgets('a switch per declared place, then the status line', (tester) async {
-    final container = await pumpSection(tester, FakeBridge(contributions([quickPlugin()])), 'dsh-go-example-quick');
+    final container = await pumpSection(tester, FakeBridge(contributions([quickPlugin()])), 'dshp-example-quick');
     expect(find.text('输入框按钮'), findsOneWidget);
     expect(find.text('消息菜单'), findsOneWidget);
     expect(find.text('状态条'), findsNothing, reason: 'only what the plugin declares');
@@ -153,8 +153,8 @@ void main() {
             {'id': 'a', 'label': 'A'},
           ],
           issues: [
-            {'path': '/dshGo/contributes/composer.actions/2/label', 'code': 'too-long', 'severity': 'warn'},
-            {'path': '/dshGo/contributes/panels/0/view', 'code': 'view-file', 'severity': 'error'},
+            {'path': '/dshp/contributes/composer.actions/2/label', 'code': 'too-long', 'severity': 'warn'},
+            {'path': '/dshp/contributes/panels/0/view', 'code': 'view-file', 'severity': 'error'},
           ],
         ),
       ]),
@@ -176,7 +176,7 @@ void main() {
     expect(find.text('插件没有及时响应'), findsOneWidget);
     expect(find.text('/runtime/a'), findsOneWidget);
     expect(find.text('文字太长，已截断'), findsOneWidget);
-    expect(find.text('/dshGo/contributes/composer.actions/2/label'), findsOneWidget);
+    expect(find.text('/dshp/contributes/composer.actions/2/label'), findsOneWidget);
     expect(find.text('视图文件读不出'), findsOneWidget);
   });
 
@@ -189,7 +189,7 @@ void main() {
             'old',
             state: 'needs-app',
             issues: [
-              {'path': '/dshGo/minApp', 'code': 'needs-app', 'severity': 'error'},
+              {'path': '/dshp/minApp', 'code': 'needs-app', 'severity': 'error'},
             ],
           ),
         ]),

@@ -1,13 +1,13 @@
 # DS Bot 联动设计
 
-> 2026-10-24。roadmap P3 #3「DS Bot 联动」的定稿。DS Bot（[Fei2411/DeepSeek-Bot](https://github.com/Fei2411/DeepSeek-Bot)，Apache-2.0）是把 DSH 变成一组长期 Bot 的插件：主 Bot「Chief」、用户自建的 Bot（各有记忆和模型）、带管理员的群聊、@ 点名、Bot 之间派活。DS Bot 侧的接口说明在它仓库的 `docs/plans/2026-10-24-mobile-api.md`（分支 `dsh-app-mobile`）。
+> 2026-10-24。roadmap P3 #3「DS Bot 联动」的定稿。DS Bot（[open-source contributors/DeepSeek-Bot](https://github.com/open-source contributors/DeepSeek-Bot)，Apache-2.0）是把 DSH 变成一组长期 Bot 的插件：主 Bot「Chief」、用户自建的 Bot（各有记忆和模型）、带管理员的群聊、@ 点名、Bot 之间派活。DS Bot 侧的接口说明在它仓库的 `docs/plans/2026-10-24-mobile-api.md`（分支 `dsh-app-mobile`）。
 
 ## 0. 结论
 
 - **手机是 DS Bot 的一等客户端，原生画，不嵌网页。** Bot 首页、私聊、群聊、Bot 详情、群详情、新建 Bot / 群聊都是原生页。
 - **协议走 DS Bot 自己的通道**：本机和 SSH 走 `POST /api/bot` + `GET /api/bot/feed`（SSE），和它的桌面应用一样；同一套调用也注册成 DSH Remote 方法 `dsBot/call` + `dsBot/feed`（流），给只转发 Remote 方法的中继用。上面是「移动端 API v1」（握手、群聊条目、提醒补发、头像引用、直接改记忆、用量汇总），两边都改了。
 - **跟着当前主机走**：主机切换器选本机，Bot 页就是手机里那个 DSH 的团队；选 NAS，就是 NAS 上的团队。本机没装就一键「安装 DS Bot」。
-- **SSH 能用；中继走 Remote 方法**：中继（ds-harness-remote）只转发它白名单里的 Remote 方法。DS Bot 已经提供 `dsBot/call`、`dsBot/feed`，手机在中继上自动改走这条路；还差中继的白名单（它的 Host 插件和 `dsh_remote` 的本地副本）加上这两个名字，见 §6。
+- **SSH 能用；中继走 Remote 方法**：中继（remote-protocol）只转发它白名单里的 Remote 方法。DS Bot 已经提供 `dsBot/call`、`dsBot/feed`，手机在中继上自动改走这条路；还差中继的白名单（它的 Host 插件和 `dsh_remote` 的本地副本）加上这两个名字，见 §6。
 - **通知由 Bot 自己发**：DS Bot 的提醒（Bot 说话、群里发言、交活、等你回答 / 批准）变成「Chief：……」这样的系统通知；通用的「一轮完成」通知跳过 DS Bot 的会话，不然一句话会响好几次。
 
 ## 1. 两种形态
@@ -97,7 +97,7 @@
 
 为什么改 DS Bot 而不是让手机自己拼：群聊的拆法、提醒的判定、头像的体积都是服务端最清楚，也只有放在服务端，桌面应用和以后的其他客户端才能共用。网页版用的接口和事件一个没动。
 
-**dsh-go**
+**dshp**
 
 - `packages/dsh_client/lib/src/dsbot_api.dart`（新）：两种传输（HTTP 路由、Remote 方法）、模型、全部接口、自动重连的 feed、Bot 颜色算法（与 DS Bot 的 `defaultColor` 同一结果，有对照测试）。
 - `app/lib/state/bots_state.dart`（新）：当前主机的 DS Bot 状态（未装 / 太旧 / 中继不支持 / 就绪 / 出错）、团队与 live 状态、feed 与补读、私聊和群聊控制器、未读与 Bot 通知、头像缓存、记忆与用量。
@@ -112,7 +112,7 @@
 | `notify_state.dart` `ChatAlertsController._onAlert` 第一行 | `if (ref.read(dsBotSessionFilterProvider)(alert.host, alert.sessionId)) return;` | 通用「一轮完成」等通知跳过 DS Bot 的会话 |
 | `ui/notify/chat_alert_host.dart` `_onTap` 的 `if (!mounted) return;` 之后 | `if (openDsBotTap(context, tap)) return;` | 点 Bot 通知打开 Bot / 群聊页 |
 | `ui/shell/sessions_drawer.dart` 取会话列表处 | `final hidden = ref.watch(dsBotOwnedSessionsProvider);` 再 `.where((s) => !hidden.contains(s.sessionId))`，列表最前放 `DsBotDrawerRow(onOpen: …)`（`ui/bots/drawer_row.dart`，没有 DS Bot 时不占位） | Bot 的会话折成一行「DS Bot · 3 个 Bot」，带未读数 / 运行点 |
-| `packages/dsh_remote/lib/src/carrier/tunnel_carrier.dart` 的 `harnessRemoteAllowlist` | 加 `'dsBot/call',` 和 `'dsBot/feed',` | 中继本地放行；同时要 ds-harness-remote 的 Host 插件白名单加同样两项 |
+| `packages/dsh_remote/lib/src/carrier/tunnel_carrier.dart` 的 `harnessRemoteAllowlist` | 加 `'dsBot/call',` 和 `'dsBot/feed',` | 中继本地放行；同时要 remote-protocol 的 Host 插件白名单加同样两项 |
 | `ui/shell/home_shell.dart` 外壳的 Stack 里（`ChatAlertHost` 旁） | `const BotAlertsHost(),` | Bot 通知跟着外壳活着，回到前台时重连 feed |
 | `ui/chat/composer.dart` | 加 `final String? hintText;`（构造里 `this.hintText,`），`hint` 的最后一支改成 `: widget.hintText ?? '给 DSH 发消息…',`；然后 `bot_chat_page.dart` 的 `Composer(` 里加 `hintText: '给 ${bot.name} 发消息…',`，`room_chat_page.dart` 里加 `hintText: '在群里说点什么…',` | Bot 页的占位文字 |
 
@@ -121,13 +121,13 @@
 ## 7. 风险
 
 - **最可能出问题的地方**：feed 是一条长连接，Android 后台、SSH 隧道重连、DSH 重启都会断。补发只保证「重启前的提醒」不丢；DSH 重启期间的提醒会丢（服务端不落盘），手机只能重读团队、用列表里的最后一句兜底。
-- **反对这个方案的最强理由**：它把 DS Bot 绑进了 dsh-go 的维护面，DS Bot 改一次群聊的内部格式，手机就可能画错。缓解：格式拆解留在 DS Bot 的 `room-chat` 里，手机只依赖条目；版本规则让 DS Bot 可以先加字段、手机后跟上。
+- **反对这个方案的最强理由**：它把 DS Bot 绑进了 dshp 的维护面，DS Bot 改一次群聊的内部格式，手机就可能画错。缓解：格式拆解留在 DS Bot 的 `room-chat` 里，手机只依赖条目；版本规则让 DS Bot 可以先加字段、手机后跟上。
 - 手机本机跑群聊很重（§1）。
 - 首次打开 Bot 页会让 DS Bot 自动建出 Chief（`state` 的既有行为），Chief 先等用户选模型才打招呼。
 
 ## 8. 已定（2026-10-24，owner 委托决定）
 
-1. **中继**：DS Bot 的接口同时做成 DSH Remote 方法（`dsBot/call`、`dsBot/feed`），本机 / SSH 仍走 HTTP；中继上 `DsBotApi.of` 自动用 Remote 方法。剩下的是白名单：ds-harness-remote 的 Host 插件和 `dsh_remote` 的本地副本各加两项（§6）。
+1. **中继**：DS Bot 的接口同时做成 DSH Remote 方法（`dsBot/call`、`dsBot/feed`），本机 / SSH 仍走 HTTP；中继上 `DsBotApi.of` 自动用 Remote 方法。剩下的是白名单：remote-protocol 的 Host 插件和 `dsh_remote` 的本地副本各加两项（§6）。
 2. **推送**：先不做；远程 Bot 的消息在 App 活着时到。
 3. **抽屉**：Bot 的会话不散在列表里，折成一行「DS Bot」（`DsBotDrawerRow`），点进 Bot 首页。
 4. **预装**：不预装，保留一键安装。
@@ -135,5 +135,5 @@
 
 ## 9. 仍然开放
 
-- 中继白名单需要 ds-harness-remote 那边配合（Host 插件里的 `HARNESS_REMOTE_ALLOWLIST`）。
+- 中继白名单需要 remote-protocol 那边配合（Host 插件里的 `HARNESS_REMOTE_ALLOWLIST`）。
 - Remote 方法走 Gateway 的源码模式：参数和回答只校验是 JSON，不按生成的类型校验。DSH 若给插件开放生成器或手写描述的注册方式，再换成严格模式。

@@ -419,7 +419,7 @@ extension _ScriptVariableOperations on _ScriptCoordinator {
           final ref = target.messageRef!;
           final dataContext = await _prepareDataContext(
             ref.chatId,
-            forceGameplay: engine._stateAt(ref.chatId, ref.nodeId).containsKey('dshgoPackDefinitionConfigId'),
+            forceGameplay: engine._stateAt(ref.chatId, ref.nodeId).containsKey('dshpPackDefinitionConfigId'),
           );
           saved = await _dataWrite(
             resolved.capture!,
@@ -755,7 +755,7 @@ extension _ScriptVariableOperations on _ScriptCoordinator {
       nodeId,
       extra: {
         ...extra,
-        'dshgo': {..._map(extra['dshgo']), ...?prepared.audit, 'tavernState': _copy(prepared.state)},
+        'dshp': {..._map(extra['dshp']), ...?prepared.audit, 'tavernState': _copy(prepared.state)},
       },
     );
     if (prepared.run case final run?) {
@@ -786,16 +786,16 @@ _ScriptPreparedData _prepareScriptMessageData(
   final requested = _captureScriptObject(data);
   final old = baseline['messageVariables'];
   final oldObject = old is Map<String, Object?> ? old : null;
-  final sameDshgo =
+  final samedshp =
       oldObject != null &&
-      oldObject.containsKey('dshgo') == requested.containsKey('dshgo') &&
-      _stateJsonEqual(oldObject['dshgo'], requested['dshgo']);
+      oldObject.containsKey('dshp') == requested.containsKey('dshp') &&
+      _stateJsonEqual(oldObject['dshp'], requested['dshp']);
   final next = _copy(baseline)..['messageVariables'] = requested;
-  if (sameDshgo ||
-      (oldObject == null && !baseline.containsKey('messageVariables') && !requested.containsKey('dshgo'))) {
+  if (samedshp ||
+      (oldObject == null && !baseline.containsKey('messageVariables') && !requested.containsKey('dshp'))) {
     return _ScriptPreparedData(next, null, null, null);
   }
-  final referenced = baseline.containsKey('dshgoPackDefinitionConfigId');
+  final referenced = baseline.containsKey('dshpPackDefinitionConfigId');
   if (context.gameplay == null && referenced) {
     throw _scriptError(
       TavernScriptErrorCode.revisionConflict,
@@ -825,10 +825,10 @@ _ScriptPreparedData _prepareScriptMessageData(
       packRuntimeExists: input.packRuntimeExists,
       packRuntime: input.packRuntime,
     );
-    final remove = !requested.containsKey('dshgo');
+    final remove = !requested.containsKey('dshp');
     final operation = session.apply(
       [
-        {'op': remove ? 'remove' : 'set', 'path': '', 'why': 'script', if (!remove) 'value': requested['dshgo']},
+        {'op': remove ? 'remove' : 'set', 'path': '', 'why': 'script', if (!remove) 'value': requested['dshp']},
       ],
       actor: state_core.StateActor.user,
       source: 'script',
@@ -853,7 +853,7 @@ _ScriptPreparedData _prepareScriptMessageData(
     applied ? _stateNodeExtra(extra, candidate, audit) : extra,
     context.definition,
     context.settings,
-    dshgoOnly: context.gameplay != null || referenced,
+    dshpOnly: context.gameplay != null || referenced,
     allowInitialPreview: context.gameplay == null && !referenced,
     protection: _SecretProtection(context.hostData, applied ? candidate : baseline, gameplay: context.gameplay),
   );

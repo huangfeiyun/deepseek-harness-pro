@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// End-to-end check against a running dshgo-share (local `wrangler dev` or the
+// End-to-end check against a running dshp-share (local `wrangler dev` or the
 // live domain):
 //
 //   upload a sample ciphertext → fetch it → decrypt with WebCrypto (here and
 //   with site/share/viewer.js) → /c/<id> serves the viewer → /share/ is up →
 //   / is the home page → delete with the token → the blob is 404.
 //
-//   node scripts/e2e.mjs https://go.dshtui.com
+//   node scripts/e2e.mjs https://deepseek-harness-pro.huangfeiyun.cn
 //   node scripts/e2e.mjs http://127.0.0.1:8787 --admin-key-file <file>   (also checks admin delete)
 
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ const b64url = (bytes) => Buffer.from(bytes).toString('base64').replace(/\+/g, '
 export function sampleFile() {
   const fixture = join(repo, 'app/test/replay/fixtures/timeline.json');
   if (existsSync(fixture)) return JSON.parse(readFileSync(fixture, 'utf8')).file;
-  return JSON.stringify({ dshgo: 2, kind: 'conversation', name: 'e2e', code: 'e2e' });
+  return JSON.stringify({ dshp: 2, kind: 'conversation', name: 'e2e', code: 'e2e' });
 }
 
 export async function seal(text, rawKey) {
@@ -83,7 +83,7 @@ export async function run(base, { adminKey = null, log = console.log } = {}) {
   const viewerPath = join(repo, 'site/share/viewer.js');
   if (existsSync(viewerPath)) {
     await import(viewerPath);
-    const V = globalThis.DshgoViewer;
+    const V = globalThis.dshpViewer;
     if (V?.decryptHosted) {
       assert.equal(await V.decryptHosted(bytes.buffer, b64url(rawKey)), text);
       const opened = await V.openFile(await V.decryptHosted(bytes.buffer, b64url(rawKey)));

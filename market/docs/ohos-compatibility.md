@@ -42,7 +42,7 @@ node scripts/ohos-scan-cli.mjs --installed /absolute/runtime-root --out /absolut
 node scripts/ohos-scan-cli.mjs --snapshot /absolute/npm-snapshot --out /absolute/new-market-report
 
 # 给既有 sidecar 加数据；先核 name/version/integrity，保留其他字段和平台
-node scripts/ohos-scan-cli.mjs --apply-sidecar /absolute/dsh-go.json --data platforms/ohos-2026-11-02.json --out /absolute/new-dsh-go.json
+node scripts/ohos-scan-cli.mjs --apply-sidecar /absolute/dshp.json --data platforms/ohos-2026-11-02.json --out /absolute/new-dshp.json
 
 # 直接在同一 Node 进程运行测试；本次 33 项实际执行，不计空子进程为测试
 node --test --test-isolation=none
@@ -56,7 +56,7 @@ node --test --test-isolation=none
 
 | 包 | 版本 | 静态判断 | 主要证据 | 依赖覆盖 |
 | --- | --- | --- | --- | --- |
-| @ccch1mneyyy/dsh-media | 0.2.1 | 部分可用 | unresolved-dependencies | not-traversed |
+| @huangfeiyun/dsh-media | 0.2.1 | 部分可用 | unresolved-dependencies | not-traversed |
 | @liustack/modlens | 3.27.2 | 部分可用 | bin、child-process、unresolved-dependencies | not-traversed |
 | @liustack/modsearch | 5.10.11 | 部分可用 | bin、child-process、unresolved-dependencies | not-traversed |
 | @xmanrui/dsh-im | 5.8.0 | 部分可用 | bin、child-process、optional-dependencies、unresolved-dependencies、wasm | not-traversed |

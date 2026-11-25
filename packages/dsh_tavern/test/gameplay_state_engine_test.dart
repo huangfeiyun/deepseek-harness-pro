@@ -17,7 +17,7 @@ void main() {
       'Guide',
       greeting: 'hello',
       extensions: {
-        'dshgo': {
+        'dshp': {
           'v': 1,
           'state': {
             'schema': _modeSchema('A'),
@@ -49,7 +49,7 @@ void main() {
       'schemaPatches': [
         {'path': '', 'node': _modeSchema('B')},
       ],
-      'dshgo': {
+      'dshp': {
         'v': 1,
         'state': {
           'init': {'mode': 'B'},
@@ -67,9 +67,9 @@ void main() {
     final chat = await h.engine.createChat(character);
     final greeting = (await h.engine.path(chat)).single.nodeId;
     final initial = await _saved(h.engine, chat);
-    final priorConfig = initial['dshgoPackDefinitionConfigId'];
+    final priorConfig = initial['dshpPackDefinitionConfigId'];
     expect(priorConfig, isA<String>());
-    expect(_map(initial['messageVariables'])['dshgo'], {'mode': 'B'});
+    expect(_map(initial['messageVariables'])['dshp'], {'mode': 'B'});
     expect(_modeChoices((await h.engine.readState(chat)).schema), ['B']);
 
     final removed = await h.engine.updateGameplayBindings(
@@ -87,8 +87,8 @@ void main() {
     expect(events.whereType<TavernTurnFailed>(), isEmpty);
     expect(events.whereType<TavernTurnDone>(), hasLength(1));
     final retained = await _saved(h.engine, chat);
-    expect(_map(retained['messageVariables'])['dshgo'], {'mode': 'B'});
-    expect(retained['dshgoPackDefinitionConfigId'], priorConfig);
+    expect(_map(retained['messageVariables'])['dshp'], {'mode': 'B'});
+    expect(retained['dshpPackDefinitionConfigId'], priorConfig);
     final oldView = await h.engine.readState(chat);
     expect(oldView.values, {'mode': 'B'});
     expect(_modeChoices(oldView.schema), ['B']);
@@ -98,14 +98,14 @@ void main() {
     expect(repaired.snapshot.values, {'mode': 'A'});
     expect(_modeChoices(repaired.snapshot.schema), ['A']);
     final adopted = await _saved(h.engine, chat);
-    expect(adopted['dshgoPackDefinitionConfigId'], isA<String>());
-    expect(adopted['dshgoPackDefinitionConfigId'], isNot(priorConfig));
+    expect(adopted['dshpPackDefinitionConfigId'], isA<String>());
+    expect(adopted['dshpPackDefinitionConfigId'], isNot(priorConfig));
 
     await h.engine.selectNode(chat, greeting);
     final original = await h.engine.readState(chat);
     expect(original.values, {'mode': 'B'});
     expect(_modeChoices(original.schema), ['B']);
-    expect((await _saved(h.engine, chat))['dshgoPackDefinitionConfigId'], priorConfig);
+    expect((await _saved(h.engine, chat))['dshpPackDefinitionConfigId'], priorConfig);
   });
 
   test(
@@ -117,7 +117,7 @@ void main() {
         'schemaPatches': [
           {'path': '', 'node': _modeSchema('B')},
         ],
-        'dshgo': {
+        'dshp': {
           'v': 1,
           'state': {
             'init': {'mode': 'B'},
@@ -139,13 +139,13 @@ void main() {
       );
       final originalChat = await h.engine.createChat(character);
       final original = await _saved(h.engine, originalChat);
-      final knownConfig = original['dshgoPackDefinitionConfigId'];
+      final knownConfig = original['dshpPackDefinitionConfigId'];
       expect(knownConfig, isA<String>());
 
       final missingChat = await _importSaved(h.engine, character, {
         'variables': {'local': 'keep'},
         'messageVariables': {'foreign': 7},
-        'dshgoPackDefinitionConfigId': knownConfig,
+        'dshpPackDefinitionConfigId': knownConfig,
       }, 'missing-value.jsonl');
       final foreignRuntime = <String, Object?>{
         'version': 99,
@@ -154,10 +154,10 @@ void main() {
       final unknownChat = await _importSaved(h.engine, character, {
         'variables': {'local': 'keep'},
         'messageVariables': {
-          'dshgo': {'mode': 'foreign'},
+          'dshp': {'mode': 'foreign'},
         },
-        'dshgoPackDefinitionConfigId': 'not-in-this-database',
-        'dshgoStoryRuntime': foreignRuntime,
+        'dshpPackDefinitionConfigId': 'not-in-this-database',
+        'dshpStoryRuntime': foreignRuntime,
       }, 'unknown-config.jsonl');
       final beforeReads = _rows(h);
 
@@ -179,18 +179,18 @@ void main() {
       expect(_rows(h), beforeReads);
 
       final stillMissing = await _saved(h.engine, missingChat);
-      expect(_map(stillMissing['messageVariables']).containsKey('dshgo'), isFalse);
-      expect(stillMissing['dshgoPackDefinitionConfigId'], knownConfig);
+      expect(_map(stillMissing['messageVariables']).containsKey('dshp'), isFalse);
+      expect(stillMissing['dshpPackDefinitionConfigId'], knownConfig);
       final stillUnknown = await _saved(h.engine, unknownChat);
-      expect(stillUnknown['dshgoPackDefinitionConfigId'], 'not-in-this-database');
-      expect(stillUnknown['dshgoStoryRuntime'], foreignRuntime);
+      expect(stillUnknown['dshpPackDefinitionConfigId'], 'not-in-this-database');
+      expect(stillUnknown['dshpStoryRuntime'], foreignRuntime);
       h.expectNoGeneration();
 
       // A real stateless story adoption also retains a configuration reference.
       // Its resolved no-schema domain must not hide or lock ST local variables.
       final statelessCharacter = await h.card('Story only', greeting: 'begin');
       final storyRef = await _install(h, 'story-only', {
-        'dshgo': {
+        'dshp': {
           'v': 1,
           'story': {
             'acts': [
@@ -217,8 +217,8 @@ void main() {
       h.reply('first chapter turn');
       expect((await h.engine.send(storyChat, '').toList()).whereType<TavernTurnFailed>(), isEmpty);
       final adoptedStory = await _saved(h.engine, storyChat);
-      expect(adoptedStory['dshgoPackDefinitionConfigId'], isA<String>());
-      expect(_map(adoptedStory['dshgoStoryRuntime'])['actTurns'], 1);
+      expect(adoptedStory['dshpPackDefinitionConfigId'], isA<String>());
+      expect(_map(adoptedStory['dshpStoryRuntime'])['actTurns'], 1);
       final localView = await h.engine.readState(storyChat);
       expect(localView.legacy, isTrue);
       expect(_map(localView.values)['local'], 7);
@@ -229,8 +229,8 @@ void main() {
       h.reply('second chapter turn');
       expect((await h.engine.send(storyChat, '').toList()).whereType<TavernTurnFailed>(), isEmpty);
       final continuedStory = await _saved(h.engine, storyChat);
-      expect(_map(continuedStory['dshgoStoryRuntime'])['actTurns'], 2);
-      expect(continuedStory['dshgoPackDefinitionConfigId'], adoptedStory['dshgoPackDefinitionConfigId']);
+      expect(_map(continuedStory['dshpStoryRuntime'])['actTurns'], 2);
+      expect(continuedStory['dshpPackDefinitionConfigId'], adoptedStory['dshpPackDefinitionConfigId']);
     },
   );
   test('script message data adopts only validated changes on the actual physical target', () async {
@@ -238,7 +238,7 @@ void main() {
     final character = await h.card('Script state', greeting: 'legacy leaf');
     final chat = await h.engine.createChat(character);
     final leaf = (await h.engine.path(chat)).single.nodeId;
-    expect((await _saved(h.engine, chat)).containsKey('dshgoPackDefinitionConfigId'), isFalse);
+    expect((await _saved(h.engine, chat)).containsKey('dshpPackDefinitionConfigId'), isFalse);
     final ref = await _install(h, 'script-count', {
       'schemaPatches': [
         {
@@ -252,7 +252,7 @@ void main() {
           },
         },
       ],
-      'dshgo': {
+      'dshp': {
         'v': 1,
         'state': {
           'init': {'n': 0},
@@ -293,31 +293,31 @@ void main() {
     final rootRef = created.upsertMessages.singleWhere((message) => message.message == 'pack root').ref;
     expect((await h.engine.path(chat)).map((message) => message.nodeId), [rootRef.nodeId, leaf]);
     final initialized = await _savedMessage(h.engine, chat, 'pack root');
-    expect(_map(initialized['messageVariables'])['dshgo'], {'n': 0});
-    expect(initialized['dshgoPackDefinitionConfigId'], isA<String>());
+    expect(_map(initialized['messageVariables'])['dshp'], {'n': 0});
+    expect(initialized['dshpPackDefinitionConfigId'], isA<String>());
     expect(
       h.inspect(
         (db) => [
           for (final row in db.select('SELECT config_id FROM gameplay_effective_configs WHERE config_id = ?', [
-            initialized['dshgoPackDefinitionConfigId'],
+            initialized['dshpPackDefinitionConfigId'],
           ]))
             row['config_id'],
         ],
       ),
-      [initialized['dshgoPackDefinitionConfigId']],
+      [initialized['dshpPackDefinitionConfigId']],
     );
-    expect(initialized.containsKey('dshgoPackRuntime'), isFalse);
-    expect((await _saved(h.engine, chat)).containsKey('dshgoPackDefinitionConfigId'), isFalse);
+    expect(initialized.containsKey('dshpPackRuntime'), isFalse);
+    expect((await _saved(h.engine, chat)).containsKey('dshpPackDefinitionConfigId'), isFalse);
 
     final target = TavernVariableTarget(scope: TavernVariableScope.message, messageRef: rootRef);
     final changed = await h.bridge.replaceVariables(context.id, target, {
-      'dshgo': {'n': 1},
+      'dshp': {'n': 1},
       'foreign': 'first',
     });
-    expect(changed.value['dshgo'], {'n': 2});
+    expect(changed.value['dshp'], {'n': 2});
     expect(changed.stateEdit?.applied, isTrue);
     final adopted = await _savedMessage(h.engine, chat, 'pack root');
-    final packRuntime = _map(adopted['dshgoPackRuntime']);
+    final packRuntime = _map(adopted['dshpPackRuntime']);
     expect(_map(_map(packRuntime['bindings'])[bindingId])['rules'], ['once']);
 
     final ordinary = await h.bridge.replaceVariables(context.id, target, {...changed.value, 'foreign': 'second'});
@@ -339,8 +339,8 @@ void main() {
     });
     expect(preserved.stateEdit, isNull);
     final beforeRejected = await _savedMessage(h.engine, chat, 'pack root');
-    expect(beforeRejected['dshgoPackDefinitionConfigId'], adopted['dshgoPackDefinitionConfigId']);
-    expect(beforeRejected['dshgoPackRuntime'], packRuntime);
+    expect(beforeRejected['dshpPackDefinitionConfigId'], adopted['dshpPackDefinitionConfigId']);
+    expect(beforeRejected['dshpPackRuntime'], packRuntime);
     final rowsBeforeRejected = _rows(h);
 
     // The selected leaf has no configuration reference. The physical root
@@ -348,7 +348,7 @@ void main() {
     await expectLater(
       () => h.bridge.replaceVariables(context.id, target, {
         ...preserved.value,
-        'dshgo': {'n': 9},
+        'dshp': {'n': 9},
       }),
       throwsA(
         scriptError(TavernScriptErrorCode.stateValidation).having((error) => error.committed, 'committed', isFalse),
@@ -360,7 +360,7 @@ void main() {
     expect(await _savedMessage(h.engine, chat, 'pack root'), beforeRejected);
     expect(_rows(h), rowsBeforeRejected);
     expect((await h.engine.path(chat)).last.nodeId, leaf);
-    expect((await _saved(h.engine, chat)).containsKey('dshgoPackDefinitionConfigId'), isFalse);
+    expect((await _saved(h.engine, chat)).containsKey('dshpPackDefinitionConfigId'), isFalse);
     h.expectNoGeneration();
   });
 
@@ -429,7 +429,7 @@ Future<TavernPackVersionRef> _install(ScriptFixture h, String id, Json fields) a
 Future<Json> _saved(TavernEngine engine, String chatId) async {
   final files = await engine.exportChat(chatId);
   final document = StChatDocument.decode(files.first.fileName, files.first.bytes);
-  final state = _map(_map(_map(document.messages.last['extra'])['dshgo'])['tavernState']);
+  final state = _map(_map(_map(document.messages.last['extra'])['dshp'])['tavernState']);
   return _map(jsonDecode(jsonEncode(state)));
 }
 
@@ -437,7 +437,7 @@ Future<Json> _savedMessage(TavernEngine engine, String chatId, String text) asyn
   final files = await engine.exportChat(chatId);
   final document = StChatDocument.decode(files.first.fileName, files.first.bytes);
   final message = document.messages.singleWhere((message) => message['mes'] == text);
-  final state = _map(_map(_map(message['extra'])['dshgo'])['tavernState']);
+  final state = _map(_map(_map(message['extra'])['dshp'])['tavernState']);
   return _map(jsonDecode(jsonEncode(state)));
 }
 
@@ -460,7 +460,7 @@ Future<String> _importSaved(TavernEngine engine, String characterId, Json state,
         'send_date': DateTime.utc(2026, 11, 14).toIso8601String(),
         'variables': [state['messageVariables']],
         'extra': {
-          'dshgo': {'tavernState': state},
+          'dshp': {'tavernState': state},
         },
       },
     ],

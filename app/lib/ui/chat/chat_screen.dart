@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
+// SPDX-FileCopyrightText: 2026 open-source contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: rewritten for dsh_client / Riverpod state; keeps the
@@ -1078,7 +1078,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       }
       if (choice is NativeToolChoice) {
         if (ownsDraft() && mounted) {
-          final scope = DshGoScope(sessionId: ref.read(currentSessionProvider));
+          final scope = DshpScope(sessionId: ref.read(currentSessionProvider));
           unawaited(runNativeAction(context, ref, choice.action, scope: scope, composer: _nativeHost));
         }
         return;

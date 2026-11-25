@@ -121,7 +121,7 @@ PromptAssembly _assemble(
       'show_thoughts': true,
       'assistant_prefill': 'P',
       'extensions': {
-        'dshgo': {
+        'dshp': {
           'prefill': {'enabled': true, 'target': 'reasoning'},
         },
       },

@@ -1,6 +1,6 @@
 # C903 / C907：宠物与适配表市场的发布状态与读接口
 
-本补丁在 dsh-go `c76c0db2d83573895f240307179e19802f674b1d` 上整合 C700，并修复完整发布语义批准、跨版本资源绑定和当前 App 契约。公开目录仍是 schema 1；内部 publication envelope 为版本 1；市场的维护者批准为 schema 2。这三个版本号代表不同协议。
+本补丁在 dshp `c76c0db2d83573895f240307179e19802f674b1d` 上整合 C700，并修复完整发布语义批准、跨版本资源绑定和当前 App 契约。公开目录仍是 schema 1；内部 publication envelope 为版本 1；市场的维护者批准为 schema 2。这三个版本号代表不同协议。
 
 C907 在 `2ef25c07be4c63df15349ea491da6763da1b0528` 基底上补充迁移 JSON 校验、持久分批续做、缺失资源修复、当前 ETag 验证缓存和 Cron 失败汇总；没有修改上述公开协议或目录容量上限。
 
@@ -162,7 +162,7 @@ GET、HEAD、OPTIONS 可用；其他方法 405。索引和单指纹查询支持 
 
 ## 7. 复现与验证边界
 
-从 dsh-go 根执行 `python3 app/tool/make_replay_viewer.py`；该生成器产生 Worker 所需的 viewer 静态输入。随后在 `services/share-worker` 执行：
+从 dshp 根执行 `python3 app/tool/make_replay_viewer.py`；该生成器产生 Worker 所需的 viewer 静态输入。随后在 `services/share-worker` 执行：
 
 ```sh
 npm ci --ignore-scripts

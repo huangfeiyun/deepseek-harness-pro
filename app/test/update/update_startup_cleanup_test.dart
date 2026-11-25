@@ -11,8 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
-const _name = 'dsh-go-1.2.0-arm64.apk';
-const _manifest = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest/download/update.json';
+const _name = 'dshp-1.2.0-arm64.apk';
+const _manifest = 'https://deepseek-harness-pro.huangfeiyun.cn/download/apk/download/update.json';
 const _asset = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0/$_name';
 final _bytes = utf8.encode('PK fixed startup-cleanup regression payload');
 

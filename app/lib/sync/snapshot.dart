@@ -9,7 +9,7 @@ import '../state/provider_backend.dart';
 import '../state/provider_keys.dart';
 
 class SyncRestoreResult {
-  const SyncRestoreResult({this.providers = 0, this.keys = 0, this.failures = 0, this.deepseekApiKey});
+  const SyncRestoreResult({this.providers = 0, this.keys = 0, this.failures = 0, this.deepseekApiKey, this.settings});
 
   /// Provider profiles created or updated.
   final int providers;
@@ -23,20 +23,27 @@ class SyncRestoreResult {
   /// The DeepSeek platform key found in the snapshot, for the caller to put
   /// back through the settings notifier.
   final String? deepseekApiKey;
+
+  /// Synced app preferences found in the snapshot, for the caller to apply.
+  final Map<String, Object?>? settings;
 }
 
 abstract final class SyncSnapshot {
   /// Bumped only when the meaning of a field changes; readers ignore fields
   /// they do not know.
-  static const schema = 1;
+  static const schema = 2;
 
   /// The app settings key for the DeepSeek platform key.
   static const deepseekKeyField = 'deepseekApiKey';
+
+  /// Synced app preferences (theme, toggles, text scale, etc.).
+  static const settingsField = 'settings';
 
   static Future<Map<String, Object?>> collect(
     ProviderBackend backend,
     ProviderKeyVault vault, {
     String deepseekKey = '',
+    Map<String, Object?> appSettings = const {},
   }) async {
     final settings = await backend.read();
     return {
@@ -48,6 +55,7 @@ abstract final class SyncSnapshot {
       ],
       'keys': await vault.readAll(),
       if (deepseekKey.isNotEmpty) deepseekKeyField: deepseekKey,
+      if (appSettings.isNotEmpty) settingsField: appSettings,
     };
   }
 
@@ -106,11 +114,13 @@ abstract final class SyncSnapshot {
       if (keys > 0) await healProviderKeys(backend, vault);
     }
     final deepseek = snapshot[deepseekKeyField];
+    final rawSettings = snapshot[settingsField];
     return SyncRestoreResult(
       providers: providers,
       keys: keys,
       failures: failures,
       deepseekApiKey: deepseek is String && deepseek.isNotEmpty ? deepseek : null,
+      settings: rawSettings is Map ? rawSettings.cast<String, Object?>() : null,
     );
   }
 }

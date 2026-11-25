@@ -35,10 +35,10 @@ def inventory(metadata):
             if package['name'] == 'idevice':
                 source = pin['repository'] + '@' + pin['commit'] + ' + local RSD XCTest patch'
             elif package['name'] == 'dsh-phone-self-runner':
-                source = 'dsh-Go repository: tooling/ios/phone-self-runner'
+                source = 'dshp repository: tooling/ios/phone-self-runner'
             else:
                 raise ValueError('Unexpected local path dependency')
-        if not (source.startswith('registry+') or source.startswith('git+') or source.startswith('https://github.com/jkcoxson/idevice@') or source.startswith('dsh-Go repository:')):
+        if not (source.startswith('registry+') or source.startswith('git+') or source.startswith('https://github.com/jkcoxson/idevice@') or source.startswith('dshp repository:')):
             raise ValueError('Unexpected dependency source')
         result.append({'name': package['name'], 'version': package['version'],
                        'license': package.get('license'), 'source': source})

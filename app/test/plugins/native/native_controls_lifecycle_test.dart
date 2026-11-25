@@ -27,10 +27,10 @@ const _form = {
   ],
 };
 
-DshGoView _view(String name, {String id = 'editor'}) =>
-    DshGoView(pkg: 'controls', id: id, view: _form, data: {'name': name}, rev: name);
+DshpView _view(String name, {String id = 'editor'}) =>
+    DshpView(pkg: 'controls', id: id, view: _form, data: {'name': name}, rev: name);
 
-DshGoContributions _contributions() => contributions([
+DshpContributions _contributions() => contributions([
   plugin(
     'controls',
     panels: [
@@ -54,9 +54,9 @@ class _Connection extends Notifier<NativeBridge?> {
 
 class _DelayedBridge extends FakeBridge {
   _DelayedBridge() : super(_contributions());
-  final result = Completer<DshGoView>();
+  final result = Completer<DshpView>();
   @override
-  Future<DshGoView> view(String pkg, String id, {DshGoScope scope = DshGoScope.none, required DshGoCaps caps}) =>
+  Future<DshpView> view(String pkg, String id, {DshpScope scope = DshpScope.none, required DshpCaps caps}) =>
       result.future;
 }
 
@@ -108,7 +108,7 @@ void main() {
     expect(find.text('重试'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
     expect(
-      container.read(nativeSurfaceProvider(nativePanelKey(_panel, const DshGoScope(sessionId: 'one')))).offline,
+      container.read(nativeSurfaceProvider(nativePanelKey(_panel, const DshpScope(sessionId: 'one')))).offline,
       isTrue,
     );
 
@@ -234,7 +234,7 @@ void main() {
   for (final replacement in ['bridge', 'host']) {
     testWidgets('late immediate effects from an old $replacement cannot patch its successor', (tester) async {
       usePhoneView(tester);
-      final answer = Completer<DshGoInvokeResult>();
+      final answer = Completer<DshpInvokeResult>();
       final first = _bridge('first')..answer = (_) => answer.future;
       final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(first));
       await tester.pumpWidget(
@@ -252,7 +252,7 @@ void main() {
       container.read(link.notifier).set(_bridge('current'));
       await pumpFrames(tester);
       answer.complete(
-        const DshGoInvokeResult(
+        const DshpInvokeResult(
           effects: [
             {
               'type': 'patch',
@@ -271,7 +271,7 @@ void main() {
 
   testWidgets('old work finishing cannot clear a new host invocation with the same control key', (tester) async {
     usePhoneView(tester);
-    final oldAnswer = Completer<DshGoInvokeResult>(), newAnswer = Completer<DshGoInvokeResult>();
+    final oldAnswer = Completer<DshpInvokeResult>(), newAnswer = Completer<DshpInvokeResult>();
     final first = _bridge('first')..answer = (_) => oldAnswer.future;
     final second = _bridge('second')..answer = (_) => newAnswer.future;
     final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(first));
@@ -291,12 +291,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('submit:view')));
     await pumpFrames(tester);
     expect(second.invocations, hasLength(1));
-    oldAnswer.complete(const DshGoInvokeResult());
+    oldAnswer.complete(const DshpInvokeResult());
     await pumpFrames(tester);
     final control = nativeControlKey('controls', NativeSurface.panel, 'save');
     expect(container.read(nativeWorkProvider.notifier).busy(control), isTrue);
     newAnswer.complete(
-      const DshGoInvokeResult(
+      const DshpInvokeResult(
         effects: [
           {
             'type': 'patch',
@@ -314,10 +314,10 @@ void main() {
   for (final deferred in [false, true]) {
     testWidgets('${deferred ? 'deferred' : 'immediate'} answer after a same-client refresh is ignored', (tester) async {
       usePhoneView(tester);
-      final answer = Completer<DshGoInvokeResult>();
+      final answer = Completer<DshpInvokeResult>();
       final bridge = _bridge('before')
         ..answer = (_) => deferred
-            ? DshGoInvokeResult.fromJson({
+            ? DshpInvokeResult.fromJson({
                 'pending': {'id': 'late', 'timeoutMs': 30000},
               })
             : answer.future;
@@ -334,7 +334,7 @@ void main() {
       expect(bridge.invocations, hasLength(1));
       final container = _container(tester);
       bridge.views['controls/editor'] = _view('refreshed');
-      container.read(nativeSurfaceProvider(nativePanelKey(_panel, DshGoScope.none)).notifier).refresh();
+      container.read(nativeSurfaceProvider(nativePanelKey(_panel, DshpScope.none)).notifier).refresh();
       await pumpFrames(tester);
       const effects = <Map<String, Object?>>[
         {
@@ -345,7 +345,7 @@ void main() {
       if (deferred) {
         bridge.socket.push({'t': 'done', 'pending': 'late', 'effects': effects});
       } else {
-        answer.complete(const DshGoInvokeResult(effects: effects));
+        answer.complete(const DshpInvokeResult(effects: effects));
       }
       await pumpFrames(tester);
       expect(_text(tester), 'refreshed');
@@ -359,7 +359,7 @@ void main() {
     final bridge = _bridge('before');
     bridge.answer = (_) {
       bridge.views['controls/editor'] = _view('refreshed');
-      return const DshGoInvokeResult(
+      return const DshpInvokeResult(
         effects: [
           {'type': 'refresh'},
           {'type': 'insert', 'text': 'after refresh'},
@@ -384,7 +384,7 @@ void main() {
   for (final identity in ['session', 'panel', 'removed', 'disabled']) {
     testWidgets('a late invoke cannot act after $identity changes', (tester) async {
       usePhoneView(tester);
-      final answer = Completer<DshGoInvokeResult>();
+      final answer = Completer<DshpInvokeResult>();
       final bridge = _bridge('current')..answer = (_) => answer.future;
       final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(bridge));
       var session = 'one';
@@ -422,7 +422,7 @@ void main() {
       }
       await pumpFrames(tester);
       answer.complete(
-        DshGoInvokeResult(
+        DshpInvokeResult(
           effects: [
             {
               'type': 'patch',
@@ -448,7 +448,7 @@ void main() {
 
   testWidgets('disposing the panel and provider container before an invoke resolves is harmless', (tester) async {
     usePhoneView(tester);
-    final answer = Completer<DshGoInvokeResult>();
+    final answer = Completer<DshpInvokeResult>();
     final bridge = _bridge('before')..answer = (_) => answer.future;
     final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(bridge));
     await tester.pumpWidget(
@@ -462,7 +462,7 @@ void main() {
     await pumpFrames(tester);
     await tester.pumpWidget(const SizedBox.shrink());
     answer.complete(
-      const DshGoInvokeResult(
+      const DshpInvokeResult(
         effects: [
           {
             'type': 'patch',
@@ -478,7 +478,7 @@ void main() {
   testWidgets('a deferred result may be voided after its scaffold and container are disposed', (tester) async {
     usePhoneView(tester);
     final bridge = _bridge('before')
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'pending': {'id': 'closed', 'timeoutMs': 30000},
       });
     final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(bridge));
@@ -500,7 +500,7 @@ void main() {
   testWidgets('onChange is explicitly not a user gesture while form submit is', (tester) async {
     usePhoneView(tester);
     final bridge = _bridge('before');
-    bridge.views['controls/editor'] = const DshGoView(
+    bridge.views['controls/editor'] = const DshpView(
       pkg: 'controls',
       id: 'editor',
       view: {
@@ -537,7 +537,7 @@ void main() {
     final bridge = _bridge('unused');
     final link = NotifierProvider<_Connection, NativeBridge?>(() => _Connection(bridge));
     final container = ProviderContainer(overrides: _overrides(bridge, link));
-    container.listen(nativeSurfaceProvider(nativePanelKey(_panel, DshGoScope.none)), (_, _) {});
+    container.listen(nativeSurfaceProvider(nativePanelKey(_panel, DshpScope.none)), (_, _) {});
     container.dispose();
     await Future<void>.delayed(Duration.zero);
   });

@@ -1,8 +1,8 @@
 # 求 star 的提示
 
-> 2026-10-29 · 基于 main `e120b7ca`。范围：公测后邀请用户去 GitHub 给 dsh-go 点 star。入口有两个：一次性的对话框（最多问两次），以及「设置 › 关于」里的一行。替换 10-28 的底部弹层方案（3 天 + 10 次回复）。
+> 2026-10-29 · 基于 main `e120b7ca`。范围：公测后邀请用户去 GitHub 给 dshp 点 star。入口有两个：一次性的对话框（最多问两次），以及「设置 › 关于」里的一行。替换 10-28 的底部弹层方案（3 天 + 10 次回复）。
 
-**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：鲸娘捧着星星的贴纸、一句「本鱼已经在 DeepSeek Harness Pro 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，再累计用 **5 小时**后问第二次，第一句写实际时长（「陪你 5 个小时啦~」），之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；公测发版时加 `--dart-define=DSH_STAR_PROMPT=true`。「设置 › 关于 › 给 dsh-go 点个 star」不受开关影响。
+**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：鲸娘捧着星星的贴纸、一句「本鱼已经在 DeepSeek Harness Pro 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，再累计用 **5 小时**后问第二次，第一句写实际时长（「陪你 5 个小时啦~」），之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；公测发版时加 `--dart-define=DSH_STAR_PROMPT=true`。「设置 › 关于 › 给 dshp 点个 star」不受开关影响。
 
 ## 1. 出现时机
 
@@ -34,7 +34,7 @@
 | 去 GitHub 点 Star | 用外部浏览器打开仓库，永不再问。不知道、也不去查你到底点没点 |
 | 已经点过啦 | 永不再问 |
 | 下次再说，或返回、点外面 | 再累计 5 小时后问第二次；第二次之后不再问 |
-| 设置 › 关于 › 给 dsh-go 点个 star | 打开 GitHub，视同「去 GitHub 点 Star」 |
+| 设置 › 关于 › 给 dshp 点个 star | 打开 GitHub，视同「去 GitHub 点 Star」 |
 
 对话框一出现就记下（次数和当时的累计时长），中途被杀进程按「下次再说」算。
 
@@ -72,7 +72,7 @@
 | 主键 | 去 GitHub 点 Star | Star it on GitHub |
 | 次键 | 已经点过啦 | Already starred |
 | 第三键 | 下次再说 | Maybe later |
-| 设置行 | 给 dsh-go 点个 star | Star dsh-go on GitHub |
+| 设置行 | 给 dshp 点个 star | Star dshp on GitHub |
 
 ## 5. 公测开关
 
@@ -99,7 +99,7 @@ tooling/build-apk.sh -f all -- --dart-define=DSH_STAR_PROMPT=true
 | `app/lib/ui/star/star_prompt_host.dart` | 挂在首页外壳上；记录或场景一变就判断，安静 3 秒后弹出 |
 | `app/lib/app.dart` | 开关打开时从启动起持有记录（开始计时） |
 | `app/lib/state/notify_state.dart` | `launchNoticeShownProvider`：使用统计提示、更新弹层、后台联网那一行出现时置位 |
-| `app/lib/ui/settings/about_page.dart` | 「关于」里的「给 dsh-go 点个 star」 |
+| `app/lib/ui/settings/about_page.dart` | 「关于」里的「给 dshp 点个 star」 |
 
 ## 8. 测试
 

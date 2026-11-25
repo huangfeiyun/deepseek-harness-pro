@@ -9,11 +9,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const worker = resolve(__dirname, '..');
 const fakes = join(worker, 'test/publish-fakes');
-const dir = mkdtempSync(join(tmpdir(), 'dshgo-stats-'));
+const dir = mkdtempSync(join(tmpdir(), 'dshp-stats-'));
 const TOKEN = 'fake-analytics-token-' + Math.random().toString(36).slice(2);
 writeFileSync(join(dir, 'token'), TOKEN + '\n', { mode: 0o600 });
 // Made up: the public wrangler.jsonc only has a placeholder, and the machine's own
-// ~/keys/dshgo-cloudflare-account-id must not leak into the test.
+// ~/keys/dshp-cloudflare-account-id must not leak into the test.
 const ACCOUNT = '0123456789abcdef0123456789abcdef';
 
 function sh(script: string, args: string[], env: Record<string, string> = {}): Promise<{ code: number; out: string }> {
@@ -29,23 +29,23 @@ const squash = (s: string) => s.replace(/[ \t]+/g, ' ');
 // ── Made-up rows, shaped like the SQL API's answers (UInt64 as strings) ──
 const dl = (day: string, route: string, country: string, device: string, n: number) => ({ day, route, version: '0.9.8', country, device, n: String(n) });
 const ROWS: Record<string, unknown[]> = {
-  dshgo_downloads: [
+  dshp_downloads: [
     dl('2026-11-05', 'cn', 'CN', 'a', 2), dl('2026-11-05', 'cn', 'CN', 'b', 1), dl('2026-11-05', 'global', 'US', 'c', 1), dl('2026-11-05', 'github', 'HK', 'd', 1),
     dl('2026-11-06', 'cn', 'CN', 'e', 1), dl('2026-11-06', 'global', 'CN', 'e', 1),
     dl('2026-10-01', 'cn', 'CN', 'old', 5), // before the window
   ],
-  dshgo_checks: [
+  dshp_checks: [
     { day: '2026-11-05', device: 'x', app: '', abi: '', n: '2' },
     { day: '2026-11-05', device: 'y', app: '', abi: '', n: '1' },
     { day: '2026-11-05', device: 'z', app: '0.9.9+10301000', abi: 'arm64-v8a', n: '1' },
     { day: '2026-11-06', device: 'x2', app: '', abi: '', n: '1' },
   ],
-  dshgo_usage: [],
+  dshp_usage: [],
 };
 const use = (day: string, device: string, turns: number, over: Record<string, unknown> = {}) => ({
   day, device, app: '0.9.9', abi: 'arm64-v8a', maker: 'vivo', lang: 'zh', engine: 'proot', build: 10301000, sdk: 34, turns, voice: 1, phone: 0, share: 0, gen: 0, plugins: 2, ...over,
 });
-ROWS.dshgo_usage = [
+ROWS.dshp_usage = [
   use('2026-10-10', 'u5', 1), // seen before: not new on 10-28
   use('2026-10-28', 'u1', 5), use('2026-10-28', 'u1', 8), // a repeat: once, the larger counts
   use('2026-10-28', 'u2', 1, { maker: 'xiaomi', engine: 'direct' }),
@@ -87,14 +87,14 @@ afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 describe('stats.sh', () => {
   it('--dry-run prints the SQL and runs nothing', async () => {
-    const trapped = mkdtempSync(join(tmpdir(), 'dshgo-trap-'));
+    const trapped = mkdtempSync(join(tmpdir(), 'dshp-trap-'));
     symlinkSync(join(fakes, 'forbidden'), join(trapped, 'curl'));
     const log = join(trapped, 'log');
     writeFileSync(log, '');
     const { code, out } = await sh('stats.sh', ['--dry-run', '--days', '7'], { PATH: `${trapped}:${process.env.PATH}`, FAKE_LOG: log });
     expect(code).toBe(0);
     expect(out).toContain(`POST https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/analytics_engine/sql`);
-    for (const table of ['dshgo_downloads', 'dshgo_checks', 'dshgo_usage']) expect(out).toContain(`FROM ${table}`);
+    for (const table of ['dshp_downloads', 'dshp_checks', 'dshp_usage']) expect(out).toContain(`FROM ${table}`);
     expect(out).toContain("INTERVAL '8' DAY");
     expect(out).toContain("INTERVAL '29' DAY");
     expect(out).toContain('SUM(_sample_interval) AS n');
@@ -150,19 +150,19 @@ describe('github-downloads.sh', () => {
     const pages = join(dir, 'releases.json');
     const asset = (name: string, download_count: number) => ({ name, download_count, size: 1 });
     writeFileSync(pages, JSON.stringify([
-      { tag_name: 'v0.9.8', published_at: '2026-10-30T02:00:00Z', draft: false, prerelease: false, assets: [asset('dsh-go-0.9.8-arm64.apk', 1234), asset('update.json', 5678), asset('dsh-go-0.9.8-x64.apk', 12)] },
-      { tag_name: 'v0.9.9', published_at: null, draft: true, prerelease: false, assets: [asset('dsh-go-0.9.9-arm64.apk', 0)] },
+      { tag_name: 'v0.9.8', published_at: '2026-10-30T02:00:00Z', draft: false, prerelease: false, assets: [asset('dshp-0.9.8-arm64.apk', 1234), asset('update.json', 5678), asset('dshp-0.9.8-x64.apk', 12)] },
+      { tag_name: 'v0.9.9', published_at: null, draft: true, prerelease: false, assets: [asset('dshp-0.9.9-arm64.apk', 0)] },
     ]) + JSON.stringify([
-      { tag_name: 'v0.9.0', published_at: '2026-10-25T02:00:00Z', draft: false, prerelease: false, assets: [asset('dsh-go-0.9.0-arm64.apk', 300)] },
+      { tag_name: 'v0.9.0', published_at: '2026-10-25T02:00:00Z', draft: false, prerelease: false, assets: [asset('dshp-0.9.0-arm64.apk', 300)] },
     ]));
     const log = join(dir, 'gh.log');
     writeFileSync(log, '');
     const { code, out } = await sh('github-downloads.sh', [], { PATH: `${fakes}:${process.env.PATH}`, FAKE_GH_API: pages, FAKE_LOG: log });
     expect(code, out).toBe(0);
     const text = squash(out);
-    expect(text).toContain('v0.9.8 2026-10-30 dsh-go-0.9.8-arm64.apk 1234');
+    expect(text).toContain('v0.9.8 2026-10-30 dshp-0.9.8-arm64.apk 1234');
     expect(text).toContain('v0.9.8 2026-10-30 update.json 5678');
-    expect(text).toContain('v0.9.0 2026-10-25 dsh-go-0.9.0-arm64.apk 300');
+    expect(text).toContain('v0.9.0 2026-10-25 dshp-0.9.0-arm64.apk 300');
     expect(text).not.toContain('v0.9.9');
     expect(text).toContain('APKs in all 1546');
     expect(readFileSync(log, 'utf8')).toBe('gh api --paginate repos/huangfeiyun/deepseek-harness-pro/releases?per_page=100\n');

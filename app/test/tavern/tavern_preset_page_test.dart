@@ -144,7 +144,7 @@ Future<void> _center(WidgetTester tester, Finder target) async {
 }
 
 Map<String, Object?> _prefill(Map<String, Object?> raw) => switch (raw['extensions']) {
-  {'dshgo': {'prefill': final Map<String, Object?> p}} => p,
+  {'dshp': {'prefill': final Map<String, Object?> p}} => p,
   _ => const {},
 };
 

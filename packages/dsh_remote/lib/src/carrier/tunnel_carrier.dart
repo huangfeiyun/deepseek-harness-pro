@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 DSH Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// dsh_client carrier over an authenticated ds-harness-remote connection: maps
+// dsh_client carrier over an authenticated remote-protocol connection: maps
 // DshRpc / DshMux onto the Typert Remote tunnel RPCs (`harness.remote.call`,
 // `harness.remote.stream.open|close`, `harness.remote.transfer.*`) and events
 // (`harness.remote.frame`, `harness.remote.stream.closed`).
@@ -18,7 +18,7 @@ import '../state.dart';
 import '../transport/transport.dart';
 import '../util/bytes.dart';
 
-/// Fixed endpoint allow-list of the Host plugin (ds-harness-remote 0.5.17 to 0.6.0,
+/// Fixed endpoint allow-list of the Host plugin (remote-protocol 0.5.17 to 0.6.0,
 /// `HARNESS_REMOTE_ALLOWLIST` + terminal endpoints). Everything else is
 /// refused by the Host; this client refuses it locally first.
 const Set<String> harnessRemoteAllowlist = {
@@ -180,7 +180,7 @@ class RemoteHostSession {
 /// asks the opener to refresh the access token first).
 typedef RemoteSessionOpener = Future<RemoteHostSession> Function(RemoteFailure? previous);
 
-/// [DshCarrier] over ds-harness-remote. Unary calls become
+/// [DshCarrier] over remote-protocol. Unary calls become
 /// `harness.remote.call`; each [DshMux] link is one secure connection whose
 /// logical streams map to `harness.remote.stream.*`. A dropped connection
 /// is reported as link loss, so [DshMux] reconnects (new connection, new
@@ -449,7 +449,7 @@ class RemoteTunnelCarrier extends DshCarrier implements WorkspaceUploadCarrier {
   Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) async {
     if (!allowsEndpoint(endpoint)) {
       return RpcError(
-        DshRemoteException('METHOD_NOT_ALLOWED', 'The endpoint $endpoint is not available over ds-harness-remote.', {
+        DshRemoteException('METHOD_NOT_ALLOWED', 'The endpoint $endpoint is not available over remote-protocol.', {
           'endpoint': endpoint,
         }),
       );
@@ -618,7 +618,7 @@ class RemoteTunnelCarrier extends DshCarrier implements WorkspaceUploadCarrier {
 
   // ---------------------------------------------------------------------------
   // Workspace files (independent top-level RPCs, not Gateway endpoints).
-  // Wire contract: plugin 0.6.2, ds-harness-remote commit 479b943.
+  // Wire contract: plugin 0.6.2, remote-protocol commit 479b943.
 
   @override
   Future<WorkspaceUploadedFile> uploadWorkspaceFile(String sessionId, List<int> bytes, {required String name}) async {
@@ -948,7 +948,7 @@ class _TunnelLink implements DshMuxLink {
           'streamId': streamId,
           'error': {
             'code': 'METHOD_NOT_ALLOWED',
-            'message': 'The stream $endpoint is not available over ds-harness-remote.',
+            'message': 'The stream $endpoint is not available over remote-protocol.',
             'details': {'endpoint': endpoint},
           },
         }),
@@ -1001,10 +1001,10 @@ class _TunnelLink implements DshMuxLink {
   }
 
   @override
-  void sendItem(String streamId, Object? value) => throw UnsupportedError('ds-harness-remote streams have no uplink');
+  void sendItem(String streamId, Object? value) => throw UnsupportedError('remote-protocol streams have no uplink');
 
   @override
-  void endUplink(String streamId) => throw UnsupportedError('ds-harness-remote streams have no uplink');
+  void endUplink(String streamId) => throw UnsupportedError('remote-protocol streams have no uplink');
 
   @override
   Future<void> close(int code, String reason) async {

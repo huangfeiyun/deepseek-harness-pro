@@ -433,7 +433,7 @@ void main() {
         harness: _harness(
           extra: [
             nativePanelsProvider.overrideWithValue(const [
-              NativePanel(package: 'toolbox', id: 'about', title: '状态', placement: {DshGoPanel.pluginPage}),
+              NativePanel(package: 'toolbox', id: 'about', title: '状态', placement: {DshpPanel.pluginPage}),
             ]),
           ],
         ),
@@ -476,9 +476,9 @@ void main() {
 
     testWidgets('several plugin panels get a row, whichever place they asked for', (tester) async {
       await withPanels(tester, const [
-        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshGoPanel.chatPanel}),
-        NativePanel(package: 'a', id: 'tab', title: '统计', placement: {DshGoPanel.sessionTab}),
-        NativePanel(package: 'b', id: 'all', title: '大全', placement: {DshGoPanel.features}),
+        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshpPanel.chatPanel}),
+        NativePanel(package: 'a', id: 'tab', title: '统计', placement: {DshpPanel.sessionTab}),
+        NativePanel(package: 'b', id: 'all', title: '大全', placement: {DshpPanel.features}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsOneWidget);
       expect(find.byKey(const ValueKey('pane-native|a|tab')), findsOneWidget);
@@ -487,7 +487,7 @@ void main() {
 
     testWidgets('one plugin panel fills it, no row', (tester) async {
       await withPanels(tester, const [
-        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshGoPanel.chatPanel}),
+        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshpPanel.chatPanel}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsNothing);
       expect(find.text('这段对话还没有插件面板'), findsNothing);

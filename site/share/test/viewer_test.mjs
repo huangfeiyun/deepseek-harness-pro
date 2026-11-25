@@ -16,7 +16,7 @@ import { runInNewContext } from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 await import(join(here, '..', 'viewer.js'));
-const V = globalThis.DshgoViewer;
+const V = globalThis.dshpViewer;
 const fixture = JSON.parse(readFileSync(join(here, '..', '..', '..', 'app', 'test', 'replay', 'fixtures', 'timeline.json'), 'utf8'));
 
 let passed = 0;
@@ -111,7 +111,7 @@ await test('hosted links: wrong key, missing blob, network, bad magic', async ()
 await test('newer files ask for an update', async () => {
   const body = { v: 2, kind: 'conversation', schema: 2, title: 'x', start: '2026-10-24T00:00:00Z', entries: [] };
   await assert.rejects(Promise.resolve().then(() => V.readConversation(body)), /newer/);
-  assert.equal(V.errorText(new Error('newer')), '需要更新 dsh-go 才能打开');
+  assert.equal(V.errorText(new Error('newer')), '需要更新 dshp 才能打开');
 });
 
 
@@ -141,16 +141,16 @@ await test('bounded conversation strings preserve Unicode pairs and their existi
 await test('export filename keeps complete Unicode pairs after existing cleaning', () => {
   // Expose the actual private function only in this VM, without a product API change.
   const source = readFileSync(join(here, '..', 'viewer.js'), 'utf8');
-  const anchor = 'root.DshgoViewer = {';
+  const anchor = 'root.dshpViewer = {';
   assert.equal(source.split(anchor).length, 2);
   const context = {};
   runInNewContext(source.replace(anchor, anchor + '\n fileNameForTest: fileName,'), context);
-  const fileName = context.DshgoViewer.fileNameForTest;
-  assert.equal(fileName('a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshgo');
-  assert.equal(fileName('a'.repeat(38) + '😀x'), 'a'.repeat(38) + '😀.dshgo');
-  assert.equal(fileName('a'.repeat(41)), 'a'.repeat(40) + '.dshgo');
-  assert.equal(fileName(' / ' + 'a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshgo');
-  assert.equal(fileName(' /:*?"<>| '), '对话.dshgo');
+  const fileName = context.dshpViewer.fileNameForTest;
+  assert.equal(fileName('a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshp');
+  assert.equal(fileName('a'.repeat(38) + '😀x'), 'a'.repeat(38) + '😀.dshp');
+  assert.equal(fileName('a'.repeat(41)), 'a'.repeat(40) + '.dshp');
+  assert.equal(fileName(' / ' + 'a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshp');
+  assert.equal(fileName(' /:*?"<>| '), '对话.dshp');
   assert.ok(fileName('a'.repeat(39) + '😀x').isWellFormed());
 });
 

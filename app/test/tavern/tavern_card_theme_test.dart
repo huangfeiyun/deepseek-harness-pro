@@ -19,7 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-/// The preview, its sample card carrying [theme] as extensions.dshgo.theme.
+/// The preview, its sample card carrying [theme] as extensions.dshp.theme.
 class _Themed extends PreviewTavern {
   _Themed(this.theme) : super(tick: Duration.zero);
 

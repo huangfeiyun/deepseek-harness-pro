@@ -6,7 +6,7 @@
 
 创建、上传、本人列表 / 查看、撤回和举报还必须携带 `X-Workshop-Account-Origin: https://github.com`，说明令牌属于哪个账号体系。Worker 严格等值比较，缺失、空值或不等均返回 `409 / workshop_account_origin`，此时还没有向 GitHub 发出请求；没有省略断言的兼容回退。公共接口及管理员的独立身份门不要求此头。
 
-Worker 校验令牌时只请求 `GET https://api.github.com/user`（15 秒超时、不跟随跳转），带 `Accept: application/vnd.github+json`、`X-GitHub-Api-Version: 2022-11-28`、`User-Agent: dshgo-workshop`。可选变量 `WORKSHOP_GITHUB_API_URL` 只供测试和本地演练换成本机的 HTTPS 替身（只接受不带路径的 HTTPS origin），生产不设置；它只来自部署配置，任何请求都不能指定。GitHub 回 401 时返回 `401 / workshop_account_auth_invalid`，App 应清掉本地令牌重新登录；回 200 且正文是不超过 64KiB 的 JSON、`id` 为正整数、`login` 为不超过 256 码点的文本时，得到作者身份 `Owner = {accountOrigin: "https://github.com", accountId: <GitHub 用户 id>, username: <login>}`。其余情况（403 限流、5xx、网络失败、跳转、正文不合形状）都返回 `503 / workshop_account_unavailable`，稍后重试即可，不代表令牌失效。身份以 `accountId` 为准，GitHub 改名只改变 `username` 的显示。
+Worker 校验令牌时只请求 `GET https://api.github.com/user`（15 秒超时、不跟随跳转），带 `Accept: application/vnd.github+json`、`X-GitHub-Api-Version: 2022-11-28`、`User-Agent: dshp-workshop`。可选变量 `WORKSHOP_GITHUB_API_URL` 只供测试和本地演练换成本机的 HTTPS 替身（只接受不带路径的 HTTPS origin），生产不设置；它只来自部署配置，任何请求都不能指定。GitHub 回 401 时返回 `401 / workshop_account_auth_invalid`，App 应清掉本地令牌重新登录；回 200 且正文是不超过 64KiB 的 JSON、`id` 为正整数、`login` 为不超过 256 码点的文本时，得到作者身份 `Owner = {accountOrigin: "https://github.com", accountId: <GitHub 用户 id>, username: <login>}`。其余情况（403 限流、5xx、网络失败、跳转、正文不合形状）都返回 `503 / workshop_account_unavailable`，稍后重试即可，不代表令牌失效。身份以 `accountId` 为准，GitHub 改名只改变 `username` 的显示。
 
 管理员配置须满足 `ADMIN_KEY.length >= 32`；缺失或过短时返回 `503 / workshop_admin_unavailable`。令 `provided` 为请求头 `X-Admin-Key` 的值；配置通过后，该值须非空、满足 `provided.length <= 4096` 且匹配配置，否则返回 `401 / workshop_admin_auth_required`。
 

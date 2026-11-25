@@ -1,10 +1,10 @@
-// In-process imitation of a ds-harness-remote Server (REST + Control
+// In-process imitation of a remote-protocol Server (REST + Control
 // gateway, modelled on upstream apps/server, plus an optional Relay node for
 // `transport.relay.attach` and WebRTC signaling like the hosted Server) and a
 // Host plugin (Noise responder + harness.remote.* bridge + WebRTC answerer,
 // modelled on upstream packages/plugin/src/server-connection.ts and
 // harness-remote-bridge.ts).
-// Upstream: https://github.com/liguobao/ds-harness-remote (MIT).
+// Upstream: https://gitee.com/huangfei2865956237/deepseek-harness-pro (MIT).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

@@ -7,7 +7,7 @@ const index = JSON.stringify({ format: 1, title: 'Synthetic', plugins: [] });
 const sidecar = JSON.stringify({ schema: 1, generatedAt: '2026-11-05T00:00:00Z', plugins: {} });
 const setup = () => ({ ...makeEnv({ MARKET_SOURCE_URL: `https://example.com/flight-${sequence++}/` }), ...makeCtx() });
 const read = (c: ReturnType<typeof setup>, path = 'index.json') =>
-  worker.fetch(new Request('https://go.dshtui.com/market/' + path), c.env, c.ctx);
+  worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/market/' + path), c.env, c.ctx);
 function gate() {
   let release!: () => void;
   const promise = new Promise<void>(resolve => { release = resolve; });
@@ -27,7 +27,7 @@ it.each(['cold', 'expired'])('20 overlapping %s routes share one validated upstr
     await c.kv.put('market:v1:' + c.env.MARKET_SOURCE_URL,
       JSON.stringify({ at: Date.now() - 600_001, index, sidecar }));
   }
-  const reads = Array.from({ length: 20 }, (_, i) => read(c, i % 2 ? 'dsh-go.json' : 'index.json'));
+  const reads = Array.from({ length: 20 }, (_, i) => read(c, i % 2 ? 'dshp.json' : 'index.json'));
   await vi.waitFor(() => expect(fetch.mock.calls.length).toBeGreaterThanOrEqual(2));
   // All request KV reads have completed, but neither upstream body is released.
   await new Promise(resolve => setTimeout(resolve, 0));

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Fei2411 and the DS Bot contributors
+// SPDX-FileCopyrightText: 2026 open-source contributors and the DS Bot contributors
 // SPDX-License-Identifier: Apache-2.0
 // See THIRD_PARTY_NOTICES.md.
 // Modified: the `validateOptions` selection rules translated to Dart; the

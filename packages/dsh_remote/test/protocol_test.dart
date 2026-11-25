@@ -1,4 +1,4 @@
-// Conformance: fixtures/protocol-v1 is copied verbatim from ds-harness-remote
+// Conformance: fixtures/protocol-v1 is copied verbatim from remote-protocol
 // `fixtures/protocol/v1` (MIT, synthetic data).
 import 'dart:convert';
 import 'dart:io';

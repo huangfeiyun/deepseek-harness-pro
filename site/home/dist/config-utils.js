@@ -17,5 +17,5 @@
   }
   const helpers = { safeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = helpers;
-  else window.DSH_GO_UTILS = helpers;
+  else window.DSHP_UTILS = helpers;
 })();

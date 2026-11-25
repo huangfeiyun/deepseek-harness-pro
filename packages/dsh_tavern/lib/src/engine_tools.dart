@@ -74,8 +74,8 @@ void _commitOrdinaryToolFinal(
         }
         final inspectionStarted = turn.profile?.now;
         final extra = engine._inspectionExtra(engine._store.node(turn.chat.id, message.nodeId).extra, inspection);
-        extra['dshgo'] = {
-          ...(extra['dshgo'] as Map<String, Object?>),
+        extra['dshp'] = {
+          ...(extra['dshp'] as Map<String, Object?>),
           ...?ownAudit,
           ...?storySettlement?.ownAudit,
           'tavernState': state,
@@ -1064,7 +1064,7 @@ int _sealOrdinaryToolPreparation(TavernEngine engine, _Turn turn) {
             ? engine._store.groupInitialState(chat.id)
             : engine._stateFromNode(chat.id, sourceNode, chat: chat);
         final source =
-            sourceState['chatJsonlSourceFile'] ?? _map(_map(chat.metadata['dshgo'])['chatJsonl'])['rootFile'];
+            sourceState['chatJsonlSourceFile'] ?? _map(_map(chat.metadata['dshp'])['chatJsonl'])['rootFile'];
         return _ToolPreparationSnapshot(
           metadata,
           source is String ? source : null,
@@ -1261,9 +1261,9 @@ void _bindOrdinaryToolReply(
 }) {
   final extra = turn.kind == _TurnKind.continueReply ? _copy(target!.extra) : _groupReplyExtra(turn);
   if (turn.kind == _TurnKind.continueReply) {
-    extra['dshgo'] = {..._map(extra['dshgo']), 'tavernState': turn.currentState};
+    extra['dshp'] = {..._map(extra['dshp']), 'tavernState': turn.currentState};
     if (turn.groupView != null) {
-      final own = _map(extra['dshgo']);
+      final own = _map(extra['dshp']);
       own['group'] = {
         ..._map(own['group']),
         'version': 1,
@@ -1271,7 +1271,7 @@ void _bindOrdinaryToolReply(
         'model': turn.config.model,
         'deepseek': turn.config.deepseek,
       };
-      extra['dshgo'] = own;
+      extra['dshp'] = own;
     }
   }
   engine._store.bindToolCandidate<_ToolReplyBinding>(

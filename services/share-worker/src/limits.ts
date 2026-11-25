@@ -41,7 +41,7 @@ export async function burstAllowed(limiter: RateLimiter | undefined, key: string
 }
 
 async function hashKey(key: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dshgo-share:' + key));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dshp-share:' + key));
   return [...new Uint8Array(digest).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

@@ -6,7 +6,7 @@ import worker from '../src/index';
 import { STARS_FRESH_MS, STARS_RETRY_MS, githubStars } from '../src/github';
 import { FakeCache, makeCtx, makeEnv } from './fakes';
 
-const ORIGIN = 'https://go.dshtui.com';
+const ORIGIN = 'https://deepseek-harness-pro.huangfeiyun.cn';
 const T0 = Date.parse('2026-10-30T02:00:00Z');
 
 let cache: FakeCache;
@@ -119,7 +119,7 @@ describe('GET /api/github/stars', () => {
     const [url, init] = github.mock.calls[0]! as [string, RequestInit];
     expect(url).toBe('https://api.github.com/repos/huangfeiyun/deepseek-harness-pro');
     const headers = new Headers(init.headers);
-    expect(headers.get('User-Agent')).toMatch(/^dshgo-share/);
+    expect(headers.get('User-Agent')).toMatch(/^dshp-share/);
     expect(headers.get('Accept')).toBe('application/vnd.github+json');
     expect(headers.has('Authorization')).toBe(false);
     // Nothing about the visitor goes to GitHub.

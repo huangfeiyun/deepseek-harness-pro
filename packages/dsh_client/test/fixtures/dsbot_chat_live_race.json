@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "repo": "Fei2411/DS-Bot",
+    "repo": "open-source contributors/DS-Bot",
     "ref": "6f3e1b3e8603abd84820b334a7f99985236dbbdf",
     "scope": "Actual Fetch chat response and actual HTTP SSE stream; upstream fakeContext sessionController record store, synthetic data, no LLM/full Host claim; response buffering models independent HTTP/SSE delivery"
   },

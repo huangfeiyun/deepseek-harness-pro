@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-// Captured by calling the patched ScheduleService.dshGoAuthorize with synthetic
+// Captured by calling the patched ScheduleService.dshpAuthorize with synthetic
 // data, rejecting its question. No task or user data was saved. Only the random
 // question id was replaced with a stable test id.
 Map<String, dynamic> _payload() =>
@@ -155,7 +155,7 @@ void main() {
         eventId: 'unknown',
         sessionId: 's1',
         raw: {'purpose': purpose},
-        questions: const [UserQuestion(id: 'dsh-go-schedule-authorization-future', question: text)],
+        questions: const [UserQuestion(id: 'dshp-schedule-authorization-future', question: text)],
       );
       await tester.pumpWidget(
         testApp(

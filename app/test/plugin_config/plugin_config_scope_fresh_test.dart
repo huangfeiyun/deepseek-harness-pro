@@ -72,7 +72,7 @@ PluginConfigApi _api(_Rig rig) => rig.c.read(pluginConfigApiProvider)!;
 /// Requests that named [_ns]'s own route, since [from].
 List<String> _touched(_Rig rig, [int from = 0]) => [
   for (final (method, path, _) in rig.host.requests.skip(from))
-    if (path == dshGoPluginConfigEntryPath(_ns)) '$method $path',
+    if (path == dshpPluginConfigEntryPath(_ns)) '$method $path',
 ];
 
 List<String> _credentialCalls(_Rig rig, [int from = 0]) => [

@@ -149,7 +149,7 @@ private final class AppChannel {
 
 // MARK: - dsh/links
 
-/// Incoming `dshgo://` links and files opened with the app. Files are copied into
+/// Incoming `dshp://` links and files opened with the app. Files are copied into
 /// the cache on one serial queue, so links reach Dart in the order they arrived even
 /// when a large file comes before a small one.
 private final class LinksChannel {

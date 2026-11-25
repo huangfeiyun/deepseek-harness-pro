@@ -428,7 +428,7 @@ class ScriptHost implements TavernScriptHost {
 }
 
 ScriptJson scriptStateExtension({int initial = 0}) => {
-  'dshgo': {
+  'dshp': {
     'v': 1,
     'state': {
       'schema': {

@@ -11,18 +11,18 @@ import type { Env } from '../src/env';
 import { cnBase, parseRoutes, pickRoute, type Route } from '../src/routes';
 import { FakeCache, makeCtx, makeEnv } from './fakes';
 
-const ORIGIN = 'https://go.dshtui.com';
+const ORIGIN = 'https://deepseek-harness-pro.huangfeiyun.cn';
 const SECRET = 'test-beta-secret-0123456789abcdef0123456789abcdef';
 const VERSION = '0.9.8';
-const APK = `dsh-go-${VERSION}-arm64.apk`;
+const APK = `dshp-${VERSION}-arm64.apk`;
 const apkBytes = Uint8Array.from({ length: 6000 }, (_, i) => (i * 13 + 5) & 0xff);
 const SHA = 'cd'.repeat(32);
 const KEY = 'dsh-k7m3x9qp';
 const TOKEN = 'dshc_' + 'A'.repeat(43);
-const CN = 'https://dshgo-cn.oss-cn-hongkong.aliyuncs.com/';
+const CN = 'https://dshp-cn.oss-cn-hongkong.aliyuncs.com/';
 const CN_URL = `${CN}${VERSION}/${APK}`;
 const GITHUB_URL = `https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v${VERSION}/${APK}`;
-const DL = 'https://dl.dshtui.com/';
+const DL = 'https://dl.dshterminal.com/';
 const DL_URL = `${DL}download/${VERSION}/${APK}`;
 
 function manifest(routes: unknown = ['global', 'cn', 'github'], notes = { zh: '- 中文说明', en: '- English notes' }) {
@@ -129,7 +129,7 @@ describe('routes', () => {
     expect(base('https://dl.example.com/x?y=1')).toBeNull();
     expect(base('not a url')).toBeNull();
     expect(base('https://dl.example.com')).toBe('https://dl.example.com/');
-    expect(base('https://dl.example.com/dsh-go//')).toBe('https://dl.example.com/dsh-go/');
+    expect(base('https://dl.example.com/dshp//')).toBe('https://dl.example.com/dshp/');
     expect(base('http://127.0.0.1:8080/hk')).toBe('http://127.0.0.1:8080/hk/');
   });
 
@@ -285,7 +285,7 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
 describe('the public download bucket (DL_BASE_URL)', () => {
   const hop = async (env: Env, via: string) => (await fetchWorker(env, req(`/download/get?via=${via}&v=${VERSION}`, { method: 'HEAD' }))).headers.get('Location');
 
-  it('Global sends the bytes from dl.dshtui.com once the release is there', async () => {
+  it('Global sends the bytes from dl.dshterminal.com once the release is there', async () => {
     const { env } = await pub({ DL_BASE_URL: DL }, manifest(['global', 'dl', 'cn', 'github']));
     const res = await fetchWorker(env, req('/download', { country: 'US' }));
     expect(res.status).toBe(200);
@@ -331,7 +331,7 @@ describe('key mode (the default)', () => {
       expect(page.status).toBe(200);
       const html = await page.text();
       expect(html).toContain('<form');
-      expect(html).not.toMatch(/github|dshtui|aliyuncs|r2|worker/i);
+      expect(html).not.toMatch(/github|dshterminal|aliyuncs|r2|worker/i);
     }
   });
 

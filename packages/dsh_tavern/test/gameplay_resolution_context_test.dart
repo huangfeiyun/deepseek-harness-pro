@@ -56,7 +56,7 @@ void main() {
     expect(result.context.chatId, chat);
     expect(result.hostCharacterId, host);
     expect(result.rawPresent, isTrue);
-    expect(result.raw, hostExtension['dshgo']);
+    expect(result.raw, hostExtension['dshp']);
     expect(_map(_map(result.effective)['state'])['init'], {'count': 7});
     expect(result.definitions.singleWhere((item) => item['path'] == '/state')['executable'], isTrue);
     final current = result.currentState!;
@@ -110,7 +110,7 @@ void main() {
         'summary': '{{setglobalvar::resolve-must-not-run::yes}}',
       },
     };
-    final character = await h.card('Saved values', extensions: {'dshgo': definition});
+    final character = await h.card('Saved values', extensions: {'dshp': definition});
     final withoutValueRequest = await h.engine.resolveGameplayConfig(TavernGameplayContext(characterId: character));
     final unavailableValue = await h.engine.resolveGameplayConfig(
       TavernGameplayContext(characterId: character),
@@ -121,10 +121,10 @@ void main() {
     expect(unavailableValue.conflicts.map((issue) => issue['code']), contains('not_available'));
     expect(withoutValueRequest.conflicts.map((issue) => issue['code']), isNot(contains('not_available')));
     final variables = <Json>[
-      {'dshgo': null, 'foreign': 'null-node'},
+      {'dshp': null, 'foreign': 'null-node'},
       {'foreign': 'missing-node'},
       {
-        'dshgo': {'n': 5},
+        'dshp': {'n': 5},
         'foreign': 'value-node',
       },
     ];
@@ -147,12 +147,12 @@ void main() {
         validateCurrentState: true,
       );
       final current = result.currentState!;
-      final valueExists = saved.containsKey('dshgo');
-      final value = saved['dshgo'];
+      final valueExists = saved.containsKey('dshp');
+      final value = saved['dshp'];
       expect(current.source, {'kind': 'state', 'chatId': chat, 'nodeId': nodeId});
       expect(current.valueExists, valueExists);
       expect(current.value, value);
-      final expected = validateDshgoStateValue(definition, valueExists: valueExists, value: value);
+      final expected = validatedshpStateValue(definition, valueExists: valueExists, value: value);
       expect(current.validated, expected.validated);
       expect(
         current.issues.map((issue) => issue['diagnostic']),
@@ -203,7 +203,7 @@ Future<Map<String, List<int>>> _files(ScriptFixture h, List<String> paths) async
 Json _messageVariables(ScriptFixture h, String nodeId) => h.inspect((db) {
   final row = db.select('SELECT extra FROM nodes WHERE id = ?', [nodeId]).single;
   final extra = _map(jsonDecode(row['extra']! as String));
-  return _map(_map(_map(extra['dshgo'])['tavernState'])['messageVariables']);
+  return _map(_map(_map(extra['dshp'])['tavernState'])['messageVariables']);
 });
 
 Future<String> _importSavedValues(ScriptFixture h, String characterId, List<Json> values) async {
@@ -226,7 +226,7 @@ Future<String> _importSavedValues(ScriptFixture h, String characterId, List<Json
           'send_date': DateTime.utc(2026, 11, 12, 5, index).toIso8601String(),
           'variables': [values[index]],
           'extra': {
-            'dshgo': {
+            'dshp': {
               'tavernState': {
                 'variables': {'local': 'kept'},
                 'timedWorldInfo': <String, Object?>{},

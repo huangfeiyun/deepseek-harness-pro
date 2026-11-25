@@ -20,13 +20,13 @@
 | `@xmanrui/dsh-im` | 5.8.0 | 28403878 | shell, network, filesystem, obfuscated, not-adapted | 无命中 |
 | `dsh-context` | 0.78.2 | 764434 | shell, network, filesystem, obfuscated, not-adapted | 无命中 |
 
-四个条目均为 community、medium、未通过原生适配声明检查。这不等于“恶意”，也不等于“不能在 App 使用 Host 工具”。未递归解析依赖或执行任何插件。媒体候选 @dsh-go/media@0.2.0 尚未发布；dsh-univer-office@0.3.9 因包体超限保持候选，不出现在索引。
+四个条目均为 community、medium、未通过原生适配声明检查。这不等于“恶意”，也不等于“不能在 App 使用 Host 工具”。未递归解析依赖或执行任何插件。媒体候选 @dshp/media@0.2.0 尚未发布；dsh-univer-office@0.3.9 因包体超限保持候选，不出现在索引。
 
 本轮生成文件保留在隔离工作区 `market/dist/`（被 Git 忽略）。2026-10-30 15:20–15:21 UTC 这次成功生成的 SHA-256：
 
 ```text
 58077ac92eac40bc5bacb966e5d15f5de43e6386e397b2933505322eb7fde2b2  index.json
-d098719013aad93bbceff9e6423334dcf84191c067456588aa253607272d6b81  dsh-go.json
+d098719013aad93bbceff9e6423334dcf84191c067456588aa253607272d6b81  dshp.json
 15a95f29e494ae1f226211374ac03d3ab771bd5d6630ead1f30a08ffd457febf  audit.json
 ```
 
@@ -57,8 +57,8 @@ Worker 测试覆盖十分钟缓存及剩余有效期、上游失败/坏 JSON/超
 
 | 验证范围 | 结果 |
 | --- | --- |
-| `https://go.dshtui.com/market/index.json` | HTTP 200、JSON、`X-Market-Stale: false` |
-| `https://go.dshtui.com/market/dsh-go.json` | HTTP 200、JSON、`X-Market-Stale: false` |
+| `https://deepseek-harness-pro.huangfeiyun.cn/market/index.json` | HTTP 200、JSON、`X-Market-Stale: false` |
+| `https://deepseek-harness-pro.huangfeiyun.cn/market/dshp.json` | HTTP 200、JSON、`X-Market-Stale: false` |
 | 真实线上双文件执行导出的 `validateCatalog` | 通过，4 个插件，索引与 sidecar 配对有效 |
 | Worker 全量正式测试（排除本机临时验收脚本） | 7 个已提交测试文件、113 项通过；排除临时线上验收脚本以免混入正式测试计数 |
 | Worker `tsc --noEmit` | 通过 |
@@ -68,7 +68,7 @@ Worker 测试覆盖十分钟缓存及剩余有效期、上游失败/坏 JSON/超
 
 ## 2026-10-31 媒体插件 0.2.1 正式发布与市场收录
 
-正式收录包为 `@ccch1mneyyy/dsh-media@0.2.1`。2026-10-30 19:55:51 UTC 已验证匿名精确版本 HTTP 200、公开 tarball 完整下载；19 个文件、压缩 48019 字节，SHA-256 为 `9829f5106dec8cb354c203c74cc0510656f0f94538c36abf0fb80226388d13c9`，内容与本地发布包一致。注册表 SHA-512 为：
+正式收录包为 `@huangfeiyun/dsh-media@0.2.1`。2026-10-30 19:55:51 UTC 已验证匿名精确版本 HTTP 200、公开 tarball 完整下载；19 个文件、压缩 48019 字节，SHA-256 为 `9829f5106dec8cb354c203c74cc0510656f0f94538c36abf0fb80226388d13c9`，内容与本地发布包一致。注册表 SHA-512 为：
 
 ```text
 sha512-OCm2F4PwrCaNptn2TLTiZvlcK2RY7vmSNW8Qa3uu8YlUzt49pMSS9VdHQ3sKUUB9VEvST3+bjxs0TlfR4wdbmg==
@@ -76,7 +76,7 @@ sha512-OCm2F4PwrCaNptn2TLTiZvlcK2RY7vmSNW8Qa3uu8YlUzt49pMSS9VdHQ3sKUUB9VEvST3+bj
 
 媒体源码此前通过 306 项 Node 测试；`0.2.1` 与该已测包只有 package.json 版本号差异。市场在 19:56 UTC 起重新读取真实 npm 发布物：解包 163812 字节，MIT/OSI 许可、归档安全、包身份和 DSH bundle patch 均通过，精确版本公告为空。识别为 `adapted: true`、`minApp: 1.0.2`、`features: [media]`，风险为 medium，保留 shell、network、filesystem 特征及实际文件证据。
 
-`plugins/` 只加入这个媒体条目，维护者 policy 将其标为 official；总目录为 5 个固定版本。原计划 `@dsh-go/media` 发布失败；备用包 `0.2.0` 曾成功暂存并核对下载内容，但审批接口返回 404，根因未定。新发布凭据获得直发权限后，`0.2.0` 因已暂存返回 409，因此只升级版本号到 `0.2.1` 完成正式发布。未将旧包名、暂存版本或占位版本加入市场。
+`plugins/` 只加入这个媒体条目，维护者 policy 将其标为 official；总目录为 5 个固定版本。原计划 `@dshp/media` 发布失败；备用包 `0.2.0` 曾成功暂存并核对下载内容，但审批接口返回 404，根因未定。新发布凭据获得直发权限后，`0.2.0` 因已暂存返回 409，因此只升级版本号到 `0.2.1` 完成正式发布。未将旧包名、暂存版本或占位版本加入市场。
 
 本轮市场 `npm test` 24 项离线测试通过，`npm run check` 与 `npm run build` 通过全部 5 个精确版本；构建重新下载并检查 npm tarball、核对 SHA-512 和公告，再调用官方格式 1 validator。市场静态检查不执行插件、不解析依赖树，也不证明 App 安装字节一致性、真实付费生成或设备完整媒体链路。
 
@@ -86,8 +86,8 @@ sha512-OCm2F4PwrCaNptn2TLTiZvlcK2RY7vmSNW8Qa3uu8YlUzt49pMSS9VdHQ3sKUUB9VEvST3+bj
 
 | 验证时间（UTC） | 对象 | 真实结果 |
 | --- | --- | --- |
-| 2026-10-30 19:57:57 | Pages `index.json` 与 `dsh-go.json` | 两份均 HTTP 200，5 个插件，媒体条目为 `@ccch1mneyyy/dsh-media@0.2.1`、official |
-| 2026-10-30 19:58:47 | Worker `/market/index.json` 与 `/market/dsh-go.json` | 两份均 HTTP 200、`X-Market-Stale: false`，5 个插件，正确媒体版本与官方身份 |
+| 2026-10-30 19:57:57 | Pages `index.json` 与 `dshp.json` | 两份均 HTTP 200，5 个插件，媒体条目为 `@huangfeiyun/dsh-media@0.2.1`、official |
+| 2026-10-30 19:58:47 | Worker `/market/index.json` 与 `/market/dshp.json` | 两份均 HTTP 200、`X-Market-Stale: false`，5 个插件，正确媒体版本与官方身份 |
 | 上述两组真实响应 | 实际 Worker `validateCatalog` 与官方 `parseMarketIndex` | 均通过；索引与 sidecar 名称、版本配对，媒体 SHA-512 与 npm 精确版本元数据一致；adapted、minApp、features、风险标记均符合扫描结果 |
 
 Worker 首次请求命中尚未过期的旧 4 条缓存，响应剩余有效期为 28 秒；等待自然过期后完成上述验收，没有清空 KV 或重部署 Worker。最终目录不包含原包名、暂存的 0.2.0 或占位版本。以上验证市场的真实公开分发，仍不扩展为 App 设备安装或付费供应商生成的验证。

@@ -1,4 +1,4 @@
-// dshgo-share (docs/design/share-links.md). No secrets here: ADMIN_KEY,
+// dshp-share (docs/design/share-links.md). No secrets here: ADMIN_KEY,
 // BETA_SECRET and USAGE_SECRET are Worker secrets (provision.sh, beta-keys.sh
 // init, docs/release.md「统计」), and so is the optional GITHUB_TOKEN (the home
 // page's star count, src/github.ts); the API token is passed in by the scripts.
@@ -9,7 +9,7 @@
 // ids there, and your own route.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dshgo-share",
+  "name": "dshp-share",
   // Your Cloudflare account id (placeholder; stats.sh and publish-release.sh read it here).
   "account_id": "00000000000000000000000000000000",
   "main": "src/index.ts",
@@ -18,7 +18,7 @@
   // Only the custom domain: *.workers.dev is unreliable from mainland China.
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "go.dshtui.com", "custom_domain": true }],
+  "routes": [{ "pattern": "deepseek-harness-pro.huangfeiyun.cn", "custom_domain": true }],
   // Copies the site pages (site/build/share) into public/ before every dev / deploy.
   "build": { "command": "node scripts/build-site.mjs" },
   "assets": {
@@ -37,14 +37,14 @@
     "html_handling": "none",
     "not_found_handling": "none"
   },
-  // Every 10 minutes: plugins plus verified pet/adapter artifacts onto dshgo-dl.
+  // Every 10 minutes: plugins plus verified pet/adapter artifacts onto dshp-dl.
   "triggers": { "crons": ["*/10 * * * *"] },
   "r2_buckets": [
     // Lifecycle rules on this bucket: 7d/ → 7 days, 30d/ → 30 days (provision.sh).
-    { "binding": "BUCKET", "bucket_name": "dshgo-share" },
+    { "binding": "BUCKET", "bucket_name": "dshp-share" },
     // The public download bucket at DL_BASE_URL (publish-release.sh fills it);
     // the Worker only writes market/ there.
-    { "binding": "DL", "bucket_name": "dshgo-dl" }
+    { "binding": "DL", "bucket_name": "dshp-dl" }
   ],
   // Hourly upload counters (src/limits.ts). The id: scripts/cloudflare.sh.
   "kv_namespaces": [{ "binding": "QUOTA", "id": "00000000000000000000000000000000" }],
@@ -65,9 +65,9 @@
   // DSH_ANALYTICS=0), for an account without Analytics Engine: then nothing
   // is counted and /api/usage/v1 is 404. docs/design/share-links.md §15.
   "analytics_engine_datasets": [
-    { "binding": "DOWNLOADS", "dataset": "dshgo_downloads" },
-    { "binding": "CHECKS", "dataset": "dshgo_checks" },
-    { "binding": "USAGE", "dataset": "dshgo_usage" }
+    { "binding": "DOWNLOADS", "dataset": "dshp_downloads" },
+    { "binding": "CHECKS", "dataset": "dshp_checks" },
+    { "binding": "USAGE", "dataset": "dshp_usage" }
   ],
   "ratelimits": [
     { "name": "UPLOAD_BURST", "namespace_id": "42001", "simple": { "limit": 5, "period": 60 } },
@@ -81,7 +81,7 @@
     // "1": submissions that pass the archive checks go public on upload; the
     // review queue only gets version conflicts. Reports and withdrawal remain.
     "WORKSHOP_AUTO_APPROVE": "1",
-    // Public client id of the GitHub OAuth App "dsh-Go Workshop" (owned by
+    // Public client id of the GitHub OAuth App "dshp Workshop" (owned by
     // huangfeiyun, device flow on, tokens without expiry). Empty would make
     // capabilities say clientId null and the App offer no sign-in.
     "WORKSHOP_GITHUB_CLIENT_ID": "Ov23liTzDLV00cgtMBqG",
@@ -90,11 +90,11 @@
     // "key": /beta asks for an access key (the private beta). "public": anyone
     // downloads at /download, and /beta redirects there (docs/release.md「公测」).
     "DOWNLOAD_ACCESS": "public",
-    // The public download bucket dshgo-dl (releases only), files at
+    // The public download bucket dshp-dl (releases only), files at
     // <base>download/<version>/<file>, the latest manifest at <base>update.json.
     // The Global button points there once a release's `routes` has dl (else at
     // /download/<version>/<file>). publish-release.sh reads it too; empty: off.
-    "DL_BASE_URL": "https://dl.dshtui.com/",
+    "DL_BASE_URL": "https://dl.dshterminal.com/",
     // The China route: public base URL of the Hong Kong bucket, files at
     // <base><version>/<file>. Empty: not offered. publish-release.sh reads it too.
     "CN_BASE_URL": ""

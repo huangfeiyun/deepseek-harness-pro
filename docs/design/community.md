@@ -4,9 +4,9 @@
 
 ## 结论
 
-- **v1 不托管任何用户内容**：只有「晒成果」（生成图片，用户自己发到微信 / QQ / 朋友圈）和一个由项目维护者维护内容的「社区」页。没有账号、没有服务器、没有评论，因此不触发实名、审核、ICP 备案这一整套义务。
+- **v1 不托管任何用户内容**：只有「晒成果」（生成图片，用户自己发到社交平台 / 朋友圈）和一个由项目维护者维护内容的「社区」页。没有账号、没有服务器、没有评论，因此不触发实名、审核、ICP 备案这一整套义务。
 - 闭环「发现 → 一键装进本机 / 远程 DSH → 分享成果」在 v1 里已经能走通：社区页的精选插件走现有插件安装流程，回复和产物能一键生成带二维码的分享图。
-- v2（评分 + 短评）开始托管用户内容，合规成本从零跳到「持续有人值守」。建议先借现成平台（dshfind 合作或 GitHub Discussions）验证有没有人用，再决定是否自建。
+- v2（评分 + 短评）开始托管用户内容，合规成本从零跳到「持续有人值守」。建议先借现成平台（社区平台合作或 社区讨论版）验证有没有人用，再决定是否自建。
 
 ## v1：已经做了什么
 
@@ -22,7 +22,7 @@
 
 代码在 `app/lib/ui/share/`：
 
-- **卡片**（`share_card.dart`）：固定 390 逻辑像素宽，用 App 自己的主题和 `MarkdownBody` 渲染正文（代码高亮、公式、表格都和聊天里一致）；代码块由卡片自己画成不滚动、自动换行、没有按钮的代码井。底部是品牌组合（鱼尾与气泡图形 + 「dsh-go」字标，`BrandLockup`）+ 二维码，二维码默认指向 `https://github.com/huangfeiyun/deepseek-harness-pro`（`ShareContent.link`，可改）。
+- **卡片**（`share_card.dart`）：固定 390 逻辑像素宽，用 App 自己的主题和 `MarkdownBody` 渲染正文（代码高亮、公式、表格都和聊天里一致）；代码块由卡片自己画成不滚动、自动换行、没有按钮的代码井。底部是品牌组合（鱼尾与气泡图形 + 「dshp」字标，`BrandLockup`）+ 二维码，二维码默认指向 `https://gitee.com/huangfei2865956237/deepseek-harness-pro`（`ShareContent.link`，可改）。
 - **三种模板**：浅色（App 的雾蓝页面）、深色、卡片（DeepSeek 蓝底上浮一张白卡）。第一次打开跟随 App 明暗，之后记住上次选的。
 - **开关**：「提问」「模型与用时」可以单独关掉。
 - **长回答**：按块估算高度（中文约 1 em、英文约 0.55 em、代码按换行后的行数），超出约 1500 逻辑像素就在段落 / 列表项 / 代码行的边界截断，最后一行放「…」；单个超长段落在句号处截断。估算失误时还有一道硬上限（再高 30% 处淡出裁掉）。
@@ -35,10 +35,10 @@
 
 代码：`app/lib/ui/community/`、`app/lib/state/community_state.dart`。从上到下：
 
-1. **论坛**概览卡（`CommunityPage(onOpenForum: …)`，论坛客户端接好后由集成步骤传入；不传时这里是项目卡：品牌图形、「dsh-go」、一句 tagline，点开 GitHub）。
-2. **精选插件**：维护者在 JSON 里写包名和一句推荐语；在 dshfind 目录里查到的才显示，「获取」打开插件市场原有的详情弹层（带信任提示，装到当前主机），状态（获取 / 更新 / 已安装 / 安装中）和插件市场一致。目录打不开时显示一行「插件目录没打开 · 点一下重试」。
+1. **论坛**概览卡（`CommunityPage(onOpenForum: …)`，论坛客户端接好后由集成步骤传入；不传时这里是项目卡：品牌图形、「dshp」、一句 tagline，点开 代码托管平台）。
+2. **精选插件**：维护者在 JSON 里写包名和一句推荐语；在 社区平台 目录里查到的才显示，「获取」打开插件市场原有的详情弹层（带信任提示，装到当前主机），状态（获取 / 更新 / 已安装 / 安装中）和插件市场一致。目录打不开时显示一行「插件目录没打开 · 点一下重试」。
 3. **玩法**：两列磁贴，点一下回到聊天、开一个新对话，把提示词放进输入框**但不发送**（复用「让 DSH 帮我修」的 `repairDraftProvider`）。
-4. **交流群**：QQ / 微信 / Telegram / 论坛等行，点开弹层：大二维码、群号（「复制群号」）、「打开」。
+4. **交流群**：各类社交平台 / 论坛等行，点开弹层：大二维码、群号（「复制群号」）、「打开」。
 5. **更新动态**：最新在前，最多 8 条，有链接的可点。
 
 **内容从哪来**（与应用内更新同一个思路）：
@@ -48,14 +48,14 @@
   → 先用：缓存（上次下载成功的） 或 内置 assets/community/community.json，取 revision 大的
   → 距上次联网 ≥ 6 小时：依次问
        自建源（--dart-define=DSH_COMMUNITY_FEED=https://…，配了才有）
-       raw.githubusercontent.com/huangfeiyun/deepseek-harness-pro/main/community.json
-       cdn.jsdelivr.net/gh/huangfeiyun/deepseek-harness-pro@main/community.json
-       fastly.jsdelivr.net/gh/…（同上）
+       deepseek-harness-pro.huangfeiyun.cn/community.json
+       deepseek-harness-pro.huangfeiyun.cn/community.json
+       deepseek-harness-pro.huangfeiyun.cn/community.json
      上次成功的源排第一；第一个给出合法 JSON 的为准
   → revision 更大才替换并写缓存（CDN 上的旧副本不会把新内容盖回去）
 ```
 
-**为什么不用公共 GitHub 加速镜像**（ghfast 之类）：更新包有 SHA-256 和签名兜底，社区 JSON 没有；第三方镜像能改内容，等于能往 App 里塞链接和二维码。jsDelivr 只是 GitHub 内容的 CDN，可信度高得多。
+**为什么不用公共代码托管加速镜像**（加速镜像 之类）：更新包有 SHA-256 和签名兜底，社区 JSON 没有；第三方镜像能改内容，等于能往 App 里塞链接和二维码。公共 CDN 只是代码托管内容的分发，可信度高得多。
 
 **防御**：只认 `schema: 1`，单文件 ≤ 256 KB，每类最多 50 项；链接只收 `https`；二维码内容如果像链接也必须是 `https`；包名按 npm 规则校验；字段超长截断。提示词只进输入框不自动发送。
 
@@ -69,7 +69,7 @@
   "tagline": "开源项目，欢迎点星",
   "plugins": [{ "name": "@liustack/modsearch", "note": "免费的联网搜索" }],
   "prompts": [{ "title": "读懂报错", "summary": "原因、修法和验证", "icon": "bug", "prompt": "…报错如下：\n\n" }],
-  "groups": [{ "kind": "qq", "title": "QQ 交流群", "subtitle": "群号 123456789", "url": "https://qm.qq.com/q/…", "qr": "", "copy": "123456789" }],
+  "groups": [{ "kind": "社交平台", "title": "交流群", "subtitle": "群号 123456789", "url": "https://group.example/q/…", "qr": "", "copy": "123456789" }],
   "updates": [{ "date": "2026-10-24", "title": "…", "summary": "…", "url": "https://…" }]
 }
 ```
@@ -77,12 +77,12 @@
 | 字段 | 说明 |
 |---|---|
 | `revision` | **每次修改都 +1**。App 只接受比手上更大的 |
-| `plugins[].name` | npm 包名，必须在 dshfind 目录里能查到，否则不显示 |
+| `plugins[].name` | npm 包名，必须在 社区平台 目录里能查到，否则不显示 |
 | `prompts[].icon` | `code` `doc` `bug` `chart` `school` `travel` `search` `image` `write` `translate` `terminal` `mail` `calendar`，其他值显示通用图标 |
-| `groups[].kind` | `qq` `wechat` `telegram` `discord` `forum` `github`，决定图标 |
+| `groups[].kind` | `社交平台` `社交平台` `即时通讯` `聊天平台` `论坛` `代码托管`，决定图标 |
 | `groups[].qr` | 二维码内容，缺省用 `url`；`url` `qr` `copy` 全空的项不显示 |
 
-**发布**：改仓库根目录的 `community.json` 并推到 `main`。jsDelivr 对分支文件有缓存，要立刻生效就访问一次 `https://purge.jsdelivr.net/gh/huangfeiyun/deepseek-harness-pro@main/community.json`。发版时把同一份拷进 `app/assets/community/community.json`，新装用户离线也有最新内容。
+**发布**：改仓库根目录的 `community.json` 并推到 `main`。公共 CDN 对分支文件有缓存，要立刻生效就访问一次 `https://deepseek-harness-pro.huangfeiyun.cn/community.json`。发版时把同一份拷进 `app/assets/community/community.json`，新装用户离线也有最新内容。
 
 ### 发版前要填的值
 
@@ -90,11 +90,11 @@
 
 | 位置 | 要填什么 |
 |---|---|
-| `groups` 里 QQ 交流群 | `url`（QQ 群分享链接 `https://qm.qq.com/q/…`）、`copy` 和 `subtitle`（群号） |
-| `groups` 里微信公众号 | `qr`（公众号二维码里的链接，一般是 `https://weixin.qq.com/r/…`）、`subtitle`（「搜索「xxx」」）。**微信群二维码 7 天过期，不要放群码**，放公众号或个人号 |
-| `groups` 里 Telegram | `url`（`https://t.me/…`） |
+| `groups` 里 交流群 | `url`（群分享链接 `https://group.example/q/…`）、`copy` 和 `subtitle`（群号） |
+| `groups` 里官方公众号 | `qr`（公众号二维码里的链接，一般是 `https://official.example/r/…`）、`subtitle`（「搜索「xxx」」）。**群二维码 7 天过期，不要放群码**，放公众号或个人号 |
+| `groups` 里 即时通讯平台 | `url`（`https://im.example/…`） |
 | 仓库根目录 `community.json` | 目前不存在，联网拉取全部 404，App 一直用内置版。要启用远程更新，把内置文件复制过去 |
-| `plugins` | 现在是按 dshfind 星标和用途挑的 5 个（联网搜索、识图、上下文、IM 接入、办公），推荐语按插件自述写，可按需替换 |
+| `plugins` | 现在是按 社区平台 星标和用途挑的 5 个（联网搜索、识图、上下文、IM 接入、办公），推荐语按插件自述写，可按需替换 |
 | `prompts` | 6 条通用玩法，请按目标用户改 |
 | `updates` | 只有一条「社区页上线」，日期是 2026-10-24，发版时改成真实日期和内容 |
 | `tagline` | 项目卡上的一句话 |
@@ -109,11 +109,11 @@
 
 | 方案 | 怎么做 | 好处 | 坏处 |
 |---|---|---|---|
-| **A. 与 dshfind 合作** | dshfind 已有账号和论坛入口；App 用它的登录和评价接口，只做展示和提交 | 不自建、不备案；评价和 dshfind 网页互通；内容责任在有备案的一方 | 依赖对方排期和接口；要约定品牌露出、数据归属、对方停服时的降级 |
-| **B. GitHub Discussions** | 每个插件一个 Discussion，评分用 reaction 或固定格式；App 走 GitHub OAuth Device Flow | 零运维；审核和反垃圾由 GitHub 承担；不涉及境内服务器 | 下沉用户访问 GitHub 不稳；需要 GitHub 账号，门槛高；评分要自己约定格式，易被刷 |
+| **A. 与 社区平台 合作** | 社区平台 已有账号和论坛入口；App 用它的登录和评价接口，只做展示和提交 | 不自建、不备案；评价和 社区平台 网页互通；内容责任在有备案的一方 | 依赖对方排期和接口；要约定品牌露出、数据归属、对方停服时的降级 |
+| **B. 社区讨论版** | 每个插件一个 话题，评分用 表情回应 或固定格式；App 走 社区 OAuth 设备授权流程 | 零运维；审核和反垃圾由 社区平台承担；不涉及境内服务器 | 下沉用户访问 海外平台不稳；需要 GitHub 账号，门槛高；评分要自己约定格式，易被刷 |
 | **C. 自建** | 小服务器 + 数据库 + 手机号登录 + 审核接口 | 完全可控，体验最好 | 境内服务器要 ICP 备案（个人主体做 UGC 一般不在个人非经营性备案范围内，需向接入商 / 通信管理局确认）；要实名、审核、举报、日志留存；持续有人值守 |
 
-建议顺序：**A 谈得下来就用 A**；谈不下来先用 **B** 做小范围验证（只在 GitHub 用户多的插件上开），看到真实互动再考虑 C。
+建议顺序：**A 谈得下来就用 A**；谈不下来先用 **B** 做小范围验证（只在 社区平台用户多的插件上开），看到真实互动再考虑 C。
 
 ### 合规影响（需找懂行的人确认）
 
@@ -123,7 +123,7 @@
 
 - `community_state.dart` 旁边加 `reviews_state.dart`（接口抽象，A / B / C 三种实现可替换；后端不可用时只隐藏评价，不影响安装）。
 - 插件详情弹层加「评价」区。
-- 登录：A 用 dshfind 的 OAuth；B 用 GitHub Device Flow；都不在 App 里保存密码。
+- 登录：A 用 社区平台 的 OAuth；B 用 社区设备授权流程；都不在 App 里保存密码。
 
 ## v3：动态、帖子、关注
 
@@ -132,8 +132,8 @@
 | 方案 | 说明 |
 |---|---|
 | 自建 Discourse + App 原生客户端 | 原生客户端在 `app/lib/forum/`，社区页顶部已经给「论坛」留了入口。功能完整（话题、回复、关注、通知、审核工具），但合规全部落在自己身上：境内部署要 ICP 备案 + 实名 + 版主实名备案 + 审核；境外部署免备案但国内访问不稳、内容责任仍在 |
-| 借 dshfind 论坛 | App 做原生展示和跳转，账号与审核归 dshfind |
-| 继续用群 | QQ / 微信群就是事实上的社区，App 只做入口（v1 已有） |
+| 借 社区平台 论坛 | App 做原生展示和跳转，账号与审核归 社区平台 |
+| 继续用群 | 社交群就是事实上的社区，App 只做入口（v1 已有） |
 
 晒成果到站内（把分享图发成帖子）放在 v3：v1 的图片已经能发到任何地方，站内发帖只在论坛有人看时才有意义。
 
@@ -142,9 +142,9 @@
 1. **交流群和公众号**：填哪些群、谁来维护群码。
 2. **community.json 放哪里**：仓库根目录（现在的默认）还是单独的内容仓库 / 自建源（`DSH_COMMUNITY_FEED`）。
 3. **精选插件的标准**：谁选、多久换一次、是否给合作方位置。
-4. **v2 后端**：先找 dshfind 谈 A，还是直接用 B 验证；谈合作时要约定的：接口、品牌露出、内容审核归属、停服降级。
+4. **v2 后端**：先找 社区平台 谈 A，还是直接用 B 验证；谈合作时要约定的：接口、品牌露出、内容审核归属、停服降级。
 5. **论坛的主体与部署地**：个人还是公司主体、境内还是境外——决定备案和实名怎么做，最好在上线前问清楚。
-6. **分享图的二维码指向**：现在是 GitHub 项目页。国内用户扫 GitHub 不一定打得开，有了国内落地页（或自建下载页）后改 `dshGoProjectUrl` 即可。
+6. **分享图的二维码指向**：现在是 代码托管平台 项目页。国内用户扫 代码托管平台 不一定打得开，有了国内落地页（或自建下载页）后改 `dshpProjectUrl` 即可。
 
 ## 已知限制（v1）
 

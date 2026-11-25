@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://go.dshtui.com/schemas/workshop-v1.json",
+  "$id": "https://deepseek-harness-pro.huangfeiyun.cn/schemas/workshop-v1.json",
   "title": "DeepSeek Harness Pro Workshop catalog v1",
   "type": "object",
   "required": ["schema", "generatedAt", "features", "entries", "withdrawn"],

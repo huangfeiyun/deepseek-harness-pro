@@ -3,7 +3,7 @@ import worker from '../src/index';
 import { resetBetaCache } from '../src/beta';
 import { makeCtx, makeEnv } from './fakes';
 
-const manifest = (version: string) => JSON.stringify({schema: 1, version: `${version}+123`, routes: ['global'], assets: {arm64: {name: `dsh-go-${version}-arm64.apk`, size: 10, sha256: 'ab'.repeat(32)}}});
+const manifest = (version: string) => JSON.stringify({schema: 1, version: `${version}+123`, routes: ['global'], assets: {arm64: {name: `dshp-${version}-arm64.apk`, size: 10, sha256: 'ab'.repeat(32)}}});
 let now = 1800000000000;
 beforeEach(() => { now = 1800000000000; resetBetaCache(); vi.spyOn(Date, 'now').mockImplementation(() => now); });
 afterEach(() => {vi.restoreAllMocks(); resetBetaCache();});
@@ -14,7 +14,7 @@ function fixture(version = '1.0.1') {
   const get = vi.spyOn(f.bucket, 'get');
   const context = makeCtx();
   const waitUntil = vi.spyOn(context.ctx, 'waitUntil');
-  const request = (env = f.env) => worker.fetch(new Request('https://go.dshtui.com/download'), env, context.ctx).then(async r => ({status: r.status, body: await r.text()}));
+  const request = (env = f.env) => worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/download'), env, context.ctx).then(async r => ({status: r.status, body: await r.text()}));
   return {...f, ...context, seed, get, request, waitUntil};
 }
 for (const expired of [false, true]) {

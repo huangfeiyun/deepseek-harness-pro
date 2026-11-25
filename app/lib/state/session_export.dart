@@ -37,6 +37,14 @@ class SessionLogExporter {
   /// False over the relay tunnel: the download is an HTTP route.
   bool get supported => connection?.client.canExportSessionLog ?? false;
 
+  /// Raw ZIP bytes for one conversation. Used by cloud backup: export every
+  /// session and upload it to the platform storage.
+  Future<Uint8List> exportBytes(String sessionId) async {
+    final conn = connection;
+    if (conn == null) throw const DshTransportException('offline');
+    return await conn.client.exportSessionLog(sessionId);
+  }
+
   /// The system share sheet with this export's own archive. share_plus gives
   /// data-backed files unique temporary paths; its result is not a receipt
   /// that the native worker has finished reading the source.

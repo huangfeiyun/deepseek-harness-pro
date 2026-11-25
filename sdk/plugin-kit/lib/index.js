@@ -1,5 +1,5 @@
-// @dsh-go/plugin-kit — author kit for dsh-go native plugins. Zero runtime
-// dependencies. Docs: docs/plugins/ in the dsh-go repository.
+// @dshp/plugin-kit — author kit for dshp native plugins. Zero runtime
+// dependencies. Docs: docs/plugins/ in the dshp repository.
 export {
   stack, row, text, metric, chart, compare, steps, callout, options, confirm,
   list, keyValue, progress, table, actions, image,

@@ -1,10 +1,10 @@
-import { effects, checkEffects, type Capability, type DshGoService, type FileSelection, type InvokePickImage } from '../../types/index.js'
+import { effects, checkEffects, type Capability, type DshpService, type FileSelection, type InvokePickImage } from '../../types/index.js'
 import { createTestHost } from '../../types/testing.js'
 
 const feature: Capability = 'files'
 const effect: InvokePickImage = effects.pickImage('selected', { maxFiles: 4 })
 checkEffects(effect, { userGesture: true, capabilities: { declared: [feature], features: [feature] } })
-declare const service: DshGoService
+declare const service: DshpService
 declare const result: FileSelection
 if (result.status === 'selected') {
   const copy: Uint8Array = service.readPickedFile(result.files[0].handle)
@@ -20,5 +20,5 @@ service.readPickedFile(42)
 
 const host = createTestHost({ pkg: { name: 'type-test' } })
 host.invoke('choose', { userGesture: true })
-const publicService: DshGoService = host.dshGo
+const publicService: DshpService = host.dshp
 void publicService

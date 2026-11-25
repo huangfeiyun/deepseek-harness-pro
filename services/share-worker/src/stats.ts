@@ -3,12 +3,12 @@
 // Engine; it is read only through scripts/stats.sh with an API token, never
 // through a public endpoint.
 //
-//   dshgo_downloads  GET /download/get (a download button): day, route,
+//   dshp_downloads  GET /download/get (a download button): day, route,
 //                    version, country, daily device code
-//   dshgo_checks     GET /beta/update.json answered to the app's channel
+//   dshp_checks     GET /beta/update.json answered to the app's channel
 //                    token: day, daily device code, app version and ABI (when
 //                    the User-Agent says), country
-//   dshgo_usage      POST /api/usage/v1, the app's own report (src/usage.ts)
+//   dshp_usage      POST /api/usage/v1, the app's own report (src/usage.ts)
 //
 // The daily device code is HMAC(today's salt, IP + User-Agent), 64 bits. The
 // salt is random: the StatsSalt Durable Object makes it on the day's first
@@ -166,7 +166,7 @@ function write(dataset: AnalyticsEngineDataset | undefined, point: AnalyticsEngi
   }
 }
 
-/** dshgo_downloads: blob1 day, blob2 route, blob3 version, blob4 country, blob5 device. */
+/** dshp_downloads: blob1 day, blob2 route, blob3 version, blob4 country, blob5 device. */
 export async function countDownload(env: Env, request: Request, route: string, version: string, now = Date.now()): Promise<void> {
   if (!env.DOWNLOADS) return;
   const device = await deviceCode(env, request, now);
@@ -182,7 +182,7 @@ export function parseUpdaterAgent(ua: string | null): { app: string; abi: string
   return { app: m?.[1] ?? '', abi: m?.[2] && ABIS.has(m[2]) ? m[2] : '' };
 }
 
-/** dshgo_checks: blob1 day, blob2 device, blob3 app version, blob4 ABI, blob5 country. */
+/** dshp_checks: blob1 day, blob2 device, blob3 app version, blob4 ABI, blob5 country. */
 export async function countCheck(env: Env, request: Request, now = Date.now()): Promise<void> {
   if (!env.CHECKS) return;
   const device = await deviceCode(env, request, now);

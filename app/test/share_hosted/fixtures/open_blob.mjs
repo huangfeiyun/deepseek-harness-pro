@@ -20,6 +20,6 @@ let viewer = null;
 const viewerJs = join(dirname(fileURLToPath(import.meta.url)), '../../../../site/share/viewer.js');
 if (existsSync(viewerJs)) {
   await import(viewerJs);
-  if (globalThis.DshgoViewer?.decryptHosted) viewer = await globalThis.DshgoViewer.decryptHosted(bytes.buffer, keyText);
+  if (globalThis.dshpViewer?.decryptHosted) viewer = await globalThis.dshpViewer.decryptHosted(bytes.buffer, keyText);
 }
 process.stdout.write(JSON.stringify({ text, viewer }));

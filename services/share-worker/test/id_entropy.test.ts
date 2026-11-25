@@ -19,7 +19,7 @@ function entropy(fill: (bytes: Uint8Array, call: number) => void) {
 function uploadRequest() {
   const bytes = new Uint8Array(64);
   bytes.set([0x44, 0x53, 0x47, 0x31]);
-  return new Request('https://go.dshtui.com/api/v1/c?ttl=7d', {
+  return new Request('https://deepseek-harness-pro.huangfeiyun.cn/api/v1/c?ttl=7d', {
     method: 'POST', body: bytes,
     headers: { 'Content-Type': 'application/octet-stream', 'CF-Connecting-IP': '203.0.113.9' },
   });

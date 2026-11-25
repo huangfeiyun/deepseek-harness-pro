@@ -105,7 +105,7 @@ void main() {
     expect(
       tavernUsesMvu({
         'extensions': {
-          'dshgo': {
+          'dshp': {
             'mvu': {'enabled': true},
           },
         },

@@ -38,7 +38,7 @@ void main() {
               ),
             ]),
           );
-          bridge.views['file-example/files'] = DshGoView(
+          bridge.views['file-example/files'] = DshpView(
             pkg: 'file-example',
             id: 'files',
             title: title,

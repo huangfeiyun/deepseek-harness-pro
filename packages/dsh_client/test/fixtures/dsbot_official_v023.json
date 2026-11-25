@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "repo": "https://github.com/Fei2411/DS-Bot",
+    "repo": "https://github.com/open-source contributors/DS-Bot",
     "ref": "v0.2.3",
     "commit": "4a7b55069ad300eae8be42a74f31bc170b40ead7",
     "note": "Unmodified official release createRuntime Fetch routes, upstream fakeContext, no mobile PR. Both routes actually exist; hello is an unknown endpoint, not HTTP404. No model call."

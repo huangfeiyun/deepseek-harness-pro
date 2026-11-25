@@ -31,7 +31,7 @@ TavernScriptException _messageScriptError(
   fieldPath: fieldPath,
 );
 
-Map<String, Object?> _scriptUserExtra(Map<String, Object?> extra) => _copy(extra)..remove('dshgo');
+Map<String, Object?> _scriptUserExtra(Map<String, Object?> extra) => _copy(extra)..remove('dshp');
 
 TavernScriptShapeIssue? _scriptMessageShape(Map<String, Object?> state) {
   if (!state.containsKey('messageVariables') || state['messageVariables'] is Map<String, Object?>) {
@@ -240,13 +240,13 @@ extension _ScriptMessageOperations on _ScriptCoordinator {
   }
 
   void _checkUserExtra(String contextId, String operation, Object? value, String path) {
-    if (value is Map<String, Object?> && value.containsKey('dshgo')) {
+    if (value is Map<String, Object?> && value.containsKey('dshp')) {
       throw _messageScriptError(
         contextId,
         operation,
         TavernScriptErrorCode.reservedField,
-        'extra.dshgo is owned by the engine; edit state through data.',
-        fieldPath: '$path/dshgo',
+        'extra.dshp is owned by the engine; edit state through data.',
+        fieldPath: '$path/dshp',
       );
     }
   }
@@ -518,9 +518,9 @@ extension _ScriptMessageOperations on _ScriptCoordinator {
         needsData &&
         patches.any(
           (patch) =>
-              patch.entryState?.containsKey('dshgoPackDefinitionConfigId') == true ||
+              patch.entryState?.containsKey('dshpPackDefinitionConfigId') == true ||
               patch.familyIds.any(
-                (id) => engine._stateAt(capture.chatId, id).containsKey('dshgoPackDefinitionConfigId'),
+                (id) => engine._stateAt(capture.chatId, id).containsKey('dshpPackDefinitionConfigId'),
               ),
         );
     final dataContext = needsData ? await _prepareDataContext(capture.chatId, forceGameplay: forceGameplay) : null;
@@ -606,7 +606,7 @@ extension _ScriptMessageOperations on _ScriptCoordinator {
         ? null
         : await _prepareDataContext(
             capture.chatId,
-            forceGameplay: engine._stateAt(capture.chatId, capturedParent).containsKey('dshgoPackDefinitionConfigId'),
+            forceGameplay: engine._stateAt(capture.chatId, capturedParent).containsKey('dshpPackDefinitionConfigId'),
           );
     final speakers = await _messageSpeakers(capture, [
       for (final draft in drafts) ?draft.speakerCharacterId,
@@ -1005,7 +1005,7 @@ class _ScriptMessagePlan {
   void setExtra(_ScriptWorkingPage target, Map<String, Object?> value) {
     final next = <String, Object?>{
       ..._copy(value),
-      if (target.extra.containsKey('dshgo')) 'dshgo': target.extra['dshgo'],
+      if (target.extra.containsKey('dshp')) 'dshp': target.extra['dshp'],
     };
     if (_stateJsonEqual(target.extra, next)) {
       return;
@@ -1097,7 +1097,7 @@ class _ScriptMessagePlan {
         );
         add(value, parent);
         // An inherited object traverses the common validator without changing
-        // dshgo or its runtime. Absent/malformed historical data is inherited
+        // dshp or its runtime. Absent/malformed historical data is inherited
         // verbatim, never silently replaced by an empty successful object.
         if (state['messageVariables'] case final Map<String, Object?> inherited) {
           setData(value, inherited, dataContext!);
@@ -1264,7 +1264,7 @@ class _ScriptMessagePlan {
     }
     final beforeChat = engine._store.chat(chatId);
     final storedLatest = removed.isEmpty ? null : engine._storedLatestInspection(beforeChat);
-    final latestPointer = _map(_map(beforeChat.metadata['dshgo'])['latestInspection'])['nodeId'];
+    final latestPointer = _map(_map(beforeChat.metadata['dshp'])['latestInspection'])['nodeId'];
     final storedAnchor = storedLatest?.nodeId ?? storedLatest?.contextNodeId;
     final cachedLatest = engine._latestInspections[chatId];
     final cachedAnchor = cachedLatest?.nodeId ?? cachedLatest?.contextNodeId;
@@ -1365,7 +1365,7 @@ class _ScriptMessagePlan {
             if (originalLinks.containsKey(id)) id,
         },
         capturePortableState: (node, physical) {
-          final override = _map(node.extra['dshgo'])['tavernState'];
+          final override = _map(node.extra['dshp'])['tavernState'];
           return engine._withStateHash(beforeChat, _copy(override is Map<String, Object?> ? override : physical));
         },
       );

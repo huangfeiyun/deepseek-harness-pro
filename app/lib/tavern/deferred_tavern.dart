@@ -135,16 +135,16 @@ class DeferredTavern implements Tavern {
   Future<List<TavernPathUsage>> pathUsage(String chatId) async => (await _ready).pathUsage(chatId);
 
   @override
-  Future<TavernCastImportResult> importDshgoCastMember(
+  Future<TavernCastImportResult> importdshpCastMember(
     TavernCastSource source,
     String localCastId, {
     required String operationId,
     String? domainId,
-  }) async => (await _ready).importDshgoCastMember(source, localCastId, operationId: operationId, domainId: domainId);
+  }) async => (await _ready).importdshpCastMember(source, localCastId, operationId: operationId, domainId: domainId);
 
   @override
-  Future<TavernCastImportResult?> readDshgoCastImport(String domainId, String operationId) async =>
-      (await _ready).readDshgoCastImport(domainId, operationId);
+  Future<TavernCastImportResult?> readdshpCastImport(String domainId, String operationId) async =>
+      (await _ready).readdshpCastImport(domainId, operationId);
 
   @override
   Future<TavernGameplayExportPreview> previewGameplayExport(TavernGameplayExportRequest request) async =>

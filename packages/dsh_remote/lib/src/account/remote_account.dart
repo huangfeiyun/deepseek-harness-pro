@@ -98,7 +98,7 @@ class RemoteHost {
   /// DSH (Harness) version running on the Host, when reported.
   final String? harnessVersion;
 
-  /// ds-harness-remote plugin version on the Host.
+  /// remote-protocol plugin version on the Host.
   final String? pluginVersion;
   final DateTime? lastSeenAt;
 
@@ -342,7 +342,7 @@ class _Pin {
   final DateTime pinnedAt;
 }
 
-/// One account on one ds-harness-remote Server.
+/// One account on one remote-protocol Server.
 ///
 /// ```dart
 /// final account = RemoteAccount(secrets: MySecureStore());
@@ -1349,7 +1349,7 @@ class RemoteAccount {
             'HARNESS_VERSION_INCOMPATIBLE',
             v1
                 ? 'The Host runs a pre-0.1.5 DSH (Session format v1); this client needs DSH 0.2.x (Session V3).'
-                : 'The Host exposes no Typert Remote carrier (harness.remote.v3); update its ds-harness-remote plugin.',
+                : 'The Host exposes no Typert Remote carrier (harness.remote.v3); update its remote-protocol plugin.',
             retryable: false,
           ),
         );
@@ -1409,7 +1409,7 @@ class RemoteAccount {
         throw const RemoteConnectException(
           RemoteFailure(
             'HARNESS_VERSION_INCOMPATIBLE',
-            'The Host plugin predates capability discovery (rc.2 ApiProxy only); update ds-harness-remote on the Host.',
+            'The Host plugin predates capability discovery (rc.2 ApiProxy only); update remote-protocol on the Host.',
             retryable: false,
           ),
         );

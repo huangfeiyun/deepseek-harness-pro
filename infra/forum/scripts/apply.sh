@@ -10,7 +10,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FORUM="$(dirname "$HERE")"
 SHARED="${DISCOURSE_SHARED:-/var/discourse/shared/standalone}"
 CONTAINER="${DISCOURSE_CONTAINER:-app}"
-STAGE="$SHARED/dshgo"
+STAGE="$SHARED/dshp"
 
 if [[ $EUID -ne 0 ]]; then
   echo "请用 root 执行（sudo）" >&2
@@ -34,4 +34,4 @@ if [[ -f "$FORUM/settings/secrets.yml" ]]; then
 fi
 trap 'rm -f "$STAGE/secrets.yml"' EXIT
 
-docker exec "$CONTAINER" rails runner /shared/dshgo/apply_settings.rb /shared/dshgo
+docker exec "$CONTAINER" rails runner /shared/dshp/apply_settings.rb /shared/dshp

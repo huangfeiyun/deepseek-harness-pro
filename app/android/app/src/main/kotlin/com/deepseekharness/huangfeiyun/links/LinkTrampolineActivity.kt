@@ -6,7 +6,7 @@ import android.os.Bundle
 import com.deepseekharness.huangfeiyun.MainActivity
 
 /**
- * Receives `dshgo://` links and opened `.dshgo` files (the manifest's intent filters sit here,
+ * Receives `dshp://` links and opened `.dshp` files (the manifest's intent filters sit here,
  * not on MainActivity; shared ones go through share/ShareActivity) and hands them to the app's
  * own task.
  *

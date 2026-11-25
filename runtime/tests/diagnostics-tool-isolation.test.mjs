@@ -35,7 +35,7 @@ for (const rootExecutor of ['native', 'ptc']) test('automatic diagnostics exclud
   await f.ctx.plugin(await f.engine.load('dsh-mcp-client'), {
     serverName: 'phone', transport: 'stdio', command: process.execPath,
     args: [fileURLToPath(new URL('./fixtures/phone-caller-mcp.mjs', import.meta.url)), 'supported'],
-    dshGoPhoneCaller: true, failOnStartupError: true, reconnect: { enabled: false },
+    dshpPhoneCaller: true, failOnStartupError: true, reconnect: { enabled: false },
   });
   assert(f.ctx.tools.schemas().some(tool => tool.name === 'mcp__phone__screen'));
   await f.ctx.agentPresets.register({ ...row.config, plugins });

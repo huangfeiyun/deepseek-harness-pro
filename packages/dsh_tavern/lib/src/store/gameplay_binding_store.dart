@@ -731,7 +731,7 @@ extension GameplayBindingStore on ChatStore {
       }
       final source = saved.request['source'];
       final pack = source is Map<String, Object?> ? source['packRef'] : null;
-      if (saved.request['method'] != 'importDshgoCastMember' ||
+      if (saved.request['method'] != 'importdshpCastMember' ||
           saved.request['localCastId'] != entry.key ||
           source is! Map<String, Object?> ||
           (source['kind'] != 'packManifest' && source['kind'] != 'packResource') ||
@@ -1007,7 +1007,7 @@ extension GameplaySimulationStore on ChatStore {
       final row = rows.single;
       final requestJson = ChatStore._unguardText(row['request_json'])!;
       final request = jsonDecode(requestJson) as Map<String, Object?>;
-      if (request['method'] != 'importDshgoCastMember') {
+      if (request['method'] != 'importdshpCastMember') {
         continue;
       }
       result[key] = {

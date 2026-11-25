@@ -1,4 +1,4 @@
-// A fake `dsh web` with the dsh-go bridge's plugin-config routes
+// A fake `dsh web` with the dshp bridge's plugin-config routes
 // (PLUGIN-CONFIG-CONTRACT R1 §4–§5) over real HTTP: login, the entry list,
 // one entry's complete form with an opaque revision, `{revision, ops}`
 // writes, every refusal the contract names, and the RPCs the page also uses
@@ -138,7 +138,7 @@ class FakeBridgeHost {
 
   List<Object?> writes() => [
     for (final (method, path, body) in requests)
-      if (method == 'POST' && path.startsWith(dshGoPluginConfigPath)) body,
+      if (method == 'POST' && path.startsWith(dshpPluginConfigPath)) body,
   ];
 
   Future<void> close() => _server.close(force: true);
@@ -174,9 +174,9 @@ class FakeBridgeHost {
     if (path.startsWith('/api/')) {
       if (holds[path.substring(5)] case final hold?) await hold.future;
       json(200, {'type': 'server-response', 'rpcId': (body as Map)['rpcId'], 'result': _rpc(path.substring(5), body)});
-    } else if (!routes && path.startsWith(dshGoPluginConfigPath)) {
+    } else if (!routes && path.startsWith(dshpPluginConfigPath)) {
       response.statusCode = 404;
-    } else if (path == dshGoPluginConfigPath) {
+    } else if (path == dshpPluginConfigPath) {
       json(200, {
         'v': 1,
         'entries':
@@ -188,8 +188,8 @@ class FakeBridgeHost {
                 {'entryId': key, 'state': state, 'configurable': false, 'reason': reason},
             ],
       });
-    } else if (path.startsWith('$dshGoPluginConfigPath/')) {
-      final id = Uri.decodeComponent(path.substring(dshGoPluginConfigPath.length + 1));
+    } else if (path.startsWith('$dshpPluginConfigPath/')) {
+      final id = Uri.decodeComponent(path.substring(dshpPluginConfigPath.length + 1));
       final entry = entries[id];
       if (recorded[id] case final answer? when request.method == 'GET') {
         json(200, answer);

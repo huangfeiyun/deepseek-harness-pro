@@ -20,7 +20,7 @@ void main() {
     'agent-teams': 'schemas/nanmicoder-dsh-agent-teams-0.1.27.json',
     'mobile-access': 'schemas/dsh-mobile-0.7.0.json',
     'anime-find': 'schemas/cocofhu-anime-find-0.1.12.json',
-    'dsh-media': 'schemas/ccch1mneyyy-dsh-media-0.2.1.json',
+    'dsh-media': 'schemas/huangfeiyun-dsh-media-0.2.1.json',
     'speech-to-text-sensevoice': 'bridge_entry_r14_sensevoice.json',
   };
 

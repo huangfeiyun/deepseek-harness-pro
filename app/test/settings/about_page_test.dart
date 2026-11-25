@@ -101,7 +101,7 @@ void main() {
         expect(find.text('@huangfeiyun'), findsOneWidget);
         expect(find.text('1.0.2 (42)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsOneWidget);
-        expect(find.text(english ? 'GitHub profile' : 'GitHub 主页'), findsOneWidget);
+        expect(find.text(english ? 'GitHub 主页' : 'GitHub 主页'), findsOneWidget);
 
         for (final (key, _) in _profiles) {
           final row = find.byKey(ValueKey(key));

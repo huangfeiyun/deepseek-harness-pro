@@ -446,14 +446,14 @@
     },
     {
       "entryId": "goal",
-      "package": "@deepseek-ai/dsh-goal",
+      "package": "@deepseek-ai/dshpal",
       "label": "goal",
       "state": "active",
       "configurable": true
     },
     {
       "entryId": "goal-round-driver",
-      "package": "@deepseek-ai/dsh-goal-round-driver",
+      "package": "@deepseek-ai/dshpal-round-driver",
       "label": "goal-round-driver",
       "state": "unsupported",
       "configurable": false,
@@ -1459,9 +1459,9 @@
       "reason": "unsupported-schema"
     },
     {
-      "entryId": "dsh-go-bridge",
+      "entryId": "dshp-bridge",
       "package": null,
-      "label": "dsh-go-bridge",
+      "label": "dshp-bridge",
       "state": "unsupported",
       "configurable": false,
       "reason": "no-schema"
@@ -1512,7 +1512,7 @@
     },
     {
       "entryId": "local-notes",
-      "package": "dsh-go-fixture-local-notes",
+      "package": "dshp-fixture-local-notes",
       "label": "local-notes",
       "state": "active",
       "configurable": true

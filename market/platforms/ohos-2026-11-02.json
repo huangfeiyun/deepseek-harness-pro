@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "scanner": "dsh-go-ohos-static/1",
+  "scanner": "dshp-ohos-static/1",
   "inputManifestSha256": "050b00ffcb15e3f17dea8fa076f1157051b453fc522e5ffde28aa1ef4f9fc30c",
   "packages": [
     {
-      "name": "@ccch1mneyyy/dsh-media",
+      "name": "@huangfeiyun/dsh-media",
       "version": "0.2.1",
       "category": "plugins",
       "integrity": "sha512-OCm2F4PwrCaNptn2TLTiZvlcK2RY7vmSNW8Qa3uu8YlUzt49pMSS9VdHQ3sKUUB9VEvST3+bjxs0TlfR4wdbmg==",
       "tarballSha256": "9829f5106dec8cb354c203c74cc0510656f0f94538c36abf0fb80226388d13c9",
-      "source": "https://registry.npmjs.org/@ccch1mneyyy/dsh-media/-/dsh-media-0.2.1.tgz",
+      "source": "https://registry.npmjs.org/@huangfeiyun/dsh-media/-/dsh-media-0.2.1.tgz",
       "platforms": {
         "ohos": {
           "schema": 1,
-          "scanner": "dsh-go-ohos-static/1",
-          "name": "@ccch1mneyyy/dsh-media",
+          "scanner": "dshp-ohos-static/1",
+          "name": "@huangfeiyun/dsh-media",
           "version": "0.2.1",
           "status": "partial",
           "label": "部分可用",
@@ -133,7 +133,7 @@
       "platforms": {
         "ohos": {
           "schema": 1,
-          "scanner": "dsh-go-ohos-static/1",
+          "scanner": "dshp-ohos-static/1",
           "name": "@liustack/modlens",
           "version": "3.27.2",
           "status": "partial",
@@ -232,7 +232,7 @@
       "platforms": {
         "ohos": {
           "schema": 1,
-          "scanner": "dsh-go-ohos-static/1",
+          "scanner": "dshp-ohos-static/1",
           "name": "@liustack/modsearch",
           "version": "5.10.11",
           "status": "partial",
@@ -331,7 +331,7 @@
       "platforms": {
         "ohos": {
           "schema": 1,
-          "scanner": "dsh-go-ohos-static/1",
+          "scanner": "dshp-ohos-static/1",
           "name": "@xmanrui/dsh-im",
           "version": "5.8.0",
           "status": "partial",
@@ -551,7 +551,7 @@
       "platforms": {
         "ohos": {
           "schema": 1,
-          "scanner": "dsh-go-ohos-static/1",
+          "scanner": "dshp-ohos-static/1",
           "name": "dsh-context",
           "version": "0.78.2",
           "status": "partial",

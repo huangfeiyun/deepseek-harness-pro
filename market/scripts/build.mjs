@@ -29,7 +29,7 @@ export function build(rows, policy, now = new Date().toISOString()) {
       title: entry.title,
       summary: entry.summary,
       screenshots: entry.screenshots ?? [],
-      dshGo: report.dshGo,
+      dshp: report.dshp,
       risk: report.risk,
       integrity: report.integrity,
       checkedAt: report.checkedAt,
@@ -52,7 +52,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const output = build(rows, policy);
     await mkdir('dist', { recursive: true });
     await writeFile('dist/index.json', JSON.stringify(output.index, null, 2) + '\n');
-    await writeFile('dist/dsh-go.json', JSON.stringify(output.sidecar, null, 2) + '\n');
+    await writeFile('dist/dshp.json', JSON.stringify(output.sidecar, null, 2) + '\n');
     await writeFile(
       'dist/audit.json',
       JSON.stringify({ schema: 1, results: rows.map((r) => r.report) }, null, 2) + '\n',

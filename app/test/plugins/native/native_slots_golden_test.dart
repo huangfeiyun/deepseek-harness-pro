@@ -69,7 +69,7 @@ FakeBridge _bridge(_Copy c) {
   final bridge = FakeBridge(
     contributions([
       plugin(
-        'dsh-go-example-quick',
+        'dshp-example-quick',
         title: c.quick,
         icon: 'bolt',
         composer: [
@@ -88,7 +88,7 @@ FakeBridge _bridge(_Copy c) {
         ],
       ),
       plugin(
-        'dsh-go-example-usage',
+        'dshp-example-usage',
         title: c.usage,
         icon: 'chart',
         strip: [
@@ -106,8 +106,8 @@ FakeBridge _bridge(_Copy c) {
       ),
     ]),
   );
-  bridge.views['dsh-go-example-usage/usage'] = DshGoView(
-    pkg: 'dsh-go-example-usage',
+  bridge.views['dshp-example-usage/usage'] = DshpView(
+    pkg: 'dshp-example-usage',
     id: 'usage',
     title: c.usage,
     view: {
@@ -300,7 +300,7 @@ void main() {
           app(
             NativePanelPage(
               panel: NativePanel(
-                package: 'dsh-go-example-usage',
+                package: 'dshp-example-usage',
                 id: 'usage',
                 title: c.usage,
                 icon: 'chart',
@@ -335,7 +335,7 @@ void main() {
               occupancy: const {Slots.rightPaneTab: []},
               nativePanels: [
                 NativePanel(
-                  package: 'dsh-go-example-usage',
+                  package: 'dshp-example-usage',
                   id: 'usage',
                   title: c.usage,
                   icon: 'chart',
@@ -366,8 +366,8 @@ void main() {
                       return const Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          NativePluginSection(package: 'dsh-go-example-quick'),
-                          NativePluginSection(package: 'dsh-go-example-usage'),
+                          NativePluginSection(package: 'dshp-example-quick'),
+                          NativePluginSection(package: 'dshp-example-usage'),
                         ],
                       );
                     },
@@ -381,9 +381,9 @@ void main() {
         await pumpFrames(tester);
         final container = ProviderScope.containerOf(tester.element(find.byType(Consumer).first));
         container.read(nativeDiagnosticsProvider.notifier)
-          ..view('dsh-go-example-usage', 3277)
-          ..invoked('dsh-go-example-usage', const Duration(milliseconds: 48))
-          ..report('dsh-go-example-usage', '/runtime/usage', [
+          ..view('dshp-example-usage', 3277)
+          ..invoked('dshp-example-usage', const Duration(milliseconds: 48))
+          ..report('dshp-example-usage', '/runtime/usage', [
             NativeIssue('', nativeIssueText('timeout'), code: 'timeout'),
           ]);
         await pumpFrames(tester);

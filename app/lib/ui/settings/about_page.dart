@@ -72,7 +72,7 @@ class AboutPage extends ConsumerWidget {
               context,
               ref,
               'about-author-github',
-              l10n.hubAboutGithub,
+              l10n.hubAboutProject,
               '@${AppInfo.author}',
               AppInfo.authorGithubUrl,
             ),

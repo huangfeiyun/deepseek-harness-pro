@@ -12,7 +12,7 @@ import { scanOhos, ohosSummary } from './ohos-scan.mjs';
 
 export const MAX_BYTES = 50 * 1024 * 1024;
 export const REGISTRY = 'https://registry.npmjs.org/';
-export const INDEX_URL = 'https://go.dshtui.com/market/index.json';
+export const INDEX_URL = 'https://deepseek-harness-pro.huangfeiyun.cn/market/index.json';
 export const LEVELS = {
   'install-scripts': 'high',
   'native-code': 'high',
@@ -28,7 +28,7 @@ const validate = new Ajv({ allErrors: true }).compile(schema);
 const nativeAjv = new Ajv2020({ strict: false, allErrors: true });
 for (const name of ['manifest', 'invoke', 'view', 'stream', 'contributions'])
   nativeAjv.addSchema(await json(new URL(`../vendor/native-schema/${name}.schema.json`, import.meta.url)));
-const nativeValidate = nativeAjv.getSchema('https://go.dshtui.com/schema/plugin-kit/v1/manifest.schema.json');
+const nativeValidate = nativeAjv.getSchema('https://deepseek-harness-pro.huangfeiyun.cn/schema/plugin-kit/v1/manifest.schema.json');
 export const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const filename = (name) => name.replace('/', '__') + '.json';
 export function validateEntry(entry) {
@@ -199,11 +199,11 @@ export function scan(files, pkg) {
       (source.split('\n').some((line) => line.length > 2000) || /\b_0x[0-9a-f]+\b|eval\s*\(/i.test(source))
     )
       add('obfuscated', path);
-    media ||= source.includes('dsh-go/media');
-    card ||= source.includes('dsh-go/view');
+    media ||= source.includes('dshp/media');
+    card ||= source.includes('dshp/view');
     settings ||= /dsh-settings|settings\.register|settings\.define/.test(source);
   }
-  const manifest = pkg.dshGo;
+  const manifest = pkg.dshp;
   let manifestOk = !!manifest && Buffer.byteLength(JSON.stringify(manifest)) <= 16384 && nativeValidate(manifest);
   const items = manifestOk
     ? ['composer.actions', 'message.actions', 'composer.strip', 'panels'].flatMap(
@@ -233,7 +233,7 @@ export function scan(files, pkg) {
       flags,
     },
     evidence,
-    dshGo: { adapted, ...(manifestOk && manifest.minApp ? { minApp: manifest.minApp } : {}), features },
+    dshp: { adapted, ...(manifestOk && manifest.minApp ? { minApp: manifest.minApp } : {}), features },
     platforms: { ohos: scanOhos(files, pkg) },
   };
 }

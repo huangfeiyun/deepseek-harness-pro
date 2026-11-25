@@ -144,7 +144,7 @@ export default class CompanionVoicePlugin implements FlutterPlugin, AbilityAware
       const module: ESObject = await import('./HmsTextToSpeechKit');
       const params: textToSpeech.CreateEngineParams = {
         language: 'zh-CN', person: 0, online: 1,
-        extraParams: { name: 'dshGoSystemVoice', isBackStage: false }
+        extraParams: { name: 'dshpSystemVoice', isBackStage: false }
       };
       const tts: textToSpeech.TextToSpeechEngine = await module.textToSpeech.createEngine(params);
       this.tts = tts; this.initialized = false;

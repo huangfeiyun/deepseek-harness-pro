@@ -1,4 +1,4 @@
-// Drives a remote Host through ds-harness-remote with the same DshClient API
+// Drives a remote Host through remote-protocol with the same DshClient API
 // the app uses. Never sends model prompts.
 //
 //   dart run bin/remote_probe.dart --server http://127.0.0.1:8080 \

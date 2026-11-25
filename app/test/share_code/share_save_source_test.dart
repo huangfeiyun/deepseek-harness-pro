@@ -80,7 +80,7 @@ void main() {
       await firstDone.future;
     });
     await tester.pump();
-    expect(names, ['dsh-go-profile-20261024.dshgo', 'dsh-go-profile-20261024.dshgo']);
+    expect(names, ['dshp-profile-20261024.dshp', 'dshp-profile-20261024.dshp']);
     expect((decodeShareFile(firstContent!) as ProfileShare).skills.single.name, 'first');
     await tester.pumpWidget(const SizedBox());
   });
@@ -147,9 +147,9 @@ void main() {
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
     );
     final out = ShareOut(files: const FilesChannel(channel), cacheRoot: () async => cache);
-    final unrelated = await out.write('previous.dshgo', 'previous content');
+    final unrelated = await out.write('previous.dshp', 'previous content');
     await expectLater(
-      out.save('profile.dshgo', 'original content'),
+      out.save('profile.dshp', 'original content'),
       throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'permission')),
     );
     expect(source, isNotNull);

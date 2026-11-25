@@ -2,7 +2,7 @@
 
 本文件与 `workspace-round-fixture.mjs` 只用于测试，不进入移动 profile 或产品装配。它复用已冻结 O0b 的 `round.mjs` 和假模型，不改变 write/edit/read/grep/bash 的五步请求。
 
-fixture 只接受显式 `confirmEmptyTestWorkspace: true`，而且要求引擎启动 cwd 是新空目录。它用已批准且锁定的 isomorphic-git 1.44.9 初始化测试仓库，写入三个被跟踪的初始文件和一个被忽略的文件。第一个工具结果出现后，测试夹具直接修改“仅快照可见.txt”，并把提前在工作区外建好、已有提交的嵌套仓库同步移入被忽略的 `ignored-nested/`。两次变化没有经过 DSH 的 fs/write-intent，故只靠文件工具的退化记录无法发现前者，也不能验证后者是否错误进入快照。
+fixture 只接受显式 `confirmEmptyTestWorkspace: true`，而且要求引擎启动 cwd 是新空目录。它用已批准且锁定的 isomorphic-git 1.44.9 初始化github / 测试仓库，写入三个被跟踪的初始文件和一个被忽略的文件。第一个工具结果出现后，测试夹具直接修改“仅快照可见.txt”，并把提前在工作区外建好、已有提交的嵌套仓库同步移入被忽略的 `ignored-nested/`。两次变化没有经过 DSH 的 fs/write-intent，故只靠文件工具的退化记录无法发现前者，也不能验证后者是否错误进入快照。
 
 固定 DSH 的 `agent/turn-stopping` 通过串行 dispatch 逐个等待回调。fixture 注入 workspaceChanges 后才注册自己的回调，因此原插件的回合结束快照先完成。随后测试要求：
 

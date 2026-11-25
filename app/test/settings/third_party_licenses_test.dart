@@ -12,17 +12,17 @@ import 'package:flutter_test/flutter_test.dart';
 /// Package name → a line its entry must carry, also found in THIRD_PARTY_NOTICES.md.
 const _expected = <String, String>{
   'Google ML Kit Text Recognition (Chinese)': 'com.google.mlkit:text-recognition-chinese:16.0.1',
-  'PiPilot': 'Copyright (c) 2026 CikeSeven',
+  'Harness UI Kit': 'Copyright (c) 2026 open-source contributors',
   'Unicode Character Database (15.0.0)': 'Copyright © 1991-2026 Unicode, Inc.',
   'DeepSeek Harness': 'Copyright (c) 2026 DeepSeek',
-  'Phase': 'Copyright (c) 2026 CikeSeven',
-  'DS Bot': 'Copyright 2026 Fei2411 and the DS Bot contributors',
-  'ds-harness-remote': 'Copyright (c) 2026 DSH Remote contributors',
-  'DSHA': 'Copyright (c) 2026 qiannianhuanxiang',
+  'Phase': 'Copyright (c) 2026 open-source contributors',
+  'DS Bot': 'Copyright 2026 open-source contributors and the DS Bot contributors',
+  'remote-protocol': 'Copyright (c) 2026 DSH Remote contributors',
+  'DSHA': 'Copyright (c) 2026 open-source contributors',
   'Libraries.dev': 'Copyright (c) 2026 Jakub Antalik',
   'Paper Shaders': 'Copyright (c) Paper Design, Inc.',
   'Shizuku-API': 'Copyright (c) 2021 RikkaW',
-  'tawcroot (tawc)': 'Copyright (c) 2026 Sophie Winter',
+  'tawcroot (tawc)': 'Copyright (c) 2026 open-source contributors',
   'libadb-android': 'Copyright 2021 Muntashir Al-Islam',
   'spake2-android': 'Copyright 2021 Muntashir Al-Islam',
   'Conscrypt': 'Copyright 2016 The Android Open Source Project',
@@ -163,9 +163,9 @@ void main() {
 
   test('each entry carries its own licence text', () {
     for (final package in [
-      'PiPilot',
       'DeepSeek Harness',
-      'ds-harness-remote',
+      'DeepSeek Harness',
+      'remote-protocol',
       'DSHA',
       'Shizuku-API',
       'Phosphor Icons',
@@ -188,7 +188,7 @@ void main() {
     expect(textOf('spake2-android'), allOf(contains(_lgpl), contains(_gpl)));
     expect(
       textOf('Phase'),
-      allOf(contains("with the author's permission"), contains('Copyright (c) 2026 CikeSeven'), contains(_mit)),
+      allOf(contains("with the author's permission"), contains('Copyright (c) 2026 open-source contributors'), contains(_mit)),
     );
     expect(textOf('Bouncy Castle'), contains(_mit));
     expect(textOf('flutter_webrtc'), contains(_mit));

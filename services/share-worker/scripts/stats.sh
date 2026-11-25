@@ -56,13 +56,13 @@ USAGE_SPAN=$((DAYS + 22))
 declare -A SQL
 SQL[downloads]="SELECT blob1 AS day, blob2 AS route, blob3 AS version, blob4 AS country, blob5 AS device,
   SUM(_sample_interval) AS n
-FROM dshgo_downloads
+FROM dshp_downloads
 WHERE timestamp > NOW() - INTERVAL '$SPAN' DAY
 GROUP BY day, route, version, country, device
 FORMAT JSON"
 SQL[checks]="SELECT blob1 AS day, blob2 AS device, blob3 AS app, blob4 AS abi,
   SUM(_sample_interval) AS n
-FROM dshgo_checks
+FROM dshp_checks
 WHERE timestamp > NOW() - INTERVAL '$SPAN' DAY
 GROUP BY day, device, app, abi
 FORMAT JSON"
@@ -72,7 +72,7 @@ SQL[usage]="SELECT blob1 AS day, blob2 AS device, blob3 AS app, blob4 AS abi, bl
   max(double6) AS share, max(double7) AS gen, max(double8) AS plugins,
   max(double9) AS v, max(double10) AS tavern, max(double11) AS room, max(double12) AS calls,
   max(double13) AS tok_in, max(double14) AS tok_out
-FROM dshgo_usage
+FROM dshp_usage
 WHERE timestamp > NOW() - INTERVAL '$USAGE_SPAN' DAY
 GROUP BY day, device, app, abi, maker, lang, engine, model, rom
 FORMAT JSON"

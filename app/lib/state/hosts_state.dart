@@ -28,7 +28,7 @@ export '../remote/ssh/ssh_host_config.dart';
 enum HostKind { local, ssh, relay }
 
 /// Identifies a host: the on-device engine, a saved SSH host, or a relay
-/// (ds-harness-remote) device. Equality is by kind + id; [name] is only a
+/// (remote-protocol) device. Equality is by kind + id; [name] is only a
 /// cached display name for relay hosts (their list lives on the server).
 class HostRef {
   const HostRef._(this.kind, this.id, [this.name]);

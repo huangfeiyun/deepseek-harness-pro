@@ -84,7 +84,7 @@ class _Bridge extends DshConnection {
     bool autoUncompress = false,
     Duration timeout = const Duration(seconds: 30),
   }) async {
-    if (path == '/dsh-go/v1/companion/recall') {
+    if (path == '/dshp/v1/companion/recall') {
       return _json({
         'v': 1,
         'supported': supported,
@@ -96,7 +96,7 @@ class _Bridge extends DshConnection {
         'textUtf16Budget': 1200,
       });
     }
-    const prefix = '/dsh-go/v1/companion/recall/bindings/';
+    const prefix = '/dshp/v1/companion/recall/bindings/';
     if (path.startsWith(prefix)) {
       final id = path.substring(prefix.length);
       statusReads.add(id);
@@ -119,7 +119,7 @@ class _Bridge extends DshConnection {
     DshHttpAbort? abort,
   }) async {
     final body = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
-    if (path == '/dsh-go/v1/companion/recall/bind') {
+    if (path == '/dshp/v1/companion/recall/bind') {
       binds.add(body);
       if (bindStatus == 'ready') active = _binding;
       return _json(
@@ -131,7 +131,7 @@ class _Bridge extends DshConnection {
         ),
       );
     }
-    if (path == '/dsh-go/v1/companion/recall/revoke') {
+    if (path == '/dshp/v1/companion/recall/revoke') {
       revokes.add(body);
       active = null;
       return _json(_record(body['bindingId']! as String, 'retired', 'bound'));

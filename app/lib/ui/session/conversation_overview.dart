@@ -88,7 +88,7 @@ class ConversationOverview extends ConsumerWidget {
             icon: action.icon ?? AppIcons.plugin,
             label: action.label,
             value: ref.watch(nativePluginTitleProvider(action.package)),
-            onTap: () => runNativeAction(context, ref, action, scope: DshGoScope(sessionId: sessionId)),
+            onTap: () => runNativeAction(context, ref, action, scope: DshpScope(sessionId: sessionId)),
           ),
       ],
     );

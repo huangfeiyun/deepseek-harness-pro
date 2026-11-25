@@ -1,4 +1,4 @@
-// `dshgo://open/<page>`: only pages from the fixed list open, pushed over the
+// `dshp://open/<page>`: only pages from the fixed list open, pushed over the
 // home route; anything else gets the router's toast and nothing else happens,
 // and a page HarmonyOS doesn't have yet says that.
 
@@ -22,36 +22,36 @@ import '../phone/support.dart' show FixedActiveHost;
 
 void main() {
   group('pageLinkId', () {
-    test('accepts exactly dshgo://open/<known page>', () {
-      expect(pageLinkId(Uri.parse('dshgo://open/engine')), 'engine');
-      expect(pageLinkId(Uri.parse('dshgo://open/engine/')), 'engine');
-      expect(pageLinkId(Uri.parse('DSHGO://OPEN/phone')), 'phone');
-      expect(pageLinkId(Uri.parse('dshgo://open/appearance')), 'appearance');
+    test('accepts exactly dshp://open/<known page>', () {
+      expect(pageLinkId(Uri.parse('dshp://open/engine')), 'engine');
+      expect(pageLinkId(Uri.parse('dshp://open/engine/')), 'engine');
+      expect(pageLinkId(Uri.parse('DSHP://OPEN/phone')), 'phone');
+      expect(pageLinkId(Uri.parse('dshp://open/appearance')), 'appearance');
     });
 
     test('rejects other schemes, extra parts and unknown pages', () {
       for (final link in [
         'https://open/engine',
-        'dshgo://share/engine',
-        'dshgo://open',
-        'dshgo://open/',
-        'dshgo://open/engine/logs',
-        'dshgo://open/engine?x=1',
-        'dshgo://open/engine#top',
-        'dshgo://me@open/engine',
-        'dshgo://open:8080/engine',
-        'dshgo://open/Engine',
-        'dshgo://open/nope',
+        'dshp://share/engine',
+        'dshp://open',
+        'dshp://open/',
+        'dshp://open/engine/logs',
+        'dshp://open/engine?x=1',
+        'dshp://open/engine#top',
+        'dshp://me@open/engine',
+        'dshp://open:8080/engine',
+        'dshp://open/Engine',
+        'dshp://open/nope',
         // 全部功能 entries that are actions, web pages or need a conversation.
-        'dshgo://open/search',
-        'dshgo://open/share-profile',
-        'dshgo://open/cot-translation',
-        'dshgo://open/reference',
-        'dshgo://open/voice-input',
-        'dshgo://open/web',
-        'dshgo://open/files',
-        'dshgo://open/session-detail',
-        'dshgo://open/plugin-panel:pkg%23main',
+        'dshp://open/search',
+        'dshp://open/share-profile',
+        'dshp://open/cot-translation',
+        'dshp://open/reference',
+        'dshp://open/voice-input',
+        'dshp://open/web',
+        'dshp://open/files',
+        'dshp://open/session-detail',
+        'dshp://open/plugin-panel:pkg%23main',
       ]) {
         expect(pageLinkId(Uri.parse(link)), isNull, reason: link);
       }
@@ -134,7 +134,7 @@ void main() {
                   const LinkHost(),
                   Builder(
                     builder: (context) => TextButton(
-                      onPressed: () => openReplyPageLink(context, 'dshgo://open/phone'),
+                      onPressed: () => openReplyPageLink(context, 'dshp://open/phone'),
                       child: const Text('reply link'),
                     ),
                   ),
@@ -149,7 +149,7 @@ void main() {
 
     testWidgets('a known page opens over the home route with the open conversation', (tester) async {
       await pumpHome(tester);
-      expect(await router.open(Uri.parse('dshgo://open/engine')), isTrue);
+      expect(await router.open(Uri.parse('dshp://open/engine')), isTrue);
       await tester.pumpAndSettle();
       expect(find.text('page engine'), findsOneWidget);
       expect(opened, [('engine', 's1')]);
@@ -157,7 +157,7 @@ void main() {
 
     testWidgets('an unknown page shows one line and opens nothing', (tester) async {
       await pumpHome(tester);
-      expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
+      expect(await router.open(Uri.parse('dshp://open/nope')), isFalse);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('无法打开这个链接'), findsOneWidget);
@@ -187,7 +187,7 @@ void main() {
 
       testWidgets('a page only Android has says it isn\'t available here', (tester) async {
         await pumpHarmony(tester);
-        expect(await router.open(Uri.parse('dshgo://open/phone-files')), isTrue);
+        expect(await router.open(Uri.parse('dshp://open/phone-files')), isTrue);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.text(zh.harmonyPageUnavailable), findsOneWidget);
@@ -195,7 +195,7 @@ void main() {
 
       testWidgets('手机操控\'s link opens 系统操作 there, not a page that isn\'t', (tester) async {
         await pumpHarmony(tester);
-        expect(await router.open(Uri.parse('dshgo://open/phone')), isTrue);
+        expect(await router.open(Uri.parse('dshp://open/phone')), isTrue);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.byType(SystemActionsPage), findsOneWidget);
@@ -213,7 +213,7 @@ void main() {
 
       testWidgets('a page nobody has is still the router\'s to say', (tester) async {
         await pumpHarmony(tester);
-        expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
+        expect(await router.open(Uri.parse('dshp://open/nope')), isFalse);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.text('无法打开这个链接'), findsOneWidget);
@@ -223,7 +223,7 @@ void main() {
 
     testWidgets('a link that arrives from outside opens the page too', (tester) async {
       await pumpHome(tester, session: null);
-      links.add(Uri.parse('dshgo://open/models'));
+      links.add(Uri.parse('dshp://open/models'));
       await tester.pumpAndSettle();
       expect(find.text('page models'), findsOneWidget);
       expect(opened, [('models', null)]);
@@ -237,7 +237,7 @@ void main() {
 
       final context = tester.element(find.byType(LinkHost, skipOffstage: false));
       expect(openReplyPageLink(context, 'https://example.com'), isFalse);
-      expect(openReplyPageLink(context, 'dshgo://share/abc'), isFalse);
+      expect(openReplyPageLink(context, 'dshp://share/abc'), isFalse);
       expect(openReplyPageLink(context, 'not a link'), isFalse);
       expect(opened, [('phone', 's1')]);
     });

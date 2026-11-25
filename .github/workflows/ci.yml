@@ -286,7 +286,7 @@ jobs:
       - name: Media and example plugins
         run: |
           (cd runtime/media/dsh-media && npm install --ignore-scripts --no-package-lock --no-audit --no-fund && npm test)
-          for plugin in examples/plugins/dsh-go-example-*/; do
+          for plugin in examples/plugins/dshp-example-*/; do
             (cd "$plugin" && npm test && npm run check)
           done
       - name: Route guard and native bridge against a real host

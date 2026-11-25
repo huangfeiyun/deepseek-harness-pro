@@ -20,7 +20,7 @@ async function setup() {
   const put = vi.fn((key: string, body: Uint8Array, options: R2PutOptions) => bucket.put(key, body, options));
   c.env.BUCKET = { head, put } as unknown as R2Bucket;
   return { ...c, bucket, head, put,
-    request: (ttl = '30d') => worker.fetch(new Request('https://go.dshtui.com/api/v1/c?ttl=' + ttl, {
+    request: (ttl = '30d') => worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/api/v1/c?ttl=' + ttl, {
       method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'CF-Connecting-IP': '203.0.113.7' }, body: bytes,
     }), c.env, c.ctx) };
 }

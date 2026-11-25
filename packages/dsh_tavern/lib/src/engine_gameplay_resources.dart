@@ -229,10 +229,10 @@ List<WorldInfoBook> _mergeGameplayBooks(
 /// Unknown carriers remain evidence; known rule/event ledgers never enter an
 /// empty-chat WI checkpoint or a WI-only compare-and-swap target.
 ({bool exists, Object? raw}) _gameplayWorldInfoCarrier(Map<String, Object?> state, {bool includeIdentityOnly = true}) {
-  if (!state.containsKey('dshgoPackRuntime')) {
+  if (!state.containsKey('dshpPackRuntime')) {
     return (exists: false, raw: null);
   }
-  final raw = state['dshgoPackRuntime'];
+  final raw = state['dshpPackRuntime'];
   if (raw is! Map<String, Object?> || raw['v'] != 1 || raw['bindings'] is! Map<String, Object?>) {
     return (exists: true, raw: _runtimeValue(raw));
   }
@@ -260,8 +260,8 @@ state_core.StatePackWorldInfoSnapshot? _gameplayWorldInfoSnapshot(
 ) => resources.packSources.isEmpty
     ? null
     : state_core.StatePackWorldInfoSnapshot(
-        exists: state.containsKey('dshgoPackRuntime'),
-        raw: state['dshgoPackRuntime'],
+        exists: state.containsKey('dshpPackRuntime'),
+        raw: state['dshpPackRuntime'],
       );
 
 void _adoptGameplayWorldInfo(_Turn turn, WorldInfoResult world) {
@@ -271,8 +271,8 @@ void _adoptGameplayWorldInfo(_Turn turn, WorldInfoResult world) {
   final session = turn.stateSession;
   final adopted = session == null
       ? state_core.mergeStatePackWorldInfo(
-          exists: turn.state.containsKey('dshgoPackRuntime'),
-          raw: turn.state['dshgoPackRuntime'],
+          exists: turn.state.containsKey('dshpPackRuntime'),
+          raw: turn.state['dshpPackRuntime'],
           delta: world.packWorldInfo,
         )
       : session.adoptPackWorldInfo(world.packWorldInfo);
@@ -283,7 +283,7 @@ void _adoptGameplayWorldInfo(_Turn turn, WorldInfoResult world) {
     );
   }
   if (adopted.exists) {
-    turn.state['dshgoPackRuntime'] = adopted.raw;
+    turn.state['dshpPackRuntime'] = adopted.raw;
   }
 }
 

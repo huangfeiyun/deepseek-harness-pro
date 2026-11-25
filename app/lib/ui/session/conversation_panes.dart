@@ -2,7 +2,7 @@
 // side panel a left swipe pulls in, the page behind the title, the column beside the
 // chat on a wide window) picks from these instead of keeping a list of its own.
 
-import 'package:dsh_client/dsh_client.dart' show DshGoPanel;
+import 'package:dsh_client/dsh_client.dart' show DshpPanel;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,7 +66,7 @@ class ConversationPane {
       children: [
         NativePanelView(
           panel: panel,
-          sessionId: panel.placement.difference(const {DshGoPanel.features}).isEmpty ? null : id,
+          sessionId: panel.placement.difference(const {DshpPanel.features}).isEmpty ? null : id,
         ),
       ],
     ),
@@ -96,7 +96,7 @@ class ConversationPane {
     return [
       // One that asked only for its detail page stays there.
       for (final panel in ref.watch(nativePanelsProvider))
-        if (panel.placement.any((p) => p != DshGoPanel.pluginPage)) ofNative(panel),
+        if (panel.placement.any((p) => p != DshpPanel.pluginPage)) ofNative(panel),
       if (webParts) webPlugins else if (pages) ofTab(SessionTab.plugins),
     ];
   }

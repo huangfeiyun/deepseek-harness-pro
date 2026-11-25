@@ -3,9 +3,9 @@
 # every file SHA256SUMS lists (the APKs, the delta patches) and SHA256SUMS itself
 # go to every route:
 #
-#   R2       beta/<version>/ in the dshgo-share bucket (the app's channel)
-#   dl       download/<version>/ in the public dshgo-dl bucket at DL_BASE_URL
-#            (wrangler.jsonc; https://dl.dshtui.com/): the page's Global route, and
+#   R2       beta/<version>/ in the dshp-share bucket (the app's channel)
+#   dl       download/<version>/ in the public dshp-dl bucket at DL_BASE_URL
+#            (wrangler.jsonc; https://dl.dshterminal.com/): the page's Global route, and
 #            update.json at its root for the app (releases only, not prereleases).
 #            --no-dl to leave it out
 #   China    <version>/ in the Hong Kong bucket, with ossutil or coscli; on when
@@ -34,9 +34,9 @@
 # Settings (environment):
 #   CF_TOKEN_FILE              Cloudflare API token (R2 writes, both buckets)
 #   CF_ACCOUNT_ID              the account R2 lives in; else CF_ACCOUNT_ID_FILE (default
-#                              ~/keys/dshgo-cloudflare-account-id), else wrangler.jsonc's, which the
+#                              ~/keys/dshp-cloudflare-account-id), else wrangler.jsonc's, which the
 #                              public tree only has as a placeholder (tooling/oss-redact.txt)
-#   BETA_TOKEN_FILE            channel token, default ~/keys/dshgo-beta-channel.token (reads R2 back)
+#   BETA_TOKEN_FILE            channel token, default ~/keys/dshp-beta-channel.token (reads R2 back)
 #   BETA_KEY_FILE              a live access key; checks /beta afterwards while DOWNLOAD_ACCESS=key
 #   CN_PROVIDER                oss (Aliyun OSS, ossutil 2.x) or cos (Tencent COS, coscli)
 #   CN_BUCKET                  bucket name (COS: name-appid)
@@ -44,11 +44,11 @@
 #   CN_ACCESS_KEY_ID_FILE      the AccessKey that may only write this bucket: id …
 #   CN_ACCESS_KEY_SECRET_FILE  … and secret, each in its own file
 #   CN_BASE_URL                default: wrangler.jsonc's; the bucket's public URL
-#   DL_BUCKET                  default dshgo-dl: the public download bucket, on the same account
+#   DL_BUCKET                  default dshp-dl: the public download bucket, on the same account
 #   DL_BASE_URL                default: wrangler.jsonc's; its public URL. Either empty: dl is off
 #   GH_TOKEN_FILE              optional; otherwise gh's own login
 #   CHANGELOG                  default ../../docs/changelog.md
-#   BETA_ORIGIN                default https://go.dshtui.com
+#   BETA_ORIGIN                default https://deepseek-harness-pro.huangfeiyun.cn
 #   R2_LOCAL_PERSIST           local testing: write R2 into this `wrangler dev --persist-to` dir
 #   DL_LOCAL_ROOT              local testing: the dl bucket is this directory (served at DL_BASE_URL)
 #   GITHUB_DOWNLOAD_BASE       local testing: where the release's public files are
@@ -56,7 +56,7 @@
 # Secrets are only read from files, into a config file under a private temp
 # dir (shredded on exit) or one command's environment; never printed, never on
 # a command line. Writes only under beta/ in our bucket, download/<version>/ and
-# update.json in dshgo-dl, <version>/ in the Hong Kong bucket and the release
+# update.json in dshp-dl, <version>/ in the Hong Kong bucket and the release
 # v<version>. A version already up with a different file is refused: they are
 # cached at the edge and in browsers, so a fix needs a new version name. Needs
 # jq, curl, python3; rclone for resumable R2 uploads (else wrangler); ossutil /
@@ -103,17 +103,17 @@ source scripts/cloudflare.sh
 # The Worker's own settings, so the script and the page agree on the routes.
 wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
 
-ORIGIN=${BETA_ORIGIN:-https://go.dshtui.com}
-BUCKET=dshgo-share
+ORIGIN=${BETA_ORIGIN:-https://deepseek-harness-pro.huangfeiyun.cn}
+BUCKET=dshp-share
 REPO=huangfeiyun/deepseek-harness-pro
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
-TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshgo-beta-channel.token}
+TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshp-beta-channel.token}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}
 IMMUTABLE='public, max-age=31536000, immutable'
 CN_BASE_URL=${CN_BASE_URL-$(wrangler_var CN_BASE_URL)}
 [[ -z "$CN_BASE_URL" ]] || CN_BASE_URL="${CN_BASE_URL%/}/"
 [[ -n "$CN_BASE_URL" ]] || CN_ON=0
-DL_BUCKET=${DL_BUCKET-dshgo-dl}
+DL_BUCKET=${DL_BUCKET-dshp-dl}
 DL_BASE_URL=${DL_BASE_URL-$(wrangler_var DL_BASE_URL)}
 [[ -z "$DL_BASE_URL" ]] || DL_BASE_URL="${DL_BASE_URL%/}/"
 [[ -n "$DL_BUCKET" && -n "$DL_BASE_URL" ]] || DL_ON=0
@@ -305,7 +305,7 @@ if [[ $DRY == 0 && $VERIFY == 1 && $LATEST == 1 ]]; then
   [[ $MODE != key || -s "${BETA_KEY_FILE:-}" ]] || die "the page wants a key: set BETA_KEY_FILE to a file holding a live access key"
 fi
 
-# ── 1. R2: dshgo-share, dshgo-dl ─────────────────────────────────────────
+# ── 1. R2: dshp-share, dshp-dl ─────────────────────────────────────────
 step "1/5 R2 $BUCKET/beta/$VERSION/$([[ $DL_ON == 1 ]] && echo ", $DL_BUCKET/download/$VERSION/")"
 # Already up? Same size: skip it (step 4 still checks the bytes). Another size: refuse.
 up() { # URL NAME [curl args…]

@@ -1,7 +1,7 @@
 export const name = 'broken-demo'
-export const inject = ['dshGo']
+export const inject = ['dshp']
 export function apply(ctx) {
-  ctx.inject(['dshGo?'], (ctx) => {
-    ctx.dshGo.on('a', () => ({ insert: 'x' }))
+  ctx.inject(['dshp?'], (ctx) => {
+    ctx.dshp.on('a', () => ({ insert: 'x' }))
   })
 }

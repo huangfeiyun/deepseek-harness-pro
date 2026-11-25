@@ -3,7 +3,7 @@
 // session search switched on, a local bundle with covered and uncovered rows,
 // the App's phone control and an observer as overlays):
 //
-//   fixtures/bridge_catalog_r14.json          GET /dsh-go/v1/plugin-config
+//   fixtures/bridge_catalog_r14.json          GET /dshp/v1/plugin-config
 //   fixtures/plugin_bundles_r14.json          pluginManager/listBundles, same
 //                                             moment (icons cut to "<icon>",
 //                                             the run's paths to /root/plugins)
@@ -171,10 +171,10 @@ void main() {
           ], revision: 'r1').drain<void>(),
           throwsA(isA<PluginConfigFailure>().having((f) => f.kind, 'kind', PluginConfigFailureKind.rejected)),
         );
-        expect(host.requests.where((r) => r.$2.startsWith('$dshGoPluginConfigPath/')), isEmpty);
+        expect(host.requests.where((r) => r.$2.startsWith('$dshpPluginConfigPath/')), isEmpty);
         // The same entry as listed goes out (404 here: the fake has no form).
         await expectLater(api.read('flag-only'), completion(isNull));
-        expect(host.requests.where((r) => r.$2 == dshGoPluginConfigEntryPath('flag-only')), hasLength(1));
+        expect(host.requests.where((r) => r.$2 == dshpPluginConfigEntryPath('flag-only')), hasLength(1));
       });
     }
 
@@ -307,7 +307,7 @@ void main() {
       await api.describe();
       await refused('暂不支持在这里设置');
       // Only the one read while both agreed reached the Host.
-      expect(host.requests.where((r) => r.$2.startsWith('$dshGoPluginConfigPath/')), hasLength(1));
+      expect(host.requests.where((r) => r.$2.startsWith('$dshpPluginConfigPath/')), hasLength(1));
       expect(host.writes(), isEmpty);
       expect(host.requests.where((r) => r.$2 == '/api/credentials/set'), isEmpty);
       expect(host.credentials, isEmpty);
@@ -518,7 +518,7 @@ void main() {
           [
             for (final id in [..._voice, 'local-notes']) pluginConfigTitle(id, bundles, state: state, l10n: l),
           ],
-          ['语音识别', 'SenseVoice 本地识别', '语音转写接口', 'dsh-go-fixture-local-notes'],
+          ['语音识别', 'SenseVoice 本地识别', '语音转写接口', 'dshp-fixture-local-notes'],
         );
       }
       // The R7 Host's own list: named by bundle.

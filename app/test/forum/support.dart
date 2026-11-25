@@ -244,7 +244,7 @@ ForumUser _u(int id, String name, [String? full]) => ForumUser(id: id, username:
 
 final _people = [
   _u(1, 'xiamu', '夏目'),
-  _u(2, 'liguobao', '李国宝'),
+  _u(2, 'huangfeiyun', '荒废云工作室'),
   _u(3, 'chimney', '烟囱'),
   _u(4, 'mika'),
   _u(5, 'deepblue'),
@@ -284,7 +284,7 @@ ForumTopic sampleTopic(
 }
 
 List<ForumTopic> sampleTopics() => [
-  sampleTopic(100, '欢迎来到 dsh-go 论坛：新手先看这里', category: 1, posts: 1, ago: const Duration(days: 3), pinned: true),
+  sampleTopic(100, '欢迎来到 dshp 论坛：新手先看这里', category: 1, posts: 1, ago: const Duration(days: 3), pinned: true),
   sampleTopic(
     101,
     '分享一个联网搜索插件，装上就能查实时资料',
@@ -297,7 +297,7 @@ List<ForumTopic> sampleTopics() => [
   sampleTopic(103, '让 DSH 每天早上整理一份新闻简报', category: 4, posts: 21, ago: const Duration(hours: 5), posters: [2, 6, 1]),
   sampleTopic(104, '远程连接家里电脑时提示「没能连上引擎」', category: 5, posts: 4, ago: const Duration(hours: 26), posters: [6, 3]),
   sampleTopic(105, '建议：插件市场支持按评分排序', category: 6, posts: 9, ago: const Duration(days: 4), posters: [5, 4, 2]),
-  sampleTopic(106, '用 dsh-go 批量改照片文件名的小技巧', category: 4, posts: 2, ago: const Duration(days: 6), posters: [1]),
+  sampleTopic(106, '用 dshp 批量改照片文件名的小技巧', category: 4, posts: 2, ago: const Duration(days: 6), posters: [1]),
 ];
 
 ForumTopicListPage sampleTopicPage({bool more = false}) =>
@@ -424,7 +424,7 @@ ForumNotificationPage sampleNotifications() {
   return ForumNotificationPage(
     notifications: [
       n(1, 2, 'xiamu', '分享一个联网搜索插件，装上就能查实时资料', const Duration(minutes: 5)),
-      n(2, 5, 'liguobao', '手机上跑 DSH 的省电配置（附分享码）', const Duration(minutes: 50), extra: {'count': 3}),
+      n(2, 5, 'huangfeiyun', '手机上跑 DSH 的省电配置（附分享码）', const Duration(minutes: 50), extra: {'count': 3}),
       n(3, 1, 'mika', '让 DSH 每天早上整理一份新闻简报', const Duration(hours: 4)),
       n(4, 12, 'system', '', const Duration(days: 1), read: true, extra: {'badge_name': '初来乍到'}),
       n(5, 3, 'kiwi', '远程连接家里电脑时提示「没能连上引擎」', const Duration(days: 2), read: true),

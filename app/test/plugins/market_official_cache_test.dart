@@ -2,7 +2,7 @@
 // read from the public bucket first, then the Worker; kept six hours without
 // asking, then revalidated with its ETags (304); a pull or 重试 always asks;
 // offline uses the copy. And over real HTTP: a 304, and the 302 that sends
-// released apps from go.dshtui.com to the bucket.
+// released apps from deepseek-harness-pro.huangfeiyun.cn to the bucket.
 
 import 'dart:convert';
 import 'dart:io';
@@ -14,8 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_plugin_host.dart';
 
-const _dl = 'https://dl.dshtui.com/market/';
-const _go = 'https://go.dshtui.com/market/';
+const _dl = 'https://dl.dshterminal.com/market/';
+const _go = 'https://deepseek-harness-pro.huangfeiyun.cn/market/';
 
 /// Both bases with the fixtures; a file missing for a base is 404. ETags are
 /// the body's hash; [down] bases throw like an unreachable host.
@@ -23,7 +23,7 @@ class _Server {
   _Server() {
     for (final base in [_dl, _go]) {
       files['${base}index.json'] = jsonEncode(officialIndexJson());
-      files['${base}dsh-go.json'] = jsonEncode(officialSidecarJson());
+      files['${base}dshp.json'] = jsonEncode(officialSidecarJson());
     }
   }
 
@@ -65,27 +65,27 @@ void main() {
     test('comes from the public bucket and answers for six hours without a request', () async {
       final server = _Server();
       final first = await fetchOfficialMarket(get: server.get);
-      expect(server.requests, ['${_dl}dsh-go.json', '${_dl}index.json']);
-      expect(first.byName['@dsh-go/media']!.section, MarketSection.official);
+      expect(server.requests, ['${_dl}dshp.json', '${_dl}index.json']);
+      expect(first.byName['@dshp/media']!.section, MarketSection.official);
 
       server.requests.clear();
       await _age(const Duration(hours: 5, minutes: 59));
       final again = await fetchOfficialMarket(get: server.get);
       expect(server.requests, isEmpty);
       expect(again.entries.map((e) => e.name), first.entries.map((e) => e.name));
-      expect(again.byName['@dsh-go/media']!.listing!.integrity, first.byName['@dsh-go/media']!.listing!.integrity);
+      expect(again.byName['@dshp/media']!.listing!.integrity, first.byName['@dshp/media']!.listing!.integrity);
     });
 
     test('is revalidated with its ETags once stale: 304 keeps it, 200 replaces it', () async {
       final server = _Server();
       await fetchOfficialMarket(get: server.get);
-      final tags = {for (final f in ['index.json', 'dsh-go.json']) f: '"${server.files['$_dl$f'].hashCode}"'};
+      final tags = {for (final f in ['index.json', 'dshp.json']) f: '"${server.files['$_dl$f'].hashCode}"'};
 
       await _age(const Duration(hours: 6));
       server.requests.clear();
       final unchanged = await fetchOfficialMarket(get: server.get);
-      expect(server.requests, ['${_dl}dsh-go.json ${tags['dsh-go.json']}', '${_dl}index.json ${tags['index.json']}']);
-      expect(unchanged.byName['@dsh-go/media']!.section, MarketSection.official);
+      expect(server.requests, ['${_dl}dshp.json ${tags['dshp.json']}', '${_dl}index.json ${tags['index.json']}']);
+      expect(unchanged.byName['@dshp/media']!.section, MarketSection.official);
       // The 304s renewed it.
       server.requests.clear();
       await fetchOfficialMarket(get: server.get);
@@ -120,22 +120,22 @@ void main() {
       await _age(const Duration(days: 30));
       server.down.addAll([_dl, _go]);
       final offline = await fetchOfficialMarket(get: server.get);
-      expect(offline.byName['@dsh-go/media']!.section, MarketSection.official);
+      expect(offline.byName['@dshp/media']!.section, MarketSection.official);
 
       SharedPreferences.setMockInitialValues({});
       await expectLater(fetchOfficialMarket(get: server.get), throwsA(isA<MarketFetchException>()));
     });
 
     test('keeps only a pair that agrees on every pinned version', () async {
-      // The edge can serve a new index.json beside an old dsh-go.json for a few minutes.
-      final server = _Server()..bump('${_dl}dsh-go.json', '@dsh-go/media');
+      // The edge can serve a new index.json beside an old dshp.json for a few minutes.
+      final server = _Server()..bump('${_dl}dshp.json', '@dshp/media');
       final mixed = await fetchOfficialMarket(get: server.get);
-      expect(mixed.byName['@dsh-go/media']!.listing, isNull);
+      expect(mixed.byName['@dshp/media']!.listing, isNull);
       expect((await SharedPreferences.getInstance()).getString('market.official'), isNull);
       server
-        ..files['${_dl}dsh-go.json'] = jsonEncode(officialSidecarJson())
+        ..files['${_dl}dshp.json'] = jsonEncode(officialSidecarJson())
         ..requests.clear();
-      expect((await fetchOfficialMarket(get: server.get)).byName['@dsh-go/media']!.listing, isNotNull);
+      expect((await fetchOfficialMarket(get: server.get)).byName['@dshp/media']!.listing, isNotNull);
       expect(server.requests, hasLength(2));
     });
 
@@ -179,7 +179,7 @@ void main() {
       expect(seen, [null, '"v1"']);
     });
 
-    test('follows the 302 released apps get from go.dshtui.com to the bucket', () async {
+    test('follows the 302 released apps get from deepseek-harness-pro.huangfeiyun.cn to the bucket', () async {
       final bucket = await serve((request) {
         request.response
           ..headers.contentType = ContentType.json
@@ -189,8 +189,8 @@ void main() {
       final worker = await serve((request) {
         request.response.redirect(Uri.parse('http://127.0.0.1:${bucket.port}${request.uri}'), status: HttpStatus.found);
       });
-      final file = await fetchMarketFile(Uri.parse('http://127.0.0.1:${worker.port}/market/dsh-go.json'));
-      expect(jsonDecode(file.text!), {'path': '/market/dsh-go.json', 'agent': 'dsh-app'});
+      final file = await fetchMarketFile(Uri.parse('http://127.0.0.1:${worker.port}/market/dshp.json'));
+      expect(jsonDecode(file.text!), {'path': '/market/dshp.json', 'agent': 'dsh-app'});
     });
   });
 }

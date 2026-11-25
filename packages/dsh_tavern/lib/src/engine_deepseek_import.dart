@@ -92,7 +92,7 @@ extension _DeepSeekImportOperations on TavernEngine {
         characterId: character.id,
         title: session.title.isEmpty ? character.name : session.title,
         metadata: {
-          'dshgo': {
+          'dshp': {
             'deepseek': {'version': 1, 'sessionId': session.id},
           },
         },

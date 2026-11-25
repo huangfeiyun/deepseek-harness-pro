@@ -5,15 +5,15 @@
 # (tooling/oss-redact.txt in the private tree), so each comes from the
 # environment, else from a file outside the tree, else from wrangler.jsonc:
 #
-#   ACCOUNT  CF_ACCOUNT_ID, else CF_ACCOUNT_ID_FILE (default ~/keys/dshgo-cloudflare-account-id)
+#   ACCOUNT  CF_ACCOUNT_ID, else CF_ACCOUNT_ID_FILE (default ~/keys/dshp-cloudflare-account-id)
 #   KV_ID    the QUOTA namespace: CF_KV_QUOTA_ID, else CF_KV_QUOTA_ID_FILE
-#            (default ~/keys/dshgo-cloudflare-kv-quota-id; provision.sh apply writes it)
+#            (default ~/keys/dshp-cloudflare-kv-quota-id; provision.sh apply writes it)
 #
 # Neither is a secret, but neither goes into the tracked file: wrangler runs
 # with a copy of the config that has them (wrangler_config, then wr).
 
-ACCOUNT_FILE=${CF_ACCOUNT_ID_FILE:-$HOME/keys/dshgo-cloudflare-account-id}
-KV_ID_FILE=${CF_KV_QUOTA_ID_FILE:-$HOME/keys/dshgo-cloudflare-kv-quota-id}
+ACCOUNT_FILE=${CF_ACCOUNT_ID_FILE:-$HOME/keys/dshp-cloudflare-account-id}
+KV_ID_FILE=${CF_KV_QUOTA_ID_FILE:-$HOME/keys/dshp-cloudflare-kv-quota-id}
 
 # wrangler.jsonc as JSON: comments and trailing commas dropped.
 wrangler_json() {

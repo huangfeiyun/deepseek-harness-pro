@@ -10,19 +10,19 @@
   },
   "plugins": [
     {
-      "name": "@dsh-go/media",
+      "name": "@dshp/media",
       "title": { "en": "Images & video", "zh": "生图生视频" },
       "description": { "en": "Generate images and video in chat", "zh": "在对话里生成图片和视频" },
       "author": "DeepSeek Harness Pro",
-      "homepage": "https://go.dshtui.com/p/%40dsh-go%2Fmedia",
-      "repository": { "url": "https://github.com/ccch1mneyyy/dsh-media" },
+      "homepage": "https://deepseek-harness-pro.huangfeiyun.cn/p/%40dshp%2Fmedia",
+      "repository": { "url": "https://github.com/huangfeiyun/dsh-media" },
       "metadata": { "category": "media", "keywords": ["生图", "视频", "image", "video"] },
       "versions": [
         { "version": "0.2.0", "publishTimestamp": 1793350000, "source": { "type": "npm" }, "engines": { "dsh": ">=0.2.1" } }
       ]
     },
     {
-      "name": "@dsh-go/translate",
+      "name": "@dshp/translate",
       "title": { "en": "Live translate", "zh": "同声翻译" },
       "description": { "en": "Translate replies as they stream", "zh": "回复一边生成一边翻译" },
       "author": "DeepSeek Harness Pro",

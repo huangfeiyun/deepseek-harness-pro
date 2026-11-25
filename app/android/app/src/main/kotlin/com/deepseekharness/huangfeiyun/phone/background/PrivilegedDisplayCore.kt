@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
+// SPDX-FileCopyrightText: 2026 open-source contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: blocking, one owner per task (the bridge serialises calls on one worker

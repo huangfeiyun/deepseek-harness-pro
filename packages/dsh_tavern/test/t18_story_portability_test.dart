@@ -10,7 +10,7 @@ import 'support/t24_engine_harness.dart';
 
 typedef _Json = Map<String, Object?>;
 
-const _runtimeKey = 'dshgoStoryRuntime';
+const _runtimeKey = 'dshpStoryRuntime';
 
 _Json _map(Object? value) => value! as _Json;
 
@@ -26,7 +26,7 @@ Future<T24Harness> _open() async {
 Future<({String character, String chat})> _storyChat(T24Harness h) async {
   final raw = _map(jsonDecode(utf8.decode(t24Card())));
   _map(raw['data'])['extensions'] = {
-    'dshgo': {
+    'dshp': {
       'v': 1,
       'story': {
         'outline': 'Private portable story',
@@ -66,7 +66,7 @@ Future<_Json> _story(TavernEngine engine, String chat) async => (await engine.re
 Future<_Json> _saved(TavernEngine engine, String chat) async {
   final files = await engine.exportChat(chat);
   final document = StChatDocument.decode(files.first.fileName, files.first.bytes);
-  final saved = _map(_map(_map(document.messages.last['extra'])['dshgo'])['tavernState']);
+  final saved = _map(_map(_map(document.messages.last['extra'])['dshp'])['tavernState']);
   // The document is deeply read-only; mutation fixtures need detached JSON.
   return _map(jsonDecode(jsonEncode(saved)));
 }
@@ -86,8 +86,8 @@ Future<void> _replaceSaved(T24Harness h, String chat, _Json saved) async {
     final extra = _map(
       jsonDecode(db.select('SELECT extra FROM nodes WHERE id = ?', [leaf]).single['extra']! as String),
     );
-    final own = extra['dshgo'];
-    extra['dshgo'] = {if (own is _Json) ...own, 'tavernState': saved};
+    final own = extra['dshp'];
+    extra['dshp'] = {if (own is _Json) ...own, 'tavernState': saved};
     db.execute('UPDATE nodes SET extra = ? WHERE id = ?', [jsonEncode(extra), leaf]);
   });
 }
@@ -98,7 +98,7 @@ Future<_Json> _own(T24Harness h, String chat) async {
     final extra = _map(
       jsonDecode(db.select('SELECT extra FROM nodes WHERE id = ?', [leaf]).single['extra']! as String),
     );
-    final own = extra['dshgo'];
+    final own = extra['dshp'];
     return own == null ? <String, Object?>{} : _map(own);
   });
 }
@@ -128,7 +128,7 @@ Future<String> _importSaved(T24Harness h, String character, _Json saved) async {
         'send_date': T24Harness.at.toIso8601String(),
         if (saved.containsKey('messageVariables')) 'variables': [saved['messageVariables']],
         'extra': {
-          'dshgo': {'tavernState': saved},
+          'dshp': {'tavernState': saved},
         },
       },
     ],

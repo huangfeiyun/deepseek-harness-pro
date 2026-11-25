@@ -640,7 +640,7 @@ class _SshHostFormPageState extends ConsumerState<SshHostFormPage> with FieldPas
               ],
             ),
             SettingsSection(
-              title: 'DSH',
+              title: '运行环境',
               footer: Text.rich(
                 TextSpan(
                   children: [

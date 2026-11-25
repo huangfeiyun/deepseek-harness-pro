@@ -84,7 +84,7 @@ object RuntimeProcessOwnership {
             fun field(read: () -> String): String? = try { read() } catch (_: Exception) { uncertain += pid; null }
             val command = field { reader.command(pid) }?.split('\u0000')?.filter { it.isNotEmpty() }.orEmpty()
             val marker = field { reader.environment(pid) }?.split('\u0000')
-                ?.firstOrNull { it.startsWith("DSH_GO_RUNTIME_ROOT=") }?.substringAfter('=')
+                ?.firstOrNull { it.startsWith("DSHP_RUNTIME_ROOT=") }?.substringAfter('=')
             val cwd = field { reader.cwd(pid) }
             records += RuntimeProcessRecord(pid, identity.first, identity.second, command, marker, cwd)
         }

@@ -1,0 +1,6 @@
+# Applied when a profile selects this bundle:
+#   dsh plugin --profile web add /path/to/dshp-example-usage
+# A plain insert (id + name) mounts without a restart.
+- insert:
+    - id: dshp-example-usage
+      name: dshp-example-usage

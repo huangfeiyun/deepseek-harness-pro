@@ -36,7 +36,7 @@ export async function user(request: Request, env: Env): Promise<Owner> {
     // check below keeps a redirect from carrying the token to another origin.
     const response = await fetch(githubApi(env) + '/user', {
       method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15_000),
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'dshgo-workshop' },
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'dshp-workshop' },
     });
     // Only 401 says the token is bad; GitHub also answers 403 for its rate limit.
     if (response.status === 401) { void response.body?.cancel().catch(() => {}); throw new WorkshopError('account_auth_invalid', 401); }

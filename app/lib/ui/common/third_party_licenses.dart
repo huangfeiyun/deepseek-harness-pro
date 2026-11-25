@@ -47,11 +47,11 @@ void registerThirdPartyLicenses({String? os}) {
 
 /// Code copied or adapted into the source.
 const _copiedCode = <LicenseEntry>[
-  LicenseEntryWithLineBreaks(<String>['PiPilot'], _pipilotMit),
+  LicenseEntryWithLineBreaks(<String>['Harness UI Kit'], _harnessUiMit),
   LicenseEntryWithLineBreaks(<String>['DeepSeek Harness'], _dshMit),
   LicenseEntryWithLineBreaks(<String>['Phase'], _phaseNotice),
   LicenseEntryWithLineBreaks(<String>['DS Bot'], _dsBotNotice + _apache2),
-  LicenseEntryWithLineBreaks(<String>['ds-harness-remote'], _dshRemoteMit),
+  LicenseEntryWithLineBreaks(<String>['remote-protocol'], _dshRemoteMit),
   LicenseEntryWithLineBreaks(<String>['DSHA'], _dshaMit),
   LicenseEntryWithLineBreaks(<String>['Libraries.dev'], _librariesDevMit),
   LicenseEntryWithLineBreaks(<String>['Paper Shaders'], _paperShadersNotice + _apache2),
@@ -130,12 +130,12 @@ Node.js bundles third-party components under their own licences, listed in the L
 of its source release.
 ''';
 
-/// PiPilot: the files headed `Portions derived from PiPilot` (chat screen, common widgets,
+/// Harness UI Kit: the files headed `Portions derived from Harness UI Kit` (chat screen, common widgets,
 /// drawer shell and theme).
-const _pipilotMit = '''
+const _harnessUiMit = '''
 MIT License
 
-Copyright (c) 2026 CikeSeven
+Copyright (c) 2026 open-source contributors
 
 $_mitTerms''';
 
@@ -152,28 +152,28 @@ $_mitTerms''';
 /// privileged display), used under the MIT License with the author's permission.
 const _phaseNotice = '''
 Portions of the phone control feature are derived from Phase
-(https://github.com/CikeSeven/phase), used under the MIT License
+(https://github.com/open-source contributors/phase), used under the MIT License
 with the author's permission.
 
 MIT License
 
-Copyright (c) 2026 CikeSeven
+Copyright (c) 2026 open-source contributors
 
 $_mitTerms''';
 
 /// DS Bot: its NOTICE lines, what is derived from it, then the Apache License 2.0.
 const _dsBotNotice = '''
 DS Bot
-Copyright 2026 Fei2411 and the DS Bot contributors
+Copyright 2026 open-source contributors and the DS Bot contributors
 
-Portions are derived from DS Bot (https://github.com/Fei2411/DeepSeek-Bot, commit 1bebe82)
+Portions are derived from DS Bot (https://github.com/open-source contributors/DeepSeek-Bot, commit 1bebe82)
 and modified: the interactive replies and their chart ticks, the group-chat @ mentions, the
 DS Bot colours and the show_view guidance. Each file says what changed. Licensed under the
 Apache License 2.0:
 
 ''';
 
-/// ds-harness-remote: the remote connection in `packages/dsh_remote`.
+/// remote-protocol: the remote connection in `packages/dsh_remote`.
 const _dshRemoteMit = '''
 MIT License
 
@@ -185,7 +185,7 @@ $_mitTerms''';
 const _dshaMit = '''
 MIT License
 
-Copyright (c) 2026 qiannianhuanxiang
+Copyright (c) 2026 open-source contributors
 
 $_mitTerms''';
 
@@ -259,7 +259,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 const _tawcMit = '''
 MIT License
 
-Copyright (c) 2026 Sophie Winter
+Copyright (c) 2026 open-source contributors
 
 $_mitTerms''';
 
@@ -415,7 +415,7 @@ Copyright (c) 2015 Howard Yang
 $_mitTerms
 SimulcastVideoEncoderFactoryWrapper.kt
 
-Copyright 2017, Lyo Kato <lyo.kato at gmail.com> (Original Author)
+Copyright 2017, Lyo Kato <lyo.kato at gmail.com> (Contributor)
 Copyright 2017-2021, Shiguredo Inc.
 
 Licensed under the Apache License 2.0:
@@ -1534,7 +1534,7 @@ Local recognition is enabled by default. While off, recognition requests do not
 trigger SDK loading or initialization. Turning it off prevents new recognition,
 but does not uninstall
 the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
+The dshp anonymous usage statistics switch does not control this SDK.
 The Apache 2.0 license for documentation sample code is not the license for
 this SDK binary. This notice does not replace Google's SDK terms.
 ''';

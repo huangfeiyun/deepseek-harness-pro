@@ -17,10 +17,10 @@ import { resetBetaCache } from '../src/beta';
 import { parseRange } from '../src/files';
 import { FakeCache, makeCtx, makeEnv, serve } from './fakes';
 
-const ORIGIN = 'https://go.dshtui.com';
+const ORIGIN = 'https://deepseek-harness-pro.huangfeiyun.cn';
 const SECRET = 'test-beta-secret-0123456789abcdef0123456789abcdef';
 const VERSION = '0.9.1';
-const APK = `dsh-go-${VERSION}-arm64.apk`;
+const APK = `dshp-${VERSION}-arm64.apk`;
 const APK_PATH = `/beta/${VERSION}/${APK}`;
 const apkBytes = Uint8Array.from({ length: 5000 }, (_, i) => (i * 7) & 0xff);
 const SHA = 'ab'.repeat(32);
@@ -97,7 +97,7 @@ describe('the page', () => {
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(html).toContain('获取安装包');
     expect(html).toContain('<script src="/beta/beta.js">');
-    expect(html).not.toMatch(/github|dshtui|r2|worker/i);
+    expect(html).not.toMatch(/github|dshterminal|r2|worker/i);
 
     const slash = await fetchWorker(env, req('/beta/'));
     expect(slash.status).toBe(301);

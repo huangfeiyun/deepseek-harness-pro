@@ -55,7 +55,7 @@ void main() {
     expect((await h.engine.readGameplayPack(installed.ref))!.removed, isTrue);
 
     final manifestSource = TavernCastSource.pack(packRef: installed.ref, assetResourceIds: ['asset-b', 'asset-a']);
-    final imported = await h.engine.importDshgoCastMember(manifestSource, 'same', operationId: 'manifest-cast');
+    final imported = await h.engine.importdshpCastMember(manifestSource, 'same', operationId: 'manifest-cast');
     expect(imported.receipt.committed, isTrue);
     final id = imported.mapping!.characterId;
     final directory = Directory('${h.root.path}/characters/$id');
@@ -67,7 +67,7 @@ void main() {
     expect(imported.receipt.issues, isEmpty);
     expect(imported.mapping!.source.assetResourceIds, ['asset-a', 'asset-b']);
 
-    final resource = await h.engine.importDshgoCastMember(
+    final resource = await h.engine.importdshpCastMember(
       TavernCastSource.packResource(packRef: installed.ref),
       'same',
       operationId: 'resource-cast',
@@ -79,11 +79,11 @@ void main() {
     expect(resource.mapping!.source.kind, TavernCastSourceKind.packResource);
 
     final beforeRead = _operations(h);
-    final read = await h.engine.readDshgoCastImport(imported.mapping!.domainId, 'manifest-cast');
+    final read = await h.engine.readdshpCastImport(imported.mapping!.domainId, 'manifest-cast');
     expect(read!.mapping!.toJson(), imported.mapping!.toJson());
     expect(_operations(h), beforeRead);
     await h.reopen();
-    final replay = await h.engine.importDshgoCastMember(
+    final replay = await h.engine.importdshpCastMember(
       TavernCastSource.pack(packRef: installed.ref, assetResourceIds: ['asset-a', 'asset-b']),
       'same',
       operationId: 'manifest-cast',
@@ -93,7 +93,7 @@ void main() {
     expect(replay.receipt.authorityRevision, imported.receipt.authorityRevision);
     expect(await h.engine.watchCharacters().first, hasLength(2));
     await expectLater(
-      h.engine.importDshgoCastMember(
+      h.engine.importdshpCastMember(
         TavernCastSource.packResource(packRef: installed.ref),
         'same',
         operationId: 'manifest-cast',
@@ -115,7 +115,7 @@ void main() {
     final parentId = await h.card(
       'Parent',
       extensions: {
-        'dshgo': {
+        'dshp': {
           'cast': [
             {'id': 'child', 'card': child},
           ],
@@ -129,7 +129,7 @@ void main() {
     final source = TavernCastSource.card(card: card);
     final parentFile = File('${h.root.path}/characters/$parentId/card.json');
     final original = await parentFile.readAsBytes();
-    final imported = await h.engine.importDshgoCastMember(source, 'child', operationId: 'card-cast');
+    final imported = await h.engine.importdshpCastMember(source, 'child', operationId: 'card-cast');
     expect(imported.mapping!.source.copyMedia, isFalse);
     expect(imported.receipt.copiedMedia, isEmpty);
     expect(await _cardJson(h, imported.mapping!.characterId), {
@@ -154,7 +154,7 @@ void main() {
           jsonEncode(envelope),
           domainId: authority.domainId,
           operationId: 'late-card-cast',
-          parameters: {'method': 'importDshgoCastMember', 'source': source.toJson(), 'localCastId': 'child'},
+          parameters: {'method': 'importdshpCastMember', 'source': source.toJson(), 'localCastId': 'child'},
           media: TavernAuthoringMediaSelection.none,
           mediaRefs: const [],
           sourceFormat: 'json',
@@ -184,7 +184,7 @@ void main() {
     }
     await h.openEngine();
     expect(await h.engine.watchCharacters().first, hasLength(2));
-    final replay = await h.engine.importDshgoCastMember(
+    final replay = await h.engine.importdshpCastMember(
       source,
       'child',
       operationId: 'card-cast',
@@ -192,7 +192,7 @@ void main() {
     );
     expect(replay.mapping!.characterId, imported.mapping!.characterId);
     await expectLater(
-      h.engine.importDshgoCastMember(source, 'child', operationId: 'stale-card-cast'),
+      h.engine.importdshpCastMember(source, 'child', operationId: 'stale-card-cast'),
       throwsA(_authoringError('authority_conflict')),
     );
     h.expectNoGeneration();
@@ -223,7 +223,7 @@ void main() {
       writable: true,
     );
     addTearDown(() => h.inspect((db) => db.execute('DROP TRIGGER IF EXISTS cast_marker_abort'), writable: true));
-    final first = await h.engine.importDshgoCastMember(source, 'child', operationId: 'cast-marker');
+    final first = await h.engine.importdshpCastMember(source, 'child', operationId: 'cast-marker');
     expect(first.receipt.committed, isTrue);
     expect(first.receipt.outcome.historyPending, isTrue);
     expect(first.receipt.outcome.adoptedRevision, isNull);
@@ -234,13 +234,13 @@ void main() {
     // The physical rename is known to the live owner, but its stored prepared
     // row is still inconclusive. Reading this API must not reconcile that row.
     final beforeRead = _operations(h);
-    final pending = await h.engine.readDshgoCastImport(mapping.domainId, mapping.operationId);
+    final pending = await h.engine.readdshpCastImport(mapping.domainId, mapping.operationId);
     expect(pending!.receipt.committed, isNull);
     expect(pending.receipt.newTarget!.id, mapping.characterId);
     expect(pending.mapping, isNull);
     expect(_operations(h), beforeRead);
 
-    final replay = await h.engine.importDshgoCastMember(
+    final replay = await h.engine.importdshpCastMember(
       source,
       'child',
       operationId: mapping.operationId,
@@ -250,11 +250,11 @@ void main() {
     expect(replay.mapping!.characterId, mapping.characterId);
     expect(replay.receipt.outcome.historyPending, isFalse);
     expect(await h.engine.watchCharacters().first, hasLength(1));
-    final saved = await h.engine.readDshgoCastImport(mapping.domainId, mapping.operationId);
+    final saved = await h.engine.readdshpCastImport(mapping.domainId, mapping.operationId);
     expect(saved!.mapping!.toJson(), mapping.toJson());
     await h.reopen();
     expect(
-      (await h.engine.readDshgoCastImport(mapping.domainId, mapping.operationId))!.mapping!.toJson(),
+      (await h.engine.readdshpCastImport(mapping.domainId, mapping.operationId))!.mapping!.toJson(),
       mapping.toJson(),
     );
     expect(await h.engine.listAuthoringRevisions('character:${mapping.characterId}'), hasLength(1));
@@ -264,11 +264,11 @@ void main() {
 
 Uint8List _pack(
   String id,
-  Map<String, Object?> dshgo, {
+  Map<String, Object?> dshp, {
   List<Map<String, Object?>> resources = const [],
   Map<String, List<int>> files = const {},
 }) {
-  final manifest = {'formatVersion': 1, 'packId': id, 'packVersion': 'one', 'dshgo': dshgo, 'resources': resources};
+  final manifest = {'formatVersion': 1, 'packId': id, 'packVersion': 'one', 'dshp': dshp, 'resources': resources};
   final archive = Archive()..addFile(ArchiveFile.string('pack.json', jsonEncode(manifest)));
   for (final entry in files.entries) {
     archive.addFile(ArchiveFile(entry.key, entry.value.length, entry.value));

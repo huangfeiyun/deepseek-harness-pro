@@ -34,6 +34,7 @@ class SyncState {
     this.remoteVersion = 0,
     this.busy = false,
     this.loaded = false,
+    this.backupIntervalHours = 0,
     this.error,
     this.notice,
   });
@@ -43,6 +44,9 @@ class SyncState {
   final DateTime? lastSyncAt;
   final int remoteVersion;
   final bool busy;
+
+  /// 自动备份间隔（小时）。0 = 关闭；否则每 N 小时把本地配置与设置同步到云端。
+  final double backupIntervalHours;
 
   /// False until the saved session has been read.
   final bool loaded;
@@ -60,6 +64,7 @@ class SyncState {
     int? remoteVersion,
     bool? busy,
     bool? loaded,
+    double? backupIntervalHours,
     String? error,
     bool clearError = false,
     String? notice,
@@ -71,6 +76,7 @@ class SyncState {
     remoteVersion: remoteVersion ?? this.remoteVersion,
     busy: busy ?? this.busy,
     loaded: loaded ?? this.loaded,
+    backupIntervalHours: backupIntervalHours ?? this.backupIntervalHours,
     error: clearError ? null : error ?? this.error,
     notice: clearNotice ? null : notice ?? this.notice,
   );
@@ -83,9 +89,11 @@ class SyncController extends Notifier<SyncState> {
   static const emailKey = 'harness_sync_email';
   static const baseUrlKey = 'harness_sync_base_url';
   static const lastSyncKey = 'harness_sync_last_at';
+  static const backupIntervalKey = 'harness_sync_backup_interval_hours';
 
   final AppSecureStorage _storage = const AppSecureStorage();
   Timer? _debounce;
+  Timer? _autoBackupTimer;
   StreamSubscription<void>? _changes;
   bool _applying = false;
 
@@ -93,6 +101,7 @@ class SyncController extends Notifier<SyncState> {
   SyncState build() {
     ref.onDispose(() {
       _debounce?.cancel();
+      _autoBackupTimer?.cancel();
       unawaited(_changes?.cancel());
     });
     ref.listen<ProviderBackend?>(providerBackendProvider, (_, next) => _bind(next), fireImmediately: true);
@@ -107,11 +116,13 @@ class SyncController extends Notifier<SyncState> {
     String? email;
     String? baseUrl;
     String? lastSync;
+    String? intervalRaw;
     try {
       token = await _storage.read(key: tokenKey);
       email = await _storage.read(key: emailKey);
       baseUrl = await _storage.read(key: baseUrlKey);
       lastSync = await _storage.read(key: lastSyncKey);
+      intervalRaw = await _storage.read(key: backupIntervalKey);
     } catch (_) {
       // Secure storage unavailable: stay signed out; the user can sign in.
     }
@@ -124,9 +135,36 @@ class SyncController extends Notifier<SyncState> {
       account: account,
       clearAccount: account == null,
       lastSyncAt: lastSync == null ? null : DateTime.tryParse(lastSync),
+      backupIntervalHours: double.tryParse(intervalRaw ?? '') ?? 0,
       loaded: true,
     );
-    if (account != null) unawaited(_refreshRemoteVersion());
+    if (account != null) {
+      unawaited(_refreshRemoteVersion());
+      _scheduleAutoBackup();
+    }
+  }
+
+  /// 根据当前间隔安排周期性自动备份（配置与设置同步到云端）。0 = 关闭。
+  void _scheduleAutoBackup() {
+    _autoBackupTimer?.cancel();
+    final hours = state.backupIntervalHours;
+    if (hours <= 0 || state.account == null) return;
+    final duration = Duration(milliseconds: (hours * 3600 * 1000).round());
+    _autoBackupTimer = Timer.periodic(duration, (_) {
+      if (ref.mounted && state.account != null && !state.busy && !_applying) {
+        unawaited(pushNow(silent: true));
+      }
+    });
+  }
+
+  /// 设置自动备份间隔（小时）：0=关闭，1/2/5/12/24/48/168/336/720 等。
+  Future<void> setBackupInterval(double hours) async {
+    final v = hours < 0 ? 0.0 : hours;
+    state = state.copyWith(backupIntervalHours: v);
+    _scheduleAutoBackup();
+    try {
+      await _storage.write(key: backupIntervalKey, value: v.toString());
+    } catch (_) {}
   }
 
   Future<void> _refreshRemoteVersion() async {
@@ -185,6 +223,7 @@ class SyncController extends Notifier<SyncState> {
         loaded: true,
         remoteVersion: 0,
       );
+      _scheduleAutoBackup();
       final info = await api.me(session.token);
       if (!ref.mounted) return;
       state = state.copyWith(remoteVersion: info.version);
@@ -208,6 +247,7 @@ class SyncController extends Notifier<SyncState> {
   }
 
   Future<void> _forgetSession() async {
+    _autoBackupTimer?.cancel();
     try {
       await _storage.delete(key: tokenKey);
       await _storage.delete(key: emailKey);
@@ -236,10 +276,12 @@ class SyncController extends Notifier<SyncState> {
     }
     state = state.copyWith(busy: true, clearError: true, clearNotice: true);
     try {
+      final settingsNotifier = ref.read(settingsProvider.notifier);
       final snapshot = await SyncSnapshot.collect(
         backend,
         ref.read(providerKeyVaultProvider),
         deepseekKey: ref.read(settingsProvider).apiKey,
+        appSettings: settingsNotifier.exportSyncSettings(),
       );
       final result = await _api().push(account.token, baseVersion: state.remoteVersion, snapshot: snapshot);
       final now = DateTime.now();
@@ -291,10 +333,14 @@ class SyncController extends Notifier<SyncState> {
       }
       _applying = true;
       final result = await SyncSnapshot.apply(remote.snapshot!, backend, ref.read(providerKeyVaultProvider));
+      final settingsNotifier = ref.read(settingsProvider.notifier);
       if (result.deepseekApiKey case final key?) {
-        await ref.read(settingsProvider.notifier).setApiKey(key);
+        await settingsNotifier.setApiKey(key);
       }
-      await ref.read(settingsProvider.notifier).reloadCredentials();
+      if (result.settings case final synced?) {
+        await settingsNotifier.applySyncSettings(synced);
+      }
+      await settingsNotifier.reloadCredentials();
       final now = DateTime.now();
       try {
         await _storage.write(key: lastSyncKey, value: now.toIso8601String());

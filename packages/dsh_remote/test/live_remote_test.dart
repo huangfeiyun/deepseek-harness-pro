@@ -1,4 +1,4 @@
-// Live end-to-end test against a real ds-harness-remote Server + Host plugin.
+// Live end-to-end test against a real remote-protocol Server + Host plugin.
 // Never sends model prompts. Skipped unless configured:
 //
 //   DSH_REMOTE_LIVE_SERVER=http://127.0.0.1:8080 DSH_REMOTE_LIVE_EMAIL=you@example.test \

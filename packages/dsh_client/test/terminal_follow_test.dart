@@ -1,4 +1,4 @@
-// The follow route for carriers without uplink items (ds-harness-remote):
+// The follow route for carriers without uplink items (remote-protocol):
 // `terminal/follow` bound to an attachment id plus unary `terminal/write` /
 // `terminal/resize`, which the Host plugin joins into the official attach.
 
@@ -224,7 +224,7 @@ void main() {
   });
 }
 
-/// The local carrier as the ds-harness-remote tunnel looks: no uplink items,
+/// The local carrier as the remote-protocol tunnel looks: no uplink items,
 /// a fixed allow-list.
 class _Tunnel extends DshCarrier {
   _Tunnel(this.inner, this.refused, this.capabilities);

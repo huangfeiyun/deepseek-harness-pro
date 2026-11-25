@@ -1,9 +1,9 @@
 part of 'engine.dart';
 
-const _storyRuntimeKey = 'dshgoStoryRuntime';
+const _storyRuntimeKey = 'dshpStoryRuntime';
 
 story_core.StoryDefinition _storyDefinition(Map<String, Object?> data) {
-  final own = _map(_map(data['extensions'])['dshgo']);
+  final own = _map(_map(data['extensions'])['dshp']);
   final version = own.containsKey('v') ? own['v'] : 1;
   return story_core.StoryDefinition.parse(own['story'], version: version);
 }
@@ -16,7 +16,7 @@ Map<String, Object?>? _storySnapshot(
 ) {
   final leaf = chat.currentLeafId;
   final saved = engine._stateAt(chat.id, leaf);
-  final own = leaf == null ? <String, Object?>{} : _map(engine._store.node(chat.id, leaf).extra['dshgo']);
+  final own = leaf == null ? <String, Object?>{} : _map(engine._store.node(chat.id, leaf).extra['dshp']);
   final historical = _gameplayHistoricalConfig(engine, saved);
   if (historical.referenced && historical.config == null) {
     return {

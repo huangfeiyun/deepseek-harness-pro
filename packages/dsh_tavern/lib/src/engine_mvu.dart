@@ -2,7 +2,7 @@ part of 'engine.dart';
 
 const _mvuFields = ['stat_data', 'schema', 'initialized_lorebooks', 'display_data', 'delta_data'];
 
-bool _mvuDeclared(Map<String, Object?> data) => _map(_map(_map(data['extensions'])['dshgo'])['mvu'])['enabled'] == true;
+bool _mvuDeclared(Map<String, Object?> data) => _map(_map(_map(data['extensions'])['dshp'])['mvu'])['enabled'] == true;
 
 List<TavernScriptIssue> _mvuIssues(
   List<mvu_core.MvuIssue> issues, {

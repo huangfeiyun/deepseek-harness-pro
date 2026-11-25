@@ -9,11 +9,11 @@
 |---|---|---|---|
 | 1 | 访问手机文件 | ☑️ 已在真机验证 | 设置里开关，默认关。授予存储权限后把内部存储挂到 Linux 环境的 `/sdcard`，并在全局 AGENTS.md 里告诉模型；开关后引擎自动重启 |
 | 2 | 升级 DSH 0.2.1-rc.2 | ☑️ r3 已装机（模拟器验证升级路径：自动重装运行环境、保留会话） | 客户端对 0.2.0 / 0.2.1 都兼容；`link()` 补丁暂不需要；没填凭据时模型目录为空，App 需提示 |
-| 2b | DeepSeek 账号登录（OAuth） | ☑️ 待真实账号在真机验证 | 复用 Host 的 `deepseek-account` 服务（dsh-TUI 已实现过）；登录后无需 API Key 即可用 `deepseek-account` 模型，并可查账户余额。引导页改为"账号登录（推荐）/ 我有 API Key" |
+| 2b | DeepSeek 账号登录（OAuth） | ☑️ 待真实账号在真机验证 | 复用 Host 的 `deepseek-account` 服务（DeepSeek Harness Terminal 已实现过）；登录后无需 API Key 即可用 `deepseek-account` 模型，并可查账户余额。引导页改为"账号登录（推荐）/ 我有 API Key" |
 | 3 | 任务完成 / 等待确认 的通知 | ☑️ 待真机 | 后台：一轮结束（完成 / 出错 / 被停下）、审批、提问 → 系统通知，点开直达会话；前台不在该会话 → 顶部玻璃横幅；锁屏脱敏；分渠道、按会话分组、别处处理后自动撤回。事件来源是每台主机已有的 `$events`，不另开订阅。设置 → 对话 → 通知 可分项开关。首页返回键改为退到后台（否则引擎和通知一起断） |
 | 4 | 透明系统栏、呼吸感 | ☑️ | 手势条透明；聊天顶栏与二级页面同一套：静止时无渐隐，内容滚到顶栏下才淡入页面色（修掉了渐隐被容器裁出硬线的问题）；网页版全出血 + 浮动玻璃控件 + 注入留白 |
 | 5 | 稳定性 | ☑️ 后台保活已在真机验证 | 已有：崩溃分类 + 插件搞崩时自动进安全模式重启、上次正常配置恢复、诊断信息一键复制、诊断包导出（全部功能 › 诊断；引擎启动失败卡上也能导出） |
-| 6 | 安全模式 | ☑️ | 类似 dsh-TUI：插件把 DSH 搞崩后，用预先准备的纯净 profile 启动 DSH 来修自己；可恢复上次正常运行的插件配置 |
+| 6 | 安全模式 | ☑️ | 类似 DeepSeek Harness Terminal：插件把 DSH 搞崩后，用预先准备的纯净 profile 启动 DSH 来修自己；可恢复上次正常运行的插件配置 |
 | 7 | 应用内更新 | ☑️ 待真机 | GitHub Releases（`huangfeiyun/deepseek-harness-pro`）+ 国内镜像回落，校验 SHA-256，PackageInstaller 安装；启动时每天查一次，设置 → 关于 手动查。发版约定见 [release.md](release.md)。前提：仓库公开、每个 release 带 `update.json`；正式发版必须用固定的发布密钥，见 release.md「签名」 |
 
 ## P1：聊天体验（进行中）
@@ -55,7 +55,7 @@
 | 自动化任务新建 / 编辑（运行时间、时区、cron）、Agent 预设新建 / 编辑 | ☑️ |
 | 对话顶栏的自动化时钟：有进行中的任务时标题胶囊尾端出现时钟键，点开看接下来几次运行、立即运行、进任务详情 | ☑️ |
 | 模型渠道：DeepSeek、ChatGPT / Claude 订阅登录（引擎侧登录桥）、自定义渠道；订阅失效时对话里提示「登录已失效」并可重新登录 | ☑️ 待真实账号 |
-| 分享：一个面板，链接 / 图片 / 文件 / 文字（回复、选中消息、整段对话、产物文件，隐私一处设置）；插件卡片；分享码（插件、整套配置，链接 / 二维码 / `.dshgo` 文件，`dshgo://` 链接导入） | ☑️ 待真机 |
+| 分享：一个面板，链接 / 图片 / 文件 / 文字（回复、选中消息、整段对话、产物文件，隐私一处设置）；插件卡片；分享码（插件、整套配置，链接 / 二维码 / `.dshp` 文件，`dshp://` 链接导入） | ☑️ 待真机 |
 | 系统集成：分享进来、桌面快捷方式（新对话、语音输入、最近 3 个对话）、快速设置磁贴「新对话」 | ☑️ 待真机 |
 | 技能「在对话里用 / 新对话里用」；新对话空状态的按钮分两档 | ☑️ |
 | 抽屉整理：自建文件夹（颜色 / emoji、折叠、拖动排序，存本机按主机分开）、筛选（全部 / 运行中 / 待确认 / 未读）、待确认与未读标记、多选批量（移到文件夹 · 置顶 · 归档，可撤销）、按最近活动 / 创建时间排序 | ☑️ 待真机 |
@@ -92,7 +92,7 @@
 
 ### 插件接缝
 
-原则：**App 自己的功能也走接缝注册**（先自用再开放），接缝模型沿用 `@dsh-std/ui`（dsh-TUI 已在用的宿主渲染 / 本地模块两类 surface），让同一个插件声明能同时出现在 dsh-TUI 和 App。
+原则：**App 自己的功能也走接缝注册**（先自用再开放），接缝模型沿用 `@dsh-std/ui`（DeepSeek Harness Terminal 已在用的宿主渲染 / 本地模块两类 surface），让同一个插件声明能同时出现在 DeepSeek Harness Terminal 和 App。
 
 | 接缝 | 类型 | 例子 |
 |---|---|---|
@@ -100,7 +100,7 @@
 | `chat.header.actions` | 宿主渲染 | 插件加一个顶栏按钮，点击执行命令 |
 | `composer.actions` | 宿主渲染 | 附件、斜杠命令、快捷指令 |
 | `tool.renderers` | App 内置模块 | 按工具名定制卡片（如浏览器截图、图片生成） |
-| `settings.sections` | 宿主渲染 | 与 dsh-TUI 的 `SettingsSection` 同构：text / number / boolean / select |
+| `settings.sections` | 宿主渲染 | 与 DeepSeek Harness Terminal 的 `SettingsSection` 同构：text / number / boolean / select |
 | `web.panel` | 逃生舱 | 插件自带网页界面时，用 WebView 嵌入 |
 
 ## 网页版适配（DSH Web 内嵌页）
@@ -138,7 +138,7 @@
 
 | 方案 | 依赖 | 工作量 | 适合 |
 |---|---|---|---|
-| A. 原生接入 ds-harness-remote（Dart 版 Relay → P2P） | 上游 ds-harness-remote 的许可与协议配合（许可和自写 Noise 见 THIRD_PARTY_NOTICES.md） | 1.5–2 人周（Relay MVP）+ 1–1.5 人周（WebRTC） | 所有用户，扫码即用 |
+| A. 原生接入 remote-protocol（Dart 版 Relay → P2P） | 上游 remote-protocol 的许可与协议配合（许可和自写 Noise 见 THIRD_PARTY_NOTICES.md） | 1.5–2 人周（Relay MVP）+ 1–1.5 人周（WebRTC） | 所有用户，扫码即用 |
 | B. SSH 远程（自带，dartssh2 端口转发 + 现有客户端） | 无 | ~1 人周 | 开发者，自己有服务器 |
 | 现状：Remote Web WebView | dsh.r2049.cn | 已有 | 过渡 |
 
@@ -146,7 +146,7 @@
 
 状态（10-31）：A 的直连已实现并接线。`packages/dsh_remote/lib/src/transport/webrtc_transport.dart` 的 `WebRtcTransport` 走 LAN / P2P / TURN（经 `peerConnector` 选择性启用，`null` 时与原来一样全程 Relay），App 侧 `app/lib/state/hosts_state.dart` 传 `peerConnector: flutterPeerConnector`、`app/lib/remote/relay/dsh_remote_backend.dart` 提供 `direct(bool)` 开关；范围与验证见 `packages/dsh_remote/README.md` 状态表与 `VERIFICATION.md`（Android 35 x86_64 上真实 P2P 与关闭直连的 Relay 探针均通过）。仍未验证：真机、跨公网 NAT、真实 TURN。上面 10-23 那条里的「未实现」是当时的记录，保留不动。
 
-建议先 B 后 A：B 不依赖外部、能马上让"远程连 dsh-TUI / 电脑 DSH"可用；A 依赖上游的中转服务，放在后面做。两者都接到同一个 `HostConnection`，抽屉里加"主机切换"（本机 / 电脑 / 服务器）。
+建议先 B 后 A：B 不依赖外部、能马上让"远程连 DeepSeek Harness Terminal / 电脑 DSH"可用；A 依赖上游的中转服务，放在后面做。两者都接到同一个 `HostConnection`，抽屉里加"主机切换"（本机 / 电脑 / 服务器）。
 
 ## P3：生态与社区
 
@@ -179,7 +179,7 @@ Agents-Anywhere 的网络与协议对我们没用（全经它自己的服务器�
 | 7 | 进度卡：todo / plan / goal，排队消息可编辑 | 官方投影 | ☑️ 会话详情 › 进度；排队消息可改插话 / 撤回 |
 | 8 | 手机文件双向打通：`/root/手机存储` 软链、挂载失败跳过、反方向导出到"下载" | DSHA | P0 #1 补完 |
 
-许可：DSHA、Whaleness、mobile-gateway、201222-L 为 MIT，saya-ch 为 Apache-2.0，可按许可证复用；dsh-pocket 为 GPL-2.0，只参考；Agents-Anywhere、yukiykchen 缺许可文件，需作者授权；ds-harness-remote 的许可见 THIRD_PARTY_NOTICES.md。
+许可：DSHA、Whaleness、mobile-gateway、201222-L 为 MIT，saya-ch 为 Apache-2.0，可按许可证复用；dsh-pocket 为 GPL-2.0，只参考；Agents-Anywhere、yukiykchen 缺许可文件，需作者授权；remote-protocol 的许可见 THIRD_PARTY_NOTICES.md。
 
 ## std 联动
 

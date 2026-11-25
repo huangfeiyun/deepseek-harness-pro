@@ -6,7 +6,7 @@ Sources (site/share/): viewer.js, viewer.css, viewer.html (the page skeleton).
 Outputs:
   app/lib/share_code/replay_viewer.g.dart
       The self-contained page the app's 「导出为网页」 fills in: script and style
-      inlined, `__DSHGO_TITLE__` / `__DSHGO_DATA__` left for the app, no network
+      inlined, `__DSHP_TITLE__` / `__DSHP_DATA__` left for the app, no network
       (`connect-src 'none'`).
   <out>/ (default site/build/share, or --out DIR)
       What the share host publishes: c.html (the hosted viewer, the same page
@@ -47,7 +47,7 @@ def source_hash(src):
 
 
 def page(src, *, connect, title, data):
-    script = src['viewer.js'].rstrip() + '\nDshgoViewer.boot();\n'
+    script = src['viewer.js'].rstrip() + '\ndshpViewer.boot();\n'
     for bad in ('</script', '<!--'):
         if bad in script.lower() or bad in src['viewer.css'].lower():
             sys.exit(f'viewer source contains {bad!r}: it would end the inline block')
@@ -68,7 +68,7 @@ def page(src, *, connect, title, data):
 
 
 def dart(src):
-    export = page(src, connect="'none'", title='__DSHGO_TITLE__', data='__DSHGO_DATA__')
+    export = page(src, connect="'none'", title='__DSHP_TITLE__', data='__DSHP_DATA__')
     if "'''" in export:
         sys.exit("viewer source contains ''' (can't go into a Dart raw string)")
     return (
@@ -76,7 +76,7 @@ def dart(src):
         '// Do not edit: change the sources and run the tool again.\n'
         '// ignore_for_file: lines_longer_than_80_chars\n\n'
         '/// The self-contained conversation page 「导出为网页」 fills in\n'
-        '/// (`__DSHGO_TITLE__`, `__DSHGO_DATA__`; see conversation_html.dart).\n'
+        '/// (`__DSHP_TITLE__`, `__DSHP_DATA__`; see conversation_html.dart).\n'
         f"const replayViewerPage = r'''{export}''';\n\n"
         '/// What the page was built from (test/share_code/replay_viewer_sync_test.dart).\n'
         f"const replayViewerSourceHash = '{source_hash(src)}';\n"
@@ -99,7 +99,7 @@ def main():
     DART.write_text(generated, encoding='utf-8')
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'c.html').write_text(page(src, connect="'self'", title='dsh-go 对话', data=''), encoding='utf-8')
+    (out / 'c.html').write_text(page(src, connect="'self'", title='dshp 对话', data=''), encoding='utf-8')
     for name in LANDING:
         shutil.copyfile(SITE / name, out / name)
     print(f'wrote {DART.relative_to(ROOT)} and {out}')

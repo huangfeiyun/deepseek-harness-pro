@@ -50,7 +50,7 @@ void main() {
   group('seal and open', () {
     test('round trip, with a fresh IV each time', () {
       final key = newHostedKey();
-      final file = utf8.encode('{"dshgo":2,"kind":"conversation","name":"测试"}');
+      final file = utf8.encode('{"dshp":2,"kind":"conversation","name":"测试"}');
       final a = sealHosted(file, key);
       final b = sealHosted(file, key);
       expect(a.sublist(0, 4), hostedMagic);
@@ -110,16 +110,16 @@ void main() {
 
     test('parses hosted links', () {
       final key = encodeHostedKey(newHostedKey());
-      final ref = parseHostedUrl('https://go.dshtui.com/c/Ab3dE5gH9k#k=$key')!;
-      expect(ref.origin, 'https://go.dshtui.com');
+      final ref = parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/c/Ab3dE5gH9k#k=$key')!;
+      expect(ref.origin, 'https://deepseek-harness-pro.huangfeiyun.cn');
       expect(ref.id, 'Ab3dE5gH9k');
       expect(ref.key, key);
-      expect(parseHostedUrl('https://go.dshtui.com/c/Ab3dE5gH9k/#k=$key')?.id, 'Ab3dE5gH9k');
-      expect(parseHostedUrl('https://go.dshtui.com/c/Ab3dE5gH9k#k=$key', origin: 'https://s.dshtui.com'), isNull);
-      expect(parseHostedUrl('https://go.dshtui.com/c/Ab3dE5gH9k'), isNull);
-      expect(parseHostedUrl('http://go.dshtui.com/c/Ab3dE5gH9k#k=$key'), isNull);
-      expect(parseHostedUrl('https://go.dshtui.com/c/short#k=$key'), isNull);
-      expect(parseHostedUrl('https://go.dshtui.com/share/#k=$key'), isNull);
+      expect(parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/c/Ab3dE5gH9k/#k=$key')?.id, 'Ab3dE5gH9k');
+      expect(parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/c/Ab3dE5gH9k#k=$key', origin: 'https://s.dshterminal.com'), isNull);
+      expect(parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/c/Ab3dE5gH9k'), isNull);
+      expect(parseHostedUrl('http://deepseek-harness-pro.huangfeiyun.cn/c/Ab3dE5gH9k#k=$key'), isNull);
+      expect(parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/c/short#k=$key'), isNull);
+      expect(parseHostedUrl('https://deepseek-harness-pro.huangfeiyun.cn/share/#k=$key'), isNull);
     });
   });
 }

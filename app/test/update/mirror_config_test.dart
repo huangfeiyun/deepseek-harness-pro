@@ -1,6 +1,6 @@
 // Update sources without a beta channel token: our copy of the release files
-// on dl.dshtui.com first, then GitHub and its accelerators, the GitHub API
-// last; never go.dshtui.com. The copy can be moved or dropped at build time
+// on dl.dshterminal.com first, then GitHub and its accelerators, the GitHub API
+// last; never deepseek-harness-pro.huangfeiyun.cn. The copy can be moved or dropped at build time
 // (DSH_UPDATE_MIRROR).
 
 import 'dart:convert';
@@ -13,11 +13,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro/releases/latest';
-const _apk = 'dsh-go-0.9.0-arm64.apk';
+const _apk = 'dshp-0.9.0-arm64.apk';
 const _githubApk = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v0.9.0/$_apk';
-const _manifest = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest/download/update.json';
-const _dlFeed = 'https://dl.dshtui.com/update.json';
-const _dlApk = 'https://dl.dshtui.com/download/0.9.0/$_apk';
+const _manifest = 'https://deepseek-harness-pro.huangfeiyun.cn/download/apk/download/update.json';
+const _dlFeed = 'https://dl.dshterminal.com/update.json';
+const _dlApk = 'https://dl.dshterminal.com/download/0.9.0/$_apk';
 const _mirror = 'https://dl.example.com';
 const _mirrorFeed = '$_mirror/update.json';
 const _mirrorApk = '$_mirror/download/0.9.0/$_apk';
@@ -26,10 +26,10 @@ void main() {
   group('defaults', () {
     final sources = buildUpdateSources();
 
-    test('dl.dshtui.com, then GitHub and the accelerators, the API last; nothing on go.dshtui.com', () {
+    test('dl.dshterminal.com, then GitHub and the accelerators, the API last; nothing on deepseek-harness-pro.huangfeiyun.cn', () {
       expect(sources.channel, isNull);
       expect(sources.feed.toString(), _dlFeed);
-      expect(sources.mirrors.map((m) => m.id), ['dshgo', 'github', 'ghfast', 'gh-proxy']);
+      expect(sources.mirrors.map((m) => m.id), ['dshp', 'github', 'ghfast', 'gh-proxy']);
       final endpoints = sources.metadataEndpoints();
       expect(endpoints.map((e) => e.id), ['feed', 'manifest:github', 'manifest:ghfast', 'manifest:gh-proxy', 'api']);
       expect(endpoints.map((e) => e.url.toString()).take(3), [_dlFeed, _manifest, 'https://ghfast.top/$_manifest']);
@@ -41,9 +41,9 @@ void main() {
         'https://ghfast.top/$_githubApk',
         'https://gh-proxy.com/$_githubApk',
       ]);
-      expect(urls.first.label, 'dl.dshtui.com');
+      expect(urls.first.label, 'dl.dshterminal.com');
       expect(urls.every((u) => u.headers.isEmpty), isTrue);
-      expect([for (final e in endpoints) e.url.host], isNot(contains('go.dshtui.com')));
+      expect([for (final e in endpoints) e.url.host], isNot(contains('deepseek-harness-pro.huangfeiyun.cn')));
     });
 
     test('the shipped configuration (no token in tests) is the same', () {
@@ -112,7 +112,7 @@ void main() {
 
     test('its update.json comes first, then GitHub; downloads try it first', () {
       expect(sources.feed.toString(), _mirrorFeed);
-      expect(sources.mirrors.map((m) => m.id), ['dshgo', 'github', 'ghfast', 'gh-proxy']);
+      expect(sources.mirrors.map((m) => m.id), ['dshp', 'github', 'ghfast', 'gh-proxy']);
       final urls = sources.downloadUrls([Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [
         _mirrorApk,
@@ -181,8 +181,8 @@ void main() {
 
     test('tag → version directory', () {
       expect(
-        mirror.rewrite(githubReleaseAsset('v1.3.0-beta.1', 'dsh-go-1.3.0-beta.1-x64.apk')).toString(),
-        '$_mirror/download/1.3.0-beta.1/dsh-go-1.3.0-beta.1-x64.apk',
+        mirror.rewrite(githubReleaseAsset('v1.3.0-beta.1', 'dshp-1.3.0-beta.1-x64.apk')).toString(),
+        '$_mirror/download/1.3.0-beta.1/dshp-1.3.0-beta.1-x64.apk',
       );
     });
 
@@ -199,7 +199,7 @@ void main() {
       final sources = buildUpdateSources(feed: 'https://update.example.com/dsh/update.json');
       expect(sources.feed.toString(), 'https://update.example.com/dsh/update.json');
       expect(sources.metadataEndpoints().first.id, 'feed');
-      expect(sources.mirrors.first.id, 'dshgo');
+      expect(sources.mirrors.first.id, 'dshp');
       expect(buildUpdateSources(feed: '').feed, isNull);
       expect(buildUpdateSources(mirror: _mirror, feed: '').feed, isNull);
     });
@@ -218,11 +218,11 @@ void main() {
 
     test('accelerators replaced or dropped', () {
       expect(buildUpdateSources(accelerators: 'https://a.example/').mirrors.map((m) => m.id), [
-        'dshgo',
+        'dshp',
         'github',
         'custom0',
       ]);
-      expect(buildUpdateSources(accelerators: '').mirrors.map((m) => m.id), ['dshgo', 'github']);
+      expect(buildUpdateSources(accelerators: '').mirrors.map((m) => m.id), ['dshp', 'github']);
     });
   });
 }

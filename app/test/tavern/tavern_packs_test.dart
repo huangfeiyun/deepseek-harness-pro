@@ -36,7 +36,7 @@ TavernPackVersion _version(String id, String version, {bool removed = false}) =>
     'formatVersion': 1,
     'packId': id,
     'packVersion': version,
-    'dshgo': {
+    'dshp': {
       'cast': [
         {
           'id': 'guard',

@@ -75,7 +75,7 @@ void main() {
       expect(logo.center.dx, closeTo(qr.center.dx, 1e-6));
       expect(logo.center.dy, closeTo(qr.center.dy, 1e-6));
       final (code, plate) = QrCodeView.codeFor(
-        dshGoProjectUrl,
+        dshpProjectUrl,
         QrEcc.medium,
         logo: true,
         size: ShareCard.qrSize,
@@ -91,7 +91,7 @@ void main() {
   }
 
   test('at 72 the card takes the logo at every logo version: links up to 58 bytes', () {
-    for (final (link, version) in [('https://qm.qq.com/q/example', 4), (dshGoProjectUrl, 6), ('x' * 58, 6)]) {
+    for (final (link, version) in [('https://group.example.com/q/example', 4), (dshpProjectUrl, 6), ('x' * 58, 6)]) {
       final (code, plate) = QrCodeView.codeFor(link, QrEcc.medium, logo: true, size: ShareCard.qrSize, quietZone: 3);
       expect((code.version, code.ecc, plate?.side), (version, QrEcc.high, QrCode.logoPlates[version]));
       expect(ShareCard.qrSize / (code.size + 6), greaterThanOrEqualTo(QrCodeView.logoMinModule));
@@ -99,12 +99,12 @@ void main() {
   });
 
   test('a card draws a code up to version 6, and none past it', () {
-    String link(int bytes) => 'https://go.dshtui.com/share/#p=${'A' * (bytes - 31)}';
+    String link(int bytes) => 'https://deepseek-harness-pro.huangfeiyun.cn/share/#p=${'A' * (bytes - 31)}';
     // Version 6 is the finest that read in every halved export; 7 is under the line.
     expect(ShareCard.qrSize / (4 * 6 + 17 + 6), greaterThanOrEqualTo(ShareCard.qrMinModule));
     expect(ShareCard.qrSize / (4 * 7 + 17 + 6), lessThan(ShareCard.qrMinModule));
     for (final (text, version, ecc, logo) in [
-      (dshGoProjectUrl, 6, QrEcc.high, true),
+      (dshpProjectUrl, 6, QrEcc.high, true),
       (link(58), 6, QrEcc.high, true),
       (link(59), 4, QrEcc.medium, false),
       (link(106), 6, QrEcc.medium, false),

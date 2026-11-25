@@ -13,9 +13,9 @@ const pending = value => /待填写|待公布|即将公布|请填写/.test(text(
 export async function readConfig(root = projectRoot) {
   const source = await readFile(resolve(root, 'dist/site-config.js'), 'utf8');
   // Run the project's configuration with no Node filesystem/network bindings.
-  const json = new Script(`${source}\nJSON.stringify(window.DSH_GO_CONFIG)`, { filename: 'site-config.js' })
+  const json = new Script(`${source}\nJSON.stringify(window.DSHP_CONFIG)`, { filename: 'site-config.js' })
     .runInNewContext({ window: {} }, { timeout: 1000 });
-  if (!json) throw new Error('site-config.js 没有定义 window.DSH_GO_CONFIG。');
+  if (!json) throw new Error('site-config.js 没有定义 window.DSHP_CONFIG。');
   return JSON.parse(json);
 }
 
@@ -80,7 +80,7 @@ export async function validateConfig(config, distRoot = resolve(projectRoot, 'di
   }
 
   requiredText(author.id, 'author.id');
-  if (['DSH-GO 作者', 'DeepSeek Harness Pro 作者'].includes(text(author.id))) error('author.id', '仍为默认占位 ID，请填写软件作者自己的 ID。');
+  if (['DSHP 作者', 'DeepSeek Harness Pro 作者'].includes(text(author.id))) error('author.id', '仍为默认占位 ID，请填写软件作者自己的 ID。');
   await image(author.avatar, 'author.avatar'); // Empty/default brand avatar is allowed.
   if (!text(author.message)) warn('author.message', '作者自述为空；如不打算留空，可保留原介绍。');
   requiredText(repository.label, 'repository.label');
@@ -109,7 +109,7 @@ export async function validateConfig(config, distRoot = resolve(projectRoot, 'di
     const key = `contributors[${index}]`;
     if (!record(person)) { error(key, '每项应为一个贡献者对象。'); continue; }
     let displayed = Boolean(text(person.name));
-    for (const kind of ['github', 'bilibili']) {
+    for (const kind of ['github', 'community']) {
       if (person[kind] === undefined) continue;
       const profile = person[kind];
       if (!record(profile)) { error(`${key}.${kind}`, '应包含 label 和可选 url。'); continue; }
@@ -125,7 +125,7 @@ export async function validateConfig(config, distRoot = resolve(projectRoot, 'di
 
 const escapeHtml = value => text(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export function metadataBlock(metadata) {
-  const lines = ['  <!-- DSH-GO metadata:start -->', `  <title>${escapeHtml(metadata.title)}</title>`];
+  const lines = ['  <!-- DSHP metadata:start -->', `  <title>${escapeHtml(metadata.title)}</title>`];
   const meta = (kind, name, value) => lines.push(`  <meta ${kind}="${name}" content="${escapeHtml(value)}">`);
   meta('name', 'description', metadata.description);
   meta('property', 'og:type', 'website');
@@ -151,10 +151,10 @@ export function metadataBlock(metadata) {
     meta('name', 'twitter:image', absoluteImage);
     meta('name', 'twitter:image:alt', metadata.shareImageAlt);
   }
-  lines.push('  <!-- DSH-GO metadata:end -->');
+  lines.push('  <!-- DSHP metadata:end -->');
   return lines.join('\n');
 }
-const metadataRegion = /^  <!-- DSH-GO metadata:start -->[\s\S]*?  <!-- DSH-GO metadata:end -->/m;
+const metadataRegion = /^  <!-- DSHP metadata:start -->[\s\S]*?  <!-- DSHP metadata:end -->/m;
 export function applyMetadata(html, metadata) {
   if (!metadataRegion.test(html)) throw new Error('index.html 缺少元信息标记，请恢复 metadata:start / metadata:end 区块。');
   const newline = html.includes('\r\n') ? '\r\n' : '\n';

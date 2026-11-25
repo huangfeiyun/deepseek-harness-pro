@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 DSH Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// REST client for a ds-harness-remote Server (`/api/v1/*`).
+// REST client for a remote-protocol Server (`/api/v1/*`).
 library;
 
 import 'dart:async';
@@ -11,7 +11,7 @@ import 'dart:io';
 import '../transport/peer_connection.dart' show RemoteIceServer;
 import '../util/bytes.dart';
 
-/// Default hosted Server (李国宝's deployment).
+/// Default hosted Server (荒废云工作室's deployment).
 final Uri defaultRemoteServer = Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn');
 
 /// Normalizes a user-entered Server address to an origin without a trailing

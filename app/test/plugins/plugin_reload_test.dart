@@ -221,8 +221,8 @@ void main() {
         ),
       ]),
     );
-    DshGoView view(String text) =>
-        DshGoView(pkg: 'example', id: 'panel', rev: text, view: {'type': 'text', 'text': text}, bytes: 40, live: false);
+    DshpView view(String text) =>
+        DshpView(pkg: 'example', id: 'panel', rev: text, view: {'type': 'text', 'text': text}, bytes: 40, live: false);
     bridge.views['example/panel'] = view('Before');
     final f = await _fixture(extra: [nativeBridgeProvider.overrideWithValue(bridge)]);
     const key = NativeSurfaceKey(package: 'example', surface: NativeSurface.panel, id: 'panel', live: false);

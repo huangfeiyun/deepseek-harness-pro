@@ -107,7 +107,7 @@ void main() {
   testWidgets('a working capsule keeps its size; its ring sits in the middle', (tester) async {
     usePhoneView(tester);
     final bridge = FakeBridge(contributions([quickPlugin()]))
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'effects': [],
         'pending': {'id': 'p1', 'timeoutMs': 30000},
       });
@@ -131,15 +131,15 @@ void main() {
   testWidgets('a panel page: the signed card keeps the 16 gutters, equal both sides', (tester) async {
     usePhoneView(tester);
     final bridge = FakeBridge(contributions([usagePlugin()]));
-    bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
-      pkg: 'dsh-go-example-usage',
+    bridge.views['dshp-example-usage/usage'] = const DshpView(
+      pkg: 'dshp-example-usage',
       id: 'usage',
       view: {'type': 'metric', 'label': '本对话', 'value': '¥0.42'},
     );
     await tester.pumpWidget(
       testApp(
         const NativePanelPage(
-          panel: NativePanel(package: 'dsh-go-example-usage', id: 'usage', title: '用量', placement: {'features'}),
+          panel: NativePanel(package: 'dshp-example-usage', id: 'usage', title: '用量', placement: {'features'}),
         ),
         overrides: nativeOverrides(bridge),
       ),

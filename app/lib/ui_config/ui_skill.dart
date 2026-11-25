@@ -1,8 +1,8 @@
-// The dsh-go-ui skill that teaches a host's agent to edit ui.json. The files
-// ship in assets/skills/dsh-go-ui/ (flat; manifest.json maps each to its place
+// The dshp-ui skill that teaches a host's agent to edit ui.json. The files
+// ship in assets/skills/dshp-ui/ (flat; manifest.json maps each to its place
 // in the skill folder).
 //
-// - On-device engine: written into `$DSH_HOME/skills/dsh-go-ui/` each time the
+// - On-device engine: written into `$DSH_HOME/skills/dshp-ui/` each time the
 //   engine comes up. DSH watches that root, so the skill appears without a
 //   restart. The app keeps the folder current while SKILL.md carries the
 //   managed line (a YAML comment inside the front matter — DSH only reads a
@@ -26,26 +26,27 @@ import '../runtime/runtime_bridge.dart';
 import '../runtime/runtime_state.dart';
 import '../state/android_features.dart' show operatingSystemProvider;
 import '../state/hosts_state.dart';
+import 'cloud_skill.dart' show cloudSkillLoaderProvider;
 import 'ui_config_state.dart';
 
-const uiSkillName = 'dsh-go-ui';
-const uiSkillAssetDir = 'assets/skills/dsh-go-ui/';
+const uiSkillName = 'dshp-ui';
+const uiSkillAssetDir = 'assets/skills/dshp-ui/';
 
 /// The second skill the app ships: teaches a host's agent to write a small
 /// local native plugin (sdk/plugin-kit/skill, built into
-/// assets/skills/dsh-go-plugin/ by sdk/plugin-kit/scripts/sync-skill.mjs).
+/// assets/skills/dshp-plugin/ by sdk/plugin-kit/scripts/sync-skill.mjs).
 /// Installed and kept current exactly like [uiSkillName], in its own folder.
-const pluginSkillName = 'dsh-go-plugin';
+const pluginSkillName = 'dshp-plugin';
 
 /// The third: the app's own user guide (docs/guide, built into
-/// assets/skills/dsh-go-guide/ by tool/guide_sync.py), so the agent can answer
+/// assets/skills/dshp-guide/ by tool/guide_sync.py), so the agent can answer
 /// how to use the app. Read-only; installed and kept current the same way.
-const guideSkillName = 'dsh-go-guide';
+const guideSkillName = 'dshp-guide';
 
 /// The fourth: troubleshooting and bug-report playbook. Reads the diagnostics
 /// snapshot the app writes into the engine (`$DSH_HOME/dsh-app/diagnostics.md`)
 /// and turns a symptom into a redacted environment summary / issue draft.
-const supportSkillName = 'dsh-go-support';
+const supportSkillName = 'dshp-support';
 
 /// Uses the same report, prompt and checked adapter as companion light mode.
 const companionAdaptSkillName = 'companion-adapt';
@@ -57,7 +58,7 @@ const companionAdaptSkillName = 'companion-adapt';
 const petThemeSkillName = 'pet-theme';
 
 /// The managed line inside SKILL.md's front matter.
-const uiSkillManagedMarker = '# dsh-go:managed';
+const uiSkillManagedMarker = '# dshp:managed';
 
 final _safePath = RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$');
 
@@ -156,7 +157,7 @@ Future<UiSkillInstallResult> installUiSkill(Directory rootfs, UiSkillBundle bund
       if (file.existsSync() && file.readAsStringSync() == text) continue;
     } catch (_) {}
     file.parent.createSync(recursive: true);
-    final tmp = File('${file.path}.dsh-go-tmp');
+    final tmp = File('${file.path}.dshp-tmp');
     tmp.writeAsStringSync(text, flush: true);
     tmp.renameSync(file.path);
     changed = true;
@@ -174,12 +175,14 @@ final uiSkillBundleLoaderProvider = Provider<UiSkillBundleLoader>((ref) => loadU
 /// The other skills installed next to [uiSkillName] on each engine start.
 final extraSkillLoadersProvider = Provider<List<UiSkillBundleLoader>>((ref) {
   final os = ref.watch(operatingSystemProvider);
+  final cloudLoader = ref.watch(cloudSkillLoaderProvider);
   return [
     () => loadUiSkillBundle(null, pluginSkillName),
     () => loadUiSkillBundle(null, guideSkillName, os),
     () => loadUiSkillBundle(null, supportSkillName),
     () => loadUiSkillBundle(null, companionAdaptSkillName),
     () => loadUiSkillBundle(null, petThemeSkillName),
+    cloudLoader,
   ];
 });
 
@@ -325,6 +328,8 @@ class _UiSkillDrain {
 
   Future<UiSkillInstallResult?> _install(_UiSkillBatch batch, Directory root, UiSkillBundle bundle) async {
     if (!_current(batch)) return null;
+    // 动态技能在未登录时返回空 bundle：不安装、不建目录。
+    if (bundle.files.isEmpty || !bundle.files.containsKey('SKILL.md')) return null;
     final requestId = '$_nonce-${++_serial}';
     batch.requestId = requestId;
     try {
@@ -377,7 +382,7 @@ abstract interface class UiSkillRemoteInstaller {
 final uiSkillRemoteInstallerProvider = Provider<UiSkillRemoteInstaller?>((ref) => null);
 
 /// A POSIX `sh` script that writes [bundle] to
-/// `${DSH_HOME:-$HOME/.dsh}/skills/dsh-go-ui/` (leaving a folder the person
+/// `${DSH_HOME:-$HOME/.dsh}/skills/dshp-ui/` (leaving a folder the person
 /// took over alone) and prints `DSHAPP skill=installed` or
 /// `DSHAPP skill=user-owned`.
 String uiSkillShellScript(UiSkillBundle bundle) {
@@ -395,17 +400,17 @@ String uiSkillShellScript(UiSkillBundle bundle) {
   out.writeln('mkdir -p "\$d"${dirs.map((d) => ' "\$d/$d"').join()}');
   var n = 0;
   for (final MapEntry(key: path, value: text) in bundle.writeOrder) {
-    var tag = 'DSHGO_EOF_$n';
+    var tag = 'DSHP_EOF_$n';
     while (text.split('\n').contains(tag)) {
       tag = '${tag}_';
     }
     n++;
     final body = text.endsWith('\n') ? text : '$text\n';
     out
-      ..writeln("cat > \"\$d/$path.dsh-go-tmp\" <<'$tag'")
+      ..writeln("cat > \"\$d/$path.dshp-tmp\" <<'$tag'")
       ..write(body)
       ..writeln(tag)
-      ..writeln('mv "\$d/$path.dsh-go-tmp" "\$d/$path"');
+      ..writeln('mv "\$d/$path.dshp-tmp" "\$d/$path"');
   }
   out.writeln("echo 'DSHAPP skill=installed'");
   return out.toString();

@@ -23,9 +23,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support.dart';
 
 const _sources = UpdateSources(mirrors: [UpdateMirror.github]);
-const _manifest = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest/download/update.json';
+const _manifest = 'https://deepseek-harness-pro.huangfeiyun.cn/download/apk/download/update.json';
 
-String _apkName(String version) => 'dsh-go-$version-arm64.apk';
+String _apkName(String version) => 'dshp-$version-arm64.apk';
 String _apkUrl(String version) =>
     'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v$version/${_apkName(version)}';
 

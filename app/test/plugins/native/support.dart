@@ -17,7 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 /// A socket that answers `hello` with `welcome` (conn `c1`) and records
 /// what the app sent.
-class FakeSocket implements DshGoSocket {
+class FakeSocket implements DshpSocket {
   FakeSocket({this.conn = 'c1'});
 
   final String? conn;
@@ -49,42 +49,42 @@ class FakeSocket implements DshGoSocket {
   Map<String, Object?>? subOf(String id) => sent.where((m) => m['t'] == 'sub' && m['id'] == id).lastOrNull;
 }
 
-/// The host's dsh-go bridge, scripted.
+/// The host's dshp bridge, scripted.
 class FakeBridge implements NativeBridge {
   FakeBridge([this.raw]);
 
-  DshGoContributions? raw;
-  final views = <String, DshGoView>{};
-  final invocations = <DshGoInvocation>[];
+  DshpContributions? raw;
+  final views = <String, DshpView>{};
+  final invocations = <DshpInvocation>[];
   final sockets = <FakeSocket>[];
   int contributionReads = 0;
 
   /// What a tap answers; nothing by default.
-  FutureOr<DshGoInvokeResult> Function(DshGoInvocation invocation)? answer;
+  FutureOr<DshpInvokeResult> Function(DshpInvocation invocation)? answer;
 
   FakeSocket get socket => sockets.last;
 
   @override
-  Future<DshGoContributions?> contributions(DshGoCaps caps, {DshGoContributions? previous}) async {
+  Future<DshpContributions?> contributions(DshpCaps caps, {DshpContributions? previous}) async {
     contributionReads++;
     return raw;
   }
 
   @override
-  Future<DshGoView> view(String pkg, String id, {DshGoScope scope = DshGoScope.none, required DshGoCaps caps}) async {
+  Future<DshpView> view(String pkg, String id, {DshpScope scope = DshpScope.none, required DshpCaps caps}) async {
     final view = views['$pkg/$id'];
-    if (view == null) throw const DshRemoteException('dsh-go/not-found', 'unknown panel');
+    if (view == null) throw const DshRemoteException('dshp/not-found', 'unknown panel');
     return view;
   }
 
   @override
-  Future<DshGoInvokeResult> invoke(DshGoInvocation invocation) async {
+  Future<DshpInvokeResult> invoke(DshpInvocation invocation) async {
     invocations.add(invocation);
-    return await answer?.call(invocation) ?? const DshGoInvokeResult();
+    return await answer?.call(invocation) ?? const DshpInvokeResult();
   }
 
   @override
-  DshGoStream openStream({String? locale}) => DshGoStream(() async {
+  DshpStream openStream({String? locale}) => DshpStream(() async {
     final s = FakeSocket();
     sockets.add(s);
     return s;
@@ -108,8 +108,8 @@ class LocalHost extends ActiveHostController {
 }
 
 /// Contributions from protocol-shaped JSON plugins.
-DshGoContributions contributions(List<Map<String, Object?>> plugins, {String rev = 'r1'}) =>
-    DshGoContributions.fromJson({'v': 1, 'bridge': '0.3.0', 'rev': rev, 'limits': {}, 'plugins': plugins})!;
+DshpContributions contributions(List<Map<String, Object?>> plugins, {String rev = 'r1'}) =>
+    DshpContributions.fromJson({'v': 1, 'bridge': '0.3.0', 'rev': rev, 'limits': {}, 'plugins': plugins})!;
 
 /// One plugin as the bridge lists it.
 Map<String, Object?> plugin(
@@ -156,7 +156,7 @@ Map<String, Object?> plugin(
 
 /// The quick-actions plugin of the examples: two capsules, two menu items.
 Map<String, Object?> quickPlugin({List<String> wants = const []}) => plugin(
-  'dsh-go-example-quick',
+  'dshp-example-quick',
   title: '快捷指令',
   icon: 'bolt',
   wants: wants,
@@ -178,7 +178,7 @@ Map<String, Object?> quickPlugin({List<String> wants = const []}) => plugin(
 
 /// The usage plugin of the examples: a status line and a panel.
 Map<String, Object?> usagePlugin({List<String> placement = const ['session.tab', 'features']}) => plugin(
-  'dsh-go-example-usage',
+  'dshp-example-usage',
   title: '用量',
   icon: 'chart',
   strip: [

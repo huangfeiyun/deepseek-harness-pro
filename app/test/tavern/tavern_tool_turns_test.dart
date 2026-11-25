@@ -237,7 +237,7 @@ void main() {
     expect(sent.version, 2);
     expect(sent.anchor['treeRevision'], 3);
     expect((sent.anchor['selectedLeaf']! as Map)['nodeId'], tavern.reply);
-    expect(sent.decisionId, startsWith('dshgo-'));
+    expect(sent.decisionId, startsWith('dshp-'));
     expect((await SharedPreferences.getInstance()).getString('${tavernMemoryIntentKey}p1'), isNull);
     // Read again: what the engine now says.
     expect(find.text('已记住'), findsOneWidget);

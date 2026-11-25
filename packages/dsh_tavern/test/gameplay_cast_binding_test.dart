@@ -15,7 +15,7 @@ void main() {
     const scope = TavernPackScopeTarget(kind: TavernGameplayScope.global);
     const localCastId = 'card'; // A cast ID is not an alias name.
     final one = await h.engine.importGameplayPack(_pack('one', 'Original cast'));
-    final imported = await h.engine.importDshgoCastMember(
+    final imported = await h.engine.importdshpCastMember(
       TavernCastSource.pack(packRef: one.ref),
       localCastId,
       operationId: 'import-cast',
@@ -176,12 +176,12 @@ void main() {
   test('finite simulation seed retains only referenced real adopted cast evidence and its original domain', () async {
     final h = await ScriptFixture.open();
     final pack = await h.engine.importGameplayPack(_pack('one', 'Captured cast'));
-    final imported = await h.engine.importDshgoCastMember(
+    final imported = await h.engine.importdshpCastMember(
       TavernCastSource.pack(packRef: pack.ref),
       'card',
       operationId: '\uFEFFkept-cast',
     );
-    final unreferenced = await h.engine.importDshgoCastMember(
+    final unreferenced = await h.engine.importdshpCastMember(
       TavernCastSource.pack(packRef: pack.ref),
       'card',
       operationId: 'unreferenced-cast',
@@ -307,7 +307,7 @@ Uint8List _pack(String version, String castName) {
     'formatVersion': 1,
     'packId': 'binding-cast-pack',
     'packVersion': version,
-    'dshgo': {
+    'dshp': {
       'v': 1,
       'cast': [
         {

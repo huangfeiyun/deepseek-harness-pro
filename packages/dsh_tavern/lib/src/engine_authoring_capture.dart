@@ -93,11 +93,11 @@ extension _AuthoringResourceCapture on TavernEngine {
           if (snapshot.present) {
             document = _decodeObject(decodeAuthoringText(utf8.encode(snapshot.rawText!)).text, 'Lorebook');
             _authoringBook(document);
-            final envelope = !document.containsKey('entries') && document['format'] == 'dshgo-lorebook';
+            final envelope = !document.containsKey('entries') && document['format'] == 'dshp-lorebook';
             if (envelope && document['importReport'] != null) {
               TavernImportReport.fromJson(document['importReport']! as Map<String, Object?>);
             }
-            format = envelope ? 'dshgo-lorebook' : 'st-json';
+            format = envelope ? 'dshp-lorebook' : 'st-json';
           }
           return _AuthoringCapturedResource(
             target: target,

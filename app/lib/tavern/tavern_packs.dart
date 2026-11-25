@@ -42,8 +42,8 @@ List<Map<String, Object?>> tavernPackResources(TavernPackVersion version) => [
 typedef TavernPackCast = ({String localId, String name, bool resource});
 
 List<TavernPackCast> tavernPackCast(TavernPackVersion version) {
-  final dshgo = version.manifest['dshgo'];
-  final cast = dshgo is Map<String, Object?> ? dshgo['cast'] : null;
+  final dshp = version.manifest['dshp'];
+  final cast = dshp is Map<String, Object?> ? dshp['cast'] : null;
   return [
     if (cast is List<Object?>)
       for (final member in cast.whereType<Map<String, Object?>>())

@@ -668,7 +668,7 @@
   "viewTipSettingsSearch": "长按侧栏的设置键，可以直接搜索设置项",
   "viewTipQuickPanel": "在对话页向左滑，打开快捷入口",
   "viewTipFolderNewChat": "长按侧栏的文件夹，可以直接在里面开新对话",
-  "viewTipSwitchHost": "点侧栏底部的主机名，可以切到电脑上的 DSH",
+  "viewTipSwitchHost": "点侧栏底部的主机名，可以切到电脑上的 DeepSeek 助手",
   "viewTipPasteImage": "输入法里的截图和贴图，可以直接贴进输入框",
   "viewTipLauncher": "长按桌面图标，可以直接语音提问或开新对话",
   "viewTipPetBubble": "宠物冒泡时点一下，就跳到等你的那个对话",
@@ -994,9 +994,9 @@
   "viewTemplatePaper": "纸张",
   "viewTemplateGlass": "玻璃",
   "viewTemplateCard": "卡片",
-  "viewShareProjectQr": "项目主页二维码",
-  "viewShareBrandLine": "手机上的 DSH · 扫码获取",
-  "viewShareBrandLineNoQr": "手机上的 DSH",
+  "viewShareProjectQr": "GitHub 主页二维码",
+  "viewShareBrandLine": "手机上的 DeepSeek 助手 · 扫码获取",
+  "viewShareBrandLineNoQr": "手机上的 DeepSeek 助手",
   "viewShareSteps": "{count} 步",
   "@viewShareSteps": {
     "placeholders": {
@@ -1016,7 +1016,7 @@
   "viewShareWorkflow": "工作流",
   "viewSharePlugin": "调用插件",
   "viewShareStars": "星标",
-  "viewSharePluginTitle": "DSH 插件「{value}」",
+  "viewSharePluginTitle": "DeepSeek 助手 插件「{value}」",
   "@viewSharePluginTitle": {
     "placeholders": {
       "value": {

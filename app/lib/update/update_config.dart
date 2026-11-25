@@ -6,7 +6,7 @@
 /// GitHub and the public accelerators, and the rate-limited GitHub API last.
 /// Beta builds carry a channel token (`--dart-define=DSH_BETA_CHANNEL_TOKEN`,
 /// put in by `tooling/build-apk.sh`): they ask the beta channel before all of
-/// that ([UpdateChannel], `go.dshtui.com/beta/update.json`,
+/// that ([UpdateChannel], `deepseek-harness-pro.huangfeiyun.cn/beta/update.json`,
 /// docs/design/share-links.md) and download from it with the token.
 ///
 /// Build-time overrides (no code change needed):
@@ -106,7 +106,7 @@ class UpdateMirror {
   /// The app's own mirror at [origin] (default [updateDownloadOrigin]).
   static UpdateMirror selfHosted([String origin = updateDownloadOrigin]) {
     final base = origin.endsWith('/') ? origin.substring(0, origin.length - 1) : origin;
-    return UpdateMirror(id: 'dshgo', label: Uri.tryParse(base)?.host ?? base, releases: '$base/download/');
+    return UpdateMirror(id: 'dshp', label: Uri.tryParse(base)?.host ?? base, releases: '$base/download/');
   }
 
   /// Rewrites a github.com URL to go through this mirror. URLs on other hosts

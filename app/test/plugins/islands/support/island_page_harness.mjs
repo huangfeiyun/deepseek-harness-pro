@@ -31,7 +31,7 @@
 // Scenario (all):
 //   target    'view' | 'panel' | 'settings' | 'rightbar' (default 'view')
 //   cell      the id asked for;  names  its names (zh, en)
-//   occupants {slot: [{cell, label}]}  what dsh-go-bridge reports (adds the bridge)
+//   occupants {slot: [{cell, label}]}  what dshp-bridge reports (adds the bridge)
 //   run       virtual ms to run (default 60000)
 // view:      views [{id, label, menu?}], stored, persist (false: a pick is
 //            not recorded), rewrites [ms], later {at, view}, pagehide
@@ -623,7 +623,7 @@ const document = {
   addEventListener: (type, fn) => { (documentHandlers[type] = documentHandlers[type] || []).push(fn); },
 };
 const window = {
-  DshGoIsland: {
+  DshpIsland: {
     postMessage: (raw) => {
       const msg = JSON.parse(raw);
       if (msg.t !== 'size' && msg.t !== 'hit') out.messages.push(msg);
@@ -636,7 +636,7 @@ const window = {
 };
 if (windowExtra.__dshAppOpen) window.__dshAppOpen = windowExtra.__dshAppOpen;
 if (s.occupants || windowExtra.openTab) {
-  window.__dshGoBridge = {
+  window.__dshpBridge = {
     version: 1,
     occupants: (slot) => ((s.occupants && s.occupants[slot]) || []).map((o) => ({
       ...o,
@@ -690,7 +690,7 @@ const configs = {
   'settings-plugin': { slot: 'settings.plugins.tab', stretch: 'parent', target: { web: { settings: 'plugins' }, then: { settingsPlugin: s.cell } } },
   'plugin-detail': { slot: 'plugins.detail.section', stretch: 'scroller', target: { web: { panel: 'plugins' }, then: { plugin: s.package } } },
 };
-window.__dshGoIsland.init({
+window.__dshpIsland.init({
   ...configs[target],
   cell: s.cell,
   mode: target === 'overlay' ? 'overlay' : 'page',
@@ -710,10 +710,10 @@ await runUntil(now + (s.run || 60000));
 if (s.pagehide) for (const fn of windowHandlers.pagehide || []) fn();
 
 out.shown = model.shown();
-const marked = html.descendants().find((e) => (e.getAttribute('data-dsh-go-island') || '').split(' ').includes('shown'));
+const marked = html.descendants().find((e) => (e.getAttribute('data-dshp-island') || '').split(' ').includes('shown'));
 out.island = marked && marked.firstElementChild ? marked.firstElementChild.model ?? null : null;
 if (model.stored) out.stored = model.stored();
 if (model.layout) out.layout = model.layout();
-out.trace = window.__dshGoIsland.inspect ? window.__dshGoIsland.inspect().trace : [];
+out.trace = window.__dshpIsland.inspect ? window.__dshpIsland.inspect().trace : [];
 process.stdout.write(JSON.stringify(out));
 process.exit(0);

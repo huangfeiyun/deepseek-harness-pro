@@ -120,8 +120,8 @@ class _Room {
   L10n l10n(WidgetTester tester) => L10n.of(tester.element(find.byType(CompanionPage)));
 
   void expectVisitAndVitals() {
-    expect(bridge.getPaths, [dshGoCompanionPath]);
-    expect(bridge.postPaths, ['$dshGoCompanionPath/events']);
+    expect(bridge.getPaths, [dshpCompanionPath]);
+    expect(bridge.postPaths, ['$dshpCompanionPath/events']);
     expect(bridge.posts, [
       {'storeId': 'synthetic-greeting-store', 'expectedRevision': 0, 'type': 'visit'},
     ]);

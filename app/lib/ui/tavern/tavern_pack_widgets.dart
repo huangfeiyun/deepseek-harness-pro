@@ -128,7 +128,7 @@ Future<TavernCastMapping?> importTavernPackCast(
   final intent = _unresolvedCastImports[key] ??= (operationId: tavernNewId(), domainId: null);
   TavernCastImportResult result;
   try {
-    result = await tavern.importDshgoCastMember(
+    result = await tavern.importdshpCastMember(
       tavernPackCastSource(packRef, cast),
       cast.localId,
       operationId: intent.operationId,
@@ -139,7 +139,7 @@ Future<TavernCastMapping?> importTavernPackCast(
     if (result.receipt.committed == null) {
       final domainId = result.receipt.outcome.domainId;
       _unresolvedCastImports[key] = (operationId: intent.operationId, domainId: domainId);
-      result = await tavern.readDshgoCastImport(domainId, intent.operationId) ?? result;
+      result = await tavern.readdshpCastImport(domainId, intent.operationId) ?? result;
     }
   } on TavernGameplayException catch (e) {
     // Refused: nothing was made; a new try is a new intent.

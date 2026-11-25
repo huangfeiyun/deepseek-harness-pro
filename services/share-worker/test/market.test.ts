@@ -12,7 +12,7 @@ const entry = {
   integrity: 'sha512-' + 'A'.repeat(86) + '==',
   checkedAt: '2026-10-30T00:00:00Z',
   blockedVersions: [],
-  dshGo: { adapted: false, features: [] },
+  dshp: { adapted: false, features: [] },
   screenshots: [],
 };
 const docs = () => ({
@@ -29,7 +29,7 @@ function setup() {
   return { ...env, ...ctx };
 }
 const request = (path: string, method = 'GET', headers?: Record<string, string>) =>
-  new Request('https://go.dshtui.com' + path, { method, headers });
+  new Request('https://deepseek-harness-pro.huangfeiyun.cn' + path, { method, headers });
 function upstream(data = docs()) {
   return vi
     .spyOn(globalThis, 'fetch')
@@ -64,10 +64,10 @@ describe('market routes', () => {
     expect(r.headers.get('access-control-allow-origin')).toBe('*');
     expect(f).toHaveBeenCalledTimes(2);
     expect(f.mock.calls[0]![1]).toMatchObject({
-      headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.dshtui.com)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'dshp-share (+https://deepseek-harness-pro.huangfeiyun.cn)' },
       redirect: 'manual',
     });
-    const s = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const s = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect((await s.json()).schema).toBe(1);
     expect(f).toHaveBeenCalledTimes(2);
     expect(c.kv.values.size).toBe(1);
@@ -79,7 +79,7 @@ describe('market routes', () => {
     await worker.fetch(request('/market/index.json'), c.env, c.ctx);
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 601000);
     f.mockRejectedValue(new Error('offline'));
-    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const r = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect(r.status).toBe(200);
     expect(r.headers.get('x-market-stale')).toBe('true');
     expect((await r.json()).plugins['@scope/plugin'].version).toBe('1.2.3');
@@ -148,7 +148,7 @@ describe('market routes', () => {
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
     expect(html).toContain('执行命令');
-    expect(html).toContain('dshgo://go.dshtui.com/p/%40scope%2Fplugin');
+    expect(html).toContain('dshp://deepseek-harness-pro.huangfeiyun.cn/p/%40scope%2Fplugin');
     expect(html).toContain('href="/download"');
     expect(r.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
     const en = await worker.fetch(request('/p/@scope/plugin', 'GET', { 'Accept-Language': 'en-US' }), c.env, c.ctx);
@@ -192,7 +192,7 @@ describe('market routes', () => {
     const c = setup(), d = docs();
     d.sidecar.plugins['@scope/plugin'].risk = { level, flags };
     upstream(d);
-    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const r = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect(r.status).toBe(200);
     expect((await r.json()).plugins['@scope/plugin'].risk).toEqual({ level, flags });
     expect(c.kv.values.size).toBe(1);
@@ -201,7 +201,7 @@ describe('market routes', () => {
     const c = setup(), d = docs();
     d.sidecar.plugins['@scope/plugin'].risk = { level: 'low', flags: ['install-scripts'] };
     upstream(d);
-    expect((await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx)).status).toBe(503);
+    expect((await worker.fetch(request('/market/dshp.json'), c.env, c.ctx)).status).toBe(503);
     expect(c.kv.values.size).toBe(0);
   });
   it.each(['install-scripts', 'shell'])('rejects a JSON array masquerading as the %s risk flag', async (flag) => {
@@ -209,7 +209,7 @@ describe('market routes', () => {
     // Upstream JSON is untrusted: an array also stringifies to a known flag.
     Object.assign(d.sidecar.plugins['@scope/plugin'].risk, { level: 'low', flags: [[flag]] });
     upstream(d);
-    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const r = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect(r.status).toBe(503);
     expect(r.headers.get('cache-control')).toBe('no-store');
     expect(c.kv.values.size).toBe(0);
@@ -218,13 +218,13 @@ describe('market routes', () => {
     const now = Date.parse('2026-10-30T04:00:00Z');
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
     const c = setup(), f = upstream();
-    await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     const before = [...c.kv.values];
     const d = docs();
     Object.assign(d.sidecar.plugins['@scope/plugin'].risk, { level: 'low', flags: [['install-scripts']] });
     f.mockImplementation(async (input) => Response.json(String(input).endsWith('index.json') ? d.index : d.sidecar));
     clock.mockReturnValue(now + 601000);
-    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const r = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect(r.status).toBe(200);
     expect(r.headers.get('x-market-stale')).toBe('true');
     expect(await r.json()).toEqual(docs().sidecar);
@@ -238,7 +238,7 @@ describe('market routes', () => {
       JSON.stringify({ at: Date.now(), index: JSON.stringify(d.index), sidecar: JSON.stringify(d.sidecar) }),
     );
     const f = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
-    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    const r = await worker.fetch(request('/market/dshp.json'), c.env, c.ctx);
     expect(r.status).toBe(503);
     expect(r.headers.get('cache-control')).toBe('no-store');
     expect(f).toHaveBeenCalledTimes(2);
@@ -251,11 +251,11 @@ describe('market cron', () => {
     const c = setup(),
       f = upstream();
     await scheduled(c);
-    for (const key of ['market/index.json', 'market/dsh-go.json']) {
+    for (const key of ['market/index.json', 'market/dshp.json']) {
       expect(c.dl.objects.get(key)).toMatchObject({ contentType: 'application/json; charset=utf-8', cacheControl: 'public, max-age=300' });
     }
     expect(JSON.parse(text(c, 'market/index.json'))).toEqual(docs().index);
-    expect(JSON.parse(text(c, 'market/dsh-go.json'))).toEqual(docs().sidecar);
+    expect(JSON.parse(text(c, 'market/dshp.json'))).toEqual(docs().sidecar);
     const r = await worker.fetch(request('/market/index.json'), c.env, c.ctx);
     expect(await r.text()).toBe(text(c, 'market/index.json'));
     expect(f).toHaveBeenCalledTimes(2);

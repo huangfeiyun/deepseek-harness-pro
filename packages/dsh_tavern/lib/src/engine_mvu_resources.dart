@@ -88,7 +88,7 @@ extension _ScriptMvuResources on _ScriptCoordinator {
     check();
     final dataContext = await _prepareDataContext(
       chatId,
-      forceGameplay: state.containsKey('dshgoPackDefinitionConfigId'),
+      forceGameplay: state.containsKey('dshpPackDefinitionConfigId'),
     );
     check();
     _checkDataContext(dataContext);

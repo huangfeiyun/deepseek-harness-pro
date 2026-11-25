@@ -30,7 +30,7 @@ class _Download extends HostedShareClient {
   Future<Uint8List> download(String url) => reply;
 }
 
-final _hostedUri = Uri.parse('https://go.dshtui.com/c/M000000001#k=${encodeHostedKey(Uint8List(32))}');
+final _hostedUri = Uri.parse('https://deepseek-harness-pro.huangfeiyun.cn/c/M000000001#k=${encodeHostedKey(Uint8List(32))}');
 
 Future<BuildContext> _pump(WidgetTester tester, {List<Override> overrides = const []}) async {
   usePhoneView(tester);
@@ -64,7 +64,7 @@ Future<void> _until(WidgetTester tester, Finder finder) async {
 Future<File> _file(WidgetTester tester, List<int> bytes) async {
   final dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('share-decode-')))!;
   addTearDown(() => dir.deleteSync(recursive: true));
-  return File('${dir.path}/share.dshgo')..writeAsBytesSync(bytes);
+  return File('${dir.path}/share.dshp')..writeAsBytesSync(bytes);
 }
 
 void main() {

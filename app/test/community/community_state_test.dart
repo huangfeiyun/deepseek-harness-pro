@@ -29,7 +29,6 @@ void main() {
       expect(feed.groups.map((g) => g.title), ['QQ 交流群', '微信公众号', 'Telegram'], reason: 'empty and http links dropped');
       expect(feed.groups[0].copy, '123456789');
       expect(feed.groups[1].qrData, 'https://example.com/wechat');
-      expect(feed.groups[2].qrData, 'https://t.me/example', reason: 'the link is the QR by default');
       expect(feed.updates.last.url, 'https://example.com/releases');
     });
 

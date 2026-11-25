@@ -1,7 +1,7 @@
-// dsh-go share landing page (docs/design/share-codes.md). Reads the share
+// dshp share landing page (docs/design/share-codes.md). Reads the share
 // code from the URL fragment — which browsers never send to the server —
 // decodes it here, shows what it holds and hands it to the app as a
-// dshgo:// link. Nothing is uploaded; only a Gist link fetches its Gist.
+// dshp:// link. Nothing is uploaded; only a Gist link fetches its Gist.
 // Without a link the page opens conversation files (viewer.js).
 //
 // Code format (app/lib/share_code/share_codec.dart):
@@ -39,25 +39,25 @@
       "version": "版本",
       "checksum": "校验",
       "checksumIncluded": "附带校验",
-      "pluginSuffix": " · dsh-go 插件",
-      "profile": "dsh-go 配置",
+      "pluginSuffix": " · dshp 插件",
+      "profile": "dshp 配置",
       "official": "官方",
       "settings": "设置",
       "preset": "预设",
       "skill": "技能",
       "globalInstructions": "全局指令",
-      "viewerTitle": "查看对话 · dsh-go",
+      "viewerTitle": "查看对话 · dshp",
       "incompleteLink": "这个链接不完整",
       "wechatHint": "请点右上角「…」，在浏览器中打开",
-      "shareTitle": "dsh-go 分享",
-      "viewInApp": "在 dsh-go 里查看内容",
-      "errorNewer": "需要更新 dsh-go 才能打开",
+      "shareTitle": "dshp 分享",
+      "viewInApp": "在 dshp 里查看内容",
+      "errorNewer": "需要更新 dshp 才能打开",
       "errorGist": "没能读取这个 Gist",
       "errorCode": "这个分享码不完整或已损坏",
       "share": "分享",
       "reading": "正在读取…",
-      "openApp": "用 dsh-go 打开",
-      "download": "下载 dsh-go",
+      "openApp": "用 dshp 打开",
+      "download": "下载 dshp",
       "plugins": "插件",
       "presets": "预设",
       "skills": "技能",
@@ -95,25 +95,25 @@
       "version": "Version",
       "checksum": "Checksum",
       "checksumIncluded": "Checksum included",
-      "pluginSuffix": " · dsh-go plugin",
-      "profile": "dsh-go profile",
+      "pluginSuffix": " · dshp plugin",
+      "profile": "dshp profile",
       "official": "Official",
       "settings": "Settings",
       "preset": "Preset",
       "skill": "Skill",
       "globalInstructions": "Global instructions",
-      "viewerTitle": "View chat · dsh-go",
+      "viewerTitle": "View chat · dshp",
       "incompleteLink": "This link is incomplete",
       "wechatHint": "Tap “…” at the top right, then open in your browser",
-      "shareTitle": "dsh-go share",
-      "viewInApp": "View this in dsh-go",
-      "errorNewer": "Update dsh-go to open this",
+      "shareTitle": "dshp share",
+      "viewInApp": "View this in dshp",
+      "errorNewer": "Update dshp to open this",
       "errorGist": "Couldn’t read this Gist",
       "errorCode": "This share code is incomplete or damaged",
       "share": "Share",
       "reading": "Reading…",
-      "openApp": "Open in dsh-go",
-      "download": "Download dsh-go",
+      "openApp": "Open in dshp",
+      "download": "Download dshp",
       "plugins": "Plugins",
       "presets": "Presets",
       "skills": "Skills",
@@ -155,7 +155,7 @@
     return value.replace(/\{(\w+)\}/g, function (_, name) { return values[name]; });
   }
 
-  var APP_SCHEME = 'dshgo';
+  var APP_SCHEME = 'dshp';
   var FORMAT_VERSION = 1;
   var MAX_BODY = 1024 * 1024;
 
@@ -255,7 +255,7 @@
     var files = gist && gist.files ? Object.values(gist.files) : [];
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
-      if (!f || typeof f.filename !== 'string' || !/\.dshgo$/.test(f.filename)) continue;
+      if (!f || typeof f.filename !== 'string' || !/\.dshp$/.test(f.filename)) continue;
       var content = f.content;
       if (f.truncated && typeof f.raw_url === 'string' && f.raw_url.indexOf('https://gist.githubusercontent.com/') === 0) {
         content = await (await fetch(f.raw_url, { referrerPolicy: 'no-referrer', credentials: 'omit' })).text();
@@ -362,7 +362,7 @@
       return [str(s && s.name, 64) || tr('skill'), tr('fileCount', {n: n})];
     }));
     if (typeof body.agentsMd === 'string') addGroup(tr('globalInstructions'), [['AGENTS.md', tr('lineCount', {n: body.agentsMd.split('\n').length})]]);
-    document.title = title + ' · dsh-go';
+    document.title = title + ' · dshp';
   }
 
   function fail(message) {
@@ -392,9 +392,9 @@
     var gist = params.get('gist');
     var sum = params.get('c');
     var appLink = null;
-    if (!code && !gist && window.DshgoViewer) {
+    if (!code && !gist && window.dshpViewer) {
       document.title = tr('viewerTitle');
-      window.DshgoViewer.opener(viewerPage());
+      window.dshpViewer.opener(viewerPage());
       return;
     }
     if (code && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{8}$/.test(code)) {

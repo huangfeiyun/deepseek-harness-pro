@@ -322,7 +322,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
                 PluginFailureKind.mismatch,
                 appL10n.marketMismatchTitle,
                 appL10n.marketMismatchMessage(expected.version),
-                detail: 'dsh-go.json  ${expected.integrity}\nnpm          $reported',
+                detail: 'dshp.json  ${expected.integrity}\nnpm          $reported',
               ),
             ),
           );

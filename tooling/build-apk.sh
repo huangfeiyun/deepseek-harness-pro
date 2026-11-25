@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dsh-go APKs. Every APK that goes onto a phone or emulator comes from
+# Builds dshp APKs. Every APK that goes onto a phone or emulator comes from
 # here, dev and release alike: each build gets a fresh versionCode (the build
 # minute, see tooling/build_number.py), so it installs over the previous one and
 # the system refreshes what it cached for the old build (icons included).
@@ -23,7 +23,7 @@
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
 # Public release builds ask GitHub only. `--beta` embeds the beta channel token
 # (lib/update/update_config.dart) for internal builds; the token file is
-# ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
+# ~/keys/dshp-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
 # elsewhere. Never printed, never part of a public release.
 # This script takes no machine locks; callers add their own.
 set -euo pipefail
@@ -95,7 +95,7 @@ platform_of() { case "$1" in arm64) echo android-arm64 ;; x64) echo android-x64 
 
 # Beta channel token: handed to flutter in a JSON file (600, shredded on exit),
 # so it never shows up in the commands printed here.
-beta_file=${DSH_BETA_TOKEN_FILE-$HOME/keys/dshgo-beta-channel.token}
+beta_file=${DSH_BETA_TOKEN_FILE-$HOME/keys/dshp-beta-channel.token}
 beta_json="$APP/build/.beta-channel.json"
 beta=0
 # Public builds never carry the channel token: a stale beta feed would outrank
@@ -123,7 +123,7 @@ for f in "${flavors[@]}"; do
   commands+=("$(printf '%q ' "${cmd[@]}")")
 done
 
-echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')"
+echo "dshp $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')"
 if ((dry)); then
   for c in "${commands[@]}"; do echo "(cd app && ${c% })"; done
   ((keep_daemon)) || echo "(cd app/android && ./gradlew --stop)"
@@ -193,5 +193,5 @@ for i in "${!flavors[@]}"; do
 done
 
 echo
-echo "dsh-go $name ($code, $when)"
+echo "dshp $name ($code, $when)"
 for apk in "${built[@]}"; do echo "  ${apk#"$ROOT/"}"; done

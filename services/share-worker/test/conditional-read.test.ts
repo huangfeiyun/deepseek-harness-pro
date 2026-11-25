@@ -8,8 +8,8 @@ import { join, resolve } from 'node:path';
 import worker from '../src/index';
 import { makeCtx, makeEnv } from './fakes';
 
-const key = 'beta/0.9.8/dsh-go-0.9.8-arm64.apk';
-const url = 'https://go.dshtui.com/download/0.9.8/dsh-go-0.9.8-arm64.apk';
+const key = 'beta/0.9.8/dshp-0.9.8-arm64.apk';
+const url = 'https://deepseek-harness-pro.huangfeiyun.cn/download/0.9.8/dshp-0.9.8-arm64.apk';
 const runtimes: Miniflare[] = [];
 async function setup() {
   const mf = new Miniflare({ telemetry: { enabled: false }, cf: false, workers: [{ config: {

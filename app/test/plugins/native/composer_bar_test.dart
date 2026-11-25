@@ -126,7 +126,7 @@ void main() {
     usePhoneView(tester);
     final composer = FakeComposer();
     final bridge = FakeBridge(contributions([quickPlugin()]))
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'v': 1,
         'effects': [
           {'type': 'insert', 'text': 'Hello'},
@@ -137,8 +137,8 @@ void main() {
     await tester.tap(find.text('译成英文'));
     await pumpFrames(tester);
     final call = bridge.invocations.single;
-    expect((call.pkg, call.id, call.surface), ('dsh-go-example-quick', 'translate', 'composer.actions'));
-    expect(call.scope, const DshGoScope(sessionId: 's1'));
+    expect((call.pkg, call.id, call.surface), ('dshp-example-quick', 'translate', 'composer.actions'));
+    expect(call.scope, const DshpScope(sessionId: 's1'));
     expect(call.stream, 'c1', reason: 'the stream connection a deferred result would come back on');
     expect(call.draft, isNull, reason: 'nothing it did not ask for');
     expect(composer.inserted, ['Hello']);
@@ -163,7 +163,7 @@ void main() {
     final bridge = FakeBridge(contributions([quickPlugin()]))
       ..answer = (_) {
         now = now.add(const Duration(seconds: 4));
-        return DshGoInvokeResult.fromJson({
+        return DshpInvokeResult.fromJson({
           'effects': [
             {'type': 'insert', 'text': 'late'},
           ],
@@ -176,7 +176,7 @@ void main() {
     await tester.tap(find.text('译成英文'));
     await pumpFrames(tester);
     expect(composer.inserted, isEmpty);
-    final issues = container.read(nativePluginDiagnosticsProvider('dsh-go-example-quick')).issues;
+    final issues = container.read(nativePluginDiagnosticsProvider('dshp-example-quick')).issues;
     expect(issues.single.message, '点按 3 秒后才返回，已忽略');
     expect(issues.single.pointer, '/runtime/translate/effects');
   });
@@ -298,7 +298,7 @@ void main() {
     final composer = FakeComposer();
     var next = 0;
     final bridge = FakeBridge(contributions([quickPlugin()]))
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'v': 1,
         'effects': [],
         'pending': {'id': 'p${++next}', 'label': '翻译中', 'timeoutMs': 30000},
@@ -393,8 +393,8 @@ void main() {
   testWidgets('the status line shows the plugin data in its tone, and opens its panel', (tester) async {
     usePhoneView(tester);
     final bridge = FakeBridge(contributions([usagePlugin()]));
-    bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
-      pkg: 'dsh-go-example-usage',
+    bridge.views['dshp-example-usage/usage'] = const DshpView(
+      pkg: 'dshp-example-usage',
       id: 'usage',
       title: '用量',
       view: {'type': 'metric', 'label': '本对话', 'value': '¥0.42'},
@@ -469,7 +469,7 @@ void main() {
     unawaited(
       container
           .read(nativeSurfacePrefsProvider.notifier)
-          .set(container.read(activeHostProvider), 'dsh-go-example-quick', NativeSurface.composerActions, false),
+          .set(container.read(activeHostProvider), 'dshp-example-quick', NativeSurface.composerActions, false),
     );
     await pumpFrames(tester);
     expect(capsuleLabels(tester), ['总结', '压缩']);

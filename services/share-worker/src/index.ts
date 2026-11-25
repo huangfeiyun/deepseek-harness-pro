@@ -1,4 +1,4 @@
-// dshgo-share: hosted conversation links for dsh-go (docs/design/share-links.md).
+// dshp-share: hosted conversation links for dshp (docs/design/share-links.md).
 //
 //   POST   /api/v1/c?ttl=7d|30d|forever   store a ciphertext → {id, deleteToken, expiresAt}
 //   GET    /api/v1/c/<id>                 the ciphertext
@@ -14,7 +14,7 @@
 //   POST   /api/usage/v1                  the app's anonymous usage report (src/usage.ts)
 //   GET    /api/github/stars              the repository's star count, for the home page
 //                                         (src/github.ts)
-//   GET    /market/index.json, /market/dsh-go.json, /p/<package>
+//   GET    /market/index.json, /market/dshp.json, /p/<package>
 //                                         the official plugin market (src/market.ts),
 //                                         also put on the public bucket every 10
 //                                         minutes (the cron, below)

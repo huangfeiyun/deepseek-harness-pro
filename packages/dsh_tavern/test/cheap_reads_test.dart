@@ -113,7 +113,7 @@ void main() {
       chat,
       continued,
       extra: {
-        'dshgo': {
+        'dshp': {
           'inspection': {
             'version': 1,
             'chatId': chat,
@@ -303,7 +303,7 @@ class _Fixture {
           extra: reported == null
               ? const {}
               : {
-                  'dshgo': {
+                  'dshp': {
                     'inspection': {'version': 1, 'chatId': chat, 'nodeId': node, 'reportedUsage': reported},
                   },
                 },

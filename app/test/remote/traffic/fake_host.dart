@@ -23,7 +23,7 @@ String _text(int bytes, [String seed = 'lorem ipsum dolor sit amet ']) {
   return out.toString().substring(0, bytes);
 }
 
-/// The capability probe a Host answers (ds-harness-remote 0.5.20).
+/// The capability probe a Host answers (remote-protocol 0.5.20).
 const _capabilities = [
   'transport.relay',
   'harness.remote.v3',

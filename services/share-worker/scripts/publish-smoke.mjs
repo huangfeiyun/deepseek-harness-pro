@@ -27,14 +27,14 @@ import { fileURLToPath } from 'node:url';
 const worker = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fakes = join(worker, 'test/publish-fakes');
 const script = join(worker, 'scripts/publish-release.sh');
-const state = mkdtempSync(join(process.env.SMOKE_TMP ?? tmpdir(), 'dshgo-publish-'));
+const state = mkdtempSync(join(process.env.SMOKE_TMP ?? tmpdir(), 'dshp-publish-'));
 const dryOnly = process.argv.includes('--dry-run-only');
 
 // The two newest versions in the changelog: the script takes notes from there.
 const changelog = readFileSync(join(worker, '../../docs/changelog.md'), 'utf8');
 const [VERSION, OLDER] = [...changelog.matchAll(/^## (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\b/gm)].map((m) => m[1]);
 
-const patchName = (version) => `dsh-go-${version}-from-0.9.0-arm64.dshdelta`;
+const patchName = (version) => `dshp-${version}-from-0.9.0-arm64.dshdelta`;
 
 function makeDist(version) {
   const dir = join(state, `dist-${version}`);
@@ -47,7 +47,7 @@ function makeDist(version) {
     sums.push(`${sha256}  ${name}`);
     return { name, size, sha256 };
   };
-  const assets = { arm64: file(`dsh-go-${version}-arm64.apk`, 900_000) };
+  const assets = { arm64: file(`dshp-${version}-arm64.apk`, 900_000) };
   const patch = file(patchName(version), 70_000);
   writeFileSync(join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
   writeFileSync(join(dir, 'update.json'), JSON.stringify({
@@ -79,8 +79,8 @@ const files = {
 const log = join(state, 'cli.log');
 
 const CN = {
-  oss: { CN_PROVIDER: 'oss', CN_BUCKET: 'dshgo-cn', CN_REGION: 'cn-hongkong' },
-  cos: { CN_PROVIDER: 'cos', CN_BUCKET: 'dshgo-cn-1250000000', CN_REGION: 'ap-hongkong' },
+  oss: { CN_PROVIDER: 'oss', CN_BUCKET: 'dshp-cn', CN_REGION: 'cn-hongkong' },
+  cos: { CN_PROVIDER: 'cos', CN_BUCKET: 'dshp-cn-1250000000', CN_REGION: 'ap-hongkong' },
 };
 
 function publish(dist, args, env) {
@@ -117,36 +117,36 @@ function dryRuns() {
   const dist = makeDist(VERSION);
   writeFileSync(log, '');
 
-  const oss = publish(dist, ['--dry-run', '--github'], { PATH, ...CN.oss, CN_BASE_URL: 'https://dshgo-cn.oss-cn-hongkong.aliyuncs.com/' });
+  const oss = publish(dist, ['--dry-run', '--github'], { PATH, ...CN.oss, CN_BASE_URL: 'https://dshp-cn.oss-cn-hongkong.aliyuncs.com/' });
   console.log(oss.out.replace(/^/gm, '  | '));
   check(oss.code === 0, 'dry run (OSS + GitHub) exits 0', oss.out);
-  const apk = `dsh-go-${VERSION}-arm64.apk`;
+  const apk = `dshp-${VERSION}-arm64.apk`;
   const immutable = "'Cache-Control: public, max-age=31536000, immutable'";
-  for (const s of ['== 1/5 R2 dshgo-share/beta/', `dshgo-dl/download/${VERSION}/`, '== 2/5 China oss dshgo-cn', '== 3/5 GitHub', '== 4/5 check', '== 5/5 go live', 'ossutil cp', 'gh release create', '--draft', 'gh release edit', '--draft=false',
+  for (const s of ['== 1/5 R2 dshp-share/beta/', `dshp-dl/download/${VERSION}/`, '== 2/5 China oss dshp-cn', '== 3/5 GitHub', '== 4/5 check', '== 5/5 go live', 'ossutil cp', 'gh release create', '--draft', 'gh release edit', '--draft=false',
     `download China ${apk}`, `download dl ${apk}`, `download dl ${patchName(VERSION)}`, `download R2 ${patchName(VERSION)}`, 'routes: global dl cn github', '"routes": [',
-    `r2:dshgo-dl/download/${VERSION}/${apk} --header-upload 'Content-Type: application/vnd.android.package-archive' --header-upload ${immutable}`,
-    `r2:dshgo-dl/download/${VERSION}/${patchName(VERSION)} --header-upload 'Content-Type: application/octet-stream' --header-upload ${immutable}`,
-    `r2:dshgo-dl/download/${VERSION}/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload ${immutable}`,
-    "r2:dshgo-dl/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload 'Cache-Control: public, max-age=300'",
-    `"url": "https://dl.dshtui.com/download/${VERSION}/${apk}"`, `"name": "${patchName(VERSION)}"`]) {
+    `r2:dshp-dl/download/${VERSION}/${apk} --header-upload 'Content-Type: application/vnd.android.package-archive' --header-upload ${immutable}`,
+    `r2:dshp-dl/download/${VERSION}/${patchName(VERSION)} --header-upload 'Content-Type: application/octet-stream' --header-upload ${immutable}`,
+    `r2:dshp-dl/download/${VERSION}/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload ${immutable}`,
+    "r2:dshp-dl/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload 'Cache-Control: public, max-age=300'",
+    `"url": "https://dl.dshterminal.com/download/${VERSION}/${apk}"`, `"name": "${patchName(VERSION)}"`]) {
     check(oss.out.includes(s), `dry run prints: ${s}`);
   }
   check(oss.out.indexOf('gh release edit') > oss.out.lastIndexOf('gh release download'), 'dry run: GitHub goes public only after every download');
-  check(oss.out.indexOf('r2:dshgo-dl/update.json') > oss.out.indexOf('--draft=false'), "dry run: dl's update.json goes up once GitHub is public");
-  check(oss.out.lastIndexOf('beta/update.json') > oss.out.indexOf('r2:dshgo-dl/update.json'), 'dry run: beta/update.json goes up last');
-  check(oss.out.indexOf('r2:dshgo-dl/update.json') > oss.out.lastIndexOf('download China'), "dry run: dl's update.json only after every download");
+  check(oss.out.indexOf('r2:dshp-dl/update.json') > oss.out.indexOf('--draft=false'), "dry run: dl's update.json goes up once GitHub is public");
+  check(oss.out.lastIndexOf('beta/update.json') > oss.out.indexOf('r2:dshp-dl/update.json'), 'dry run: beta/update.json goes up last');
+  check(oss.out.indexOf('r2:dshp-dl/update.json') > oss.out.lastIndexOf('download China'), "dry run: dl's update.json only after every download");
 
-  const cos = publish(dist, ['--dry-run'], { PATH, ...CN.cos, CN_BASE_URL: 'https://dshgo-cn-1250000000.cos.ap-hongkong.myqcloud.com' });
+  const cos = publish(dist, ['--dry-run'], { PATH, ...CN.cos, CN_BASE_URL: 'https://dshp-cn-1250000000.cos.ap-hongkong.myqcloud.com' });
   check(cos.code === 0 && cos.out.includes("coscli cp") && cos.out.includes('Content-Type:application/vnd.android.package-archive#Cache-Control:') && cos.out.includes('GitHub (off'), 'dry run (COS, no GitHub)', cos.out);
-  check(cos.out.includes('https://dshgo-cn-1250000000.cos.ap-hongkong.myqcloud.com/' + VERSION), 'dry run: CN_BASE_URL gets its trailing slash');
+  check(cos.out.includes('https://dshp-cn-1250000000.cos.ap-hongkong.myqcloud.com/' + VERSION), 'dry run: CN_BASE_URL gets its trailing slash');
 
   const off = publish(dist, ['--dry-run', '--no-dl'], { PATH, CN_BASE_URL: '' });
-  check(off.code === 0 && off.out.includes('skipped: CN_BASE_URL is empty') && off.out.includes('routes: global\n') && !off.out.includes('dshgo-dl'), 'dry run with --no-dl and no China route: R2 only', off.out);
+  check(off.code === 0 && off.out.includes('skipped: CN_BASE_URL is empty') && off.out.includes('routes: global\n') && !off.out.includes('dshp-dl'), 'dry run with --no-dl and no China route: R2 only', off.out);
   const noDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BASE_URL: '' });
-  check(noDl.code === 0 && noDl.out.includes('routes: global\n') && !noDl.out.includes('dshgo-dl'), 'an empty DL_BASE_URL turns dl off', noDl.out);
+  check(noDl.code === 0 && noDl.out.includes('routes: global\n') && !noDl.out.includes('dshp-dl'), 'an empty DL_BASE_URL turns dl off', noDl.out);
   const fromWrangler = publish(dist, ['--dry-run'], { PATH });
   check(fromWrangler.code === 0 && fromWrangler.out.includes('skipped: CN_BASE_URL is empty in wrangler.jsonc'), "CN_BASE_URL defaults to wrangler.jsonc's", fromWrangler.out);
-  check(fromWrangler.out.includes('routes: global dl (dl: dshgo-dl, https://dl.dshtui.com/)'), "dl is on by default, DL_BASE_URL from wrangler.jsonc's", fromWrangler.out);
+  check(fromWrangler.out.includes('routes: global dl (dl: dshp-dl, https://dl.dshterminal.com/)'), "dl is on by default, DL_BASE_URL from wrangler.jsonc's", fromWrangler.out);
   const otherDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BUCKET: 'my-dl', DL_BASE_URL: 'https://dl.example.com' });
   check(otherDl.out.includes(`r2:my-dl/download/${VERSION}/`) && otherDl.out.includes(`download dl ${patchName(VERSION)}`) && otherDl.out.includes(`"url": "https://dl.example.com/download/${VERSION}/`), 'DL_BUCKET and DL_BASE_URL (its trailing slash added)', otherDl.out);
   // A prerelease: the beta channel gets it, dl's root update.json doesn't.
@@ -154,16 +154,16 @@ function dryRuns() {
   const changelogFile = join(state, 'changelog.md');
   writeFileSync(changelogFile, `## ${BETA} · 2026-11-01\n\n### 中文\n\n- 测试\n\n### English\n\n- Test\n`);
   const pre = publish(makeDist(BETA), ['--dry-run'], { PATH, CN_BASE_URL: '', CHANGELOG: changelogFile });
-  check(pre.code === 0 && pre.out.includes(`r2:dshgo-dl/download/${BETA}/update.json`) && !pre.out.includes('r2:dshgo-dl/update.json') && pre.out.includes('r2:dshgo-share/beta/update.json'), "a prerelease leaves dl's root update.json alone", pre.out);
+  check(pre.code === 0 && pre.out.includes(`r2:dshp-dl/download/${BETA}/update.json`) && !pre.out.includes('r2:dshp-dl/update.json') && pre.out.includes('r2:dshp-share/beta/update.json'), "a prerelease leaves dl's root update.json alone", pre.out);
   const badDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BASE_URL: 'http://dl.example.com/' });
   check(badDl.code === 1 && badDl.out.includes('DL_BASE_URL must be https://'), 'DL_BASE_URL must be https', badDl.out);
 
   const placeholder = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', CF_ACCOUNT_ID: '00000000000000000000000000000000' });
   check(placeholder.code === 1 && placeholder.out.includes('no Cloudflare account id'), 'the placeholder account is refused before anything runs', placeholder.out);
-  const missing = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: 'https://dshgo-cn.oss-cn-hongkong.aliyuncs.com/', CN_ACCESS_KEY_SECRET_FILE: join(keys, 'nope') });
+  const missing = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: 'https://dshp-cn.oss-cn-hongkong.aliyuncs.com/', CN_ACCESS_KEY_SECRET_FILE: join(keys, 'nope') });
   check(missing.code === 1 && ['CN_PROVIDER', 'CN_BUCKET', 'CN_REGION', 'CN_ACCESS_KEY_SECRET_FILE'].every((s) => missing.out.includes(s)), 'missing settings are all listed at once', missing.out);
   const stale = makeDist(OLDER);
-  writeFileSync(join(stale, 'SHA256SUMS'), readFileSync(join(stale, 'SHA256SUMS'), 'utf8').replace(/^\w+(  dsh-go-[^\n]*\.dshdelta)$/m, `${'0'.repeat(64)}$1`));
+  writeFileSync(join(stale, 'SHA256SUMS'), readFileSync(join(stale, 'SHA256SUMS'), 'utf8').replace(/^\w+(  dshp-[^\n]*\.dshdelta)$/m, `${'0'.repeat(64)}$1`));
   const mismatch = publish(stale, ['--dry-run'], { PATH, CN_BASE_URL: '' });
   check(mismatch.code === 1 && mismatch.out.includes(`${patchName(OLDER)}: SHA-256 differs from SHA256SUMS`), 'a patch unlike SHA256SUMS is refused', mismatch.out);
   const skip = publish(dist, ['--dry-run', '--skip-verify'], { PATH, CN_BASE_URL: '' });
@@ -237,7 +237,7 @@ async function realRun(mode, provider) {
     check(first.code === 0 && first.out.includes(`published ${VERSION}: global dl cn github`), `${mode}/${provider}: publishes to R2, dl, China and GitHub`, first.out);
     check(first.out.includes({ public: `${origin}/download offers ${VERSION}`, key: `${origin}/beta (access key) offers ${VERSION}` }[mode]), `${mode}: the live page offers it on every route`);
     check(noSecrets(first.out + readFileSync(log, 'utf8')), `${mode}: no secret in the output or on any command line`);
-    const apk = `dsh-go-${VERSION}-arm64.apk`;
+    const apk = `dshp-${VERSION}-arm64.apk`;
     const files = `SHA256SUMS ${apk} ${patchName(VERSION)}`;
     check(readdirSync(join(served, 'cn', VERSION)).sort().join(' ') === files, `${mode}: China has every file in SHA256SUMS`);
     check(readdirSync(join(served, 'dl', 'download', VERSION)).sort().join(' ') === `${files} update.json`, `${mode}: dl has every file in SHA256SUMS, and update.json`);
@@ -250,14 +250,14 @@ async function realRun(mode, provider) {
     check(!existsSync(join(served, 'gh', '_drafts', tag)) && release.title === `DeepSeek Harness Pro ${VERSION}` && /### 中文\n[\s\S]+\n### English\n/.test(release.notes), `${mode}: GitHub release published, notes from the changelog`);
     check(!('url' in gh.assets.arm64) && !('routes' in gh) && gh.notesByLocale.en, `${mode}: GitHub's update.json lets the app use GitHub URLs`);
     check(existsSync(join(served, 'gh', tag, patchName(VERSION))) && gh.patches.arm64[0].sha256 === dl.patches.arm64[0].sha256 && release.notes.includes('`*.dshdelta`'), `${mode}: GitHub has the patch too, and says what it is`);
-    check(!existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-x64.apk`)) && existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-arm64.apk`))
+    check(!existsSync(join(served, 'gh', tag, `dshp-${VERSION}-x64.apk`)) && existsSync(join(served, 'gh', tag, `dshp-${VERSION}-arm64.apk`))
       && Object.keys(gh.assets).join(' ') === 'arm64'
       && !release.notes.includes('### 其他版本下载') && !release.notes.includes('-x64.apk')
-      && release.notes.includes(`${ghBase}/${tag}/dsh-go-${VERSION}-arm64.apk`)
+      && release.notes.includes(`${ghBase}/${tag}/dshp-${VERSION}-arm64.apk`)
       && release.notes.includes('update.json') && release.notes.includes('SHA256SUMS')
       && release.notes.includes('无需手动下载'), `${mode}: GitHub offers only arm64 with a clear install link and helper-file explanation`);
     const latest = await feed();
-    check(JSON.stringify(latest.routes) === '["global","dl","cn","github"]' && latest.assets.arm64.url === `${origin}/beta/${VERSION}/dsh-go-${VERSION}-arm64.apk` && latest.patches.arm64.length === 1, `${mode}: beta/update.json lists the routes; the app's URLs are as before`);
+    check(JSON.stringify(latest.routes) === '["global","dl","cn","github"]' && latest.assets.arm64.url === `${origin}/beta/${VERSION}/dshp-${VERSION}-arm64.apk` && latest.patches.arm64.length === 1, `${mode}: beta/update.json lists the routes; the app's URLs are as before`);
     const calls = readFileSync(log, 'utf8');
     check(calls.indexOf('--draft=false') > calls.lastIndexOf('release download'), `${mode}: GitHub went public after every file was downloaded back`);
 
@@ -268,10 +268,10 @@ async function realRun(mode, provider) {
       const page = await (await get(`${origin}/download?via=cn`)).text();
       check(page.includes(`href="/download/get?via=cn&amp;v=${VERSION}"`) && /id="via-0" value="cn" checked/.test(page), 'public: ?via=cn picks the China route');
       const hop = await get(`${origin}/download/get?via=cn&v=${VERSION}`, { redirect: 'manual' });
-      check(hop.status === 302 && hop.headers.get('location') === `${cnBase}${VERSION}/dsh-go-${VERSION}-arm64.apk`, 'public: the China button is counted and redirects to the bucket');
+      check(hop.status === 302 && hop.headers.get('location') === `${cnBase}${VERSION}/dshp-${VERSION}-arm64.apk`, 'public: the China button is counted and redirects to the bucket');
       const global = await get(`${origin}/download/get?via=global&v=${VERSION}`, { redirect: 'manual' });
-      check(global.status === 302 && global.headers.get('location') === `${dlBase}download/${VERSION}/dsh-go-${VERSION}-arm64.apk`, 'public: the Global button redirects to the public bucket');
-      const file = `${origin}/download/${VERSION}/dsh-go-${VERSION}-arm64.apk`;
+      check(global.status === 302 && global.headers.get('location') === `${dlBase}download/${VERSION}/dshp-${VERSION}-arm64.apk`, 'public: the Global button redirects to the public bucket');
+      const file = `${origin}/download/${VERSION}/dshp-${VERSION}-arm64.apk`;
       const part = await get(file, { headers: { Range: 'bytes=100-199' } });
       check(part.status === 206 && part.headers.get('content-range') === `bytes 100-199/900000` && (await part.arrayBuffer()).byteLength === 100, 'public: Range gives 206');
       const full = await get(file);
@@ -299,7 +299,7 @@ async function realRun(mode, provider) {
 
     // The Hong Kong bucket holds a broken copy of the older version: nothing goes live.
     const older = makeDist(OLDER);
-    const name = `dsh-go-${OLDER}-arm64.apk`;
+    const name = `dshp-${OLDER}-arm64.apk`;
     mkdirSync(join(served, 'cn', OLDER));
     const broken = readFileSync(join(older, name));
     broken[1234] ^= 0xff;

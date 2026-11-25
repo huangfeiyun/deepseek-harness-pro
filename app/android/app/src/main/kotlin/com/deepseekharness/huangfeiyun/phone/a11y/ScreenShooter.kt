@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
+// SPDX-FileCopyrightText: 2026 open-source contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: blocking with a timeout; API 30–33 full-display capture with the overlay

@@ -23,7 +23,7 @@ import 'support/conversation_fixture.dart';
 import 'support/rich_conversation.dart';
 
 ConversationShare _share() =>
-    ConversationExport(fixtureSource()).build(now: DateTime.utc(2026, 10, 25, 3), app: 'dsh-go 1.0.0');
+    ConversationExport(fixtureSource()).build(now: DateTime.utc(2026, 10, 25, 3), app: 'dshp 1.0.0');
 
 void main() {
   test('long waits shrink, short ones stay, streams keep a reading pace', () {
@@ -159,7 +159,7 @@ void main() {
     final dir = Platform.environment['WRITE_PREVIEW'];
     if (dir != null && dir.isNotEmpty) {
       Directory(dir).createSync(recursive: true);
-      File('$dir/修复登录重复提交.dshgo').writeAsStringSync(text);
+      File('$dir/修复登录重复提交.dshp').writeAsStringSync(text);
       File('$dir/修复登录重复提交.html').writeAsStringSync(html);
     }
   });

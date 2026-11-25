@@ -7,7 +7,7 @@
 | 能力 | 要写的 | 读 |
 |---|---|---|
 | 工具结果显示成原生卡片 | 工具 `presentationMeta` 里加视图（任何主机） | [快速开始](quickstart.md) |
-| 原生位置：胶囊、消息菜单、状态条、面板、加号工具、对话操作、回合尾注 | `package.json` 的 `dshGo` 清单 + `ctx.dshGo` | [插槽参考](slots.md) |
+| 原生位置：胶囊、消息菜单、状态条、面板、加号工具、对话操作、回合尾注 | `package.json` 的 `dshp` 清单 + `ctx.dshp` | [插槽参考](slots.md) |
 | 命令、技能、设置表单、dsh-ui 卡直接原生显示 | 不写 App 代码 | [不写代码就原生显示](native-for-free.md) |
 | 网页界面、聊天内容区网页岛（`shell.overlay`） | 客户端入口 + slot 注册 | [网页面板](web-panels.md) |
 | 选择文件/图片（NA v1.3，可选） | `capabilities: ["files"]` + `pickFile`/`pickImage` | [选择文件](files.md) |
@@ -37,7 +37,7 @@
 
 ## 能力依赖与降级
 
-- 原生插槽只在带 dsh-go 桥接的主机上出现：本机引擎自带，远程主机一般没有（SSH/中转只有工具卡）。
+- 原生插槽只在带 dshp 桥接的主机上出现：本机引擎自带，远程主机一般没有（SSH/中转只有工具卡）。
 - 较新的位置与能力取决于 App 和桥的版本；用 `caps` 判断能力，不要假设存在。
 - 旧 App 会忽略不认识的键；只放在新位置的面板退回 `session.tab`，不会消失。
 

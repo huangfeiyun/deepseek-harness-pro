@@ -56,7 +56,7 @@ class LauncherManifestTest {
         assertTrue(mainActivity.children("meta-data").any { it.getAttribute("android:name") == "flutter_deeplinking_enabled" })
     }
 
-    @Test fun thePhoneShowsTheAppAsDshGo() {
+    @Test fun thePhoneShowsTheAppAsDshp() {
         val app = manifest().children("application").single()
         assertEquals("DeepSeek Harness Pro", app.getAttribute("android:label"))
         // Notification titles say the same name.

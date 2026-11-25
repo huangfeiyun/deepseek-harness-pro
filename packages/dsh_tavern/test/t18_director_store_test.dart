@@ -217,7 +217,7 @@ void main() {
       'keywords': ['alias'],
       'constant': false,
       'pinned': true,
-      '_dshgoInvalidMemoryJson': true,
+      '_dshpInvalidMemoryJson': true,
       'content': '{{incvar::not-run}}',
       'future': {
         'nested': <Object?>[null, '海'],

@@ -68,13 +68,13 @@ class _Bridge extends DshConnection {
     bool followRedirects = true,
     int? maxResponseBytes,
   }) async {
-    if (path == '$dshGoCompanionPath/memories') {
+    if (path == '$dshpCompanionPath/memories') {
       listReads++;
       final handler = nextList;
       nextList = null;
       return handler == null ? memories() : await handler();
     }
-    expect(path, dshGoCompanionPath);
+    expect(path, dshpCompanionPath);
     snapshotReads++;
     final handler = nextSnapshot;
     nextSnapshot = null;

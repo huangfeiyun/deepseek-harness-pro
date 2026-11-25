@@ -138,7 +138,7 @@ void main() {
     await tester.scrollUntilVisible(find.text('QQ 交流群'), 200);
     await tester.tap(find.text('QQ 交流群'));
     await tester.pumpAndSettle();
-    expect(tester.widget<QrCodeView>(find.byType(QrCodeView)).data, 'https://qm.qq.com/q/example');
+    expect(tester.widget<QrCodeView>(find.byType(QrCodeView)).data, 'https://group.example.com/q/example');
     await tester.tap(find.text('复制群号'));
     await tester.pump();
     expect(copied, '123456789');

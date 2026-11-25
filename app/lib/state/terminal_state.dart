@@ -229,7 +229,7 @@ abstract final class TerminalCopy {
   static String get disabledOnHost => appL10n.stateTerminalDisabledOnHost;
 
   /// A Remote Host whose owner switched the terminal off in its local Remote
-  /// settings (ds-harness-remote `TERMINAL_DISABLED`); only they can turn it on.
+  /// settings (remote-protocol `TERMINAL_DISABLED`); only they can turn it on.
   /// Also inside the [ParallelWaitError] of the first load's `(a, b).wait`.
   static bool isDisabledOnHost(Object error) => switch (error) {
     DshRemoteException(code: 'TERMINAL_DISABLED') => true,

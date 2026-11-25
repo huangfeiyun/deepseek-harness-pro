@@ -1,7 +1,7 @@
-# dsh-go 宠物系统设计
+# dshp 宠物系统设计
 
 > 2026-10-25。本文是宠物系统实现规格的正式版，相对规格改过的地方集中列在 §12。
-> 素材：Deepy 小鲸鱼（Clawd on Desk 主题包）、鲸娘（dshtui.com 序列帧），源文件在 `app/tool/pet_src/`，作者与授权见仓库根目录的 `ASSETS.md`。
+> 素材：Deepy 小鲸鱼（Clawd on Desk 主题包）、鲸娘（dshterminal.com 序列帧），源文件在 `app/tool/pet_src/`，作者与授权见仓库根目录的 `ASSETS.md`。
 
 ## 0. 结论
 
@@ -211,9 +211,9 @@ app/assets/pets/<id>/<anim>.png     # 序列帧图，默认单行横条；帧多
   "schema": 1,
   "id": "deepy-whale",
   "name": "Deepy 小鲸鱼",
-  "author": "DSH-TUI",
-  "license": "DSH-TUI 吉祥物，作者授权 dsh-go 使用",
-  "source": "DSH-TUI（Clawd on Desk 主题包 v1.0.0）",
+  "author": "dshterminal",
+  "license": "dshterminal 吉祥物，作者授权 dshp 使用",
+  "source": "dshterminal（Clawd on Desk 主题包 v1.0.0）",
   "pixelArt": true,
   "scale": 5,
   "canvas": {"w": 52, "h": 52},
@@ -310,7 +310,7 @@ app/assets/pets/<id>/<anim>.png     # 序列帧图，默认单行横条；帧多
   - 没写 `bonus` 时该状态没有彩蛋（`states.<状态>` 有第二段动画时按 1/3 概率抽其中一段）；没写 `idlePool` 时待机小动作取 `states.idle` 第二段起的动画；
   - 没写某个 `reactions` 键时对应的点按静默跳过，不报错也不崩；没写 `hitBoxes` 时用 `contentBox` 当命中区，没写 `timings` 时用默认时长。
 - 状态名一律用 Clawd 的。动画名用包自己的：鲸娘的反应叫 `poke-left`、`poke-right`、`tickle`、`drag`，游走叫 `swim`。
-- `author`、`license`、`source` 必须如实填写，宠物页底部原样显示，见 §9。两只都是 DSH-TUI 的吉祥物，作者与授权见仓库根目录的 `ASSETS.md`。
+- `author`、`license`、`source` 必须如实填写，宠物页底部原样显示，见 §9。两只都是 dshterminal 的吉祥物，作者与授权见仓库根目录的 `ASSETS.md`。
 
 ### 3.3 运行时加载
 

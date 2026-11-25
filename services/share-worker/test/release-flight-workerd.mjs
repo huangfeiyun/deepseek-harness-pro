@@ -18,7 +18,7 @@ const bundle=await build({stdin:{contents,resolveDir:new URL('../',import.meta.u
 const mf=new Miniflare({telemetry:{enabled:false},cf:false,workers:[{config:{name:'local',compatibilityDate:'2026-10-01',manifest:{mainModule:'index.js',modules:{'index.js':{type:'esm',contents:bundle.outputFiles[0].text}}},env:{BUCKET:{type:'r2',name:'synthetic'},DOWNLOAD_ACCESS:{type:'text',value:'public'}}}}]});
 try {
 const bucket=await mf.getR2Bucket('BUCKET','local');
-await bucket.put('beta/update.json',JSON.stringify({schema:1,version:'1.0.1+123',routes:['global'],assets:{arm64:{name:'dsh-go-1.0.1-arm64.apk',size:10,sha256:'ab'.repeat(32)}}}));
+await bucket.put('beta/update.json',JSON.stringify({schema:1,version:'1.0.1+123',routes:['global'],assets:{arm64:{name:'dshp-1.0.1-arm64.apk',size:10,sha256:'ab'.repeat(32)}}}));
 const base=await mf.ready;
 const requests=Array.from({length:20},()=>fetch(new URL('/download',base)).then(async r=>({status:r.status,valid:(await r.text()).includes('1.0.1')})));
 const responses=await Promise.all(requests);

@@ -110,7 +110,7 @@ extension AuthoringStore on ChatStore {
         at: message.at,
         hidden: message.hidden,
         extra: {
-          'dshgo': {'tavernState': saved},
+          'dshp': {'tavernState': saved},
         },
         state: saved,
       );

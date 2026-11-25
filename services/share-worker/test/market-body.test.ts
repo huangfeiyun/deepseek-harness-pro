@@ -15,7 +15,7 @@ function setup(status: number, length?: number, rejectCancel = false, pendingCan
     : new Response(sidecar));
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   return { ...c, cancel, pull, log,
-    request: () => worker.fetch(new Request('https://go.dshtui.com/market/index.json'), c.env, c.ctx) };
+    request: () => worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/market/index.json'), c.env, c.ctx) };
 }
 afterEach(() => vi.restoreAllMocks());
 
@@ -75,7 +75,7 @@ it('fully consumes and validates a normal successful response', async () => {
   });
   vi.spyOn(globalThis, 'fetch').mockImplementation(async input => String(input).endsWith('index.json')
     ? new Response(new ReadableStream({ pull, cancel }, { highWaterMark: 0 })) : new Response(sidecar));
-  const response = await worker.fetch(new Request('https://go.dshtui.com/market/index.json'), c.env, c.ctx);
+  const response = await worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/market/index.json'), c.env, c.ctx);
   expect(response.status).toBe(200);
   expect(await response.text()).toBe(index);
   expect(pull).toHaveBeenCalledTimes(1);

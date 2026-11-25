@@ -16,7 +16,7 @@ Uint8List _pack() {
     'formatVersion': 1,
     'packId': 'guards',
     'packVersion': '1',
-    'dshgo': {
+    'dshp': {
       'cast': [
         {
           'id': 'guard',
@@ -57,7 +57,7 @@ void main() {
     expect((cast.localId, cast.name, cast.resource), ('guard', '守卫', false));
     expect((await tavern.importGameplayPack(_pack())).reused, isTrue);
 
-    final made = await tavern.importDshgoCastMember(
+    final made = await tavern.importdshpCastMember(
       tavernPackCastSource(version.ref, cast),
       cast.localId,
       operationId: 'op-cast',

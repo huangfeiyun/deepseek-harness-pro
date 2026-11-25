@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 import { makeCtx, makeEnv } from './fakes';
 
-const path = '/download/0.9.8/dsh-go-0.9.8-arm64.apk';
-const key = 'beta/0.9.8/dsh-go-0.9.8-arm64.apk';
+const path = '/download/0.9.8/dshp-0.9.8-arm64.apk';
+const key = 'beta/0.9.8/dshp-0.9.8-arm64.apk';
 
 function setup() {
   const { env, bucket } = makeEnv({ DOWNLOAD_ACCESS: 'public' });
   bucket.objects.set(key, { bytes: new Uint8Array([1, 2, 3]), uploaded: new Date('2026-10-30T04:00:00Z'), customMetadata: {} });
   const { ctx } = makeCtx();
-  const request = (headers?: HeadersInit) => worker.fetch(new Request('https://go.dshtui.com' + path, { headers }), env, ctx);
+  const request = (headers?: HeadersInit) => worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn' + path, { headers }), env, ctx);
   return { bucket, request };
 }
 

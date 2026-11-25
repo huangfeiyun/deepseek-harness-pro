@@ -65,7 +65,7 @@ class FakeWebViewController extends PlatformWebViewController {
   ) async {}
 
   /// The page posts [message] on the island channel.
-  void post(String message) => channels['DshGoIsland']!.onMessageReceived(JavaScriptMessage(message: message));
+  void post(String message) => channels['DshpIsland']!.onMessageReceived(JavaScriptMessage(message: message));
 
   @override
   Future<Object> runJavaScriptReturningResult(String javaScript) async => 'null';

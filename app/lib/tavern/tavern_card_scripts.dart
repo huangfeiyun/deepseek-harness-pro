@@ -125,11 +125,11 @@ List<TavernCardScript> tavernCardScripts(Object? card) {
   return out;
 }
 
-/// Whether [card] (its fields) uses MVU: it says so (extensions.dshgo.mvu),
+/// Whether [card] (its fields) uses MVU: it says so (extensions.dshp.mvu),
 /// or something in it — a script, a regex, a greeting — loads MagVarUpdate.
 bool tavernUsesMvu(Map<String, Object?>? card) {
   if (card == null) return false;
-  if (card['extensions'] case {'dshgo': {'mvu': {'enabled': true}}}) return true;
+  if (card['extensions'] case {'dshp': {'mvu': {'enabled': true}}}) return true;
   // Its world book left out: often most of the card, and never what loads it.
   return jsonEncode({...card}..remove('character_book')).contains('MagVarUpdate');
 }

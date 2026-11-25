@@ -2,7 +2,7 @@
 
 这是待拆出到公开仓库 `huangfeiyun/deepseek-harness-pro-market` 的完整目录。安装入口是 DeepSeek Harness Pro 的插件市场；本仓库只维护锁定版本的目录与静态检查结果，不托管或执行插件代码。
 
-发布产物：`index.json` 使用 DSH 格式 1，`dsh-go.json` 使用 DeepSeek Harness Pro sidecar schema 1，`audit.json` 保留本次结构化扫描证据。Worker 对外提供 `https://go.dshtui.com/market/`，分享页为 `https://go.dshtui.com/p/<encodeURIComponent(包名)>`。
+发布产物：`index.json` 使用 DSH 格式 1，`dshp.json` 使用 DeepSeek Harness Pro sidecar schema 1，`audit.json` 保留本次结构化扫描证据。Worker 对外提供 `https://deepseek-harness-pro.huangfeiyun.cn/market/`，分享页为 `https://deepseek-harness-pro.huangfeiyun.cn/p/<encodeURIComponent(包名)>`。
 
 ## 提交插件
 
@@ -53,7 +53,7 @@ npm run watch                 # 查 dist-tags.latest 并检查新版，输出 re
 
 ## 鸿蒙兼容性（静态）
 
-可信检查器现在从实际包字节生成 `platforms.ohos`：`dsh-go.json` 中位于每个插件条目，格式 1 索引中位于 `metadata.platforms.ohos`。作者的 `plugins/*.json` 仍不接受该字段。报告区分原生模块、子进程、Wasm、命令入口和安装脚本，保留文件哈希与源码位置；没有执行插件或脚本。
+可信检查器现在从实际包字节生成 `platforms.ohos`：`dshp.json` 中位于每个插件条目，格式 1 索引中位于 `metadata.platforms.ohos`。作者的 `plugins/*.json` 仍不接受该字段。报告区分原生模块、子进程、Wasm、命令入口和安装脚本，保留文件哈希与源码位置；没有执行插件或脚本。
 
 `usable / partial / unavailable` 对应「可用 / 部分可用 / 不可用」，仅表示已扫描范围的静态判断。未扫描的必需依赖会使结果为 `partial`；该标签不保证存在可运行的功能子集。所有结果均标记 `deviceValidated: false`。鸿蒙应用内安装插件包的能力仍不可用，不因此字段变更；现有 App 读者会忽略新元数据，本补丁不改变界面或安装授权。
 
@@ -61,17 +61,17 @@ npm run watch                 # 查 dist-tags.latest 并检查新版，输出 re
 
 ## 原生适配声明
 
-复用 DeepSeek Harness Pro 已有 `package.json.dshGo` 协议 v1，不引入另一套清单：
+复用 DeepSeek Harness Pro 已有 `package.json.dshp` 协议 v1，不引入另一套清单：
 
 ```json
-{"dshGo":{"v":1,"minApp":"1.0.3","contributes":{}}}
+{"dshp":{"v":1,"minApp":"1.0.3","contributes":{}}}
 ```
 
-实际最小 App 版本由作者按功能确定。检查器通过 SDK manifest JSON Schema 后，还需要有实际贡献插槽，或源码包含 `dsh-go/view` / `dsh-go/media`。只有空声明没有实现时仍为 `not-adapted`。features 从这些特征生成；`minApp` 从有效清单传递。静态通过并不等于已在 App 运行验证。SDK schema 快照与来源见 `vendor/native-schema/README.md`。
+实际最小 App 版本由作者按功能确定。检查器通过 SDK manifest JSON Schema 后，还需要有实际贡献插槽，或源码包含 `dshp/view` / `dshp/media`。只有空声明没有实现时仍为 `not-adapted`。features 从这些特征生成；`minApp` 从有效清单传递。静态通过并不等于已在 App 运行验证。SDK schema 快照与来源见 `vendor/native-schema/README.md`。
 
 ## 维护与发布准备
 
-公开目录仓库为 [huangfeiyun/deepseek-harness-pro-market](https://github.com/huangfeiyun/deepseek-harness-pro-market)，Pages 地址为 https://ccch1mneyyy.github.io/dsh-go-market/ 。本目录保存对应的维护源码；独立仓库以本目录内容作为根目录，`.github` 位于根目录。
+公开目录仓库为 [huangfeiyun/deepseek-harness-pro-market](https://github.com/huangfeiyun/deepseek-harness-pro-market)，Pages 地址为 https://huangfeiyun.github.io/dshp-market/ 。本目录保存对应的维护源码；独立仓库以本目录内容作为根目录，`.github` 位于根目录。
 
 部署配置与维护要求：
 
@@ -80,6 +80,6 @@ npm run watch                 # 查 dist-tags.latest 并检查新版，输出 re
 - 在 Pages 设置选择 GitHub Actions 发布。`publish.yml` 只给部署作业 `pages:write` 和 `id-token:write`；无需 Cloudflare 密钥。
 - 单条插件 PR 用 `pull_request_target` 跑 **可信 base** 的代码，固定 base/head SHA 比较变更，再沿该 head 的 commit → tree → blob 读取唯一 JSON，验证它是普通文件；拒绝符号链接和子模块，绝不 checkout / 执行 PR 脚本。成功状态写在实际 PR head SHA 上；自动合并再次核对 SHA。其他维护变更不走自动合并，需要维护者审查与单独验证。
 - 每日 `watch.yml` 为通过扫描的新版创建只改一个条目的 PR，并显式调用 `workflow_dispatch` 复用完整检查。GitHub 的 GITHUB_TOKEN 不会递归触发普通 PR/push 事件；发布工作流另有每十分钟定时补偿（GitHub 排程可能延迟），手动 dispatch 也可立即发布。相关行为见 [GitHub 官方事件文档](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)。
-- Worker 默认上游是 `https://ccch1mneyyy.github.io/dsh-go-market/`；可用 `MARKET_SOURCE_URL` 改为另一个 HTTPS 发布根地址。复用已有 QUOTA KV 存整组成功副本，不设过期，十分钟刷新；上游失败继续返回旧副本并带 `X-Market-Stale: true`，未有成功副本时返回 503。缓存不等于永久在线保证，KV 写入失败时仅当前 isolate 内存可保留新副本。
+- Worker 默认上游是 `https://huangfeiyun.github.io/dshp-market/`；可用 `MARKET_SOURCE_URL` 改为另一个 HTTPS 发布根地址。复用已有 QUOTA KV 存整组成功副本，不设过期，十分钟刷新；上游失败继续返回旧副本并带 `X-Market-Stale: true`，未有成功副本时返回 503。缓存不等于永久在线保证，KV 写入失败时仅当前 isolate 内存可保留新副本。
 
 首批候选及不能上架的实际原因见 `candidates/README.md`。媒体包发布后再移入 plugins，不占用空包、不生成虚假的审核数据。

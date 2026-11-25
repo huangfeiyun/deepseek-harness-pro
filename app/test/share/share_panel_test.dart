@@ -709,12 +709,12 @@ void main() {
   testWidgets('文件: a DeepSeek Harness Pro file, a web page, Markdown; 预览 opens the replay', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-file');
-    expect(find.text('修复登录重复提交.dshgo'), findsOneWidget);
+    expect(find.text('修复登录重复提交.dshp'), findsOneWidget);
     expect(find.text('在 DeepSeek Harness Pro 里回放、接着聊'), findsOneWidget);
     await _key(tester, 'share-file-save');
     final (saved, format) = panel.out.saved.single;
     expect(format, ConversationFormat.file);
-    expect(saved.uri.pathSegments.last, '修复登录重复提交.dshgo');
+    expect(saved.uri.pathSegments.last, '修复登录重复提交.dshp');
     expect(_decode(saved.readAsStringSync()).range, isNull, reason: 'the whole conversation');
     expect(find.text('已保存'), findsOneWidget);
 
@@ -808,7 +808,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('share-send')));
     await _settle(tester);
     final file = File(panel.exporter.shared.single.files!.single.path);
-    expect(file.path, endsWith('dsh-go-20261024-153012.png'));
+    expect(file.path, endsWith('dshp-20261024-153012.png'));
     final bytes = (await tester.runAsync(file.readAsBytes))!;
     final image = (await tester.runAsync(() async {
       final codec = await ui.instantiateImageCodec(bytes);

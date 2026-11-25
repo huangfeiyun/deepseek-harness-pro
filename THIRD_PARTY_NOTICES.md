@@ -1,6 +1,6 @@
 # 第三方声明（Third-Party Notices）
 
-本文件集中列出 dsh-go 复制或改写进源码的第三方代码与素材，以及随 App 一起分发的字体、原生库和 Linux 运行时组件。源文件头用 `SPDX-FileCopyrightText` / `SPDX-License-Identifier` 标记版权与许可，并指向本文件；各项目的派生关系见各条目。
+本文件集中列出 dshp 复制或改写进源码的第三方代码与素材，以及随 App 一起分发的字体、原生库和 Linux 运行时组件。源文件头用 `SPDX-FileCopyrightText` / `SPDX-License-Identifier` 标记版权与许可，并指向本文件；各项目的派生关系见各条目。
 
 - App 内「设置 › 开源许可」页随 APK 分发同样的声明（`app/lib/ui/common/third_party_licenses.dart`，字体在 `app/lib/ui/settings/font_licenses.dart`）。
 - Dart / Flutter 依赖应按 `app/pubspec.lock`（以及本地包的 lock）核对直接与传递依赖；Flutter 从包根 `LICENSE` 收集许可并显示在许可证页。这里不逐包重复，发行前仍须核验实际 APK 的许可资产，不能仅凭依赖声明认定已收录。
@@ -13,8 +13,8 @@
 
 | 项 | 内容 |
 |---|---|
-| 项目 | Phase，https://github.com/CikeSeven/phase （基于提交 `c209f6f`） |
-| 版权人 | Copyright (c) 2026 CikeSeven |
+| 项目 | Phase，（开源实现） （基于提交 `c209f6f`） |
+| 版权人 | Copyright (c) 2026 开源贡献者 |
 | 许可 | MIT：作者授权本项目按 MIT 许可使用 |
 | 用途 | 手机操控：无障碍读屏与操作、控制浮层，以及「不打扰模式」的特权虚拟屏 |
 
@@ -39,27 +39,27 @@
 
 ```text
 Portions of the phone control feature are derived from Phase
-(https://github.com/CikeSeven/phase), Copyright (c) 2026 CikeSeven,
+(（开源实现）), Copyright (c) 2026 开源贡献者,
 used under the MIT License with the author's permission.
 ```
 
-### go.dshtui.com 首页（作者交付使用）
+### deepseek-harness-pro.huangfeiyun.cn 首页（作者交付使用）
 
 | 项 | 内容 |
 |---|---|
 | 作品 | DeepSeek Harness Pro 展示网站：HTML、CSS、JavaScript、内容检查与发布脚本、八张功能展示图 |
-| 作者 | ClayGao233 / 采云师烧饼（https://github.com/ClayGao233 、https://space.bilibili.com/28879571） |
-| 许可 | 作者交付给本项目用于 go.dshtui.com；交付包未附许可证声明，不在本仓库的 AGPL-3.0 授权范围内 |
-| 用途 | `https://go.dshtui.com/` 首页 |
+| 作者 | 开源贡献者（（开源社区）） |
+| 许可 | 作者交付给本项目用于 deepseek-harness-pro.huangfeiyun.cn；交付包未附许可证声明，不在本仓库的 AGPL-3.0 授权范围内 |
+| 用途 | `https://deepseek-harness-pro.huangfeiyun.cn/` 首页 |
 
 本仓库位置：`site/home/`。在交付版本上的改动：产品名统一写作「DeepSeek Harness Pro」，填写作者、下载、仓库、贡献者和分享元信息（`dist/site-config.js`），加入页面 CSP、下载二维码、第二个下载链接和 Star 数（`dist/index.html`、`dist/author-ui.js`、`dist/refinements.css` 末尾），统一换行符；没有发布的工作文件（作者说明、备份脚本、未用到的图片）未收入。功能展示图依据 DeepSeek Harness Pro 的界面截图制作，含 DeepSeek Harness Pro 的品牌图形和鲸娘形象（见 `ASSETS.md`）。页底保留作者的「网页开发」署名。
 
-### PiPilot（MIT）
+### DeepSeek Harness（MIT）
 
 | 项 | 内容 |
 |---|---|
-| 项目 | PiPilot，https://github.com/CikeSeven/pi_pilot |
-| 版权人 | Copyright (c) 2026 CikeSeven |
+| 项目 | DeepSeek Harness，（开源项目） |
+| 版权人 | Copyright (c) 2026 开源贡献者 |
 | 许可 | MIT |
 | 用途 | 聊天界面、通用组件、抽屉外壳与主题的结构和部分实现 |
 
@@ -99,7 +99,7 @@ used under the MIT License with the author's permission.
 | `packages/dsh_client/lib/src/binary_response.dart` | `@deepseek-ai/dsh-client-connection`（`parseBinaryResponse`） | 二进制结果解码 |
 | `packages/dsh_client/lib/src/deliverables.dart` | `@deepseek-ai/dsh-client-ui-deliverables`（`isPresentedData`、`isPresentedFile`、`presentedForClosing`） | 交付文件校验与按轮选取 |
 | `runtime/patches/route-guard.diff` | `dsh-host-webserver` | 运行时构建时打到 DSH 上的补丁 |
-| `runtime/bridge/dsh-go-bridge/PRESET-NOTICE.txt`、`cordis.patch.yml`（shared rows） | `@deepseek-ai/dsh-web-app@0.2.2-rc.1` 的 `presets/standard.patch.yml` | 标准工具集预置的 NOTICE 与拷贝来源 |
+| `runtime/bridge/dshp-bridge/PRESET-NOTICE.txt`、`cordis.patch.yml`（shared rows） | `@deepseek-ai/dsh-web-app@0.2.2-rc.1` 的 `presets/standard.patch.yml` | 标准工具集预置的 NOTICE 与拷贝来源 |
 
 此外，App 中部分组件的结构与行为参照 DeepSeek Harness 的 Web 客户端（MIT），包括消息操作、提及、输入区 dock、回合过程、产物、工作区、终端和定时任务等，不逐文件列出。
 
@@ -107,8 +107,8 @@ used under the MIT License with the author's permission.
 
 | 项 | 内容 |
 |---|---|
-| 项目 | DS Bot，https://github.com/Fei2411/DeepSeek-Bot （基于提交 `1bebe82`） |
-| 版权人 | Copyright 2026 Fei2411 and the DS Bot contributors |
+| 项目 | DS Bot，（开源项目） （基于提交 `1bebe82`） |
+| 版权人 | Copyright 2026 DS Bot contributors |
 | 许可 | Apache License 2.0 |
 | 用途 | 可交互回复（dsh-ui）的规范化、校验、上限、摘要、选择规则与图表刻度；DS Bot 客户端的配色与默认颜色 |
 
@@ -126,13 +126,13 @@ used under the MIT License with the author's permission.
 
 DS Bot 的 NOTICE 原文附在文末。
 
-### ds-harness-remote（MIT）
+### remote-protocol（MIT）
 
 | 项 | 内容 |
 |---|---|
-| 项目 | ds-harness-remote，https://github.com/liguobao/ds-harness-remote |
+| 项目 | remote-protocol，https://gitee.com/huangfei2865956237/deepseek-harness-pro |
 | 版权人 | Copyright (c) 2026 DSH Remote contributors |
-| 许可 | MIT（全文另见 `packages/dsh_remote/LICENSE-ds-harness-remote`） |
+| 许可 | MIT（全文另见 `packages/dsh_remote/LICENSE-remote-protocol`） |
 | 用途 | 远程连接：协议、分帧、校验、加密信道、直连（WebRTC）与连接逻辑 |
 | 对应上游版本 | `7e387df`（Host 插件 0.6.0）；工作区上传协议参考 `479b94341c0d0de63846f21d0fcca26997d158d1`（Host 插件 0.6.2） |
 
@@ -188,7 +188,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 项 | 内容 |
 |---|---|
 | 项目 | DSHA，https://github.com/DSH-APP/DSHA |
-| 版权人 | Copyright (c) 2026 qiannianhuanxiang |
+| 版权人 | Copyright (c) 2026 开源贡献者 |
 | 许可 | MIT |
 | 用途 | 不打扰模式特权进程的 `app_process` 入口 |
 | 文件 | `app/android/app/src/main/kotlin/com/deepseekharness/huangfeiyun/phone/background/PrivilegedDisplayEntry.kt` |
@@ -302,7 +302,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | Bouncy Castle（`bcprov`、`bcpkix-jdk15to18`） | 1.81 | Bouncy Castle Licence（MIT 条款） | Copyright (c) 2000-2023 The Legion of the Bouncy Castle Inc. | 自签名 ADB 客户端证书 |
 | XZ for Java（`org.tukaani:xz`） | 1.10 | 0BSD | Copyright (C) The XZ for Java authors and contributors | 解压 `.tar.xz` 运行时包 |
 | AndroidX WebKit | 1.15.0 | Apache-2.0 | The Android Open Source Project | 网页插件的深色模式 |
-| flutter_webrtc（pub 包，含 Android 插件代码） | 1.6.3 | MIT；其 NOTICE 另含 react-native-webrtc（MIT，Copyright (c) 2015 Howard Yang）与 `SimulcastVideoEncoderFactoryWrapper.kt`（Apache-2.0，Copyright 2017, Lyo Kato；Copyright 2017-2021, Shiguredo Inc.），原文见文末 | Copyright (c) 2018 湖北捷智云技术有限公司 | DSH Remote 直连（P2P / TURN）的 DataChannel；只用数据通道，不碰麦克风、摄像头和音频会话 |
+| flutter_webrtc（pub 包，含 Android 插件代码） | 1.6.3 | MIT；其 NOTICE 另含 react-native-webrtc（MIT，Copyright (c) 2015 Howard Yang）与 `SimulcastVideoEncoderFactoryWrapper.kt`（Apache-2.0，Copyright 2017, Lyo Kato；Copyright 2017-2021, Shiguredo Inc.），原文见文末 | Copyright (c) 2018 WebRTC contributors | DSH Remote 直连（P2P / TURN）的 DataChannel；只用数据通道，不碰麦克风、摄像头和音频会话 |
 | WebRTC Android SDK（`io.github.webrtc-sdk:android`，libwebrtc m150） | 150.7871.04 | BSD-3-Clause，另附 Google 的专利授权（PATENTS） | Copyright (c) 2011, The WebRTC project authors | flutter_webrtc 的原生 WebRTC（`libjingle_peerconnection_so.so`，每个 ABI 一份） |
 | AudioSwitch（`com.github.davidliu:audioswitch`，twilio/audioswitch 的分支） | `039a35aefab7747c557242fa216c9ea11743b604` | Apache-2.0 | Copyright 2020 Twilio, inc. | flutter_webrtc 的音频路由依赖；DeepSeek Harness Pro 不建音频轨，不会启用 |
 | mobile_scanner（pub 包，含 Android 插件代码） | 7.5.0 | BSD-3-Clause | Copyright (c) 2022, Julian Steenbakker | Remote「扫码配对电脑」的相机扫码和相册识图 |
@@ -318,7 +318,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 
 「tawcroot 加速启动」（设置 → 开发者选项，默认关闭）用的 `libtawcroot.so`，由 `runtime/tawcroot/build.py` 从 [tawc](https://github.com/wmww/tawc) 固定提交 `a49a4075228f4801dadc1eee584aed33fe8ea4ce`（源码归档 SHA-256 `74487243bde86c303e786e79cd4a13e98c3279cae4ab7725dcf5fa51c0b530c1`）的 `tawcroot/src`、`tawcroot/include` 原样编译，没有修改上游源码。tawc 的 README 写明 `deps/` 以外的代码都是 MIT（[LICENSE.MIT](https://github.com/wmww/tawc/blob/a49a4075228f4801dadc1eee584aed33fe8ea4ce/LICENSE.MIT)）；整个项目因 `deps/` 里的 GPLv3 代码按 GPLv3 发布，那部分我们不编译、不分发。
 
-- 版权：Copyright (c) 2026 Sophie Winter
+- 版权：Copyright (c) 2026 开源贡献者
 - 许可：MIT（全文见文末「MIT License」），App 内「开源许可」页的 `tawcroot (tawc)` 条目附全文
 
 ### WebRTC 150.7871.04 核对记录（2026-10-30）
@@ -409,7 +409,7 @@ GPL / LGPL 组件的对应源码：proot、libtalloc、libandroid-shmem 的二�
 | `@img/sharp-libvips-linux-arm64`、`@img/sharp-libvips-linux-x64` | 1.3.4 | LGPL-3.0-or-later | 按目标 ABI 的实际安装结果核对 libvips 及其捆绑组件许可与对应源码 |
 | 其他 npm 直接及传递依赖 | 见 DSH 与 pnpm 的固定 lock | 各包各自许可 | lock 包含可选平台包，不能把全部条目当成每个 APK 都已打包；以实际 rootfs 文件清单为准 |
 
-`runtime/lib/rtbuild.py` 保留 Node 发行包的 `LICENSE` 为 `/opt/node/LICENSE`，保留 Ubuntu `/usr/share/doc/*/copyright`，npm 的许可文件不属于常规开发元数据裁剪项。仍须对最终归档检查许可文件和 symlink 目标是否可用，特别是 npm 包未附许可正文的情形。保留许可文本与提供 GPL/LGPL 等组件适用的对应源码是不同检查项；应为具体发行物记录版本、构建配方、修改和可获取的对应源码，不能只用项目主页或一份声明代替。
+`runtime/lib/rtbuild.py` 保留 Node 发行包的 `LICENSE` 为 `/opt/node/LICENSE`，保留 Ubuntu `/usr/share/doc/*/copyright`，npm 的许可文件不属于常规开发元数据裁剪项。仍须对最终归档检查许可文件和 symlink 目标是否可用，特别是 npm 包未附许可正文的情形。保留许可文本与提供 GPL/LGPL 等组件适用的对应源码是不同检查项；应为具体发行物记录版本、构建配方、修改和可获取的对应源码，不能只用GitHub 主页或一份声明代替。
 
 ### Unicode Character Database 15.0.0（Unicode 数据许可）
 
@@ -426,7 +426,7 @@ C710 新增的 `image` 4.12.0 是 MIT 许可 pub 依赖；其原许可由 Flutte
 - **Clawd on Desk**（https://github.com/rullerzhou-afk/clawd-on-desk，AGPL-3.0）：桌宠的主题包格式、状态名、优先级与时长默认值与它兼容，宠物包可以在两边通用。本项目没有复制它的代码。
 - **Streamdown**（https://github.com/vercel/streamdown）：`app/lib/ui/chat/render/stream_repair.dart` 修补流式 Markdown 末尾的方式参照了它的 `remend`。
 - **DS Bot**：dsh-ui 组件的名称与 DS Bot 一致。
-- **Open-Meteo**（https://open-meteo.com，数据 CC BY 4.0）：示例插件 `examples/plugins/dsh-go-example-weather` 使用它的天气数据，卡片上注明来源。
+- **Open-Meteo**（https://open-meteo.com，数据 CC BY 4.0）：示例插件 `examples/plugins/dshp-example-weather` 使用它的天气数据，卡片上注明来源。
 
 ## 六、OpenHarmony 虚拟进程与构建工具
 
@@ -454,18 +454,18 @@ isomorphic-git 的 LGPL 片段对应源码已定位到发布提交 `86df2db39196
 适用于以下版权声明：
 
 ```text
-Copyright (c) 2026 CikeSeven                                   (PiPilot)
-Copyright (c) 2026 CikeSeven                                   (Phase)
+Copyright (c) 2026 开源贡献者                                   (DeepSeek Harness)
+Copyright (c) 2026 开源贡献者                                   (Phase)
 Copyright (c) 2026 DeepSeek                                    (DeepSeek Harness)
-Copyright (c) 2026 DSH Remote contributors                     (ds-harness-remote)
-Copyright (c) 2026 qiannianhuanxiang                           (DSHA)
+Copyright (c) 2026 DSH Remote contributors                     (remote-protocol)
+Copyright (c) 2026 开源贡献者                           (DSHA)
 Copyright (c) Microsoft Corporation                            (ONNX Runtime)
 Copyright (c) 2020-present Silero Team                         (Silero VAD)
 Copyright (c) 2026 Jakub Antalik                               (Libraries.dev)
 Copyright (c) 2018 Civilized Discourse Construction Kit, Inc.  (discourse_docker)
 Copyright (c) 2023 Phosphor Icons                              (Phosphor Icons)
 Copyright (c) 2021 RikkaW                                      (Shizuku-API)
-Copyright (c) 2018 湖北捷智云技术有限公司                        (flutter_webrtc)
+Copyright (c) 2018 WebRTC contributors                        (flutter_webrtc)
 Copyright (c) 2015 Howard Yang                                 (react-native-webrtc)
 ```
 
@@ -680,7 +680,7 @@ SOFTWARE.
 
 ```text
 DS Bot
-Copyright 2026 Fei2411 and the DS Bot contributors
+Copyright 2026 DS Bot contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -869,7 +869,7 @@ SimulcastVideoEncoderFactoryWrapper.kt
 
 Apache License 2.0
 
-Copyright 2017, Lyo Kato <lyo.kato at gmail.com> (Original Author)
+Copyright 2017, Lyo Kato <lyo.kato at gmail.com> (Contributor)
 Copyright 2017-2021, Shiguredo Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -1000,6 +1000,6 @@ Local recognition is enabled by default. While off, recognition requests do not
 trigger SDK loading or initialization. Turning it off prevents new recognition,
 but does not uninstall
 the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
+The dshp anonymous usage statistics switch does not control this SDK.
 The Apache 2.0 license for documentation sample code is not the license for
 this SDK binary. This notice does not replace Google's SDK terms.

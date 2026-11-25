@@ -1,4 +1,4 @@
-# dsh-Go 清理判据与分类
+# dshp 清理判据与分类
 
 本文件定义审查发现的类型、严重度、置信度及删除证明；[报告格式](report-contract.md)负责呈现与最终裁决。仓库约束仍以 [AGENTS.md](../../../../AGENTS.md) 和 [CONTRIBUTING.md](../../../../CONTRIBUTING.md) 为准，不复制或另造运行时、协议和生成物规则。
 

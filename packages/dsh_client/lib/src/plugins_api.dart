@@ -625,7 +625,7 @@ final class PluginManagerOtherEvent extends PluginManagerEvent {
 
 /// `pluginManager/*` on [DshClient].
 ///
-/// Over the ds-harness-remote relay only the list and enable endpoints are
+/// Over the remote-protocol relay only the list and enable endpoints are
 /// allowed; check [canInstallPlugins] before offering installs.
 extension PluginsApi on DshClient {
   /// Whether this carrier lets install/remove calls through.

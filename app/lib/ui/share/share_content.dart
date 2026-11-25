@@ -17,7 +17,7 @@ import '../chat/dsh_ui/dsh_ui.dart';
 import '../chat/run_info.dart' show formatSpan;
 
 /// The project page every card's QR code and footer point at.
-const dshGoProjectUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/about';
+const dshpProjectUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/about';
 
 /// One piece of a share card's body.
 @immutable
@@ -221,7 +221,7 @@ class ShareContent {
     this.model,
     this.stats,
     this.process = const [],
-    this.link = dshGoProjectUrl,
+    this.link = dshpProjectUrl,
     this.sessionId,
   });
 

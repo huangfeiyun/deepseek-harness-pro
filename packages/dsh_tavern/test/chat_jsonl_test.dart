@@ -122,7 +122,7 @@ void main() {
     // T11 assigns identity to every imported variant, including one whose
     // ordinary swipe_info was absent. No hash has been computed for this file.
     expect(roots[1].extra, {
-      'dshgo': {
+      'dshp': {
         'tavernState': {'stChatId': 'missing', 'stChatIdHash': null, 'chatJsonlSourceFile': 'missing'},
       },
     });
@@ -171,7 +171,7 @@ void main() {
           {
             ..._row('A'),
             'extra': {
-              'dshgo': {
+              'dshp': {
                 'tavernState': {
                   'variables': {'n': 4},
                   'messageVariables': {'flag': true},
@@ -192,8 +192,8 @@ void main() {
       chat,
       leaf,
       extra: {
-        'dshgo': {
-          ..._map(node.extra['dshgo']),
+        'dshp': {
+          ..._map(node.extra['dshp']),
           'tavernState': {
             'variables': {'n': 5},
             'messageVariables': {'flag': false},
@@ -210,7 +210,7 @@ void main() {
     addTearDown(other.close);
     final imported = codec.importBatch(other, characterId: 'card', documents: [output]).chatIds.single;
     expect(other.chat(imported).variables, {'n': 5});
-    expect(_map(other.node(imported, other.chat(imported).currentLeafId!).extra['dshgo'])['vendor'], [1, null]);
+    expect(_map(other.node(imported, other.chat(imported).currentLeafId!).extra['dshp'])['vendor'], [1, null]);
   });
 
   test('is_system is independent hidden state for both users and characters', () {
@@ -512,11 +512,11 @@ void main() {
         'chat_metadata': {'variables': []},
       },
       {
-        'chat_metadata': {'dshgo': []},
+        'chat_metadata': {'dshp': []},
       },
       {
         'chat_metadata': {
-          'dshgo': {
+          'dshp': {
             'chatJsonl': {'version': 2},
           },
         },
@@ -614,7 +614,7 @@ void main() {
       {
         ..._row('x'),
         'extra': {
-          'dshgo': {
+          'dshp': {
             'tavernState': {'variables': []},
           },
         },
@@ -622,7 +622,7 @@ void main() {
       {
         ..._row('x'),
         'extra': {
-          'dshgo': {
+          'dshp': {
             'chatJsonl': {'version': 2, 'unknown': 'preserved by caller'},
           },
         },
@@ -630,7 +630,7 @@ void main() {
       {
         ..._row('x'),
         'extra': {
-          'dshgo': {
+          'dshp': {
             'chatJsonl': {'version': 1, 'message': []},
           },
         },
@@ -652,7 +652,7 @@ void main() {
           'future',
           [],
           metadata: {
-            'dshgo': {
+            'dshp': {
               'chatJsonl': {'version': 99},
             },
           },
@@ -745,7 +745,7 @@ void main() {
               null,
               {
                 'extra': {
-                  'dshgo': {
+                  'dshp': {
                     'chatJsonl': {
                       'version': 1,
                       'sourceHeader': {
@@ -827,7 +827,7 @@ void main() {
           {
             ..._row('A'),
             'extra': {
-              'dshgo': {
+              'dshp': {
                 'inspection': oldInspection,
                 'vendor': {'unchanged': 8},
               },
@@ -835,7 +835,7 @@ void main() {
           },
         ],
         metadata: {
-          'dshgo': {'latestInspection': oldLatest},
+          'dshp': {'latestInspection': oldLatest},
           'unknown': [true, null],
         },
       ),
@@ -844,13 +844,13 @@ void main() {
     int? encodedLength;
     for (var round = 0; round < 3; round++) {
       final node = current.node(chat, current.chat(chat).currentLeafId!);
-      final dshgo = _map(node.extra['dshgo']);
-      expect(dshgo.containsKey('inspection'), isFalse);
-      expect(_map(dshgo['chatJsonl'])['opaqueInspection'], oldInspection);
-      expect(dshgo['vendor'], {'unchanged': 8});
-      final chatDshgo = _map(current.chat(chat).metadata['dshgo']);
-      expect(chatDshgo.containsKey('latestInspection'), isFalse);
-      expect(_map(chatDshgo['chatJsonl'])['opaqueLatestInspection'], oldLatest);
+      final dshp = _map(node.extra['dshp']);
+      expect(dshp.containsKey('inspection'), isFalse);
+      expect(_map(dshp['chatJsonl'])['opaqueInspection'], oldInspection);
+      expect(dshp['vendor'], {'unchanged': 8});
+      final chatdshp = _map(current.chat(chat).metadata['dshp']);
+      expect(chatdshp.containsKey('latestInspection'), isFalse);
+      expect(_map(chatdshp['chatJsonl'])['opaqueLatestInspection'], oldLatest);
       final files = codec.exportChat(current, chat);
       final encoded = utf8.decode(files.single.encode());
       expect(encoded.contains('"files":'), isFalse);
@@ -995,7 +995,7 @@ void main() {
       },
       extra: {
         'unknown': [1, null],
-        'dshgo': {
+        'dshp': {
           'chatJsonl': {
             'version': 1,
             'future': {'keep': 3},
@@ -1150,7 +1150,7 @@ void main() {
       title: '@source-1',
       metadata: {
         'scenario': 'M',
-        'dshgo': {
+        'dshp': {
           'chatJsonl': {
             'version': 1,
             'sources': {
@@ -1249,7 +1249,7 @@ void main() {
   test('speaker identities omit null carriers and cannot revive cleared selected swipes', () {
     Map<String, Object?> extra(String id, int marker) => {
       'vendor': [marker, null],
-      'dshgo': {
+      'dshp': {
         'outerUnknown': false,
         'chatJsonl': {
           'version': 1,
@@ -1258,7 +1258,7 @@ void main() {
         },
       },
     };
-    Map<String, Object?> identity(Object? value) => _map(_map(_map(value)['dshgo'])['chatJsonl']);
+    Map<String, Object?> identity(Object? value) => _map(_map(_map(value)['dshp'])['chatJsonl']);
     final chat = load([
       _document('speaker-identities.jsonl', [
         {..._row('User', user: true), 'extra': extra('ignored-user-id', 1)},
@@ -1287,7 +1287,7 @@ void main() {
       'selected-id',
     ]);
     expect(_map(first.messages.first['extra'])['vendor'], [1, null]);
-    expect(_map(_map(first.messages.first['extra'])['dshgo'])['outerUnknown'], isFalse);
+    expect(_map(_map(first.messages.first['extra'])['dshp'])['outerUnknown'], isFalse);
     expect(identity(first.messages.first['extra'])['future'], {'keep': 1});
 
     store.updateMessage(chat, path.last.nodeId, clearSpeakerCharacterId: true);
@@ -1371,7 +1371,7 @@ Map<String, Object?> _map(Object? value) =>
     value is Map<String, Object?> ? jsonDecode(jsonEncode(value)) as Map<String, Object?> : {};
 
 Map<String, Object?> _state(ChatStore store, String chat, StoredNode node) {
-  final direct = _map(node.extra['dshgo'])['tavernState'];
+  final direct = _map(node.extra['dshp'])['tavernState'];
   return (direct is Map<String, Object?> ? _map(direct) : store.nodeState(chat, node.message.nodeId))
     ..remove('chatJsonlSourceFile')
     ..remove('stChatId')
@@ -1407,8 +1407,8 @@ Map<String, Object?> _tree(ChatStore store, String chat) {
       ..remove('branches')
       ..remove('bookmark_link')
       ..remove('reasoning');
-    final dshgo = _map(extra['dshgo'])..remove('tavernState');
-    final own = _map(dshgo['chatJsonl']);
+    final dshp = _map(extra['dshp'])..remove('tavernState');
+    final own = _map(dshp['chatJsonl']);
     for (final key in [
       'version',
       'nodeId',
@@ -1425,14 +1425,14 @@ Map<String, Object?> _tree(ChatStore store, String chat) {
       own.remove(key);
     }
     if (own.isEmpty) {
-      dshgo.remove('chatJsonl');
+      dshp.remove('chatJsonl');
     } else {
-      dshgo['chatJsonl'] = own;
+      dshp['chatJsonl'] = own;
     }
-    if (dshgo.isEmpty) {
-      extra.remove('dshgo');
+    if (dshp.isEmpty) {
+      extra.remove('dshp');
     } else {
-      extra['dshgo'] = dshgo;
+      extra['dshp'] = dshp;
     }
     records.add({
       'path': codes[message.nodeId],

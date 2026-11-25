@@ -1,4 +1,4 @@
-// The whole-turn fold (DSH Web's foldCompletedTurns, dsh-TUI's settled groups)
+// The whole-turn fold (DSH Web's foldCompletedTurns, DeepSeek Harness Terminal's settled groups)
 // for the native chat list.
 
 import 'package:flutter/material.dart';

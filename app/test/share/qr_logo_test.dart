@@ -179,9 +179,9 @@ Iterable<(int, int)> _placementOrder(int version) sync* {
 void main() {
   test('the model reads real level-H codes back, at every logo version and mask', () {
     for (final text in [
-      'https://qm.qq.com/q/example',
+      'https://group.example.com/q/example',
       'https://github.com/huangfeiyun/deepseek-harness-pro',
-      'https://weixin.qq.com/r/${'x' * 30}',
+      'https://official.example.com/r/${'x' * 30}',
     ]) {
       for (var mask = 0; mask < 8; mask++) {
         final code = QrCode.encode(text, ecc: QrEcc.high, mask: mask, minVersion: QrCode.logoMinVersion);
@@ -303,7 +303,7 @@ void main() {
     }
 
     testWidgets('a link too long for a logo is drawn plain at its own level', (tester) async {
-      final data = 'https://go.dshtui.com/share/#p=${'A' * 300}';
+      final data = 'https://deepseek-harness-pro.huangfeiyun.cn/share/#p=${'A' * 300}';
       await pump(tester, QrCodeView(data: data, size: 248, logo: true));
       expect(find.byKey(QrCodeView.logoKey), findsNothing);
       final (code, plate) = QrCodeView.codeFor(data, QrEcc.medium, logo: true, size: 248);

@@ -1,7 +1,7 @@
 part of 'engine.dart';
 
 extension _GameplayCastOperations on TavernEngine {
-  Future<TavernCastImportResult> _importDshgoCastMember(
+  Future<TavernCastImportResult> _importdshpCastMember(
     TavernCastSource source,
     String localCastId, {
     required String operationId,
@@ -13,7 +13,7 @@ extension _GameplayCastOperations on TavernEngine {
       _invalidGameplayCast('Use a nonempty domain, operation id and local cast id.');
     }
     final parameters = <String, Object?>{
-      'method': 'importDshgoCastMember',
+      'method': 'importdshpCastMember',
       'source': captured.toJson(),
       'localCastId': localCastId,
     };
@@ -62,8 +62,8 @@ extension _GameplayCastOperations on TavernEngine {
       }
       final data = document['data']! as Map<String, Object?>;
       final extensions = data['extensions'];
-      final dshgo = extensions is Map<String, Object?> ? extensions['dshgo'] : null;
-      text = jsonEncode(_gameplayCastMember(dshgo, localCastId));
+      final dshp = extensions is Map<String, Object?> ? extensions['dshp'] : null;
+      text = jsonEncode(_gameplayCastMember(dshp, localCastId));
       requiredSource = (id: card.target.id, expected: AuthoringExpectation(revision: expected, before: before));
       media = captured.copyMedia ? TavernAuthoringMediaSelection.currentSource : TavernAuthoringMediaSelection.none;
       mediaRefs = captured.copyMedia ? card.mediaRefs : const [];
@@ -82,7 +82,7 @@ extension _GameplayCastOperations on TavernEngine {
       }
       // Tombstones retain immutable originals and remain explicit import sources.
       if (captured.kind == TavernCastSourceKind.packManifest) {
-        text = jsonEncode(_gameplayCastMember(version.manifest['dshgo'], localCastId));
+        text = jsonEncode(_gameplayCastMember(version.manifest['dshp'], localCastId));
       } else {
         final resource = _store.readGameplayPackResource(ref, localCastId);
         if (resource == null || resource.kind != 'castCard') {
@@ -133,9 +133,9 @@ extension _GameplayCastOperations on TavernEngine {
     return _gameplayCastResult(captured, localCastId, receipt);
   });
 
-  Future<TavernCastImportResult?> _readDshgoCastImport(String domainId, String operationId) => _authoringOperation(() {
+  Future<TavernCastImportResult?> _readdshpCastImport(String domainId, String operationId) => _authoringOperation(() {
     final operation = _store.readAuthoringOperationData(domainId, operationId);
-    if (operation == null || operation.request['method'] != 'importDshgoCastMember') {
+    if (operation == null || operation.request['method'] != 'importdshpCastMember') {
       return null;
     }
     final source = _gameplayCastSourceFromJson(operation.request['source']! as Map<String, Object?>);
@@ -219,8 +219,8 @@ TavernCastSource _gameplayCastSourceFromJson(Map<String, Object?> source) {
       : TavernCastSource.packResource(packRef: packRef, assetResourceIds: assets);
 }
 
-Map<String, Object?> _gameplayCastMember(Object? dshgo, String localCastId) {
-  final cast = dshgo is Map<String, Object?> ? dshgo['cast'] : null;
+Map<String, Object?> _gameplayCastMember(Object? dshp, String localCastId) {
+  final cast = dshp is Map<String, Object?> ? dshp['cast'] : null;
   if (cast is! List<Object?>) {
     throw const TavernGameplayException(code: 'cast_not_found', message: 'The source does not contain a cast array.');
   }

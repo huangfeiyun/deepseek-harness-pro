@@ -6,9 +6,9 @@ import worker from '../src/index';
 import { CHANNEL_PREFIX, channelId, resetChannelMemo } from '../src/beta-auth';
 import { FakeCache, makeCtx, makeEnv } from './fakes';
 
-const ORIGIN = 'https://go.dshtui.com';
+const ORIGIN = 'https://deepseek-harness-pro.huangfeiyun.cn';
 const VERSION = '1.0.10';
-const NAME = `dsh-go-${VERSION}-arm64.apk`;
+const NAME = `dshp-${VERSION}-arm64.apk`;
 const KEY = `beta/${VERSION}/${NAME}`;
 const BYTES = Uint8Array.from({ length: 32 }, (_, i) => i);
 const TOKEN = 'dshc_' + 'A'.repeat(43);

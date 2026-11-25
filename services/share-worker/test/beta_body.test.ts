@@ -20,7 +20,7 @@ async function seeded() {
   ctx.kv.values.set(KEY_PREFIX + await keyId(SECRET, KEY), JSON.stringify({ label: 'body-test' }));
   ctx.bucket.objects.set('beta/update.json', {
     bytes: encode(JSON.stringify({ version: '1.0.10', assets: { arm64: {
-      name: 'dsh-go-1.0.10-arm64.apk', size: 42, sha256: 'ab'.repeat(32),
+      name: 'dshp-1.0.10-arm64.apk', size: 42, sha256: 'ab'.repeat(32),
     } } })), uploaded: new Date(), customMetadata: {},
   });
   return ctx;
@@ -42,7 +42,7 @@ function streamed(bytes: Uint8Array, chunkSize: number, cancelFailure?: Error) {
 }
 
 function request(body: BodyInit | null) {
-  return new Request('https://go.dshtui.com/beta/api/unlock', {
+  return new Request('https://deepseek-harness-pro.huangfeiyun.cn/beta/api/unlock', {
     method: 'POST', body, headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.17' },
     duplex: 'half',
   } as RequestInit);

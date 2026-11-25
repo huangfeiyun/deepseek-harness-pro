@@ -1,4 +1,4 @@
-// The plugin configuration on the dsh-go bridge's routes (PLUGIN-CONFIG-
+// The plugin configuration on the dshp bridge's routes (PLUGIN-CONFIG-
 // CONTRACT R1), against a fake Host over real HTTP: the capability probe and
 // its fallback, entries read one at a time, the opaque revision sent back,
 // held edits in one write, and every refusal with its rollback path —
@@ -93,7 +93,7 @@ Future<void> _reread(_Rig rig) => _until(() {
 /// Every request that named [entryId]'s own route.
 List<(String, String, Object?)> _touched(_Rig rig, String entryId) => [
   for (final r in rig.host.requests)
-    if (r.$2 == dshGoPluginConfigEntryPath(entryId)) r,
+    if (r.$2 == dshpPluginConfigEntryPath(entryId)) r,
 ];
 
 PluginConfigState _state(_Rig rig) => rig.c.read(pluginConfigProvider).value!;
@@ -117,9 +117,9 @@ void main() {
       expect((rig.c.read(pluginConfigApiProvider)! as BridgePluginConfigApi).supported, isFalse);
       expect(rig.host.requests.where((r) => r.$2 == '/api/settings/describe'), isNotEmpty);
       // Asked once; a refresh does not knock again.
-      final asked = rig.host.requests.where((r) => r.$2 == dshGoPluginConfigPath).length;
+      final asked = rig.host.requests.where((r) => r.$2 == dshpPluginConfigPath).length;
       await rig.controller.refresh();
-      expect(rig.host.requests.where((r) => r.$2 == dshGoPluginConfigPath).length, asked);
+      expect(rig.host.requests.where((r) => r.$2 == dshpPluginConfigPath).length, asked);
     });
 
     test('a connection that cannot reach the bridge (the relay) never asks it', () async {
@@ -142,7 +142,7 @@ void main() {
       expect(state[_ns]!.revision, 'r1');
       expect(state[_ns]!.isLive(['language']), isTrue);
       expect(state[_ns]!.isLive(['threads']), isFalse);
-      expect(rig.host.requests.where((r) => r.$1 == 'GET').map((r) => r.$2), contains('$dshGoPluginConfigPath/$_ns'));
+      expect(rig.host.requests.where((r) => r.$1 == 'GET').map((r) => r.$2), contains('$dshpPluginConfigPath/$_ns'));
     });
   });
 

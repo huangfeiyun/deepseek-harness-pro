@@ -21,8 +21,8 @@ String conversationHtml(String fileText, {required String title}) {
       .replaceAll('\u2028', r'\u2028')
       .replaceAll('\u2029', r'\u2029');
   return replayViewerPage
-      .replaceFirst('__DSHGO_TITLE__', '${_escape(title)} · DeepSeek Harness Pro')
-      .replaceFirst('__DSHGO_DATA__', data);
+      .replaceFirst('__DSHP_TITLE__', '${_escape(title)} · DeepSeek Harness Pro')
+      .replaceFirst('__DSHP_DATA__', data);
 }
 
 String _escape(String text) =>

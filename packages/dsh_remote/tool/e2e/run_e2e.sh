@@ -2,16 +2,16 @@
 # End-to-end check of dsh_remote against the real upstream stack, fully
 # isolated in a temp dir (own DSH_HOME, loopback only):
 #
-#   ds-harness-remote apps/server (self-hosted, password login, Relay only)
-#     <- Host: `dsh web` + ds-harness-remote@$PLUGIN_VERSION plugin from npm
+#   remote-protocol apps/server (self-hosted, password login, Relay only)
+#     <- Host: `dsh web` + remote-protocol@$PLUGIN_VERSION plugin from npm
 #     <- Client: test/live_remote_test.dart (this package), no model prompts
 #
 # Usage: tool/e2e/run_e2e.sh [--keep]
-# Env:   UPSTREAM   ds-harness-remote checkout (default ../../.refs/ds-harness-remote-upstream)
+# Env:   UPSTREAM   remote-protocol checkout (default ../../.refs/remote-protocol-upstream)
 #        DSH_BIN    dsh launcher for the Host (default: dsh on PATH)
 #        PLUGIN_VERSION (default 0.5.23)
 #        PLUGIN_SPEC  anything `dsh plugin add` accepts, e.g. a packed upstream
-#                     tarball (default ds-harness-remote@$PLUGIN_VERSION)
+#                     tarball (default remote-protocol@$PLUGIN_VERSION)
 #        RELAY_ATTACH=1  mount tool/e2e/relay-node.ts on the Server so it offers
 #                     `transport.relay.attach` (the open-source Server has no
 #                     Relay node); needs Host plugin >= 0.6.0, and the run fails
@@ -30,10 +30,10 @@
 set -euo pipefail
 
 PKG="$(cd "$(dirname "$0")/../.." && pwd)"
-UPSTREAM="${UPSTREAM:-$PKG/../../.refs/ds-harness-remote-upstream}"
+UPSTREAM="${UPSTREAM:-$PKG/../../.refs/remote-protocol-upstream}"
 DSH_BIN="${DSH_BIN:-dsh}"
 PLUGIN_VERSION="${PLUGIN_VERSION:-0.5.23}"
-PLUGIN_SPEC="${PLUGIN_SPEC:-ds-harness-remote@$PLUGIN_VERSION}"
+PLUGIN_SPEC="${PLUGIN_SPEC:-remote-protocol@$PLUGIN_VERSION}"
 RELAY_ATTACH="${RELAY_ATTACH:-0}"
 WEBRTC="${WEBRTC:-0}"
 SERVE="${SERVE:-0}"
@@ -96,7 +96,7 @@ log "installing $PLUGIN_SPEC into an isolated profile"
 (cd "$WORK" && "$DSH_BIN" plugin --profile web add -w $OPTIONAL_FLAG "$PLUGIN_SPEC" >"$WORK/plugin-install.log" 2>&1) \
   || { tail -30 "$WORK/plugin-install.log" >&2; exit 1; }
 cat >"$DSH_HOME/profiles/web/cordis.patch.yml" <<EOF
-- id: ds-harness-remote
+- id: remote-protocol
   config:
     enabled: true
     role: host

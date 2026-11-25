@@ -23,9 +23,9 @@ class _Transport implements NativeFileTransport {
   }
 
   @override
-  Future<DshGoInvokeResult> complete(String request, String stream, String status) async {
+  Future<DshpInvokeResult> complete(String request, String stream, String status) async {
     statuses.add((request, status));
-    return const DshGoInvokeResult();
+    return const DshpInvokeResult();
   }
 }
 
@@ -63,7 +63,7 @@ class _Run {
   }
   bool done = false;
   Object? failure;
-  DshGoInvokeResult? result;
+  DshpInvokeResult? result;
 }
 
 void _channel(Future<Object?> Function(MethodCall) handler) {

@@ -412,7 +412,7 @@ Uint8List _mvuCard({bool enabled = true}) => Uint8List.fromList(
         'creator': '',
         'character_version': '',
         'extensions': {
-          'dshgo': {
+          'dshp': {
             'v': 1,
             'mvu': {'enabled': enabled},
           },

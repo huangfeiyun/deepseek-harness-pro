@@ -64,7 +64,7 @@ class PreviewTavern implements Tavern, TavernPreview {
       creatorNotes: summary ? '' : c.creatorNotes,
       greetings: summary ? const [] : c.greetings,
       hasLorebook: c.data['character_book'] is Map,
-      theme: summary ? null : _copySetting(_dshgoOf(c.data)['theme']),
+      theme: summary ? null : _copySetting(_dshpOf(c.data)['theme']),
       chatCount: chats.length,
       lastChatAt: last,
       importedAt: c.importedAt,
@@ -269,7 +269,7 @@ class PreviewTavern implements Tavern, TavernPreview {
   static Future<T> _noPack<T>() => Future<T>.error(UnsupportedError('The preview keeps no gameplay packs.'));
 
   @override
-  Future<TavernCastImportResult> importDshgoCastMember(
+  Future<TavernCastImportResult> importdshpCastMember(
     TavernCastSource source,
     String localCastId, {
     required String operationId,
@@ -277,7 +277,7 @@ class PreviewTavern implements Tavern, TavernPreview {
   }) => _noPack();
 
   @override
-  Future<TavernCastImportResult?> readDshgoCastImport(String domainId, String operationId) async => null;
+  Future<TavernCastImportResult?> readdshpCastImport(String domainId, String operationId) async => null;
 
   @override
   Future<TavernGameplayExportPreview> previewGameplayExport(TavernGameplayExportRequest request) => _noPack();
@@ -1771,9 +1771,9 @@ void _mergeSettings(Map<String, Object?> into, Map<String, Object?> patch) {
   }
 }
 
-/// A card's extensions.dshgo, or nothing.
-Map<Object?, Object?> _dshgoOf(Map<String, Object?> data) => switch (data['extensions']) {
-  {'dshgo': final Map<Object?, Object?> dshgo} => dshgo,
+/// A card's extensions.dshp, or nothing.
+Map<Object?, Object?> _dshpOf(Map<String, Object?> data) => switch (data['extensions']) {
+  {'dshp': final Map<Object?, Object?> dshp} => dshp,
   _ => const {},
 };
 

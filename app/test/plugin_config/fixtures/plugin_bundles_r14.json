@@ -865,7 +865,7 @@
       },
       {
         "rowId": "goal",
-        "moduleName": "@deepseek-ai/dsh-goal",
+        "moduleName": "@deepseek-ai/dshpal",
         "entryId": "include:goal",
         "meta": {
           "title": {
@@ -880,7 +880,7 @@
       },
       {
         "rowId": "goal-round-driver",
-        "moduleName": "@deepseek-ai/dsh-goal-round-driver",
+        "moduleName": "@deepseek-ai/dshpal-round-driver",
         "entryId": "include:goal-round-driver",
         "meta": {
           "title": {

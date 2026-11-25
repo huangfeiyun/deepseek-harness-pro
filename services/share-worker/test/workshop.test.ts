@@ -60,7 +60,7 @@ it('requires a well-formed GitHub bearer token at every author entry before any 
 });
 it('requires the GitHub account assertion at every author entry before any upstream call', async () => {
   const f = setup();
-  for (const expected of [undefined, '', 'https://github.com/', 'https://api.github.com', 'https://forum.dshtui.com']) {
+  for (const expected of [undefined, '', 'https://github.com/', 'https://api.github.com', 'https://forum.dshterminal.com']) {
     for (const [path, method] of AUTHOR_ROUTES('0123456789abcdef0123456789abcdef')) {
       const response = await worker.fetch(new Request('https://example.org' + API + path, {
         method, headers: { Authorization: 'Bearer synthetic_github_token', ...(expected === undefined ? {} : { 'X-Workshop-Account-Origin': expected }) },
@@ -107,7 +107,7 @@ it('binds idempotency, GitHub identity and metadata without retaining the token'
   const [origin, init] = vi.mocked(fetch).mock.calls[0]!;
   expect(origin).toBe('https://api.github.com/user'); expect(init?.redirect).toBe('manual');
   expect(init?.headers).toEqual({ Authorization: 'Bearer synthetic_github_token', Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'dshgo-workshop' });
+    'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'dshp-workshop' });
   expect(JSON.stringify(f.state())).not.toContain('synthetic_github_token');
   const owner = { accountOrigin: 'https://github.com', accountId: 42, username: 'synthetic-42' };
   expect(f.state().submissions[0].owner).toEqual(owner); expect((await same.json() as any).submission.owner).toEqual(owner);

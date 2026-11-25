@@ -322,6 +322,57 @@ class SettingsController extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_autoStartKey, value);
   }
+
+  /// Settings that travel with a platform-account sync. API keys and provider
+  /// credentials are handled separately (secure storage / provider vault).
+  Map<String, Object?> exportSyncSettings() => {
+        'themeMode': state.themeMode.name,
+        'autoStartLocal': state.autoStartLocal,
+        'autoApproveCommands': state.autoApproveCommands,
+        'automaticDiagnostics': state.automaticDiagnostics,
+        'phoneStorage': state.phoneStorage,
+        'webPhoneLayout': state.webPhoneLayout,
+        'chatSuggestions': state.chatSuggestions,
+        'hardwareEnterSends': state.hardwareEnterSends,
+        'chatTextScale': state.chatTextScale,
+        'foldCompletedTurns': state.foldCompletedTurns,
+        'visualReplies': state.visualReplies,
+      };
+
+  /// Restores synced settings into SharedPreferences and state. Only keys that
+  /// are actually present in [data] are applied, so older snapshots stay valid.
+  Future<void> applySyncSettings(Map<String, Object?> data) async {
+    await _loaded;
+    if (!ref.mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    bool? b(String k) => data[k] is bool ? data[k] as bool : null;
+    if (data['themeMode'] is String) {
+      final name = data['themeMode'] as String;
+      final mode = ThemeMode.values.firstWhere((m) => m.name == name, orElse: () => ThemeMode.system);
+      await prefs.setString(_themeKey, mode.name);
+      state = state.copyWith(themeMode: mode);
+    }
+    final vAuto = b('autoStartLocal');
+    if (vAuto != null) { await prefs.setBool(_autoStartKey, vAuto); state = state.copyWith(autoStartLocal: vAuto, autoStartLocalExplicit: true); }
+    final vApprove = b('autoApproveCommands');
+    if (vApprove != null) { await prefs.setBool(_autoApproveKey, vApprove); state = state.copyWith(autoApproveCommands: vApprove); }
+    final vDiag = b('automaticDiagnostics');
+    if (vDiag != null) { await prefs.setBool(_automaticDiagnosticsKey, vDiag); state = state.copyWith(automaticDiagnostics: vDiag); }
+    final vPhone = b('phoneStorage');
+    if (vPhone != null) { await prefs.setBool(_phoneStorageKey, vPhone); state = state.copyWith(phoneStorage: vPhone); }
+    final vWeb = b('webPhoneLayout');
+    if (vWeb != null) { await prefs.setBool(_webPhoneLayoutKey, vWeb); state = state.copyWith(webPhoneLayout: vWeb); }
+    final vSugg = b('chatSuggestions');
+    if (vSugg != null) { await prefs.setBool(_chatSuggestionsKey, vSugg); state = state.copyWith(chatSuggestions: vSugg); }
+    final vEnter = b('hardwareEnterSends');
+    if (vEnter != null) { await prefs.setBool(_hardwareEnterKey, vEnter); state = state.copyWith(hardwareEnterSends: vEnter); }
+    final vScale = data['chatTextScale'];
+    if (vScale is num) { final s = _knownScale(vScale.toDouble()); await prefs.setDouble(_chatTextScaleKey, s); state = state.copyWith(chatTextScale: s); }
+    final vFold = b('foldCompletedTurns');
+    if (vFold != null) { await prefs.setBool(_foldTurnsKey, vFold); state = state.copyWith(foldCompletedTurns: vFold); }
+    final vVisual = b('visualReplies');
+    if (vVisual != null) { await prefs.setBool(_visualRepliesKey, vVisual); state = state.copyWith(visualReplies: vVisual); }
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);

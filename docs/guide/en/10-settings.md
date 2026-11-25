@@ -3,7 +3,7 @@
 Tap the gear at the bottom of the chat list to open Settings; touch and hold it to search right away. The round button beside it opens All features, which ends with shortcuts to settings. In Web mode, tap the app logo and choose **App settings**.
 
 <!-- nav: commonSettings -->
-`Settings` · [Open](dshgo://open/settings)
+`Settings` · [Open](dshp://open/settings)
 
 Settings come in six groups, by what you want to do: AI, Capabilities, Appearance, General, Hosts, and Help and about. Each row that opens a page shows where it stands on the right.
 
@@ -44,7 +44,7 @@ Shows your DeepSeek account or API key and balance; tap it to open your account.
 - **Voice**: the **Reading voice** (for reading replies aloud, the companion room and voice calls), how voice input recognizes speech (**Automatic**, **DeepSeek**, **System**, **Voice model** or **Another cloud service**), the voice model download, and for voice calls **Call background**, **Interrupt by speaking**, **Spoken answers** and **Speakerphone by default**. On iPhone, voice input currently uses the system recognizer; local model downloads and live PCM captions are not available yet. Voice calls need a working DeepSeek account, API key or another cloud recognizer to recognize recordings and end when the app goes to the background.
 - **Performance**: **Auto**, **Full** or **Light**, plus glass blur, interface motion, fluid motion and **Refresh rate** (Auto / Max / System).
 - **Background running**: see [FAQ](11-faq.md). Until it's set up, the row says so on the right.
-- **System permissions**: the system permissions each feature uses. [Open](dshgo://open/system-permissions)
+- **System permissions**: the system permissions each feature uses. [Open](dshp://open/system-permissions)
 - **Privacy and sharing**:
   - **My shared links**: see [Sharing and replay](07-sharing.md).
   - **Share configuration**: select the current host's settings, plugins, skills and personal preferences to share, and share them as a link, QR code or file.
@@ -54,7 +54,7 @@ Shows your DeepSeek account or API key and balance; tap it to open your account.
 ## Hosts
 
 - **Local engine** and **Remote host**: see [Engine and remote hosts](03-engine-hosts.md).
-- **Engine parameters**: the current host's engine parameters. **Runtime** has **Subagent**, **Agent loop** and **Command execution**; **Plugins** has **Plugin inventory** and plugins' own settings. [Open](dshgo://open/engine-settings)
+- **Engine parameters**: the current host's engine parameters. **Runtime** has **Subagent**, **Agent loop** and **Command execution**; **Plugins** has **Plugin inventory** and plugins' own settings. [Open](dshp://open/engine-settings)
 
 ## Help and about
 
@@ -73,7 +73,7 @@ Shows your DeepSeek account or API key and balance; tap it to open your account.
 ## Permissions
 
 <!-- nav: commonSettings,featuresPermissions -->
-`Settings › Permissions` · [Open](dshgo://open/permission)
+`Settings › Permissions` · [Open](dshp://open/permission)
 
 - **Current chat**: shown with a chat open; changes that chat only.
 - **Default for new chats**: **Read only**, **Workspace write** or **Full access**. Choosing **Full access** asks **Turn on Full access?** first. On this phone's engine it is what used to be "Auto-run commands": in chats and automations you create in the native interface on this phone's engine, the AI no longer asks before running commands or changing files. Remote hosts, Web mode, Safe mode and existing chats aren't affected. Switching back doesn't change chats created while it was on; change those in the chat's permissions.

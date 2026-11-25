@@ -66,21 +66,21 @@ void main() {
   });
 
   group('share codes', () {
-    test('a lone .dshgo file is a share code', () {
+    test('a lone .dshp file is a share code', () {
       const byName = IncomingShare(
-        files: [SharedFile(path: '/p/读书笔记.DSHGO', name: '读书笔记.DSHGO')],
+        files: [SharedFile(path: '/p/读书笔记.DSHP', name: '读书笔记.DSHP')],
       );
       const byType = IncomingShare(
-        files: [SharedFile(path: '/p/x', name: 'x', mime: 'application/vnd.dshgo+json')],
+        files: [SharedFile(path: '/p/x', name: 'x', mime: 'application/vnd.dshp+json')],
       );
-      expect(byName.shareCodeFile?.name, '读书笔记.DSHGO');
+      expect(byName.shareCodeFile?.name, '读书笔记.DSHP');
       expect(byType.shareCodeFile, isNotNull);
     });
 
-    test('a .dshgo among other files is just a file', () {
+    test('a .dshp among other files is just a file', () {
       const share = IncomingShare(
         files: [
-          SharedFile(path: '/p/a.dshgo', name: 'a.dshgo'),
+          SharedFile(path: '/p/a.dshp', name: 'a.dshp'),
           SharedFile(path: '/p/b.png', name: 'b.png'),
         ],
       );
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('a forwarded share link is found in the text', () {
-      final link = ShareLink.find('dshgo://share/plugin?p=abc.def12345');
+      final link = ShareLink.find('dshp://share/plugin?p=abc.def12345');
       expect(link, isNotNull);
       final share = IncomingShare(text: '试试这个插件：${link!.webLink}');
       expect(share.shareLink?.webLink, link.webLink);

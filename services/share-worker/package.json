@@ -1,7 +1,7 @@
 {
-  "name": "dshgo-share",
+  "name": "dshp-share",
   "private": true,
-  "description": "Hosted conversation links for dsh-go (docs/design/share-links.md).",
+  "description": "Hosted conversation links for dshp (docs/design/share-links.md).",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-site.mjs",

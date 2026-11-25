@@ -214,7 +214,7 @@ void main() {
 
     testWidgets('附上分享码 takes the share link from the clipboard', (tester) async {
       final link = samplePluginLink();
-      mockClipboard(tester, '来自 dsh-go 的分享：${link.webLink} 点开就能装');
+      mockClipboard(tester, '来自 dshp 的分享：${link.webLink} 点开就能装');
       await openReply(tester, FakeForumApi(signedIn: true));
       await tester.enterText(find.byType(TextField), '推荐这个');
       await tester.tap(find.text('附上分享码'));
@@ -261,12 +261,12 @@ void main() {
   });
 
   group('links', () {
-    test('dshgo://forum paths', () {
-      expect(forumRouteFor(Uri.parse('dshgo://forum')), isNotNull);
-      expect(forumRouteFor(Uri.parse('dshgo://forum/t/101/3')), isNotNull);
-      expect(forumRouteFor(Uri.parse('dshgo://forum/t/some-slug/101')), isNotNull);
-      expect(forumRouteFor(Uri.parse('dshgo://forum/u/someone')), isNull);
-      expect(forumRouteFor(Uri.parse('dshgo://forum/t/x')), isNull);
+    test('dshp://forum paths', () {
+      expect(forumRouteFor(Uri.parse('dshp://forum')), isNotNull);
+      expect(forumRouteFor(Uri.parse('dshp://forum/t/101/3')), isNotNull);
+      expect(forumRouteFor(Uri.parse('dshp://forum/t/some-slug/101')), isNotNull);
+      expect(forumRouteFor(Uri.parse('dshp://forum/u/someone')), isNull);
+      expect(forumRouteFor(Uri.parse('dshp://forum/t/x')), isNull);
     });
 
     testWidgets('ForumLinkHost takes the sign-in redirect and topic links', (tester) async {
@@ -279,12 +279,12 @@ void main() {
         ...forumOverrides(FakeForumApi(), authController: () => auth = _RecordingAuth()),
         linkRouterProvider.overrideWithValue(router),
       ]);
-      links.add(Uri.parse('dshgo://forum/auth?payload=abc'));
+      links.add(Uri.parse('dshp://forum/auth?payload=abc'));
       await settle(tester);
       expect(auth.redirects.single.queryParameters['payload'], 'abc');
       expect(find.text('已登录论坛'), findsOneWidget);
 
-      links.add(Uri.parse('dshgo://forum/t/101'));
+      links.add(Uri.parse('dshp://forum/t/101'));
       await settle(tester);
       expect(find.byType(ForumTopicPage), findsOneWidget);
     });

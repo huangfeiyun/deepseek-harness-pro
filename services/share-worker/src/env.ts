@@ -13,7 +13,7 @@ export interface Env {
   /** Tests and the local rehearsal only: an HTTPS origin standing in for
    *  https://api.github.com. Never set in production; never request-supplied. */
   WORKSHOP_GITHUB_API_URL?: string;
-  /** HTTPS publication root; defaults to dsh-go-market GitHub Pages. */
+  /** HTTPS publication root; defaults to dshp-market GitHub Pages. */
   MARKET_SOURCE_URL?: string;
   /** "1": cron also verifies and mirrors pets/adapters from the same market. */
   PET_MARKET_ENABLED?: string;
@@ -21,7 +21,7 @@ export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** Ciphertexts, under the tier prefixes of ids.ts. */
   BUCKET: R2Bucket;
-  /** The public download bucket (dshgo-dl, at DL_BASE_URL): the cron writes
+  /** The public download bucket (dshp-dl, at DL_BASE_URL): the cron writes
    *  the market's files there (src/market.ts). */
   DL: R2Bucket;
   /** Hourly upload counters; beta grants and blocks (`beta:` keys). */
@@ -43,7 +43,7 @@ export interface Env {
   /** Base URL of the Hong Kong bucket (the China route): files are at
    *  `<base><version>/<file>`. Empty or not https: the route isn't offered. */
   CN_BASE_URL?: string;
-  /** Base URL of the public download bucket (dshgo-dl): files at
+  /** Base URL of the public download bucket (dshp-dl): files at
    *  `<base>download/<version>/<file>`, the Global route's once a release is
    *  there. Empty or not https: Global stays on /download/<version>/<file>. */
   DL_BASE_URL?: string;

@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
-const _name = 'dsh-go-1.2.0-arm64.apk';
+const _name = 'dshp-1.2.0-arm64.apk';
 const _url = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0/$_name';
 final _bytes = utf8.encode('fixed host-only privileged update bytes');
 const _inspection = ApkInspection(

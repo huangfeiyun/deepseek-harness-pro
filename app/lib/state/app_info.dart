@@ -26,7 +26,7 @@ abstract final class AppInfo {
   /// Shown on the About and licence pages.
   static String get disclaimer => appL10n.stateAppDisclaimer;
 
-  /// The line under the brand mark (welcome page, 关于 dsh-go).
+  /// The line under the brand mark (welcome page, 关于 dshp).
   static String get slogan => appL10n.appSlogan;
 
   /// The copyright holder line, shown on the About and licence pages.
@@ -46,6 +46,6 @@ abstract final class AppInfo {
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
-  static const remoteProject = 'liguobao/ds-harness-remote';
+  static const remoteProject = 'huangfeiyun/remote-protocol';
   static const remoteProjectUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/about';
 }

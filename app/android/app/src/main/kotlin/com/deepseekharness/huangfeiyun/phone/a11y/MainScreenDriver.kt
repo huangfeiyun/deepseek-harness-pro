@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
+// SPDX-FileCopyrightText: 2026 open-source contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: the screen text format instead of JSON; fingerprints re-checked against a fresh

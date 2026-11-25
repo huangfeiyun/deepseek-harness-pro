@@ -31,7 +31,7 @@ import 'ssh_host_form.dart';
 
 /// 远程主机 (a list page): the computers and servers this phone can drive.
 ///
-/// Two ways in, side by side: a DSH Remote account (李国宝's ds-harness-remote,
+/// Two ways in, side by side: a DSH Remote account (荒废云工作室's remote-protocol,
 /// end-to-end encrypted relay, no network setup) and SSH hosts (self-contained:
 /// dsh-app starts `dsh web` over SSH and tunnels to it). Picking a host makes
 /// it the active one; the chat and the session list follow. The old Remote
@@ -407,7 +407,7 @@ class _RelaySection extends ConsumerWidget {
       final available = ref.watch(relayBackendProvider).available;
       final server = account.server;
       return SettingsSection(
-        title: 'DSH Remote',
+        title: '远程连接',
         // The credit's link takes taps in the margin below it, so it carries it.
         margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
         footer: available
@@ -417,7 +417,7 @@ class _RelaySection extends ConsumerWidget {
       );
     }
     return SettingsSection(
-      title: 'DSH Remote',
+      title: '远程连接',
       footer: account.hostsFailed && account.hosts.isNotEmpty
           ? Text(l10n.remoteErrRefreshHosts, style: TextStyle(color: DshColors.of(context).danger))
           : account.hosts.length > 1

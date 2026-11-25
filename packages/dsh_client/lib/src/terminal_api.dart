@@ -15,7 +15,7 @@
 ///   newest attachment holds input; older ones keep reading output and get
 ///   `ack.refusal: read-only`. Input is never replayed across attachments.
 ///
-/// Attach needs uplink items, which the ds-harness-remote tunnel does not
+/// Attach needs uplink items, which the remote-protocol tunnel does not
 /// carry. There the Host plugin (`harness.terminal.v1`, plugin
 /// `terminal-carrier-compat.ts`) joins a `terminal/follow` stream bound to an
 /// attachment id with unary `terminal/write` / `terminal/resize` calls into
@@ -541,7 +541,7 @@ class TerminalAttachment {
 
 extension TerminalApi on DshClient {
   /// Whether this connection can run terminals: a duplex `terminal/attach`,
-  /// or on a carrier without uplink (ds-harness-remote) `terminal/follow`
+  /// or on a carrier without uplink (remote-protocol) `terminal/follow`
   /// plus unary `terminal/write` / `terminal/resize`. A Remote Host whose
   /// owner turned the terminal off answers `TERMINAL_DISABLED`.
   bool get supportsTerminals => carrier.supportsUplink ? carrier.allowsEndpoint('terminal/attach') : _followTerminals;
@@ -678,7 +678,7 @@ extension TerminalApi on DshClient {
 // Follow route (carriers without uplink items)
 // -----------------------------------------------------------------------------
 
-/// One attachment over ds-harness-remote: a `terminal/follow` stream bound to
+/// One attachment over remote-protocol: a `terminal/follow` stream bound to
 /// a fresh [attachmentId], with input sent as unary calls that carry it. The
 /// Host plugin turns both into the official attach. Mirrors the plugin's own
 /// Desktop client (`openRemoteTerminal`):

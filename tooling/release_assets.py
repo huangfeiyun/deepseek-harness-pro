@@ -9,7 +9,7 @@ with `tooling/build-apk.sh` first. Explicit multiple inputs must share a build n
 
 It also makes delta patches (tooling/apk_delta.py, docs/design/delta-update.md)
 from the arm64 APKs of the last --delta-from releases on GitHub (fetched with
-`gh`, kept in ~/.cache/dshgo-release/apk/, checked against their SHA256SUMS),
+`gh`, kept in ~/.cache/dshp-release/apk/, checked against their SHA256SUMS),
 and keeps those under 60 % of the new APK: in dist/, SHA256SUMS and update.json's
 `patches`.
 
@@ -43,7 +43,7 @@ FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
 REPO = "huangfeiyun/deepseek-harness-pro"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
-CACHE = pathlib.Path.home() / ".cache" / "dshgo-release" / "apk"
+CACHE = pathlib.Path.home() / ".cache" / "dshp-release" / "apk"
 # A patch this big saves too little to be worth a second download path.
 PATCH_LIMIT = 0.6
 
@@ -156,7 +156,7 @@ def listed(sums: pathlib.Path, name: str) -> str | None:
 def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path:
     """[tag]'s arm64 APK from its GitHub release, kept in [cache], as the
     release's SHA256SUMS says it is."""
-    name = f"dsh-go-{tag.removeprefix('v')}-arm64.apk"
+    name = f"dshp-{tag.removeprefix('v')}-arm64.apk"
     apk, sums = cache / tag / name, cache / tag / "SHA256SUMS"
     if not (apk.is_file() and listed(sums, name) == sha256(apk)):
         gh("release", "download", tag, "--pattern", name, "--pattern", "SHA256SUMS", "--dir", str(cache / tag), "--clobber")
@@ -190,7 +190,7 @@ def patch_from(old: pathlib.Path, old_version: str, new: pathlib.Path, name: str
         new_base = base_layer_sha256(new)
         if new_base is not None and old_base != new_base:
             print(f"WARNING: base layer SHA-256 changed from {old_version}: {old_base} -> {new_base}; delta savings may be reduced")
-    patch = out / f"dsh-go-{name}-from-{old_version.partition('+')[0]}-arm64.dshdelta"
+    patch = out / f"dshp-{name}-from-{old_version.partition('+')[0]}-arm64.dshdelta"
     apk_delta.make(old, new, patch)
     size = patch.stat().st_size
     share = size / new.stat().st_size
@@ -262,7 +262,7 @@ def main() -> None:
     assets = {}
     sums = []
     for flavor, path in sources.items():
-        asset = f"dsh-go-{name}-{flavor}.apk"
+        asset = f"dshp-{name}-{flavor}.apk"
         target = args.out / asset
         shutil.copyfile(path, target)
         digest = sha256(target)

@@ -98,7 +98,7 @@ class MarketEntry {
 
   /// The official sidecar's word on the pinned version; null outside the
   /// official index (dshfind) or when the sidecar doesn't list it.
-  final DshGoListing? listing;
+  final DshpListing? listing;
 
   /// Lowercased name, titles, descriptions, keywords and author.
   final String haystack;
@@ -107,7 +107,7 @@ class MarketEntry {
 
   /// The official section it is listed under, if any.
   MarketSection? get section => switch (listing) {
-    DshGoListing(tier: MarketTier.official) => MarketSection.official,
+    DshpListing(tier: MarketTier.official) => MarketSection.official,
     final listing? when listing.isAdapted => MarketSection.adapted,
     _ => null,
   };
@@ -118,7 +118,7 @@ class MarketEntry {
   /// The sidecar's summary in [locale], else the index's description.
   String? summary([String locale = 'zh']) => listing?.summary?.resolve(locale) ?? plugin.displayDescription(locale);
 
-  static String _haystack(MarketPlugin p, DshGoListing? listing) => [
+  static String _haystack(MarketPlugin p, DshpListing? listing) => [
     p.name,
     ...?p.title?.all,
     ...?p.description?.all,
@@ -140,7 +140,7 @@ enum MarketSection { official, adapted }
 class MarketCatalog {
   /// [listings] (the official sidecar) apply to the version the index pins;
   /// one written for another version is ignored.
-  MarketCatalog(this.index, {Map<String, DshGoListing> listings = const {}})
+  MarketCatalog(this.index, {Map<String, DshpListing> listings = const {}})
     : entries = [
         for (final plugin in index.plugins)
           MarketEntry(
@@ -187,7 +187,7 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) async {
 // ── Official index ───────────────────────────────────────────────────────────
 
 /// The official market (docs/design/plugin-market.md): a format-1 index with
-/// one pinned version per plugin, and the DeepSeek Harness Pro sidecar (`dsh-go.json`)
+/// one pinned version per plugin, and the DeepSeek Harness Pro sidecar (`dshp.json`)
 /// beside it, read from [officialMarketBases]. Wherever it was read, the
 /// index is the Worker's (this URL resolves its links).
 const officialIndexUrl = 'https://deepseek-harness-pro.huangfeiyun.cn/market/index.json';
@@ -252,7 +252,7 @@ Future<MarketCatalog> _officialCatalog(String index, MarketSidecar sidecar) asyn
 /// has its listing for the pinned version (the edge may briefly serve one
 /// file newer than the other).
 Future<MarketCatalog> _readOfficial(String base, MarketFileFetcher get, _OfficialCopy? copy) async {
-  final sidecarFile = get(Uri.parse('${base}dsh-go.json'), etag: copy?.sidecarTag);
+  final sidecarFile = get(Uri.parse('${base}dshp.json'), etag: copy?.sidecarTag);
   unawaited(sidecarFile.then((_) {}, onError: (Object _) {}));
   final indexFile = await get(Uri.parse('${base}index.json'), etag: copy?.indexTag);
   final index = indexFile.text ?? copy!.index;
@@ -345,7 +345,7 @@ List<MarketEntry> marketSection(MarketCatalog official, MarketSection section, M
   ];
 }
 
-/// The app's own version, for `dshGo.minApp`.
+/// The app's own version, for `dshp.minApp`.
 final appVersionProvider = Provider<AppVersion>((ref) => AppVersion.tryParse(AppInfo.version)!);
 
 /// The version [entry] needs when this app is older: it shows but doesn't
@@ -404,7 +404,7 @@ final _webOnlyName = RegExp(r'(?:client-ui|web-ui|webui|(?:^|[-/])(?:themes?|ski
 ///
 /// Format 1 has no surface field, so this reads what indexes do carry:
 /// * the category id: dshfind `ui` (Panels & Views), `skin` (Skins & Themes),
-///   `client` (Clients, e.g. dsh-TUI); awesome-dsh-plugin `ui`, `theme`;
+///   `client` (Clients, e.g. DeepSeek Harness Terminal); awesome-dsh-plugin `ui`, `theme`;
 /// * otherwise the category's English title (UI / theme / skin / panel /
 ///   client / appearance), for other indexes;
 /// * for uncategorized entries, package names like `dsh-client-ui-*`,

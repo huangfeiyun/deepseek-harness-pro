@@ -14,7 +14,7 @@
 - 精简历史：默认关闭，设置在远程主机页。仅支持 `remote.history.compact.v1` 的 Host 收到加密 `remote.history.configure`；严格验证 `{compact:boolean}` 回显，配置成功前不公开 session 或打开业务流。旧 Host 不收到该 RPC，不在客户端删事件或改 seq。
 - 设置变化仅影响新 DshClient：切换主机后再连回，或重启 App 生效。相同 client 的自动重连固定首次实际协商模式；最初 full 后获得能力仍配置 false，compact 后失去能力返回不可重试的 `HISTORY_MODE_CHANGED`，要求重新选择主机，避免历史缓存混用。不重放有副作用的调用。
 
-协议依据：[上游 §17](https://github.com/liguobao/ds-harness-remote/blob/479b94341c0d0de63846f21d0fcca26997d158d1/docs/protocol.md#17-capability)。Host 缩减历史工具参数和输出，不改变正文、实时流、审批或主机原始记录；不保证减少 Host 读历史成本。此轮未复制或修改 Host 的压缩算法。
+协议依据：[上游 §17](https://gitee.com/huangfei2865956237/deepseek-harness-pro/blob/479b94341c0d0de63846f21d0fcca26997d158d1/docs/protocol.md#17-capability)。Host 缩减历史工具参数和输出，不改变正文、实时流、审批或主机原始记录；不保证减少 Host 读历史成本。此轮未复制或修改 Host 的压缩算法。
 
 ## Findings
 

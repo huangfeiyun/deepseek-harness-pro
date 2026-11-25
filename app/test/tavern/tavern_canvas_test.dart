@@ -321,7 +321,7 @@ void main() {
       card: const {
         'name': '林晚',
         'extensions': {
-          'dshgo': {
+          'dshp': {
             'mvu': {'enabled': true},
           },
         },

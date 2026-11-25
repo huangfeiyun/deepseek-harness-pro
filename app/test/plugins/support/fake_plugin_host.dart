@@ -155,16 +155,16 @@ List<Override> pluginOverrides(
 
 /// The official market before anything is published (index.json is a 404).
 final emptyOfficialMarket = MarketCatalog(
-  MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('go.dshtui.com')),
+  MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('deepseek-harness-pro.huangfeiyun.cn')),
 );
 
 /// The official fixtures (`fixtures/official-index.json` and
-/// `fixtures/dsh-go.json`), written to the contract in
+/// `fixtures/dshp.json`), written to the contract in
 /// docs/design/plugin-market.md §3.
 Map<String, Object?> officialIndexJson() =>
     jsonDecode(File('test/plugins/fixtures/official-index.json').readAsStringSync()) as Map<String, Object?>;
 Map<String, Object?> officialSidecarJson() =>
-    jsonDecode(File('test/plugins/fixtures/dsh-go.json').readAsStringSync()) as Map<String, Object?>;
+    jsonDecode(File('test/plugins/fixtures/dshp.json').readAsStringSync()) as Map<String, Object?>;
 
 /// The official market read from the fixtures, as the app reads the live one.
 MarketCatalog officialFixtureMarket({Map<String, Object?>? index, Map<String, Object?>? sidecar}) => MarketCatalog(

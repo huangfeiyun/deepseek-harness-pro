@@ -2,7 +2,7 @@ import type { Env } from './env';
 import { COMMON, type Ctx } from './files';
 import { escapeHtml as esc, pickLang, PAGE_HEADERS } from './download-page';
 
-const DEFAULT_SOURCE = 'https://ccch1mneyyy.github.io/dsh-go-market/';
+const DEFAULT_SOURCE = 'https://huangfeiyun.github.io/dshp-market/';
 const TTL = 600_000;
 const MAX = 2 * 1024 * 1024;
 const PACKAGE = /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/;
@@ -74,11 +74,11 @@ export function validateCatalog(index: unknown, sidecar: unknown): sidecar is Si
       !['official', 'community'].includes(String(p.tier)) ||
       !localized(p.title) ||
       !localized(p.summary) ||
-      !record(p.dshGo) ||
-      typeof p.dshGo.adapted !== 'boolean' ||
-      !Array.isArray(p.dshGo.features) ||
-      p.dshGo.features.some((f) => typeof f !== 'string') ||
-      (p.dshGo.minApp !== undefined && (typeof p.dshGo.minApp !== 'string' || !VERSION.test(p.dshGo.minApp))) ||
+      !record(p.dshp) ||
+      typeof p.dshp.adapted !== 'boolean' ||
+      !Array.isArray(p.dshp.features) ||
+      p.dshp.features.some((f) => typeof f !== 'string') ||
+      (p.dshp.minApp !== undefined && (typeof p.dshp.minApp !== 'string' || !VERSION.test(p.dshp.minApp))) ||
       !Array.isArray(p.screenshots) ||
       p.screenshots.length > 4 ||
       p.screenshots.some((url) => typeof url !== 'string' || !url.startsWith('https://')) ||
@@ -178,9 +178,9 @@ function logFailure(what: string, e: unknown): void {
 /** Both files from [base], validated together. */
 async function fetchCatalog(base: string): Promise<Snapshot> {
   const [index, sidecar] = await Promise.all(
-    ['index.json', 'dsh-go.json'].map(async (file) =>
+    ['index.json', 'dshp.json'].map(async (file) =>
       body(await fetch(base + file, {
-        headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.dshtui.com)' },
+        headers: { Accept: 'application/json', 'User-Agent': 'dshp-share (+https://deepseek-harness-pro.huangfeiyun.cn)' },
         // workerd rejects 'error'; manual + body() rejects every 3xx without following it.
         redirect: 'manual',
         signal: AbortSignal.timeout(10_000),
@@ -246,7 +246,7 @@ async function catalog(env: Env, ctx: Ctx): Promise<{ value: Snapshot; stale: bo
   }
 }
 /** The cron (wrangler.jsonc, every 10 minutes): a fresh valid catalog onto
- *  the public bucket, market/index.json and market/dsh-go.json, where apps
+ *  the public bucket, market/index.json and market/dshp.json, where apps
  *  read it without the Worker (DL_BASE_URL, docs/design/plugin-market.md §3),
  *  and into the snapshot the /market/ routes serve. A failure leaves both as
  *  they were. */
@@ -262,7 +262,7 @@ export async function publishMarket(env: Env): Promise<void> {
   const httpMetadata = { contentType: 'application/json; charset=utf-8', cacheControl: 'public, max-age=300' };
   await Promise.all([
     env.DL.put('market/index.json', value.index, { httpMetadata }),
-    env.DL.put('market/dsh-go.json', value.sidecar, { httpMetadata }),
+    env.DL.put('market/dshp.json', value.sidecar, { httpMetadata }),
     remember(env, 'market:v1:' + base, value),
   ]);
 }
@@ -285,7 +285,7 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
     head = request.method === 'HEAD';
   if (!['GET', 'HEAD'].includes(request.method))
     return new Response(null, { status: 405, headers: { ...COMMON, Allow: 'GET, HEAD' } });
-  const file = path === '/market/index.json' ? 'index' : path === '/market/dsh-go.json' ? 'sidecar' : null;
+  const file = path === '/market/index.json' ? 'index' : path === '/market/dshp.json' ? 'sidecar' : null;
   const name = packageFromPath(path);
   if (!file && !name) return new Response(null, { status: 404, headers: COMMON });
   let result: Awaited<ReturnType<typeof catalog>>;
@@ -327,7 +327,7 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
     zh = lang === 'zh',
     title = p.title[lang] || p.title.en,
     summary = p.summary[lang] || p.summary.en;
-  const deep = 'dshgo://go.dshtui.com/p/' + encodeURIComponent(name!);
+  const deep = 'dshp://deepseek-harness-pro.huangfeiyun.cn/p/' + encodeURIComponent(name!);
   const labels: Record<string, string> = zh
     ? {
         'install-scripts': '安装脚本',

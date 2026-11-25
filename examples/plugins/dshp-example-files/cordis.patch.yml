@@ -1,0 +1,4 @@
+# dsh plugin --profile web add /path/to/dshp-example-files
+- insert:
+    - id: dshp-example-files
+      name: dshp-example-files

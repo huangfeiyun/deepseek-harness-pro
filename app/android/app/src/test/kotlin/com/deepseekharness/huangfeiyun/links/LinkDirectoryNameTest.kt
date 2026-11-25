@@ -26,7 +26,7 @@ class LinkDirectoryNameTest {
     }
 
     @Test fun ordinaryDotsAndExtensionRoutingKeepTheirNames() {
-        for (value in listOf(".hidden", "...", "file.", "a..b", "profile.dshgo", ".dshgo")) {
+        for (value in listOf(".hidden", "...", "file.", "a..b", "profile.dshp", ".dshp")) {
             assertEquals(value, LinksPlugin.safeName(value))
         }
     }

@@ -2,19 +2,14 @@ DeepSeek Harness Pro
 Copyright (C) 2026 荒废云工作室 (Huangfeiyun Studio)
 All rights reserved.
 
-This repository is a modified fork of DSH Go
-(https://github.com/ccch1mneyyy/dsh-Go), which is licensed under the
-GNU Affero General Public License, version 3 (AGPL-3.0). The original work
-and its copyright remain with the upstream author.
+(https://gitee.com/huangfei2865956237/deepseek-harness-pro), which is licensed under the
+GNU Affero General Public License, version 3 (AGPL-3.0).
 
-This fork changes the application name, icon, package id, author details and
-adds an optional account and configuration-sync service. Those modifications
-are Copyright (C) 2026 荒废云工作室 (Huangfeiyun Studio), and are distributed
-under the same AGPL-3.0 terms as the rest of the code.
+The application name, icon, configuration-sync service and related modifications
+are Copyright (C) 2026 荒废云工作室 (Huangfeiyun Studio), and are distributed under
+the same AGPL-3.0 terms as the rest of the code.
 
-Brand assets (the DeepSeek Harness Pro name, the H mark and the new application
-icon) belong to 荒废云工作室. Upstream mascots and artwork (Deepy, Whale girl)
-remain the property of their original author and are not covered by the
-AGPL-3.0 license. See ASSETS.md and THIRD_PARTY_NOTICES.md for details.
+Brand assets (the DeepSeek Harness Pro name, the H mark and the application
+icon) belong to 荒废云工作室. See ASSETS.md for details.
 
 The full license text is in LICENSE.

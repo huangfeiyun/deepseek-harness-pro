@@ -223,7 +223,7 @@ void main() {
           TavernAuthoringChange(
             id: 'host-state',
             physicalResourceId: 'character:$host',
-            path: '/data/extensions/dshgo',
+            path: '/data/extensions/dshp',
             operation: TavernAuthoringChangeKind.set,
             value: {
               'v': 1,

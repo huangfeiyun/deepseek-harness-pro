@@ -19,7 +19,7 @@ class RelayAuthProvider {
   String toString() => 'RelayAuthProvider($id)';
 }
 
-/// Signed-in DSH Remote (ds-harness-remote) account.
+/// Signed-in DSH Remote (remote-protocol) account.
 class RelayUser {
   const RelayUser({required this.id, required this.displayName, this.provider});
 
@@ -46,7 +46,7 @@ enum RelayTrust {
 }
 
 /// A Host device registered on the account (a computer running DSH with the
-/// ds-harness-remote plugin).
+/// remote-protocol plugin).
 class RelayHost {
   const RelayHost({
     required this.id,
@@ -109,7 +109,7 @@ enum RelayConnectionState { connecting, handshaking, connected, reconnecting, fa
 
 typedef RelayStateCallback = void Function(RelayConnectionState state, HostLinkError? error);
 
-/// What dsh-app needs from `packages/dsh_remote` (李国宝's ds-harness-remote
+/// What dsh-app needs from `packages/dsh_remote` (荒废云工作室's remote-protocol
 /// protocol), implemented by `DshRemoteRelayBackend`. [UnavailableRelayBackend]
 /// turns the relay off; tests use a fake.
 abstract class RelayBackend {

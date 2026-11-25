@@ -124,27 +124,27 @@ test('risk findings are warnings with actual filenames; max severity wins', () =
   assert.deepEqual(out.evidence.filesystem, ['lib/index.js']);
 });
 test('native adaptation uses existing v1 schema and actual implementation; bare declarations are not adapted', () => {
-  const files = new Map([['src/tool.js', Buffer.from("const meta={'dsh-go/media':value}; // dsh-settings")]]);
-  assert.equal(scan(files, {}).dshGo.adapted, false);
-  assert.equal(scan(new Map(), { dshGo: { v: 1, contributes: {} } }).dshGo.adapted, false);
-  assert.equal(scan(files, { dshGo: { v: 99, contributes: {} } }).dshGo.adapted, false);
-  assert.equal(scan(new Map(), { dshGo: { v: 1, contributes: { invented: [{ id: 'fake' }] } } }).dshGo.adapted, false);
+  const files = new Map([['src/tool.js', Buffer.from("const meta={'dshp/media':value}; // dsh-settings")]]);
+  assert.equal(scan(files, {}).dshp.adapted, false);
+  assert.equal(scan(new Map(), { dshp: { v: 1, contributes: {} } }).dshp.adapted, false);
+  assert.equal(scan(files, { dshp: { v: 99, contributes: {} } }).dshp.adapted, false);
+  assert.equal(scan(new Map(), { dshp: { v: 1, contributes: { invented: [{ id: 'fake' }] } } }).dshp.adapted, false);
   assert.equal(
     scan(files, {
-      dshGo: {
+      dshp: {
         v: 1,
         contributes: {
           'composer.actions': [{ id: 'same', label: 'A' }],
           'message.actions': [{ id: 'same', label: 'B' }],
         },
       },
-    }).dshGo.adapted,
+    }).dshp.adapted,
     false,
   );
-  const out = scan(files, { dshGo: { v: 1, minApp: '1.0.3', contributes: {} } });
-  assert(out.dshGo.adapted);
-  assert.equal(out.dshGo.minApp, '1.0.3');
-  assert.deepEqual(out.dshGo.features, ['media', 'settings-page']);
+  const out = scan(files, { dshp: { v: 1, minApp: '1.0.3', contributes: {} } });
+  assert(out.dshp.adapted);
+  assert.equal(out.dshp.minApp, '1.0.3');
+  assert.deepEqual(out.dshp.features, ['media', 'settings-page']);
 });
 test('build requires passed matching audit, maintained official list and blocked versions', async () => {
   const { data, bytes } = await fixture('liustack-modsearch'),

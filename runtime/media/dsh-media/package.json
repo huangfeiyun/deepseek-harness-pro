@@ -1,5 +1,5 @@
 {
-  "name": "@ccch1mneyyy/dsh-media",
+  "name": "@huangfeiyun/dsh-media",
   "version": "0.3.0",
   "description": "DeepSeek Harness 图片生成、编辑与后台视频生成；DeepSeek Harness Pro 媒体协议 v1",
   "type": "module",
@@ -65,7 +65,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "dshGo": {
+  "dshp": {
     "v": 1,
     "minApp": "1.0.2",
     "contributes": {}

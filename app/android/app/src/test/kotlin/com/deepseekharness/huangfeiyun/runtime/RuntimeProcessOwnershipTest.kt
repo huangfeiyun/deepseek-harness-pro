@@ -38,7 +38,7 @@ class RuntimeProcessOwnershipTest {
             return "$pid (owned helper) " + fields.joinToString(" ")
         }
         override fun command(pid: Int): String { read(pid, "command"); return "sleep\u000030\u0000" }
-        override fun environment(pid: Int): String { read(pid, "environment"); return "DSH_GO_RUNTIME_ROOT=/owned/root\u0000" }
+        override fun environment(pid: Int): String { read(pid, "environment"); return "DSHP_RUNTIME_ROOT=/owned/root\u0000" }
         override fun cwd(pid: Int): String { read(pid, "cwd"); return "/owned/root" }
     }
 

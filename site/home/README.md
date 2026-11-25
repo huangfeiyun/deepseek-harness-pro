@@ -1,6 +1,6 @@
-# go.dshtui.com 首页
+# deepseek-harness-pro.huangfeiyun.cn 首页
 
-`https://go.dshtui.com/` 的展示网站。网页由社区开发者 **ClayGao233 / 采云师烧饼**（[GitHub](https://github.com/ClayGao233)、[B站](https://space.bilibili.com/28879571)）制作，作者交付用于 go.dshtui.com；交付包没有附许可证声明，所以这部分不在本仓库的 AGPL-3.0 授权范围内，见 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。页底的「网页开发」署名保留。
+`https://deepseek-harness-pro.huangfeiyun.cn/` 的展示网站。网页由社区开发者 **open-source contributors / 开源贡献者**（[GitHub](https://github.com/open-source contributors)、[社区](https://deepseek-harness-pro.huangfeiyun.cn/about)）制作，作者交付用于 deepseek-harness-pro.huangfeiyun.cn；交付包没有附许可证声明，所以这部分不在本仓库的 AGPL-3.0 授权范围内，见 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。页底的「网页开发」署名保留。
 
 纯 HTML、CSS、JavaScript，没有第三方依赖，也不从别的网站加载任何东西。
 

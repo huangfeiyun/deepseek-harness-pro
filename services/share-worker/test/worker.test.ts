@@ -7,7 +7,7 @@ import { ALPHABET, ID_LENGTH, TIERS, newId, objectKey, parseTtl, tierOfId } from
 import { clientKey, uploadQuota } from '../src/limits';
 import { makeEnv, serve, workerFirst } from './fakes';
 
-const ORIGIN = 'https://go.dshtui.com';
+const ORIGIN = 'https://deepseek-harness-pro.huangfeiyun.cn';
 
 function blob(size = 64): Uint8Array {
   const b = new Uint8Array(size);
@@ -349,7 +349,7 @@ describe('pages', () => {
       '/p/@scope/plugin', '/beta', '/beta/update.json', '/download', '/download/get', '/share', '/c.html', '/index.html']) {
       expect(workerFirst(p), p).toBe(true);
     }
-    for (const p of ['/', '/app.js', '/assets/dsh-go.svg', '/share/', '/share/index.html', '/share/share.js', '/robots.txt', '/favicon.svg']) {
+    for (const p of ['/', '/app.js', '/assets/dshp.svg', '/share/', '/share/index.html', '/share/share.js', '/robots.txt', '/favicon.svg']) {
       expect(workerFirst(p), p).toBe(false);
     }
   });
@@ -420,7 +420,7 @@ describe('home page', () => {
     }
     const body = await (await serve(get('/?from=qr'), ctx.env)).text();
     expect(body).toContain('<title>DeepSeek Harness Pro · 万物皆插件，随身而行</title>');
-    expect(body).toContain('<link rel="canonical" href="https://go.dshtui.com/">');
+    expect(body).toContain('<link rel="canonical" href="https://deepseek-harness-pro.huangfeiyun.cn/">');
     expect(body).toContain('<script src="app.js" defer></script>');
   });
 
@@ -429,7 +429,7 @@ describe('home page', () => {
     for (const [path, type] of [
       ['/assets/features/01-local-engine.webp', 'image/webp'],
       ['/assets/author/download-qr-v2.png', 'image/png'],
-      ['/assets/dsh-go.svg', 'image/svg+xml'],
+      ['/assets/dshp.svg', 'image/svg+xml'],
       ['/app.js', 'text/javascript'],
       ['/site-config.js', 'text/javascript'],
       ['/styles.css', 'text/css'],
@@ -458,10 +458,10 @@ describe('home page', () => {
       ...[...page.matchAll(/<link\b[^>]*\srel="(?:stylesheet|icon|apple-touch-icon)"[^>]*\shref="([^"#][^"]*)"/gi)].map((m) => m[1]!),
     ];
     expect(refs.filter((u) => /^[a-z]+:|^\/\//i.test(u))).toEqual([]);
-    expect(page).toContain('href="https://dshtui.com/"');
-    expect(page).toContain('href="https://github.com/huangfeiyun/dsh-TUI"');
+    expect(page).toContain('href="https://deepseek-harness-pro.huangfeiyun.cn/"');
+    expect(page).toContain('href="https://gitee.com/huangfei2865956237/deepseek-harness-pro"');
     const images = [...site('site-config.js').matchAll(/(?:avatar|qrImage):\s*"([^"]+)"/g)].map((m) => m[1]!);
-    expect(images).toEqual(['assets/dsh-go.svg', 'assets/author/download-qr-v2.png']);
+    expect(images).toEqual(['assets/dshp.svg', 'assets/author/download-qr-v2.png']);
     const ctx = makeEnv();
     for (const ref of new Set([...refs, ...images])) {
       expect((await serve(get('/' + ref), ctx.env)).status, ref).toBe(200);

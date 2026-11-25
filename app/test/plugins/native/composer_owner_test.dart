@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../chat/support/harness.dart';
 import 'support.dart';
 
-DshGoInvokeResult _insert() => DshGoInvokeResult.fromJson({
+DshpInvokeResult _insert() => DshpInvokeResult.fromJson({
   'v': 1,
   'effects': [
     {'type': 'insert', 'text': 'plugin result'},
@@ -45,7 +45,7 @@ void main() {
 
   for (final (from, to) in <(String?, String?)>[('s1', 's1'), ('s1', 's2'), ('s1', null), (null, 's2')]) {
     testWidgets('immediate answer $from -> $to only writes its original composer owner', (tester) async {
-      final pending = Completer<DshGoInvokeResult>();
+      final pending = Completer<DshpInvokeResult>();
       final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
       final container = await _mount(tester, bridge, from);
       await tester.enterText(find.byType(TextField).first, 'source draft');
@@ -74,7 +74,7 @@ void main() {
 
   testWidgets('a deferred answer cannot write into a later conversation', (tester) async {
     final bridge = FakeBridge(contributions([quickPlugin()]))
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'v': 1,
         'effects': [],
         'pending': {'id': 'p1', 'label': 'working', 'timeoutMs': 30000},
@@ -137,7 +137,7 @@ void main() {
 
   for (final frameBetween in [false, true]) {
     testWidgets('leaving and returning retires the tap, frameBetween=$frameBetween', (tester) async {
-      final pending = Completer<DshGoInvokeResult>();
+      final pending = Completer<DshpInvokeResult>();
       final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
       final container = await _mount(tester, bridge, 's1');
       await tester.enterText(find.byType(TextField).first, 'source draft');
@@ -157,7 +157,7 @@ void main() {
   }
 
   testWidgets('typing within the same conversation does not retire an insert action', (tester) async {
-    final pending = Completer<DshGoInvokeResult>();
+    final pending = Completer<DshpInvokeResult>();
     final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
     await _mount(tester, bridge, 's1');
     await tester.tap(find.text('译成英文'));

@@ -30,7 +30,7 @@ function feed(docs = makeDocs()) {
     return encoded ? new Response(new Uint8Array(Buffer.from(encoded, 'base64'))) : new Response(null, { status: 404 });
   });
 }
-const request = (path: string, method = 'GET', headers?: Record<string, string>) => new Request('https://go.dshtui.com' + path, { method, headers });
+const request = (path: string, method = 'GET', headers?: Record<string, string>) => new Request('https://deepseek-harness-pro.huangfeiyun.cn' + path, { method, headers });
 beforeEach(() => {
   vi.stubGlobal('FixedLengthStream', FixedStream);
   vi.spyOn(Date, 'now').mockReturnValue(now);
@@ -343,10 +343,10 @@ it('cron keeps publishing plugins while independently publishing the pet partiti
   f.mockImplementation(async (input, init) => {
     const url = String(input);
     if (url.endsWith('/index.json')) return Response.json({ format: 1, title: 'Fixture plugins', plugins: [] });
-    if (url.endsWith('/dsh-go.json')) return Response.json({ schema: 1, generatedAt: docs.pets.generatedAt, plugins: {} });
+    if (url.endsWith('/dshp.json')) return Response.json({ schema: 1, generatedAt: docs.pets.generatedAt, plugins: {} });
     return normal(input, init);
   });
   await worker.scheduled({} as ScheduledController, c.env, c.ctx);
-  for (const path of ['market/index.json', 'market/dsh-go.json', publicationKey('pets'), publicationKey('adapters')])
+  for (const path of ['market/index.json', 'market/dshp.json', publicationKey('pets'), publicationKey('adapters')])
     expect(c.dl.objects.has(path)).toBe(true);
 });

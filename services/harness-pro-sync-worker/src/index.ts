@@ -45,6 +45,7 @@ const DEFAULT_TTL_SECONDS = 30 * 24 * 60 * 60;
 const DEFAULT_MAX_SNAPSHOT_BYTES = 512 * 1024;
 const ADMIN_SESSION_TTL_SECONDS = 12 * 60 * 60;
 const ADMIN_COOKIE = 'hps_admin';
+const ADMIN_CRED_KEY = 'admin_credentials';
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
 
@@ -356,15 +357,35 @@ function adminCookieHeader(token: string | null, maxAge: number): string {
   return parts.join('; ');
 }
 
+async function readConfigValue(env: Env, key: string, fallback: string | null): Promise<string | null> {
+  try {
+    const row = await env.DB.prepare('SELECT value FROM harness_pro_config WHERE key = ?').bind(key).first<{ value: string }>();
+    return row?.value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 async function adminLogin(env: Env, request: Request): Promise<Response> {
   const body = await readJson(request);
+  const username = body?.username;
   const password = body?.password;
-  const expected = env.ADMIN_PASSWORD;
-  if (!expected) {
+  let expectedUser = 'admin';
+  let expectedPass = env.ADMIN_PASSWORD || null;
+  const raw = await readConfigValue(env, ADMIN_CRED_KEY, null);
+  if (raw) {
+    try {
+      const c = JSON.parse(raw);
+      if (typeof c.username === 'string' && c.username) expectedUser = c.username;
+      if (typeof c.password === 'string' && c.password) expectedPass = c.password;
+    } catch {}
+  }
+  if (!expectedPass) {
     return fail('admin_disabled', 'ADMIN_PASSWORD is not configured on the server.', 503);
   }
-  if (typeof password !== 'string' || password !== expected) {
-    return json({ error: 'invalid_credentials', message: '密码错误。' }, 401);
+  if (typeof username !== 'string' || username !== expectedUser ||
+      typeof password !== 'string' || password !== expectedPass) {
+    return json({ error: 'invalid_credentials', message: '账号或密码错误。' }, 401);
   }
   const token = newToken();
   const now = nowSeconds();
@@ -589,7 +610,11 @@ const ADMIN_PAGE = `<!doctype html>
 <main>
   <section class="card login" id="loginView">
     <h2>管理员登录</h2>
-    <p>请输入管理后台密码。会话有效 12 小时。</p>
+    <p>请输入管理账号和密码。会话有效 12 小时。</p>
+    <div class="field">
+      <label for="adminUsername">账号</label>
+      <input id="adminUsername" type="text" autocomplete="username" placeholder="管理账号" value="admin">
+    </div>
     <div class="field">
       <label for="adminPassword">密码</label>
       <input id="adminPassword" type="password" autocomplete="current-password" placeholder="管理密码">
@@ -763,9 +788,10 @@ const ADMIN_PAGE = `<!doctype html>
   }
 
   $('loginBtn').addEventListener('click', function () {
+    var username = $('adminUsername').value;
     var password = $('adminPassword').value;
-    if (!password) return;
-    request('/admin/login', { method: 'POST', body: { password: password } }).then(function () {
+    if (!username || !password) return;
+    request('/admin/login', { method: 'POST', body: { username: username, password: password } }).then(function () {
       $('adminPassword').value = '';
       $('loginHint').textContent = '';
       showApp();
@@ -962,6 +988,108 @@ async function routeAdmin(env: Env, request: Request, path: string): Promise<Res
   return fail('method_not_allowed', 'Method not allowed.', 405);
 }
 
+
+// ==== 社区功能接管层（自有域名，全部本地返回，无第三方） ====
+// 未部署的社区功能（market/forum/workshop/share/relay）统一返回友好提示页
+// 或合法空数据，替代原来的 404。全部指向本 Worker，不接入任何第三方。
+const COMMUNITY_PAGE = (title: string, desc: string): string => `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><title>${title} · DeepSeek Harness Pro</title>
+<style>
+:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f4f6fb;color:#1d2430}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
+.card{max-width:520px;width:100%;background:#fff;border-radius:26px;padding:40px 30px;box-shadow:0 12px 48px rgba(16,24,40,.08);text-align:center}
+.brand{display:inline-flex;align-items:center;gap:9px;color:#5b6a80;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:26px}
+.dot{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#2f7cf6,#5b4bff);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+h1{font-size:25px;margin:0 0 14px;line-height:1.35;overflow-wrap:anywhere}
+p{font-size:15px;line-height:1.8;color:#5b6a80;margin:0 0 26px}
+a.btn{display:block;text-decoration:none;background:#2f6fe8;color:#fff;border-radius:14px;padding:15px;font-weight:600;font-size:15px;margin-top:12px}
+a.btn.ghost{background:#eef2f9;color:#2f6fe8}
+small{display:block;color:#98a3b3;font-size:12px;line-height:1.7;margin-top:26px}
+@media(prefers-color-scheme:dark){:root{background:#0f1319;color:#eef1f5}.card{background:#1a2029;box-shadow:0 12px 48px rgba(0,0,0,.3)}p{color:#aab4c2}a.btn.ghost{background:#26303d;color:#8fb4ff}}
+</style></head><body><div class="card">
+<a class="brand" href="/"><span class="dot">🐳</span> DeepSeek Harness Pro</a>
+<h1>${title}</h1><p>${desc}</p>
+<a class="btn" href="/download/apk">下载手机版</a>
+<a class="btn ghost" href="/">返回首页</a>
+<small>DeepSeek Harness Pro · 荒废云工作室<br>所有服务均运行在本域名，未接入任何第三方。</small>
+</div></body></html>`;
+
+function communityPageResponse(title: string, desc: string): Response {
+  return new Response(COMMUNITY_PAGE(title, desc), {
+    status: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600' }
+  });
+}
+
+function communityEmpty(kind: string): Response {
+  const map: Record<string, unknown> = {
+    workshopCatalog: { schema: 1, generatedAt: new Date(0).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
+    companionsCatalog: { schema: 1, generatedAt: new Date(0).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
+    pluginIndex: { format: 1, title: 'DeepSeek Harness Pro 插件市场', plugins: [] },
+    pluginSidecar: { schema: 1, generatedAt: new Date(0).toISOString(), plugins: {} },
+    dshfindIndex: { schema: 1, generatedAt: new Date(0).toISOString(), plugins: [] },
+    workshopCapabilities: { schema: 1, kinds: [], licenses: [], limits: { archiveBytes: 20971520, expandedBytes: 134217728 }, maxMocVersion: 99, features: { uploads: false, companion: false }, account: { clientId: null } },
+    forumSite: { categories: [], notification_types: {}, can_tag_topics: false },
+    forumList: { topic_list: { topics: [], can_create_topic: false, more_topics_url: null }, users: [] },
+    forumEmpty: {},
+    relayInfo: { ok: true, relay: false, message: 'relay unavailable' }
+  };
+  return json(map[kind] ?? {}, 200, { 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' });
+}
+
+async function communityRoute(path: string, method: string): Promise<Response | null> {
+  if (path === '/market/submit')
+    return communityPageResponse('插件提交暂未开放', '插件市场提交入口当前未开放。请关注后续更新，或前往首页下载最新版客户端。');
+  if (path === '/about')
+    return communityPageResponse('关于我们', 'DeepSeek Harness Pro 由荒废云工作室维护。所有联网服务均运行在自有域名，明文存储、后台可改、统计保留 30 天。');
+  if (path === '/app')
+    return communityPageResponse('远程控制台暂未开放', '远程控制台功能当前未开放。手机版内置本机运行环境，可直接在设备上使用完整功能。');
+  if (path === '/share' || path === '/share/')
+    return communityPageResponse('在线分享暂未开放', '在线分享功能当前未开放。你可以继续使用本地分享码分享配置与会话。');
+  if (/^\/c\//.test(path))
+    return communityPageResponse('分享链接暂未开放', '该分享链接对应的在线查看功能当前未开放。');
+
+  if (path === '/market/index.json') return communityEmpty('pluginIndex');
+  if (path === '/market/dshp.json') return communityEmpty('pluginSidecar');
+  if (path === '/market/dsh-index.json') return communityEmpty('dshfindIndex');
+
+  if (path === '/market/workshop.json') return communityEmpty('workshopCatalog');
+  if (path === '/market/companions.json') return communityEmpty('companionsCatalog');
+  if (path === '/api/workshop/v1/capabilities') return communityEmpty('workshopCapabilities');
+  if (path.startsWith('/api/workshop/v1/')) return json({ error: 'unavailable' }, 503);
+  if (path.startsWith('/market/workshop/')) {
+    if (method === 'GET' || method === 'HEAD')
+      return new Response(null, { status: 404, headers: { 'content-type': 'application/octet-stream' } });
+    return json({ error: 'unavailable' }, 503);
+  }
+
+  if (path === '/forum' || path === '/forum/') return communityPageResponse('论坛暂未开放', '社区论坛当前未开放，敬请期待。');
+  if (path.startsWith('/forum/')) {
+    const sub = path.slice('/forum/'.length);
+    if (sub === 'site.json') return communityEmpty('forumSite');
+    if (sub === 'latest.json' || sub === 'top.json' || /^c\//.test(sub)) return communityEmpty('forumList');
+    if (/^t\//.test(sub) || sub === 'search.json' || sub === 'notifications.json') return communityEmpty('forumEmpty');
+    if (method === 'GET' || method === 'HEAD') return communityEmpty('forumSite');
+    return json({ error: 'unavailable' }, 503);
+  }
+
+  if (path === '/api/v1/c' && method === 'POST') return json({ error: 'unavailable' }, 503);
+  if (/^\/api\/v1\/c\//.test(path)) {
+    if (method === 'DELETE') return new Response(null, { status: 204 });
+    return json({ error: 'not_found' }, 404);
+  }
+
+  if (path === '/relay' || path.startsWith('/relay/')) return communityEmpty('relayInfo');
+
+  if (path === '/download' || path === '/download/') return communityPageResponse('下载手机版', '请下载最新版 DeepSeek Harness Pro 安装包。');
+  if (path === '/beta' || path.startsWith('/beta/')) return communityPageResponse('公测说明', '当前为公开版本，请直接下载使用。');
+
+  return null;
+}
+
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -973,7 +1101,10 @@ export default {
     }
 
     let response: Response;
-    if (path === '/admin' || path.startsWith('/admin/')) {
+    const community = await communityRoute(path, method);
+    if (community !== null) {
+      response = community;
+    } else if (path === '/admin' || path.startsWith('/admin/')) {
       response = await routeAdmin(env, request, path);
     } else if (path === '/' && method === 'GET') {
       response = new Response(LANDING_HTML, {

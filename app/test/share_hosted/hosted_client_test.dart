@@ -59,7 +59,7 @@ class FakeHost {
 }
 
 void main() {
-  final file = Uint8List.fromList(utf8.encode('{"dshgo":2,"kind":"conversation","name":"修复登录"}'));
+  final file = Uint8List.fromList(utf8.encode('{"dshp":2,"kind":"conversation","name":"修复登录"}'));
   final now = DateTime.utc(2026, 10, 25, 8);
 
   test('upload: only ciphertext leaves, and the link opens it', () async {
@@ -187,6 +187,6 @@ void main() {
     expect(back.ttl, HostedTtl.month);
     expect(HostedLink.fromJson({'id': 'bad'}), isNull);
     expect(HostedLink.fromJson({...link.toJson(), 'k': 'short'}), isNull);
-    expect(HostedLink.fromJson({...link.toJson(), 'origin': 'http://evil'})!.origin, 'https://go.dshtui.com');
+    expect(HostedLink.fromJson({...link.toJson(), 'origin': 'http://evil'})!.origin, 'https://deepseek-harness-pro.huangfeiyun.cn');
   });
 }

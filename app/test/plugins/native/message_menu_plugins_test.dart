@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('a tap sends the reply id; the plugin answer runs in the chat', (tester) async {
     final bridge = FakeBridge(contributions([quickPlugin()]))
-      ..answer = (_) => DshGoInvokeResult.fromJson({
+      ..answer = (_) => DshpInvokeResult.fromJson({
         'effects': [
           {'type': 'insert', 'text': '要点：一、二、三'},
         ],
@@ -90,8 +90,8 @@ void main() {
     await tester.tap(find.text('要点'));
     await tester.pumpAndSettle();
     final call = bridge.invocations.single;
-    expect((call.pkg, call.id, call.surface), ('dsh-go-example-quick', 'summary', 'message.actions'));
-    expect(call.scope, const DshGoScope(sessionId: 's1', messageId: 'm18'));
+    expect((call.pkg, call.id, call.surface), ('dshp-example-quick', 'summary', 'message.actions'));
+    expect(call.scope, const DshpScope(sessionId: 's1', messageId: 'm18'));
     expect(call.message, isNull, reason: 'the text only for a plugin that wants it');
     expect(composer.inserted, ['要点：一、二、三']);
   });

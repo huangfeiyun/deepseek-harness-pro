@@ -59,7 +59,7 @@ void main() {
       hidden: true,
       usage: const TavernUsage(promptTokens: 13, cacheHitTokens: 5, completionTokens: 8),
       extra: {
-        'dshgo': {'macroHash': 0},
+        'dshp': {'macroHash': 0},
         'opaque': {
           'values': [1, null, 'x'],
         },
@@ -87,7 +87,7 @@ void main() {
     expect(selected.message.siblingIndex, 0);
     expect(selected.message.siblingCount, 2);
     expect(selected.extra, {
-      'dshgo': {'macroHash': 0},
+      'dshp': {'macroHash': 0},
       'opaque': {
         'values': [1, null, 'x'],
       },
@@ -222,7 +222,7 @@ void main() {
       reasoning: 'old reasoning',
       usage: const TavernUsage(promptTokens: 7),
       extra: {
-        'dshgo': {
+        'dshp': {
           'inspection': {'status': 'completed'},
           'keep': 1,
         },
@@ -241,12 +241,12 @@ void main() {
     expect(node.message.reasoning, isNull);
     expect(node.message.usage, isNull);
     expect(node.extra, {
-      'dshgo': {'keep': 1},
+      'dshp': {'keep': 1},
       'opaque': true,
     });
     expect(node.original, {'vendor': 'preserved'});
     expect(jsonDecode(database.select('SELECT extra FROM nodes WHERE id = ?', ['reply']).single['extra'] as String), {
-      'dshgo': {
+      'dshp': {
         'inspection': {'status': 'completed'},
         'keep': 1,
       },

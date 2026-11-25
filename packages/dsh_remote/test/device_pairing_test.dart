@@ -102,7 +102,7 @@ void main() {
       ('another version', 'https://dsh.r2049.cn/pair#v2.$ticket'),
       ('a non-canonical ticket', 'https://dsh.r2049.cn/pair#v1.${ticket.substring(0, 42)}B'),
       ('a short ticket', 'https://dsh.r2049.cn/pair#v1.${ticket.substring(1)}'),
-      ('another scheme', 'dshgo://pair#v1.$ticket'),
+      ('another scheme', 'dshp://pair#v1.$ticket'),
       ('no host', 'https:///pair#v1.$ticket'),
       ('no authority', 'https:/pair#v1.$ticket'),
       ('plain text', 'hello'),

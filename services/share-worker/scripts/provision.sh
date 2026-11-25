@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Provisions and deploys dshgo-share on our Cloudflare account. Touches only
+# Provisions and deploys dshp-share on our Cloudflare account. Touches only
 # its own resources:
-#   R2 bucket dshgo-share (+ its lifecycle rules), KV namespace
-#   dshgo-share-quota, Worker dshgo-share (+ its ADMIN_KEY secret and its
+#   R2 bucket dshp-share (+ its lifecycle rules), KV namespace
+#   dshp-share-quota, Worker dshp-share (+ its ADMIN_KEY secret and its
 #   cron), one Workers Custom Domain (go.<zone>, else s.<zone>), which creates
 #   its own DNS record, and one zone Redirect Rule, found by its description
 #   (the plugin market's files to the public bucket, below). Never reads or
@@ -36,11 +36,11 @@ source scripts/cloudflare.sh
 real_id "$ACCOUNT" || die "no Cloudflare account id: set CF_ACCOUNT_ID or write it to $ACCOUNT_FILE (wrangler.jsonc has only a placeholder in the public tree)"
 real_id "$KV_ID" || KV_ID=
 [[ -n "$KV_ID" || "$mode" != deploy ]] || die "no KV namespace id: set CF_KV_QUOTA_ID or write it to $KV_ID_FILE (provision.sh apply does)"
-ZONE_NAME=${ZONE_NAME:-dshtui.com}
-WORKER=dshgo-share
-BUCKET=dshgo-share
-KV_TITLE=dshgo-share-quota
-ADMIN_FILE=${ADMIN_FILE:-$HOME/.config/keys/dshgo-share-admin.txt}
+ZONE_NAME=${ZONE_NAME:-dshterminal.com}
+WORKER=dshp-share
+BUCKET=dshp-share
+KV_TITLE=dshp-share-quota
+ADMIN_FILE=${ADMIN_FILE:-$HOME/.config/keys/dshp-share-admin.txt}
 CANDIDATES=("go.$ZONE_NAME" "s.$ZONE_NAME")
 API=${CF_API:-https://api.cloudflare.com/client/v4}
 
@@ -192,7 +192,7 @@ trap 'rm -f "$WRANGLER_CONFIG"; rm -rf "$tmp"' EXIT
 same=0
 for _ in $(seq 1 30); do
   same=1
-  for f in index.json dsh-go.json; do
+  for f in index.json dshp.json; do
     curl -sf -o "$tmp/dl" "$DL_BASE/market/$f" && curl -sf -H "Origin: https://$HOST" -o "$tmp/worker" "https://$HOST/market/$f" \
       && jq -e . "$tmp/dl" >/dev/null && cmp -s "$tmp/dl" "$tmp/worker" || same=0
   done
@@ -202,10 +202,10 @@ done
 [[ $same == 1 ]] || die "$DL_BASE/market/ doesn't serve the Worker's market yet; deploy again in a few minutes for the redirect"
 echo "  same files"
 
-DESCRIPTION="dshgo-share: plugin market from the public bucket"
+DESCRIPTION="dshp-share: plugin market from the public bucket"
 rule=$(jq -nc --arg d "$DESCRIPTION" --arg host "$HOST" --arg base "$DL_BASE" '{
   description: $d,
-  expression: "(http.host eq \"\($host)\" and http.request.uri.path in {\"/market/index.json\" \"/market/dsh-go.json\"} and not any(http.request.headers.names[*] eq \"origin\"))",
+  expression: "(http.host eq \"\($host)\" and http.request.uri.path in {\"/market/index.json\" \"/market/dshp.json\"} and not any(http.request.headers.names[*] eq \"origin\"))",
   action: "redirect",
   action_parameters: {from_value: {status_code: 302, preserve_query_string: true,
     target_url: {expression: "concat(\"\($base)\", http.request.uri.path)"}}},

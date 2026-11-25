@@ -26,7 +26,7 @@ fun main(args: Array<String>) {
     val attempts = mutableListOf<DshProcess>()
     val methods = mutableListOf<Boolean>()
     fun child(): Process = ProcessBuilder("/bin/sleep", "45").directory(root).apply {
-        environment()["DSH_GO_RUNTIME_ROOT"] = root.canonicalPath
+        environment()["DSHP_RUNTIME_ROOT"] = root.canonicalPath
     }.start().also {
         children += it
         Os.permittedSignalPids += it.pid().toInt()

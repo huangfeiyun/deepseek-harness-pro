@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 #
-# dsh-go 论坛初始化：站点设置、登录方式、分类、标签、界面文字。
+# dshp 论坛初始化：站点设置、登录方式、分类、标签、界面文字。
 # 在容器里用 rails runner 执行（scripts/apply.sh 会帮你调用）：
 #
-#   rails runner /shared/dshgo/apply_settings.rb /shared/dshgo
+#   rails runner /shared/dshp/apply_settings.rb /shared/dshp
 #
 # 可重复执行：值没变的设置不会重写；已存在的分类按 slug 识别，只同步权限、
 # 颜色和「已解决」开关。任何一项失败只打印警告，不影响其余项。
 
 require "yaml"
 
-dir = ARGV[0].presence || "/shared/dshgo"
+dir = ARGV[0].presence || "/shared/dshp"
 PLACEHOLDER = "<<FILL"
 
 def load_yaml(path)

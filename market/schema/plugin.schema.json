@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://go.dshtui.com/schema/market/plugin.schema.json",
+  "$id": "https://deepseek-harness-pro.huangfeiyun.cn/schema/market/plugin.schema.json",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "version", "title", "summary", "category"],

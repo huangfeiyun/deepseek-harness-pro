@@ -13,15 +13,6 @@
   A mobile client for DeepSeek Harness. Android is released; iOS is in development and device testing, and currently needs a Mac build signed with your own team (<a href="app/ios/README.md">iOS project</a> · <a href="docs/architecture.md">architecture</a>).
 </p>
 
-<p align="center">
-  <sub><b>Derivative notice</b>: this repository is a modified fork of <a href="https://github.com/ccch1mneyyy/dsh-Go">DSH Go</a>, redistributed under AGPL-3.0. Copyright in the original work remains with its author. This fork changes the app name, icon, package id and author details.</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
-</p>
-
 <br>
 
 <h3 align="center">Deepy and Whale girl keep you company</h3>
@@ -44,7 +35,6 @@
 <p align="center">Get the latest APK from GitHub Releases. Most phones need the arm64 package.</p>
 
 <p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest"><img alt="Download from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -52,7 +42,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/huangfeiyun/deepseek-harness-pro/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/huangfeiyun/deepseek-harness-pro?style=flat-square&logo=github&label=Star&color=4B67B4&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -171,19 +160,19 @@
 DeepSeek Harness Pro combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
 
 - **On-device runtime:** install Ubuntu, Node.js and DSH from the app without Root or a separate Termux installation.
-- **Remote connections:** use DSH on a computer or server through SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote), developed by Li Guobao (liguobao).
+- **Remote connections:** use DSH on a computer or server through SSH or [远程连接协议](https://gitee.com/huangfei2865956237/deepseek-harness-pro), developed by Huangfeiyun (huangfeiyun).
 - **Chat and tools:** switch models, send images, use voice input, and respond to tool approvals and questions. Chat and web interfaces are available.
 - **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for DeepSeek Harness Pro. This repository includes an SDK, guides and examples.
 - **Phone control:** after you enable the required permissions, let the local engine read the screen, tap and type. You can stop it at any time.
 - **Sharing and appearance:** share, export and replay conversations, and customize themes, icons and pets.
 
-Capabilities depend on the host and connection. DSHarness Remote currently accepts image attachments only, does not open the web interface inside the app, limits plugin management to enabling or disabling plugins, and does not support DS Bot or conversation-log export. See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
+Capabilities depend on the host and connection. 远程连接协议 currently accepts image attachments only, does not open the web interface inside the app, limits plugin management to enabling or disabling plugins, and does not support DS Bot or conversation-log export. See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
 
 ## Install
 
 Installation requires Android 8.0 (API 26) or later. The **arm64** package on the Releases page is for typical 64-bit Android phones; the x64 package for x86_64 devices and emulators is under “Other builds” at the end of the release notes. This repository has no 32-bit ARM build.
 
-1. Download the APK for your device architecture from [GitHub Releases](https://github.com/huangfeiyun/deepseek-harness-pro/releases/latest), and follow Android's prompt to allow that installation source.
+1. Download the APK for your device architecture from [GitHub Releases](https://deepseek-harness-pro.huangfeiyun.cn/download/apk), and follow Android's prompt to allow that installation source.
 2. On first launch, choose an on-device runtime or a remote host.
 3. Configure a model and its credentials for the selected host, then start a conversation. Some remote providers must be configured on the host itself.
 
@@ -258,8 +247,8 @@ The following workflow targets **Linux x86_64**. The toolchain script currently 
 Start with the complete source tree and project assets. Fonts, images and other files declared in `app/pubspec.yaml` are build inputs. The following script generates the runtime bundle.
 
 ```bash
-git clone https://github.com/huangfeiyun/deepseek-harness-pro.git
-cd dsh-go
+git clone https://gitee.com/huangfei2865956237/deepseek-harness-pro.git
+cd deepseek-harness-pro
 
 bash tooling/setup-toolchain.sh
 source tooling/env.sh
@@ -310,42 +299,29 @@ Report bugs and suggest improvements in [Issues](https://github.com/huangfeiyun/
 
 Report security issues through [SECURITY.en.md](SECURITY.en.md). Keep vulnerability details and credentials out of public issues.
 
-<a id="community"></a>
+## Contributing and feedback
 
-## Community
+Report bugs and suggest improvements in the project repository's Issues. For code, documentation and translation changes, start with [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Plugin authors can use the [plugin guides](docs/plugins/en/README.md) and [SDK](sdk/plugin-kit/README.en.md).
 
-This is a personal fork and does not maintain its own community. See the [upstream project](https://github.com/ccch1mneyyy/dsh-Go) for DSH Go's forum and chat groups.
+Report security issues through [SECURITY.en.md](SECURITY.en.md). Keep vulnerability details and credentials out of public issues.
 
-## Friends' Links
+## License scope
 
-- **[DSH-TUI](https://dshtui.com/)**: the upstream author's interactive terminal UI for DeepSeek Harness — the desktop counterpart to DeepSeek Harness Pro, with a pixel whale, live status and time travel ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)).
+The code is open source under [AGPL-3.0](LICENSE), and contributions and derivative use are welcome.
 
-## License scope and redistribution
+- **No unauthorized commercial reskins.** Do not use this project's brand graphics or protected assets, including Deepy and Whale girl, in reskinned products for sale, paid distribution or other commercial products without permission. Do not violate the applicable license or impersonate an official release.
+- **The name and assets are separate.** The DeepSeek Harness Pro name and H mark belong to huangfeiyun; the Deepy and Whale girl mascots are subject to separate terms, see [ASSETS.md](ASSETS.md).
 
-The code is open source under [AGPL-3.0](LICENSE), and forking it to study, self-host or build on is welcome. Please respect the upstream author and project origin:
+**License clarification:** AGPL-3.0 permits modification, redistribution and commercial use subject to its terms. Brand and asset use remains subject to their own terms; this notice does not change the licenses of `sdk/`, `examples/` or third-party content.
 
-- **Please contact the author before making modifications.** If you plan to modify this project, develop it further or publish a derivative product, please contact this fork's author, huangfeiyun, through [Issues](https://github.com/huangfeiyun/deepseek-harness-pro/issues) in advance and describe your intended use and plans.
-- **Please credit the upstream repository and author in forks.** When publishing a modified version, please clearly credit <https://github.com/huangfeiyun/deepseek-harness-pro>, the upstream project [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) and this fork's author, [huangfeiyun](https://github.com/huangfeiyun), in the repository README, in-app About screen and release page. Retain copyright, license and modification notices as required by the applicable license.
-- **No unauthorized commercial reskins.** Do not use this project's brand graphics or protected assets, including Deepy and Whale girl, in reskinned products for sale, paid distribution or other commercial products without permission. Do not violate the applicable license by removing required copyright and license notices or distributing derivative code without the required source, or impersonate the original author or an official release.
-- **The name and assets are separate.** This fork's DeepSeek Harness Pro name and H mark belong to huangfeiyun; the upstream Deepy and Whale girl mascots are not covered by AGPL-3.0. Ship a modified build under your own name and assets; see [ASSETS.md](ASSETS.md).
+## License
 
-**License clarification:** AGPL-3.0 permits modification, redistribution and commercial use subject to its terms. Advance contact and the requested credit locations above are collaboration requests from the author, not additional restrictions on the code license. Brand and asset use remains subject to their own terms; this notice does not change the licenses of `sdk/`, `examples/` or third-party content.
-
-## License and acknowledgments
-
-This project is licensed under [AGPL-3.0](LICENSE). `sdk/` and `examples/` remain **MIT**. Third-party code and assets retain the terms stated in their own notices.
-
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent DeepSeek Harness Pro runs and connects to.
-- [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI): home of the mascots, Deepy and Whale girl.
-
-Code derived from Phase is used under the MIT License with the author's permission. DeepSeek Harness, PiPilot, DS Bot, DSH Remote and other third-party components and assets retain their own licenses and attribution. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for sources and terms.
+This project is licensed under [AGPL-3.0](LICENSE). `sdk/` and `examples/` remain **MIT**. Dependencies are provided under their respective licenses and notices; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The DeepSeek Harness Pro name, logo and mascots (Deepy and Whale girl) are not covered by the AGPL; see [ASSETS.md](ASSETS.md) for their terms.
-
-<sub>Remote connections follow the [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (MIT) protocol; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for sources and terms.</sub>
 
 <br>
 
 <p align="center"><sub>DeepSeek Harness Pro is an unofficial client made by the community. It is not affiliated with or endorsed by DeepSeek. DeepSeek names and marks belong to their owners.</sub></p>
 
-<p align="center"><sub>© 2026 Huangfeiyun Studio (荒废云工作室). All rights reserved. Copyright and modification notices are in <a href="NOTICE">NOTICE</a>.</sub></p>
+<p align="center"><sub>© 2026 Huangfeiyun Studio (荒废云工作室). All rights reserved. Copyright notices are in <a href="NOTICE">NOTICE</a>.</sub></p>

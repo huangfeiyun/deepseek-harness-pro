@@ -2,13 +2,13 @@
 
 [中文](../choose-path.md)
 
-There are three ways into dsh-go. Start from what you have, take the cheapest path that is enough, and add to it later.
+There are three ways into dshp. Start from what you have, take the cheapest path that is enough, and add to it later.
 
 | You have | Take | You write | What the app shows |
 |---|---|---|---|
 | A DSH plugin with commands, skills, settings | [Nothing to change](#1-nothing-to-change) | Nothing | Slash menu, native settings form |
 | A plugin with tools, and you want better results | [Tool cards](#2-tool-cards) | The tool's `presentationMeta` | Tool results as native cards, on every host |
-| Buttons, panels or status on the chat page in mind | [Native plugin](#3-native-plugin) | `dshGo` in `package.json` + `ctx.dshGo` | Capsules, menus, status line, panels and more |
+| Buttons, panels or status on the chat page in mind | [Native plugin](#3-native-plugin) | `dshp` in `package.json` + `ctx.dshp` | Capsules, menus, status line, panels and more |
 | An existing DSH web interface | [Web plugin](#4-plugins-with-a-web-interface) | Reuse subject to slot and host support, or move piece by piece to native | Web island, opt-in in-app overlay or "Open in web" |
 
 ## 1. Nothing to change
@@ -50,7 +50,7 @@ The app seats each slot you register in this order: native adapter → web islan
 
 Overlays stay in the chat-content area of `ChatScreen` within `HomeShell.chat`, clipped by `ClipRect` between the native header and composer without covering native chrome, the drawer, right pane or modals. Pending approvals / unanswered questions stop them, and their viewport shrinks with native keyboard layout. They cannot float across apps. Touch pass-through uses rectangles, not pixel transparency; hit regions can lag fast movement. This work reuses web seams: it adds no native `pets` / `bubbles` / `actions` protocol and does not enable gesture-free audio playback.
 
-`dshGo` and `ctx.dshGo` only affect the app, so DSH Web keeps your web interface and the two don't interfere. A rough map:
+`dshp` and `ctx.dshp` only affect the app, so DSH Web keeps your web interface and the two don't interfere. A rough map:
 
 | Web slot | Becomes |
 |---|---|

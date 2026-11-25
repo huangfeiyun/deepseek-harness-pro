@@ -303,7 +303,7 @@ class DshClient {
       (carrier is WorkspaceUploadCarrier && (carrier as WorkspaceUploadCarrier).supportsWorkspaceUpload);
 
   /// The live connection carries the workspace upload protocol
-  /// (ds-harness-remote `workspace.upload.v1`): [uploadWorkspaceFile] works.
+  /// (remote-protocol `workspace.upload.v1`): [uploadWorkspaceFile] works.
   bool get supportsWorkspaceUpload =>
       carrier is WorkspaceUploadCarrier && (carrier as WorkspaceUploadCarrier).supportsWorkspaceUpload;
 

@@ -18,15 +18,15 @@ class LinkSurrogateNameTest {
         val name = LinksPlugin.safeName(input)
         assertEquals("界".repeat(84) + "\uFFFD", name)
         assertEquals(255, name.toByteArray(Charsets.UTF_8).size)
-        assertEquals("界".repeat(83) + ".dshgo", LinksPlugin.safeName(input + ".dshgo"))
+        assertEquals("界".repeat(83) + ".dshp", LinksPlugin.safeName(input + ".dshp"))
         assertEquals("a".repeat(118) + ".\uFFFD", LinksPlugin.safeName("a".repeat(120) + ".\uD800"))
     }
 
     @Test fun completePairsAndValidUnicodeKeepTheirExistingShape() {
         val emoji = "\uD83D\uDE00"
-        assertEquals("a" + emoji + ".dshgo", LinksPlugin.safeName("a" + emoji + ".dshgo"))
+        assertEquals("a" + emoji + ".dshp", LinksPlugin.safeName("a" + emoji + ".dshp"))
         assertEquals(emoji.repeat(60), LinksPlugin.safeName(emoji.repeat(100)))
-        assertEquals("界".repeat(83) + ".dshgo", LinksPlugin.safeName("界".repeat(120) + ".dshgo"))
+        assertEquals("界".repeat(83) + ".dshp", LinksPlugin.safeName("界".repeat(120) + ".dshp"))
     }
 
     @Test fun normalizedReturnedNamesCreateRealFiles() {

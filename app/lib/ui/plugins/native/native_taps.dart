@@ -149,7 +149,7 @@ class _NativeInvokeGuard {
   final bool Function()? stillCurrent;
   NativeSurfaceController? surface;
   int? generation;
-  DshGoStream? stream;
+  DshpStream? stream;
   String? connection;
 
   bool get current {
@@ -185,7 +185,7 @@ Future<void> runNativeAction(
   BuildContext context,
   WidgetRef ref,
   NativeAction action, {
-  DshGoScope scope = DshGoScope.none,
+  DshpScope scope = DshpScope.none,
   String? message,
   NativeComposerHost? composer,
 }) async {
@@ -247,7 +247,7 @@ Future<bool> runNativeTap(
   required String package,
   required NativeSurface surface,
   required String id,
-  DshGoScope scope = DshGoScope.none,
+  DshpScope scope = DshpScope.none,
   String? action,
   Object? value,
   String? message,
@@ -345,7 +345,7 @@ Future<bool> runNativeTap(
       tappedAt: tappedAt,
       stream: conn == null ? null : stream,
       composer: composer,
-      invocation: DshGoInvocation(
+      invocation: DshpInvocation(
         pkg: package,
         id: id,
         surface: surface.invoke,
@@ -373,7 +373,7 @@ Future<bool> runNativeTap(
 Future<void> _releaseFiles(
   NativeFileCoordinator? files,
   List<NativeEffect> effects,
-  DshGoInvocation invocation,
+  DshpInvocation invocation,
   DateTime tappedAt,
   DateTime Function() now,
 ) async {
@@ -402,15 +402,15 @@ Future<bool> _invoke(
   required String title,
   required NativeSurface surface,
   required String id,
-  required DshGoScope scope,
+  required DshpScope scope,
   required String? action,
   required Object? value,
   required NativeSurfaceKey? target,
   required String control,
   required DateTime tappedAt,
-  required DshGoStream? stream,
+  required DshpStream? stream,
   required NativeComposerHost? composer,
-  required DshGoInvocation invocation,
+  required DshpInvocation invocation,
 }) async {
   final l10n = context.l10n;
   final package = plugin.package;
@@ -419,14 +419,14 @@ Future<bool> _invoke(
   final clock = ref.read(nativeClockProvider);
   // Read now: the panel may be gone (and its ref with it) when the answer comes.
   final files = ref.read(nativeFileCoordinatorProvider);
-  final DshGoInvokeResult result;
+  final DshpInvokeResult result;
   final invokedAt = clock();
   try {
     result = await client.invoke(invocation);
   } on DshException catch (e) {
     if (!guard.current) return false;
     diagnostics.invoked(package, clock().difference(invokedAt));
-    final code = e is DshRemoteException && e.code.startsWith('dsh-go/') ? e.code.substring(7) : null;
+    final code = e is DshRemoteException && e.code.startsWith('dshp/') ? e.code.substring(7) : null;
     final known = code != null && !code.startsWith('http-') && code != 'unsupported';
     diagnostics.report(package, '/runtime/$id', [
       NativeIssue('', nativeIssueText(known ? code : 'timeout'), code: known ? code : 'timeout'),
@@ -610,7 +610,7 @@ Future<bool> _invoke(
   // The control's own context may be gone (a closed menu): the chat's stays.
   final host = context.mounted ? context : composer?.context;
   switch (outcome) {
-    case DshGoDone(effects: final done, issues: final dropped):
+    case DshpDone(effects: final done, issues: final dropped):
       final later = [for (final i in dropped) NativeIssue.fromBridge(i)];
       for (final effect in parseNativeEffects(done, later)) {
         if (!guard.current) return false;
@@ -639,7 +639,7 @@ Future<bool> _invoke(
         }
       }
       if (guard.current) diagnostics.report(package, '/runtime/$id', later);
-    case DshGoVoid(:final reason):
+    case DshpVoid(:final reason):
       if (!(cancelled && reason == 'cancelled')) {
         diagnostics.report(package, '/runtime/$id', [NativeIssue('', nativeIssueText(reason), code: reason)]);
         if (authorisedResponse && host != null && host.mounted) _toast(host, l10n.plugslotsNotDone);
@@ -679,7 +679,7 @@ NativeSurfaceController? _dataEffect(
   var key = target;
   if (named != null && named != target?.id) {
     final panel = plugin.panels.where((p) => p.id == named).firstOrNull;
-    key = panel == null ? null : nativePanelKey(panel, target?.scope ?? DshGoScope.none);
+    key = panel == null ? null : nativePanelKey(panel, target?.scope ?? DshpScope.none);
   }
   if (key == null || !ref.exists(nativeSurfaceProvider(key))) return null;
   final surface = ref.read(nativeSurfaceProvider(key).notifier);
@@ -696,7 +696,7 @@ NativeSurfaceController? _dataEffect(
 }
 
 /// The surface key of [panel] in [scope].
-NativeSurfaceKey nativePanelKey(NativePanel panel, DshGoScope scope) => NativeSurfaceKey(
+NativeSurfaceKey nativePanelKey(NativePanel panel, DshpScope scope) => NativeSurfaceKey(
   package: panel.package,
   surface: NativeSurface.panel,
   id: panel.id,
@@ -709,7 +709,7 @@ Future<void> _runEffect(
   WidgetRef ref,
   NativeEffect effect, {
   required NativePlugin plugin,
-  required DshGoScope scope,
+  required DshpScope scope,
   NativeComposerHost? composer,
   required List<NativeIssue> issues,
   bool Function()? stillCurrent,

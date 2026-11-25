@@ -31,7 +31,7 @@ class _FeatureBridge extends FakeBridge {
   final asked = <List<String>>[];
 
   @override
-  Future<DshGoContributions?> contributions(DshGoCaps caps, {DshGoContributions? previous}) async {
+  Future<DshpContributions?> contributions(DshpCaps caps, {DshpContributions? previous}) async {
     asked.add(caps.features);
     final ready = caps.features.contains('audio');
     return contributions_([
@@ -53,7 +53,7 @@ class _FeatureBridge extends FakeBridge {
   }
 }
 
-DshGoContributions contributions_(List<Map<String, Object?>> plugins, {required String rev}) =>
+DshpContributions contributions_(List<Map<String, Object?>> plugins, {required String rev}) =>
     contributions(plugins, rev: rev);
 
 void main() {

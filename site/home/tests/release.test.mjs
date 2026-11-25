@@ -11,7 +11,7 @@ const dist = resolve(projectRoot, 'dist');
 /** The handoff template's placeholders (the live config is filled in). */
 function template() {
   const config = structuredClone(original);
-  config.author = { ...config.author, avatar: 'assets/dsh-go.svg', id: 'DeepSeek Harness Pro 作者' };
+  config.author = { ...config.author, avatar: 'assets/dshp.svg', id: 'DeepSeek Harness Pro 作者' };
   config.download = { ...config.download, description: '公测已经开始，下载信息即将公布。', qrImage: '', url: '', altUrl: '' };
   config.repository = { label: 'github / 仓库即将公布', url: '' };
   config.metadata = { ...config.metadata, siteUrl: '', shareImage: '' };
@@ -45,12 +45,12 @@ test('只填下载直链、品牌头像和空贡献者都合法，不要求二�
 test('二维码单独存在也可用，但检查器不假装验证扫码内容', async () => {
   const config = filled();
   config.download.url = '';
-  config.download.qrImage = 'assets/dsh-go.svg'; // Test file existence only, never a real download QR.
+  config.download.qrImage = 'assets/dshp.svg'; // Test file existence only, never a real download QR.
   assert.deepEqual((await validateConfig(config, dist)).errors, []);
 });
 test('第二个下载链接可选，填了就要是有效地址', async () => {
   const config = filled();
-  config.download.altUrl = 'https://github.com/example/app/releases/latest';
+  config.download.altUrl = 'https://example.com/download';
   assert.deepEqual((await validateConfig(config, dist)).errors, []);
   config.download.altUrl = 'javascript:alert(1)';
   assert((await validateConfig(config, dist)).errors.some(item => item.startsWith('download.altUrl')));
@@ -61,7 +61,7 @@ test('有有效下载直链时，另一个已填但错误的二维码仍需修�
   assert((await validateConfig(config, dist)).errors.some(item => item.startsWith('download.qrImage')));
 });
 test('本地图片缺失和大小写错误都能指出', async () => {
-  for (const path of ['assets/author/missing.png', 'assets/DSH-GO.svg']) {
+  for (const path of ['assets/author/missing.png', 'assets/DSHP.svg']) {
     const config = filled();
     config.author.avatar = path;
     assert((await validateConfig(config, dist)).errors.some(item => item.startsWith('author.avatar')));
@@ -74,7 +74,7 @@ test('页面与自检共享 URL 规则，拒绝脚本、凭据和编码后的路
 });
 test('四种贡献者格式与无链接平台 ID 均合法；非法行号被报告', async () => {
   const config = filled();
-  config.contributors = [{ name: '名字', row: 1 }, { github: { label: 'ID', url: '' } }, { bilibili: { label: '昵称', url: 'https://example.com/profile' } }, { github: { label: 'ID', url: 'https://example.com' }, bilibili: { label: '昵称', url: '' } }];
+  config.contributors = [{ name: '名字', row: 1 }, { github: { label: 'ID', url: '' } }, { community: { label: '昵称', url: 'https://example.com/profile' } }, { github: { label: 'ID', url: 'https://example.com' }, community: { label: '昵称', url: '' } }];
   assert.deepEqual((await validateConfig(config, dist)).errors, []);
   config.contributors[0].row = 4;
   assert((await validateConfig(config, dist)).errors.some(item => item.includes('.row')));
@@ -117,21 +117,21 @@ test('交付首页元信息与默认配置一致，Star 气泡是指向仓库的
 });
 
 async function fixture(t) {
-  const root = await mkdtemp(resolve(tmpdir(), 'dsh-go-release-test-'));
+  const root = await mkdtemp(resolve(tmpdir(), 'dshp-release-test-'));
   t.after(async () => {
     // Verify the generated absolute target before recursive test-directory cleanup.
-    if (dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dsh-go-release-test-')) throw new Error('Unsafe test cleanup path');
+    if (dirname(root) !== resolve(tmpdir()) || !basename(root).startsWith('dshp-release-test-')) throw new Error('Unsafe test cleanup path');
     await rm(root, { recursive: true, force: true });
   });
   await mkdir(resolve(root, 'dist/assets/author'), { recursive: true });
   await mkdir(resolve(root, 'scripts'));
   for (const name of ['release-tools.mjs', 'check-content.mjs', 'prepare-publish.mjs']) await copyFile(resolve(projectRoot, 'scripts', name), resolve(root, 'scripts', name));
   for (const name of ['config-utils.js', 'index.html']) await copyFile(resolve(dist, name), resolve(root, 'dist', name));
-  await copyFile(resolve(dist, 'assets/dsh-go.svg'), resolve(root, 'dist/assets/dsh-go.svg'));
+  await copyFile(resolve(dist, 'assets/dshp.svg'), resolve(root, 'dist/assets/dshp.svg'));
   return root;
 }
 async function saveConfig(root, config) {
-  await writeFile(resolve(root, 'dist/site-config.js'), `window.DSH_GO_CONFIG = ${JSON.stringify(config)};`);
+  await writeFile(resolve(root, 'dist/site-config.js'), `window.DSHP_CONFIG = ${JSON.stringify(config)};`);
 }
 test('命令行：缺失资料退出 1，发布准备不会改写页面', async t => {
   const root = await fixture(t);
@@ -162,7 +162,7 @@ test('命令行：填写完整后通过，提醒同步元信息，发布生成�
 });
 test('命令行：配置语法错误可诊断', async t => {
   const root = await fixture(t);
-  await writeFile(resolve(root, 'dist/site-config.js'), 'window.DSH_GO_CONFIG = {');
+  await writeFile(resolve(root, 'dist/site-config.js'), 'window.DSHP_CONFIG = {');
   const result = spawnSync(process.execPath, [resolve(root, 'scripts/check-content.mjs')], { encoding: 'utf8' });
   assert.equal(result.status, 1);
   assert(result.stderr.includes('无法检查配置'));

@@ -48,7 +48,7 @@ it.each([404, 429, 503])('cancels the unused fresh Fetch body after upstream HTT
   const source = await upstream(status);
   const { env } = makeEnv();
   const { ctx } = makeCtx();
-  const response = await worker.fetch(new Request('https://go.dshtui.com/api/github/stars'), env, ctx);
+  const response = await worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/api/github/stars'), env, ctx);
   expect(response.status).toBe(503);
   expect(await response.json()).toEqual({ error: 'unavailable' });
   expect(response.headers.get('retry-after')).toBe('60');
@@ -59,7 +59,7 @@ it('still consumes a successful fresh Fetch response without canceling it', asyn
   const source = await upstream(200);
   const { env } = makeEnv();
   const { ctx } = makeCtx();
-  const response = await worker.fetch(new Request('https://go.dshtui.com/api/github/stars'), env, ctx);
+  const response = await worker.fetch(new Request('https://deepseek-harness-pro.huangfeiyun.cn/api/github/stars'), env, ctx);
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ stars: 42 });
   expect(source.cancellations()).toBe(0);

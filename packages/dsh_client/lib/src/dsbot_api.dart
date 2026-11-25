@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Fei2411 and the DS Bot contributors
+// SPDX-FileCopyrightText: 2026 open-source contributors and the DS Bot contributors
 // SPDX-License-Identifier: Apache-2.0
 // See THIRD_PARTY_NOTICES.md.
 // Modified: the ink table (`src/client/inks.js`) and `fnv1a` / `defaultColor`
@@ -20,7 +20,7 @@
 /// the HTTP carrier (the device's own engine, an SSH tunnel). The same calls
 /// and feed are DSH Remote methods too, `dsBot/call` and the `dsBot/feed`
 /// stream, for a carrier that forwards Remote methods but not Fetch routes:
-/// the ds-harness-remote relay, once its allow-list names them.
+/// the remote-protocol relay, once its allow-list names them.
 ///
 /// Versioning: [DsBotApi.hello] names the API version both sides speak. Fields,
 /// item kinds, notice kinds and feed events this client does not know are
@@ -1410,7 +1410,7 @@ class DsBotApi {
   /// A new feed on this host; [DsBotFeed.start] connects it.
   DsBotFeed feed({List<Duration> backoff = DsBotFeed.defaultBackoff}) => DsBotFeed(transport, backoff: backoff);
 
-  Future<DsBotHello> hello({String client = 'dsh-go', String? version, String platform = 'android'}) async =>
+  Future<DsBotHello> hello({String client = 'dshp', String? version, String platform = 'android'}) async =>
       DsBotHello.fromJson(
         await call('hello', {
           'client': {'name': client, 'version': ?version, 'platform': platform},

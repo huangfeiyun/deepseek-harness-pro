@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 DSH Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// Control-channel frames of ds-harness-remote protocol v1. Conformance:
+// Control-channel frames of remote-protocol protocol v1. Conformance:
 // test/fixtures/protocol-v1.
 library;
 

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
+// SPDX-FileCopyrightText: 2026 open-source contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: a status control in the lower middle in three forms (ball, capsule, card) on one
@@ -1762,7 +1762,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         private const val ARM_MS = 600L
 
         /** The app's page link for 解除限制 (lib/ui/settings/index/spots.dart). */
-        private const val UNLOCKS_LINK = "dshgo://open/phone-unlocks"
+        private const val UNLOCKS_LINK = "dshp://open/phone-unlocks"
 
         /** The ball's way back to the capsule on a tap: quicker than the way out. */
         private const val UNFOLD_GLIDE_MS = 220L

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Access keys and app channel tokens for go.dshtui.com/beta
+# Access keys and app channel tokens for deepseek-harness-pro.huangfeiyun.cn/beta
 # (src/beta-auth.ts).
 #
 #   CF_TOKEN_FILE=<file> scripts/beta-keys.sh init
@@ -22,8 +22,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SECRET_FILE=${BETA_SECRET_FILE:-$HOME/keys/dshgo-beta-secret}
-TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshgo-beta-channel.token}
+SECRET_FILE=${BETA_SECRET_FILE:-$HOME/keys/dshp-beta-secret}
+TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshp-beta-channel.token}
 ALPHABET=abcdefghjkmnpqrstuvwxyz23456789
 
 die() { echo "beta-keys: $*" >&2; exit 1; }

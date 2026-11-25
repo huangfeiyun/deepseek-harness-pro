@@ -4,9 +4,9 @@
 
 | 版本 | 在哪 | 谁管 | 现在 |
 |---|---|---|---|
-| 协议 `v` | 清单 `dshGo.v` | 主版本，不兼容才升 | `1` |
+| 协议 `v` | 清单 `dshp.v` | 主版本，不兼容才升 | `1` |
 | 视图格式 `v` | 视图根节点 `v`（可选） | 样式和组件语言，独立于 NA | `1` 与 `2` 并存；省略为 `1` |
-| App 版本 `minApp` | 清单 `dshGo.minApp` | 你写，插件依赖某个 App 版本才有的东西时 | 不写 |
+| App 版本 `minApp` | 清单 `dshp.minApp` | 你写，插件依赖某个 App 版本才有的东西时 | 不写 |
 
 另外，`package.json` 的 `engines.dsh` 写插件支持的 DSH 版本（DSH 安装时检查）。
 
@@ -68,7 +68,7 @@ v1 golden 仍用原基准，不因 v2 更新；v2 的浅深色、窄屏、大字
 视图函数的第二个参数 `caps` 告诉你 App 能画什么：
 
 ```js
-import { hasComponent, adaptView, localize } from '@dsh-go/plugin-kit'
+import { hasComponent, adaptView, localize } from '@dshp/plugin-kit'
 
 view: (scope, caps) => {
   const v = buildView(scope)
@@ -88,7 +88,7 @@ view: (scope, caps) => {
 
 ## 工具卡永久兼容
 
-工具卡写进对话记录，一年后打开老对话也要能画。App 对 `meta["dsh-go/view"]` 只增不删，老格式永久能画。你这边：
+工具卡写进对话记录，一年后打开老对话也要能画。App 对 `meta["dshp/view"]` 只增不删，老格式永久能画。你这边：
 
 - 改工具卡结构时，不要删老字段的含义；
 - 不要在工具卡里放会过期的东西（临时链接、带时效的图片地址）。

@@ -11,7 +11,7 @@ import 'dart:typed_data';
 typedef JsonMap = Map<String, Object?>;
 
 /// Unpadded base64url (RFC 4648 §5), the encoding of every key, handshake
-/// and ciphertext on the ds-harness-remote wire.
+/// and ciphertext on the remote-protocol wire.
 String toBase64Url(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
 
 /// Decodes base64url with or without padding. Throws [FormatException].

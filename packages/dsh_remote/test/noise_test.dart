@@ -1,5 +1,5 @@
 // Golden vectors: fixtures/noise-ik.json is copied verbatim from
-// ds-harness-remote `fixtures/crypto/v1/noise-ik.json` (MIT, synthetic keys).
+// remote-protocol `fixtures/crypto/v1/noise-ik.json` (MIT, synthetic keys).
 import 'dart:convert';
 import 'dart:io';
 
