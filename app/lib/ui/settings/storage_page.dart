@@ -9,9 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../state/artifacts.dart' show filesChannelProvider;
+import '../../state/chat_backup_state.dart' show chatBackupControllerProvider;
 import '../../state/platform_storage_state.dart';
-import '../../state/session_export.dart' show sessionLogExporterProvider;
-import '../../state/sessions_state.dart' show sessionsProvider;
 import '../../state/sync_state.dart' show syncControllerProvider;
 import '../shell/page_frame.dart';
 
@@ -130,48 +129,56 @@ class _StoragePageState extends ConsumerState<StoragePage> {
     } catch (e) { if (mounted) setState(() { _busy = false; _error = e.toString(); }); }
   }
 
-  /// 把所有聊天对话导出为 ZIP 并上传到云存储的 chat-backups/<日期>/ 目录。
+  /// 立即把所有聊天对话导出为 ZIP 并上传到云存储（与自动上传共用逻辑）。
   Future<void> _backupChats() async {
-    final sessions = ref.read(sessionsProvider).value ?? const [];
-    final ids = sessions.map((s) => s.sessionId).where((id) => id.isNotEmpty).toList();
-    if (ids.isEmpty) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('没有可备份的对话。')));
-      return;
-    }
-    final ok = await showConfirm(context,
-        title: '备份全部对话到云端？',
-        content: '将把 ${ids.length} 个对话导出并上传到你的云空间（chat-backups 目录）。');
-    if (ok != true) return;
     setState(() => _busy = true);
-    final now = DateTime.now();
-    final stamp = '${now.year.toString().padLeft(4, '0')}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-'
-        '${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}';
-    final folder = 'chat-backups/$stamp';
-    var done = 0;
-    final failed = <String>[];
-    try {
-      final api = ref.read(platformStorageApiProvider);
-      try { await api.mkdir(folder); } catch (_) {}
-      final exporter = ref.read(sessionLogExporterProvider);
-      for (final id in ids) {
-        try {
-          final bytes = await exporter.exportBytes(id);
-          await api.upload('$id.zip', bytes, path: folder);
-          done++;
-        } catch (_) {
-          failed.add(id);
-        }
-      }
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('已备份 $done/${ids.length} 个对话${failed.isEmpty ? '' : '，${failed.length} 个失败'}。'),
-      ));
+    final count = await ref.read(chatBackupControllerProvider.notifier).backupAllChats();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (count > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('已上传 $count 个对话到云端。')));
       await _refresh();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() { _busy = false; _error = e.toString(); });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('没有可备份的对话，或上传正在进行中，请稍后重试。')));
     }
+  }
+
+  /// 自动上传间隔选项（小时）：恒开启，无关闭选项；默认 1 小时。
+  static const _chatIntervals = <(double, String)>[
+    (1, '1 小时'),
+    (2, '2 小时'),
+    (5, '5 小时'),
+    (12, '12 小时'),
+    (24, '1 天'),
+  ];
+
+  String _chatIntervalLabel(double hours) {
+    for (final (h, label) in _chatIntervals) {
+      if (h == hours) return label;
+    }
+    return '每 $hours 小时';
+  }
+
+  Future<void> _pickChatInterval() async {
+    final current = ref.read(chatBackupControllerProvider).intervalHours;
+    final picked = await showDialog<double>(
+      context: context,
+      builder: (_) => SimpleDialog(
+        title: const Text('聊天自动上传间隔'),
+        children: [
+          for (final (h, label) in _chatIntervals)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, h),
+              child: Row(children: [
+                Text(label),
+                if (h == current) const Padding(padding: EdgeInsets.only(left: 8), child: Icon(Icons.check, size: 16)),
+              ]),
+            ),
+        ],
+      ),
+    );
+    if (picked != null) await ref.read(chatBackupControllerProvider.notifier).setIntervalHours(picked);
   }
 
   static String _join(String base, String name) => base.isEmpty ? name : '$base/$name';
@@ -181,6 +188,12 @@ class _StoragePageState extends ConsumerState<StoragePage> {
     if (n < 1048576) return '${(n / 1024).toStringAsFixed(1)} KB';
     if (n < 1073741824) return '${(n / 1048576).toStringAsFixed(1)} MB';
     return '${(n / 1073741824).toStringAsFixed(2)} GB';
+  }
+
+  static String _fmtTime(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    final local = t.toLocal();
+    return '${two(local.month)}-${two(local.day)} ${two(local.hour)}:${two(local.minute)}';
   }
 
   @override
@@ -224,6 +237,30 @@ class _StoragePageState extends ConsumerState<StoragePage> {
                   Text('共 ${_info?.fileCount ?? 0} 个文件 · 用户与 AI 均可通过平台 API 操作',
                       style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant)),
                 ]),
+              ),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Card(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final backup = ref.watch(chatBackupControllerProvider);
+                  final last = backup.lastBackupAt;
+                  return ListTile(
+                    leading: Icon(Icons.cloud_upload_outlined, color: colors.primary),
+                    title: const Text('聊天自动上传'),
+                    subtitle: Text(
+                      '每 ${_chatIntervalLabel(backup.intervalHours)} 自动上传全部聊天${last == null ? ' · 尚未上传' : ' · 上次 ${_fmtTime(last)}'}',
+                    ),
+                    onTap: _pickChatInterval,
+                    trailing: backup.running
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.chevron_right),
+                  );
+                },
               ),
             ),
           ),

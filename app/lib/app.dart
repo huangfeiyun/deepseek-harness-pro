@@ -13,6 +13,7 @@ import 'state/app_info.dart';
 import 'state/appearance_state.dart';
 import 'state/locale_state.dart';
 import 'state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
+import 'state/chat_backup_state.dart';
 import 'state/sync_state.dart';
 import 'state/tile_style_state.dart';
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
@@ -171,6 +172,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     // Keep the account-sync session and its change listener alive for the whole
     // run, not just while 设置 is open.
     ref.watch(syncControllerProvider);
+    // Keep the chat auto-upload timer alive for the whole run.
+    ref.watch(chatBackupControllerProvider);
     final reduced =
         performance.reduceMotion || WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
     final fluid = performance.fluidMotion && !reduced;

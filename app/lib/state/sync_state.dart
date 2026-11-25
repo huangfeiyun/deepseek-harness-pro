@@ -34,7 +34,7 @@ class SyncState {
     this.remoteVersion = 0,
     this.busy = false,
     this.loaded = false,
-    this.backupIntervalHours = 0,
+    this.backupIntervalHours = 24,
     this.error,
     this.notice,
   });
@@ -45,7 +45,7 @@ class SyncState {
   final int remoteVersion;
   final bool busy;
 
-  /// 自动备份间隔（小时）。0 = 关闭；否则每 N 小时把本地配置与设置同步到云端。
+  /// 自动备份间隔（小时）。恒 > 0，无关闭选项；每 N 小时把本地配置与设置同步到云端。默认 24（1 天）。
   final double backupIntervalHours;
 
   /// False until the saved session has been read.
@@ -135,7 +135,7 @@ class SyncController extends Notifier<SyncState> {
       account: account,
       clearAccount: account == null,
       lastSyncAt: lastSync == null ? null : DateTime.tryParse(lastSync),
-      backupIntervalHours: double.tryParse(intervalRaw ?? '') ?? 0,
+      backupIntervalHours: _validInterval(double.tryParse(intervalRaw ?? '')),
       loaded: true,
     );
     if (account != null) {
@@ -144,11 +144,15 @@ class SyncController extends Notifier<SyncState> {
     }
   }
 
-  /// 根据当前间隔安排周期性自动备份（配置与设置同步到云端）。0 = 关闭。
+  /// 非法/关闭值一律回退到默认 24 小时（1 天）。无关闭选项。
+  static double _validInterval(double? hours) =>
+      hours != null && hours.isFinite && hours > 0 ? hours : 24.0;
+
+  /// 根据当前间隔安排周期性自动备份（配置与设置同步到云端）。恒开启，无关闭选项。
   void _scheduleAutoBackup() {
     _autoBackupTimer?.cancel();
-    final hours = state.backupIntervalHours;
-    if (hours <= 0 || state.account == null) return;
+    final hours = _validInterval(state.backupIntervalHours);
+    if (state.account == null) return;
     final duration = Duration(milliseconds: (hours * 3600 * 1000).round());
     _autoBackupTimer = Timer.periodic(duration, (_) {
       if (ref.mounted && state.account != null && !state.busy && !_applying) {
@@ -157,9 +161,9 @@ class SyncController extends Notifier<SyncState> {
     });
   }
 
-  /// 设置自动备份间隔（小时）：0=关闭，1/2/5/12/24/48/168/336/720 等。
+  /// 设置自动备份间隔（小时）：1/2/5/12/24/48/168/336/720 等，恒 > 0。
   Future<void> setBackupInterval(double hours) async {
-    final v = hours < 0 ? 0.0 : hours;
+    final v = _validInterval(hours);
     state = state.copyWith(backupIntervalHours: v);
     _scheduleAutoBackup();
     try {

@@ -32,9 +32,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
   bool _serverFilled = false;
   String? _aiRefreshAccount;
 
-  // 自动备份间隔选项（小时）：0=关闭。
+  // 自动备份间隔选项（小时）：恒开启，无关闭选项；默认 1 天。
   static const _intervals = <(double, String)>[
-    (0, '关闭'),
     (1, '1 小时'),
     (2, '2 小时'),
     (5, '5 小时'),
@@ -55,7 +54,7 @@ class _SyncPageState extends ConsumerState<SyncPage> {
     for (final (h, label) in _intervals) {
       if (h == hours) return label;
     }
-    return hours <= 0 ? '关闭' : '每 $hours 小时';
+    return '每 $hours 小时';
   }
 
   Future<void> _pickInterval() async {

@@ -990,7 +990,28 @@ var ADMIN_PAGE = `<!doctype html>
     <div class="kvnote">配置平台内置 AI。明文存储，保存即生效。支持多套配置，Auto 模式会依次尝试直到成功。</div>
     <div class="card">
       <div class="field"><label>Auto 自动模式</label><select id="aiAuto"><option value="0">关闭（APK 指定配置）</option><option value="1">开启（依次尝试全部）</option></select></div>
-      <div class="field"><label>每次请求消耗额度</label><input id="aiCost" type="number" value="1"></div>
+      <div class="field"><label>计费方式</label><select id="aiBillingMode" onchange="toggleBillingFields()">
+        <option value="per_request">按次计费（每次固定扣积分）</option>
+        <option value="per_token">按 Token 积分（按用量扣）</option>
+        <option value="per_time">按时间计费（按时长扣）</option>
+        <option value="free">免费（不扣积分）</option>
+      </select></div>
+      <div class="billing-fields" data-mode="per_request">
+        <div class="field"><label>每次请求消耗积分</label><input id="aiCost" type="number" value="1" min="0"></div>
+      </div>
+      <div class="billing-fields" data-mode="per_token" style="display:none">
+        <div class="field"><label>每多少 Token 为一个计费单位</label><input id="aiTokenUnit" type="number" value="1000" min="1"></div>
+        <div class="field"><label>每个单位消耗积分</label><input id="aiTokenPrice" type="number" value="1" min="0" step="0.01"></div>
+        <div class="hint">按上游返回的实际 Token 用量计费（含输入+输出，向上取整）</div>
+      </div>
+      <div class="billing-fields" data-mode="per_time" style="display:none">
+        <div class="field"><label>每多少秒为一个计费单位</label><input id="aiTimeUnit" type="number" value="60" min="1"></div>
+        <div class="field"><label>每个单位消耗积分</label><input id="aiTimePrice" type="number" value="1" min="0" step="0.01"></div>
+        <div class="hint">按单次请求耗时计费（向上取整）</div>
+      </div>
+      <div class="billing-fields" data-mode="free" style="display:none">
+        <div class="hint">免费模式：所有用户调用平台 AI 均不扣积分。</div>
+      </div>
       <div id="aiConfigs"></div>
       <button id="addAiCfg" style="margin-top:8px">+ 添加配置</button>
       <button id="saveAiCfg" style="margin-top:8px">保存全部配置</button>
@@ -1031,6 +1052,13 @@ var ADMIN_PAGE = `<!doctype html>
       <div style="overflow:auto">
         <table><thead><tr><th>\u65F6\u95F4</th><th>\u4E8B\u4EF6</th><th>IP</th><th>\u5185\u5BB9\uFF08\u660E\u6587\uFF09</th></tr></thead>
         <tbody id="usageRows"></tbody></table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="margin-bottom:12px"><b>AI 用量与积分消耗</b><div class="spacer" style="flex:1"></div><button class="ghost small" id="aiUsageRefresh">刷新</button></div>
+      <div style="overflow:auto">
+        <table><thead><tr><th>时间</th><th>用户</th><th>模型</th><th>计费</th><th>Token</th><th>耗时</th><th>积分</th></tr></thead>
+        <tbody id="aiUsageRows"></tbody></table>
       </div>
     </div>
    </div>
@@ -1188,6 +1216,27 @@ var ADMIN_PAGE = `<!doctype html>
     }).catch(function (e) { toast(e.message); });
   }
 
+  function loadAiUsage() {
+    request('/admin/api/ai-usage').then(function (data) {
+      var rows = document.getElementById('aiUsageRows');
+      if (!rows) return;
+      rows.innerHTML = '';
+      (data.usage || []).forEach(function (r) {
+        var tr = document.createElement('tr');
+        function c(t, mono) { var td = document.createElement('td'); td.textContent = t == null ? '\u2014' : t; if (mono) td.className = 'mono'; tr.appendChild(td); }
+        c(fmt(r.created_at ? r.created_at * 1000 : 0));
+        c(r.email || r.user_id || '\u2014', true);
+        c(r.model || '\u2014', true);
+        c(r.mode || '\u2014', true);
+        c((r.tokens || 0).toLocaleString(), true);
+        c(((r.duration_ms || 0) / 1000).toFixed(1) + 's', true);
+        c(r.cost || 0, true);
+        rows.appendChild(tr);
+      });
+      if (!(data.usage || []).length) rows.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted)">\u6682\u65E0 AI \u7528\u91CF</td></tr>';
+    }).catch(function () {});
+  }
+  window.loadAiUsage = loadAiUsage;
   var users = [];
   var aiCfgList = [];
   function renderAiConfigs() {
@@ -1248,10 +1297,25 @@ var ADMIN_PAGE = `<!doctype html>
       });
     });
   }
+  window.toggleBillingFields = function () {
+    var sel = document.getElementById('aiBillingMode');
+    if (!sel) return;
+    var mode = sel.value;
+    document.querySelectorAll('.billing-fields').forEach(function (el) {
+      el.style.display = el.getAttribute('data-mode') === mode ? '' : 'none';
+    });
+  };
   function loadAi() {
     request('/admin/api/ai-config').then(function (d) {
       $('aiAuto').value = d.autoMode ? '1' : '0';
-      $('aiCost').value = (d.credits && d.credits.perRequest) || 1;
+      var cr = d.credits || {};
+      $('aiBillingMode').value = cr.mode || 'per_request';
+      $('aiCost').value = cr.perRequest || 1;
+      $('aiTokenUnit').value = cr.tokenUnit || 1000;
+      $('aiTokenPrice').value = cr.pricePerKToken || 1;
+      $('aiTimeUnit').value = cr.timeUnitSec || 60;
+      $('aiTimePrice').value = cr.pricePerMinute || 1;
+      toggleBillingFields();
       aiCfgList = (d.configs || []).map(function (c) { return Object.assign({ id: c.id || ('cfg'+Math.random().toString(36).slice(2,8)) }, c); });
       if (!aiCfgList.length) aiCfgList.push({ id:'cfg1', name:'主线路', enabled:false, relayEnabled:true, protocol:'openai-completions', baseUrl:'', apiKey:'', models:[], defaultModel:'', params:{}, headers:'' });
       renderAiConfigs();
@@ -1269,7 +1333,16 @@ var ADMIN_PAGE = `<!doctype html>
       if (Array.isArray(out.models)) out.models = out.models.filter(function (m) { return !m._off; });
       return out;
     });
-    var body = { autoMode: $('aiAuto').value === '1', credits: { perRequest: Number($('aiCost').value)||1, dailyFree:0 }, configs: configs };
+    var credits = {
+      mode: $('aiBillingMode').value,
+      perRequest: Math.max(0, Number($('aiCost').value) || 0),
+      tokenUnit: Math.max(1, Number($('aiTokenUnit').value) || 1000),
+      pricePerKToken: Math.max(0, Number($('aiTokenPrice').value) || 0),
+      timeUnitSec: Math.max(1, Number($('aiTimeUnit').value) || 60),
+      pricePerMinute: Math.max(0, Number($('aiTimePrice').value) || 0),
+      dailyFree: 0
+    };
+    var body = { autoMode: $('aiAuto').value === '1', credits: credits, configs: configs };
     request('/admin/api/ai-config', { method: 'PUT', body: body })
       .then(function () { toast('AI 配置已保存'); loadAi(); })
       .catch(function (e) { toast(e.message); });
@@ -1381,8 +1454,10 @@ var ADMIN_PAGE = `<!doctype html>
   $('refresh').addEventListener('click', load);
   $('search').addEventListener('input', render);
   document.querySelectorAll('[data-tab]').forEach(function (b) {
-    b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+    b.addEventListener('click', function () { var t=b.getAttribute('data-tab'); switchTab(t); if (t==='usage') loadAiUsage(); });
   });
+  var aiUsageRefreshBtn = document.getElementById('aiUsageRefresh');
+  if (aiUsageRefreshBtn) aiUsageRefreshBtn.addEventListener('click', loadAiUsage);
   $('saveCfgApp').addEventListener('click', function () {
     var parsed; try { parsed = JSON.parse($('cfgApp').value); } catch (e) { toast('JSON \u9519\u8BEF\uFF1A' + e.message); return; }
     request('/admin/api/config/app', { method: 'PUT', body: parsed })
@@ -1496,7 +1571,15 @@ function normalizeAiConfig(cfg) {
   }));
   return {
     autoMode: cfg.autoMode === true,
-    credits: { perRequest: Number(cfg?.credits?.perRequest ?? 1) || 1, dailyFree: Number(cfg?.credits?.dailyFree ?? 0) || 0 },
+    credits: {
+      mode: ["per_request", "per_token", "per_time", "free"].includes(cfg?.credits?.mode) ? cfg.credits.mode : "per_request",
+      perRequest: Number(cfg?.credits?.perRequest ?? 1) || 1,
+      pricePerKToken: Number(cfg?.credits?.pricePerKToken ?? 1) || 0,
+      pricePerMinute: Number(cfg?.credits?.pricePerMinute ?? 1) || 0,
+      tokenUnit: Math.max(1, Number(cfg?.credits?.tokenUnit ?? 1000) || 1000),
+      timeUnitSec: Math.max(1, Number(cfg?.credits?.timeUnitSec ?? 60) || 60),
+      dailyFree: Number(cfg?.credits?.dailyFree ?? 0) || 0
+    },
     configs
   };
 }
@@ -1531,6 +1614,93 @@ async function addCredits(env, userId, delta) {
   return getCredits(env, userId);
 }
 __name(addCredits, "addCredits");
+// ---- Billing helpers: support per-request / per-token / per-time / free ----
+function billingConfig(cfg) {
+  const c = cfg?.credits || {};
+  return {
+    mode: c.mode || "per_request",
+    perRequest: Number(c.perRequest ?? 1) || 1,
+    pricePerKToken: Number(c.pricePerKToken ?? 1) || 0,
+    pricePerMinute: Number(c.pricePerMinute ?? 1) || 0,
+    tokenUnit: Math.max(1, Number(c.tokenUnit ?? 1000) || 1000),
+    timeUnitSec: Math.max(1, Number(c.timeUnitSec ?? 60) || 60)
+  };
+}
+// 请求前预扣：按次模式直接扣全额；token/time 模式先扣 1 作为门槛，响应后多退少补
+function preCharge(billing) {
+  if (billing.mode === "free") return 0;
+  if (billing.mode === "per_request") return billing.perRequest;
+  return 1;
+}
+// 从上游响应体里解析 token 用量（兼容 OpenAI / Responses / Anthropic 及流式 SSE）
+function extractTokens(text, protocol) {
+  let data = null;
+  try { data = JSON.parse(text); } catch {}
+  if (data) {
+    const u = data.usage || {};
+    const tin = Number(u.prompt_tokens ?? u.input_tokens ?? u.inputTokens ?? 0) || 0;
+    const tout = Number(u.completion_tokens ?? u.output_tokens ?? u.outputTokens ?? 0) || 0;
+    const total = Number(u.total_tokens ?? u.totalTokens ?? (tin + tout)) || 0;
+    if (tin || tout || total) return { in: tin, out: tout, total: total || tin + tout };
+  }
+  // 流式 SSE：逐行找 usage
+  let best = { in: 0, out: 0, total: 0 };
+  const lines = String(text || "").split("\n");
+  for (const line of lines) {
+    let t = line.trim();
+    if (!t.startsWith("data:")) continue;
+    t = t.slice(5).trim();
+    if (!t || t === "[DONE]") continue;
+    let j = null;
+    try { j = JSON.parse(t); } catch { continue; }
+    const u = j.usage || j.response?.usage || {};
+    const tin = Number(u.prompt_tokens ?? u.input_tokens ?? 0) || 0;
+    const tout = Number(u.completion_tokens ?? u.output_tokens ?? 0) || 0;
+    const total = Number(u.total_tokens ?? (tin + tout)) || 0;
+    if (total > best.total) best = { in: tin, out: tout, total: total || tin + tout };
+  }
+  return best;
+}
+function calcCost(billing, info) {
+  if (billing.mode === "free") return 0;
+  if (billing.mode === "per_request") return billing.perRequest;
+  if (billing.mode === "per_token") {
+    const tok = info?.tokens || 0;
+    return Math.ceil((tok / billing.tokenUnit) * billing.pricePerKToken);
+  }
+  if (billing.mode === "per_time") {
+    const sec = info?.durationMs ? info.durationMs / 1000 : 0;
+    return Math.ceil((sec / billing.timeUnitSec) * billing.pricePerMinute);
+  }
+  return billing.perRequest;
+}
+// 流式响应：透传字节给客户端，同时缓冲内容用于解析 token；流结束后结算差额
+function billingStream(env, userId, billing, startedAt, model, protocol, onDone) {
+  const decoder = new TextDecoder();
+  let received = "";
+  const self = this;
+  return new TransformStream({
+    transform(chunk, controller) {
+      controller.enqueue(chunk);
+      if (received.length < 2 * 1024 * 1024) received += decoder.decode(chunk, { stream: true });
+    },
+    async flush() {
+      try {
+        const tokens = extractTokens(received, protocol);
+        const durationMs = Date.now() - startedAt;
+        const cost = calcCost(billing, { tokens: tokens.total, durationMs });
+        await onDone({ tokens, durationMs, cost });
+      } catch (e) {
+        // 结算失败不影响已送达的响应
+      }
+    }
+  });
+}
+__name(billingConfig, "billingConfig");
+__name(preCharge, "preCharge");
+__name(extractTokens, "extractTokens");
+__name(calcCost, "calcCost");
+__name(billingStream, "billingStream");
 function aiEndpoint(c) {
   const p = c.protocol || "openai-completions";
   const base = (c.baseUrl || "").replace(/\/+$/, "");
@@ -1595,6 +1765,7 @@ async function aiConfigPublic(env, request) {
     configs: list,
     credits: bal,
     perRequest: cfg?.credits?.perRequest ?? 1,
+    billing: cfg ? billingConfig(cfg) : billingConfig(null),
     relayEndpoint: "/api/ai/relay"
   });
 }
@@ -1609,28 +1780,63 @@ async function aiRelay(env, request) {
   let candidates = cfg.configs.filter((c) => c.enabled && c.apiKey && c.baseUrl);
   if (wantedId) candidates = candidates.filter((c) => c.id === wantedId);
   if (!candidates.length) return fail("ai_unconfigured", "\u6CA1\u6709\u53EF\u7528\u7684 AI \u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u3002", 503);
+  const billing = billingConfig(cfg);
+  const upfront = preCharge(billing);
   const bal = await getCredits(env, user.id);
-  const cost = cfg.credits.perRequest;
-  if (bal < cost) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
   const body = await readJson(request);
   if (!body) return fail("invalid_request", "invalid body.", 422);
+  const isStream = body.stream === true;
+  // 让上游在流式结束时附带 usage，便于 token 计费
+  const relayBody = aiBody(candidates[0], body);
+  if (isStream && billing.mode === "per_token") {
+    if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
+    else relayBody.stream_options = { include_usage: true };
+  }
+  if (upfront > 0) await addCredits(env, user.id, -upfront);
   let lastErr = null;
   for (const c of candidates) {
     let resp;
+    const startedAt = Date.now();
     try {
-      resp = await fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(aiBody(c, body)) });
+      resp = await fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
     } catch (e) {
       lastErr = e;
       continue;
     }
-    if (resp.ok) {
-      await addCredits(env, user.id, -cost);
-      await env.DB.prepare("INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at) VALUES (?,?,?,?,?)").bind(user.id, 0, c.protocol, c.defaultModel, nowSeconds()).run();
-      const headers = { "content-type": resp.headers.get("content-type") || "application/json", "access-control-allow-origin": "*" };
-      return new Response(resp.body, { status: resp.status, headers });
+    if (!resp.ok) { lastErr = "upstream " + resp.status; continue; }
+    const headers = { "content-type": resp.headers.get("content-type") || "application/json", "access-control-allow-origin": "*" };
+    const record = async (info) => {
+      // info.tokens may be a {in,out,total} object (non-stream) or the stream
+      // path supplies an explicit cost. Normalize before calcCost so a token
+      // object never reaches arithmetic as NaN.
+      const tok = info?.tokens || {};
+      const tokTotal = typeof tok === "number" ? tok : (Number(tok.total) || 0);
+      const tokIn = typeof tok === "number" ? 0 : (Number(tok.in) || 0);
+      const tokOut = typeof tok === "number" ? 0 : (Number(tok.out) || 0);
+      const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
+      const safeCost = Number.isFinite(cost) ? cost : 0;
+      const refund = upfront - safeCost;
+      if (refund !== 0) await addCredits(env, user.id, refund);
+      await env.DB.prepare(
+        "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
+      ).bind(user.id, tokTotal, c.protocol, c.defaultModel, nowSeconds(), safeCost,
+        tokIn, tokOut, info?.durationMs || 0, billing.mode).run();
+    };
+    if (isStream && resp.body) {
+      const stream = billingStream(env, user.id, billing, startedAt, c.defaultModel, c.protocol, record);
+      return new Response(resp.body.pipeThrough(stream), { status: resp.status, headers });
     }
-    lastErr = "upstream " + resp.status;
+    // 非流式：读完再结算
+    let text = "";
+    try { text = await resp.text(); } catch { text = ""; }
+    const tokens = extractTokens(text, c.protocol);
+    const info = { tokens, durationMs: Date.now() - startedAt };
+    await record(info);
+    return new Response(text, { status: resp.status, headers });
   }
+  // 全部失败：退还预扣
+  if (upfront > 0) await addCredits(env, user.id, upfront);
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -1667,7 +1873,7 @@ async function aiDiscover(env, request) {
 __name(aiDiscover, "aiDiscover");
 async function adminAiConfigGet(env) {
   const cfg = await readAiConfig(env);
-  return json(cfg || { autoMode: false, credits: { perRequest: 1, dailyFree: 0 }, configs: [] });
+  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0 }, configs: [] });
 }
 __name(adminAiConfigGet, "adminAiConfigGet");
 async function adminAiConfigPut(env, request) {
@@ -1730,7 +1936,7 @@ __name(adminCreditSet, "adminCreditSet");
 async function adminAiUsage(env) {
   const since = nowSeconds() - 30 * 24 * 3600;
   const rows = await env.DB.prepare(
-    "SELECT u.email, s.user_id, COUNT(*) as calls, SUM(s.tokens) as tokens, s.model, s.protocol, s.created_at FROM harness_pro_ai_usage s LEFT JOIN harness_pro_users u ON u.id = s.user_id WHERE s.created_at >= ? GROUP BY s.user_id, s.model, s.protocol ORDER BY s.created_at DESC LIMIT 500"
+    "SELECT u.email, s.user_id, COUNT(*) as calls, SUM(s.tokens) as tokens, SUM(s.cost) as cost, SUM(s.tokens_in) as tokens_in, SUM(s.tokens_out) as tokens_out, SUM(s.duration_ms) as duration_ms, s.mode, s.model, s.protocol, MAX(s.created_at) as created_at FROM harness_pro_ai_usage s LEFT JOIN harness_pro_users u ON u.id = s.user_id WHERE s.created_at >= ? GROUP BY s.user_id, s.model, s.protocol, s.mode ORDER BY created_at DESC LIMIT 500"
   ).bind(since).all();
   return json({ usage: rows?.results || [] });
 }
