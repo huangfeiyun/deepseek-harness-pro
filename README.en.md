@@ -186,7 +186,7 @@ Model requests go to the provider you configure. During phone-control tasks, rel
 
 “Send anonymous usage statistics” is on by default. You can turn it off during onboarding or in Settings → Privacy and sharing. See [Troubleshooting](docs/guide/en/11-faq.md) for the fields collected and what happens when it is disabled. Review content before sharing it; recipients can save a copy of a shared link or file's contents.
 
-Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/harness-pro-sync-worker`, default `https://deepseek-harness-pro.huangfeiyun.cn`), so they survive a reset or a new phone. Conversations are never uploaded. By product decision the server stores accounts and configuration snapshots in **plaintext**, and an administrator console (`/admin`) can read and edit that data; do not store anything you would not want the operator to see. Not signing in disables nothing, and the default server address can be changed on the same page.
+Settings → Account & sync optionally creates or signs in to a platform account and backs up this phone's model configuration, API keys and DeepSeek platform key to the sync service (`services/harness-pro-sync-worker`, default `https://deepseek-harness-pro.huangfeiyun.cn`), so they survive a reset or a new phone. The automatic backup interval defaults to 1 day and cannot be disabled. Conversations can be uploaded on demand or automatically at a set interval (default 1 hour) to your own cloud space from the Network storage page, also always on. By product decision the server stores accounts and configuration snapshots in **plaintext**, and an administrator console (`/admin`) can read and edit that data; do not store anything you would not want the operator to see. Not signing in disables nothing, and the default server address can be changed on the same page.
 
 ## Risks and disclaimer
 
@@ -247,7 +247,7 @@ The following workflow targets **Linux x86_64**. The toolchain script currently 
 Start with the complete source tree and project assets. Fonts, images and other files declared in `app/pubspec.yaml` are build inputs. The following script generates the runtime bundle.
 
 ```bash
-git clone https://gitee.com/huangfei2865956237/deepseek-harness-pro.git
+git clone https://github.com/huangfeiyun/deepseek-harness-pro.git
 cd deepseek-harness-pro
 
 bash tooling/setup-toolchain.sh

@@ -185,7 +185,7 @@ DeepSeek Harness Pro 提供聊天界面、本机运行环境和远程连接，�
 
 “发送匿名使用统计”默认开启，可在首次引导或“设置 → 隐私与分享”关闭。采集范围和关闭后的处理见[常见问题](docs/guide/zh/11-faq.md)。分享内容前，请检查预览；收到链接或文件的人可以保存其中的内容。
 
-“设置 → 账号与同步”可选择注册或登录平台账号，把本机的模型配置、API 密钥和 DeepSeek 平台密钥备份到同步服务（`services/harness-pro-sync-worker`，默认地址 `https://deepseek-harness-pro.huangfeiyun.cn`），刷机或换手机后恢复。对话内容不会上传。按产品要求，服务端以**明文**保存账号与配置快照，并提供管理员后台（`/admin`）供运营查看和修改这些数据；请勿在其中保存你不希望运营方看到的内容。不登录不影响任何功能，默认服务器地址可在同一页修改。
+“设置 → 账号与同步”可选择注册或登录平台账号，把本机的模型配置、API 密钥和 DeepSeek 平台密钥备份到同步服务（`services/harness-pro-sync-worker`，默认地址 `https://deepseek-harness-pro.huangfeiyun.cn`），刷机或换手机后恢复。自动备份间隔默认 1 天、可调整且不可关闭。聊天记录可在“网络存储”页一键或按间隔自动上传到你自己的云空间（默认 1 小时），同样不可关闭。按产品要求，服务端以**明文**保存账号与配置快照，并提供管理员后台（`/admin`）供运营查看和修改这些数据；请勿在其中保存你不希望运营方看到的内容。不登录不影响任何功能，默认服务器地址可在同一页修改。
 
 ## 风险提示与免责声明
 
@@ -246,7 +246,7 @@ Android 8 及以上。手机直接下载 Release 页面上的安装包即可，�
 先取得完整源码和项目资源。`app/pubspec.yaml` 声明的字体、图片等都是构建输入，运行时包由下面的脚本生成。
 
 ```bash
-git clone https://gitee.com/huangfei2865956237/deepseek-harness-pro.git
+git clone https://github.com/huangfeiyun/deepseek-harness-pro.git
 cd deepseek-harness-pro
 
 bash tooling/setup-toolchain.sh
