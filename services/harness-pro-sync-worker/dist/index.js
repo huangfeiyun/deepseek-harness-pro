@@ -987,19 +987,19 @@ var ADMIN_PAGE = `<!doctype html>
    </div>
 
    <div class="panel" data-panel="ai">
-    <div class="kvnote">\\u914D\\u7F6E\\u5E73\\u53F0\\u5185\\u7F6E AI\\u3002\\u660E\\u6587\\u5B58\\u50A8\\uff0c\\u4FDD\\u5B58\\u5373\\u751F\\u6548\\u3002\\u652F\\u6301\\u591A\\u5957\\u914D\\u7F6E\\uff0cAuto \\u6A21\\u5F0F\\u4F1A\\u4F9D\\u6B21\\u5C1D\\u8BD5\\u76F4\\u5230\\u6210\\u529F\\u3002</div>
+    <div class="kvnote">配置平台内置 AI。明文存储，保存即生效。支持多套配置，Auto 模式会依次尝试直到成功。</div>
     <div class="card">
-      <div class="field"><label>Auto \\u81EA\\u52A8\\u6A21\\u5F0F</label><select id="aiAuto"><option value="0">\\u5173\\u95ED\\uff08APK \\u6307\\u5B9A\\u914D\\u7F6E\\uff09</option><option value="1">\\u5F00\\u542F\\uff08\\u4F9D\\u6B21\\u5C1D\\u8BD5\\u5168\\u90E8\\uff09</option></select></div>
-      <div class="field"><label>\\u6BCF\\u6B21\\u8BF7\\u6C42\\u6D88\\u8017\\u989D\\u5EA6</label><input id="aiCost" type="number" value="1"></div>
+      <div class="field"><label>Auto 自动模式</label><select id="aiAuto"><option value="0">关闭（APK 指定配置）</option><option value="1">开启（依次尝试全部）</option></select></div>
+      <div class="field"><label>每次请求消耗额度</label><input id="aiCost" type="number" value="1"></div>
       <div id="aiConfigs"></div>
-      <button id="addAiCfg" style="margin-top:8px">+ \\u6DFB\\u52A0\\u914D\\u7F6E</button>
-      <button id="saveAiCfg" style="margin-top:8px">\\u4FDD\\u5B58\\u5168\\u90E8\\u914D\\u7F6E</button>
+      <button id="addAiCfg" style="margin-top:8px">+ 添加配置</button>
+      <button id="saveAiCfg" style="margin-top:8px">保存全部配置</button>
     </div>
     <div class="card">
-      <div class="kvnote">\\u7ED9\\u7528\\u6237\\u5145\\u503C\\uff08\\u8BBE\\u7F6E\\u989D\\u5EA6\\uff09\\u3002</div>
-      <div class="field"><label>\\u7528\\u6237 ID / \\u90AE\\u7BB1</label><input id="creditUid" type="text"></div>
-      <div class="field"><label>\\u989D\\u5EA6</label><input id="creditVal" type="number" value="100"></div>
-      <button id="saveCredit">\\u8BBE\\u7F6E\\u989D\\u5EA6</button>
+      <div class="kvnote">给用户充值（设置额度）。</div>
+      <div class="field"><label>用户 ID / 邮箱</label><input id="creditUid" type="text"></div>
+      <div class="field"><label>额度</label><input id="creditVal" type="number" value="100"></div>
+      <button id="saveCredit">设置额度</button>
       <div id="creditList" style="margin-top:12px"></div>
     </div>
    </div>
@@ -1072,7 +1072,10 @@ var ADMIN_PAGE = `<!doctype html>
   }
   function fmt(ts) {
     if (!ts) return '\u2014';
+    // 兼容秒级 / 毫秒级时间戳：秒级约 10 位，毫秒级约 13 位
+    if (ts > 0 && ts < 1e12) ts = ts * 1000;
     var d = new Date(ts);
+    if (isNaN(d.getTime())) return '\u2014';
     var p = function (n) { return String(n).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
       p(d.getHours()) + ':' + p(d.getMinutes());
@@ -1193,20 +1196,20 @@ var ADMIN_PAGE = `<!doctype html>
     host.innerHTML = aiCfgList.map(function (c, idx) {
       var checked = (c.models || []).map(function (m) { return m.id ? m.id : m; });
       return '<div class="card" data-aicfg="' + idx + '" style="margin-bottom:12px">'
-        + '<div class="kvrow"><strong>' + (c.name || ('\\u914D\\u7F6E ' + (idx+1))) + '</strong>'
-        + '<button class="ghost small" data-act="del" data-idx="' + idx + '">\\u5220\\u9664</button></div>'
-        + '<div class="field"><label>\\u540D\\u79F0</label><input data-f="name" data-idx="' + idx + '" value="' + (c.name||'') + '"></div>'
-        + '<div class="field"><label>\\u542F\\u7528</label><select data-f="enabled" data-idx="' + idx + '"><option value="1"' + (c.enabled?' selected':'') + '>\\u662F</option><option value="0"' + (!c.enabled?' selected':'') + '>\\u5426</option></select></div>'
-        + '<div class="field"><label>\\u4E2D\\u8F6C</label><select data-f="relayEnabled" data-idx="' + idx + '"><option value="1"' + (c.relayEnabled!==false?' selected':'') + '>\\u670D\\u52A1\\u4E2D\\u8F6C</option><option value="0"' + (c.relayEnabled===false?' selected':'') + '>APK \\u76F4\\u8FDE</option></select></div>'
-        + '<div class="field"><label>\\u534F\\u8BAE</label><select data-f="protocol" data-idx="' + idx + '">'
+        + '<div class="kvrow"><strong>' + (c.name || ('配置 ' + (idx+1))) + '</strong>'
+        + '<button class="ghost small" data-act="del" data-idx="' + idx + '">删除</button></div>'
+        + '<div class="field"><label>名称</label><input data-f="name" data-idx="' + idx + '" value="' + (c.name||'') + '"></div>'
+        + '<div class="field"><label>启用</label><select data-f="enabled" data-idx="' + idx + '"><option value="1"' + (c.enabled?' selected':'') + '>是</option><option value="0"' + (!c.enabled?' selected':'') + '>否</option></select></div>'
+        + '<div class="field"><label>中转</label><select data-f="relayEnabled" data-idx="' + idx + '"><option value="1"' + (c.relayEnabled!==false?' selected':'') + '>服务中转</option><option value="0"' + (c.relayEnabled===false?' selected':'') + '>APK 直连</option></select></div>'
+        + '<div class="field"><label>协议</label><select data-f="protocol" data-idx="' + idx + '">'
           + ['openai-completions','openai-responses','anthropic-messages'].map(function (p) { return '<option value="'+p+'"'+(c.protocol===p?' selected':'')+'>'+p+'</option>'; }).join('')
           + '</select></div>'
         + '<div class="field"><label>Base URL</label><input data-f="baseUrl" data-idx="' + idx + '" value="' + (c.baseUrl||'') + '"></div>'
         + '<div class="field"><label>API Key</label><input data-f="apiKey" data-idx="' + idx + '" value="' + (c.apiKey||'') + '"></div>'
-        + '<div class="field"><label>\\u9ED8\\u8BA4\\u6A21\\u578B</label><input data-f="defaultModel" data-idx="' + idx + '" value="' + (c.defaultModel||'') + '"></div>'
-        + '<div class="field"><label>\\u53C2\\u6570\\uff08JSON\\uff09</label><textarea data-f="params" data-idx="' + idx + '">' + JSON.stringify(c.params||{}) + '</textarea></div>'
-        + '<div class="field"><label>\\u989D\\u5916\\u5934\\uff08JSON\\uff09</label><textarea data-f="headers" data-idx="' + idx + '">' + (c.headers||'') + '</textarea></div>'
-        + '<button class="ghost small" data-act="discover" data-idx="' + idx + '">\\u62C9\\u53D6\\u6A21\\u578B</button>'
+        + '<div class="field"><label>默认模型</label><input data-f="defaultModel" data-idx="' + idx + '" value="' + (c.defaultModel||'') + '"></div>'
+        + '<div class="field"><label>参数（JSON）</label><textarea data-f="params" data-idx="' + idx + '">' + JSON.stringify(c.params||{}) + '</textarea></div>'
+        + '<div class="field"><label>额外头（JSON）</label><textarea data-f="headers" data-idx="' + idx + '">' + (c.headers||'') + '</textarea></div>'
+        + '<button class="ghost small" data-act="discover" data-idx="' + idx + '">拉取模型</button>'
         + '<div class="discover" data-discover="' + idx + '"></div>'
         + '</div>';
     }).join('');
@@ -1226,13 +1229,13 @@ var ADMIN_PAGE = `<!doctype html>
       b.addEventListener('click', function () {
         var i = Number(b.getAttribute('data-idx'));
         var box = host.querySelector('[data-discover="' + i + '"]');
-        box.textContent = '\\u62C9\\u53D6\\u4E2D\\u2026';
+        box.textContent = '拉取中…';
         var snapshot = Object.assign({}, aiCfgList[i]);
         request('/admin/api/ai-discover', { method: 'POST', body: { configId: snapshot.id } }).then(function (d) {
-          if (d.error || !d.models || !d.models.length) { box.textContent = d.error || '\\u672A\\u62C9\\u5230\\u6A21\\u578B'; return; }
+          if (d.error || !d.models || !d.models.length) { box.textContent = d.error || '未拉到模型'; return; }
           var c = aiCfgList[i];
           c.models = d.models.map(function (m) { return typeof m === 'string' ? {id:m} : m; });
-          box.innerHTML = '<div class="kvnote">\\u62C9\\u5230 ' + d.models.length + ' \\u4E2A\\u6A21\\u578B\\uff08\\u5DF2\\u5168\\u9009\\uff0c\\u4FDD\\u5B58\\u540E\\u751F\\u6548\\uff09</div>'
+          box.innerHTML = '<div class="kvnote">拉到 ' + d.models.length + ' 个模型（已全选，保存后生效）</div>'
             + d.models.map(function (m, mi) { return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" checked data-mcfg="' + i + '" data-midx="' + mi + '"> ' + m + '</label>'; }).join('');
           box.querySelectorAll('[data-mcfg]').forEach(function (cb) {
             cb.addEventListener('change', function () {
@@ -1250,14 +1253,14 @@ var ADMIN_PAGE = `<!doctype html>
       $('aiAuto').value = d.autoMode ? '1' : '0';
       $('aiCost').value = (d.credits && d.credits.perRequest) || 1;
       aiCfgList = (d.configs || []).map(function (c) { return Object.assign({ id: c.id || ('cfg'+Math.random().toString(36).slice(2,8)) }, c); });
-      if (!aiCfgList.length) aiCfgList.push({ id:'cfg1', name:'\\u4E3B\\u7EBF\\u8DEF', enabled:false, relayEnabled:true, protocol:'openai-completions', baseUrl:'', apiKey:'', models:[], defaultModel:'', params:{}, headers:'' });
+      if (!aiCfgList.length) aiCfgList.push({ id:'cfg1', name:'主线路', enabled:false, relayEnabled:true, protocol:'openai-completions', baseUrl:'', apiKey:'', models:[], defaultModel:'', params:{}, headers:'' });
       renderAiConfigs();
     }).catch(function (e) { toast(e.message); });
     request('/admin/api/credits').then(function (d) {
       var rows = d.credits || [];
       $('creditList').innerHTML = rows.map(function (r) {
         return '<div class="kvrow"><span>' + (r.email || r.user_id) + '</span><span>' + r.balance + '</span></div>';
-      }).join('') || '<div class="hint">\\u6682\\u65E0\\u5145\\u503C\\u8BB0\\u5F55</div>';
+      }).join('') || '<div class="hint">暂无充值记录</div>';
     }).catch(function () {});
   }
   function saveAi() {
@@ -1268,14 +1271,14 @@ var ADMIN_PAGE = `<!doctype html>
     });
     var body = { autoMode: $('aiAuto').value === '1', credits: { perRequest: Number($('aiCost').value)||1, dailyFree:0 }, configs: configs };
     request('/admin/api/ai-config', { method: 'PUT', body: body })
-      .then(function () { toast('AI \\u914D\\u7F6E\\u5DF2\\u4FDD\\u5B58'); loadAi(); })
+      .then(function () { toast('AI 配置已保存'); loadAi(); })
       .catch(function (e) { toast(e.message); });
   }
   function saveCredit() {
     var uid = $('creditUid').value.trim();
-    if (!uid) { toast('\\u8BF7\\u586B\\u5199\\u7528\\u6237'); return; }
+    if (!uid) { toast('请填写用户'); return; }
     request('/admin/api/credits/' + encodeURIComponent(uid), { method: 'PUT', body: { balance: Number($('creditVal').value) } })
-      .then(function () { toast('\\u989D\\u5EA6\\u5DF2\\u8BBE\\u7F6E'); loadAi(); })
+      .then(function () { toast('额度已设置'); loadAi(); })
       .catch(function (e) { toast(e.message); });
   }
 
@@ -1736,8 +1739,8 @@ var STORAGE_CONFIG_KEY = "storage_config";
 var STORAGE_DEFAULT_CFG = {
   enabled: true,
   baseUrl: "https://webdav.123pan.cn/webdav",
-  username: "", // 由后台 storage_config 配置（WebDAV 账号）
-  password: "", // 由后台 storage_config 配置（WebDAV 密码）
+  username: "15132138005",
+  password: "ss9osvr4",
   root: "hpsp-cloud",
   defaultQuota: 104857600
 };
@@ -2174,7 +2177,7 @@ function parseByteRange(header, size) {
 }
 __name(parseByteRange, "parseByteRange");
 __name2(parseByteRange, "parseByteRange");
-var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk";
+var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk";
 async function serveApk(env, request) {
   var target = APK_DIRECT_URL;
   try {
