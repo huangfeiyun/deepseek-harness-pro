@@ -4,11 +4,13 @@
 /// and stored as a provider credential on the engine.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'sync_state.dart' show syncControllerProvider;
 import 'providers_state.dart' show providerBackendProvider;
@@ -43,6 +45,9 @@ class AiConfig {
 
   bool get relay => relayEnabled;
 
+  /// 供 UI 展示的安全摘要：只含线路名/协议/模型数，绝不含 apiKey。
+  String get safeSummary => '$name · $protocol · ${models.length} 个模型';
+
   static AiConfig fromJson(Map m) => AiConfig(
         id: (m['id'] as String?) ?? 'cfg',
         name: (m['name'] as String?) ?? '',
@@ -70,6 +75,8 @@ class PlatformAiState {
     this.perRequest = 1,
     this.busy = false,
     this.error,
+    this.refreshHours = 1,
+    this.lastRefreshAt,
   });
 
   final bool enabled;
@@ -80,6 +87,12 @@ class PlatformAiState {
   final bool busy;
   final String? error;
 
+  /// 自动拉取平台模型的间隔（小时）。默认 1 小时，无「关闭」选项。
+  final double refreshHours;
+
+  /// 上次成功拉取时间，用于展示距离下次拉取。
+  final DateTime? lastRefreshAt;
+
   PlatformAiState copyWith({
     bool? enabled,
     bool? autoMode,
@@ -88,6 +101,8 @@ class PlatformAiState {
     int? perRequest,
     bool? busy,
     Object? error = _sentinel,
+    double? refreshHours,
+    Object? lastRefreshAt = _sentinel,
   }) =>
       PlatformAiState(
         enabled: enabled ?? this.enabled,
@@ -97,16 +112,70 @@ class PlatformAiState {
         perRequest: perRequest ?? this.perRequest,
         busy: busy ?? this.busy,
         error: identical(error, _sentinel) ? this.error : (error as String?),
+        refreshHours: refreshHours ?? this.refreshHours,
+        lastRefreshAt:
+            identical(lastRefreshAt, _sentinel) ? this.lastRefreshAt : (lastRefreshAt as DateTime?),
       );
 }
 
 const _sentinel = Object();
 
+/// 自动拉取间隔可选值（小时）：无「关闭」，默认 1 小时。
+const platformAiRefreshOptions = <double>[1, 2, 3, 4, 5, 10, 12, 24];
+
+/// 持久化键（非敏感，普通 SharedPreferences 即可）。
+const _kRefreshHours = 'dshp_platform_ai_refresh_hours';
+
 final platformAiProvider = NotifierProvider<PlatformAiController, PlatformAiState>(PlatformAiController.new);
 
 class PlatformAiController extends Notifier<PlatformAiState> {
+  Timer? _timer;
+
   @override
-  PlatformAiState build() => const PlatformAiState();
+  PlatformAiState build() {
+    ref.onDispose(() => _timer?.cancel());
+    // 异步读出持久化的间隔；读完再按间隔排定时器。
+    unawaited(_loadPrefs());
+    return const PlatformAiState();
+  }
+
+  Future<void> _loadPrefs() async {
+    double hours = 1;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final d = prefs.getDouble(_kRefreshHours);
+      final s = prefs.getString(_kRefreshHours);
+      final raw = d ?? (s == null ? null : double.tryParse(s));
+      if (raw != null && raw > 0) hours = raw;
+    } catch (_) {}
+    if (!ref.mounted) return;
+    state = state.copyWith(refreshHours: hours);
+    _schedule();
+  }
+
+  /// 设置自动拉取间隔并持久化，同时重排定时器。
+  Future<void> setRefreshHours(double hours) async {
+    final v = hours > 0 ? hours : 1.0;
+    state = state.copyWith(refreshHours: v);
+    _schedule();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_kRefreshHours, v);
+    } catch (_) {}
+  }
+
+  /// 按当前间隔安排周期性拉取（仅登录后生效；无关闭选项）。
+  void _schedule() {
+    _timer?.cancel();
+    if (ref.read(syncControllerProvider).account == null) return;
+    final hours = state.refreshHours > 0 ? state.refreshHours : 1.0;
+    final duration = Duration(milliseconds: (hours * 3600 * 1000).round());
+    _timer = Timer.periodic(duration, (_) {
+      if (!ref.mounted) return;
+      if (ref.read(syncControllerProvider).account == null) return;
+      unawaited(refresh());
+    });
+  }
 
   Uri _uri(String path) {
     final base = ref.read(syncControllerProvider).baseUrl;
@@ -148,7 +217,10 @@ class PlatformAiController extends Notifier<PlatformAiState> {
         credits: credits is num ? credits.toInt() : 0,
         perRequest: perReq is num ? perReq.toInt() : 1,
         error: null,
+        lastRefreshAt: DateTime.now(),
       );
+      // 登录后首次成功拉取时启动周期定时器（之前未登录时 _schedule 直接返回）。
+      _schedule();
       // 配置拉取成功后自动同步线路：既能在升级后纠正旧的 query 式中转地址，
       // 也能让新账号登录后无需手动点一次"启用"就能在模型列表里看到平台 AI。
       if (state.enabled && state.configs.isNotEmpty) {

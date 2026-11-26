@@ -15,6 +15,7 @@ import '../providers/provider_widgets.dart' show FormFieldBlock, FormFieldGroup;
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import 'settings_widgets.dart';
+import 'platform_ai_page.dart' show PlatformAiPage;
 import 'storage_page.dart' show StoragePage;
 
 class SyncPage extends ConsumerStatefulWidget {
@@ -199,16 +200,10 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 title: '平台内置 AI',
                 subtitle: ai.error ??
                     (!ai.enabled
-                        ? '点击获取 AI 配置'
+                        ? '查看平台 AI 线路与额度'
                         : '${ai.configs.length} 套配置 · ${ai.autoMode ? 'Auto 自动' : '手动选择'} · 剩余额度 ${ai.credits}'),
-                onTap: busy || ai.busy
-                    ? null
-                    : () => unawaited(() async {
-                          await aiController.refresh();
-                          if (!mounted) return;
-                          final next = ref.read(platformAiProvider);
-                          if (next.enabled && next.configs.isNotEmpty) await aiController.enable();
-                        }()),
+                onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const PlatformAiPage())),
               ),
               SettingsTile(
                 icon: AppIcons.cloud,
