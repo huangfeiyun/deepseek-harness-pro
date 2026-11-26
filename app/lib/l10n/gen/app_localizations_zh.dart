@@ -24523,6 +24523,9 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get updateDownloadChannels => '下载渠道';
+
+  @override
   String get usageStatsTitle => '发送匿名使用统计';
 
   @override

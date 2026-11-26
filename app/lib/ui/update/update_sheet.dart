@@ -254,6 +254,27 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   ),
                   const SizedBox(height: 16),
                   if (_status(context, update) case final status?) ...[status, const SizedBox(height: 16)],
+                  // Named download channels (all served through our Worker proxy).
+                  if (!update.busy && update.asset != null && update.asset!.channels.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                      child: Text(l10n.updateDownloadChannels, style: SettingsSection.titleStyle(context)),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final ch in update.asset!.channels)
+                          ActionChip(
+                            label: Text(ch.label),
+                            onPressed: () => unawaited(
+                              ref.read(appUpdateProvider.notifier).downloadChannel(ch.url),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (!update.busy && (update.task == UpdateTaskPhase.ready ||
                       update.task == UpdateTaskPhase.needsPermission ||
                       update.task == UpdateTaskPhase.failed && _systemInstallerHelps.contains(update.problem))) ...[

@@ -343,6 +343,10 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   _ReadyApk? _apk;
   Future<String?>? _installedHash;
   bool _privilegedDispatching = false;
+
+  /// When the person taps a named download channel in the update sheet, that
+  /// Worker-proxied URL is tried first. Cleared on every new download.
+  Uri? _forcedUrl;
   int _reconcileRead = 0;
 
   /// Bumped per download and install attempt: a late answer from an abandoned
@@ -801,7 +805,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
   // ── Download ───────────────────────────────────────────────────────────────
 
-  Future<void> startDownload() async {
+  /// Download using a specific named channel (Worker-proxied URL) first.
+  Future<void> downloadChannel(Uri url) => startDownload(forcedUrl: url);
+
+  Future<void> startDownload({Uri? forcedUrl}) async {
+    _forcedUrl = forcedUrl;
     if (_noticeOnly) return;
     await ready;
     final release = state.latest;
@@ -891,6 +899,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     // dead mirror never blocks the update.
     List<DownloadUrl> urls(Uri own, String name) {
       final candidates = <Uri>[own, ...asset.allUrls.where((u) => u != own), githubReleaseAsset(release.tag, name)];
+      final forced = _forcedUrl;
+      if (forced != null) {
+        candidates.remove(forced);
+        candidates.insert(0, forced);
+      }
       return sources.downloadUrls(candidates, preferredMirror: mirror);
     }
 

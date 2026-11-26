@@ -25832,6 +25832,9 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get updateDownloadChannels => 'Download channels';
+
+  @override
   String get usageStatsTitle => 'Send anonymous usage stats';
 
   @override

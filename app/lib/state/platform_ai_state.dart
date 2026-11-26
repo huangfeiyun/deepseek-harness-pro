@@ -149,6 +149,11 @@ class PlatformAiController extends Notifier<PlatformAiState> {
         perRequest: perReq is num ? perReq.toInt() : 1,
         error: null,
       );
+      // 配置拉取成功后自动同步线路：既能在升级后纠正旧的 query 式中转地址，
+      // 也能让新账号登录后无需手动点一次"启用"就能在模型列表里看到平台 AI。
+      if (state.enabled && state.configs.isNotEmpty) {
+        await _apply(silent: true);
+      }
     } catch (e) {
       state = state.copyWith(busy: false, error: '连接失败：$e');
     }
@@ -157,23 +162,25 @@ class PlatformAiController extends Notifier<PlatformAiState> {
   /// Create/update platform provider(s) on the engine. Each enabled config
   /// becomes its own provider so the user can switch (Auto = try all). In relay
   /// mode all point at the gateway with the platform token as key.
-  Future<void> enable() async {
+  Future<void> enable() => _apply(silent: false);
+
+  Future<void> _apply({required bool silent}) async {
     final account = ref.read(syncControllerProvider).account;
     if (account == null) {
-      state = state.copyWith(error: '请先登录平台账号。');
+      if (!silent) state = state.copyWith(error: '请先登录平台账号。');
       return;
     }
     final backend = ref.read(providerBackendProvider);
     if (backend == null) {
-      state = state.copyWith(error: '引擎未连接。');
+      if (!silent) state = state.copyWith(error: '引擎未连接。');
       return;
     }
     final usable = state.configs.where((c) => c.enabled).toList();
     if (usable.isEmpty) {
-      state = state.copyWith(error: '平台 AI 暂未开放。');
+      if (!silent) state = state.copyWith(error: '平台 AI 暂未开放。');
       return;
     }
-    state = state.copyWith(busy: true, error: null);
+    if (!silent) state = state.copyWith(busy: true, error: null);
     try {
       final origin = ref.read(syncControllerProvider).baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final current = await backend.read();
@@ -183,7 +190,15 @@ class PlatformAiController extends Notifier<PlatformAiState> {
         final c = usable[i];
         final protocol = ProviderApi.fromWire(c.protocol) ?? ProviderApi.openaiCompletions;
         final route = i == 0 ? platformAiRoute : '$platformAiRoute-$i';
-        final baseUrl = c.relay ? '$origin/api/ai/relay?config=${Uri.encodeComponent(c.id)}' : c.baseUrl;
+        // 优先用服务端下发的路径式中转地址（/api/ai/relay/<id>）。
+        // 引擎会在 baseURL 后追加 /chat/completions 之类的路径段，
+        // 若把线路 id 放在 query 上会被拼坏，导致中转找不到线路。
+        final relayPath = '/api/ai/relay/${Uri.encodeComponent(c.id)}';
+        final baseUrl = c.relay
+            ? (c.baseUrl.isNotEmpty && !c.baseUrl.contains('?'))
+                ? c.baseUrl
+                : '$origin$relayPath'
+            : c.baseUrl;
         final key = c.relay ? account.token : c.apiKey;
         final models = c.models.isEmpty
             ? [ProviderModelSpec(id: c.defaultModel.isNotEmpty ? c.defaultModel : 'default')]
@@ -208,9 +223,9 @@ class PlatformAiController extends Notifier<PlatformAiState> {
         }
         if (key.isNotEmpty) await backend.storeKey(keyRef, key);
       }
-      state = state.copyWith(busy: false, enabled: true);
+      state = state.copyWith(busy: false, enabled: true, error: null);
     } catch (e) {
-      state = state.copyWith(busy: false, error: '启用失败：$e');
+      state = state.copyWith(busy: false, error: silent ? null : '启用失败：$e');
     }
   }
 }

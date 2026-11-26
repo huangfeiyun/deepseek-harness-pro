@@ -20,11 +20,9 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
-/// The one and only WebDAV source this project uses (123pan). The app speaks
-/// to it directly on update so it is not blocked by the worker's egress IP.
-const _davHost = 'webdav.123pan.cn';
-// base64("15132138005:ss9osvr4") — the single DAV account for this project.
-const _davAuthorization = 'Basic MTUxMzIxMzgwMDU6c3M5b3N2cjQ=';
+/// Network-disk downloads go through our own Worker proxy (/download/dav).
+/// No WebDAV host, account or password is embedded in the app: the credentials
+/// live only on the server, so a decompiled APK cannot leak them.
 
 /// Release repository label (kept for display / compat; all URLs now point to
 /// the owner's own server).
@@ -281,10 +279,8 @@ class UpdateSources {
       if (url.host != 'github.com') {
         if (seen.add(url)) {
           final channel = this.channel;
-          var headers = channel != null && channel.covers(url) ? channel.headers : const <String, String>{};
-          // 网盘直链（唯一 DAV 账号）需要 Basic auth；内置凭证让软件内更新
-          // 能自动下载，无需用户手动输入。签名链由服务端 302 后原生支持断点续传。
-          if (url.host == _davHost) headers = {...headers, 'authorization': _davAuthorization};
+          final headers = channel != null && channel.covers(url) ? channel.headers : const <String, String>{};
+          // 网盘下载已统一走本站 Worker 代理（/download/dav），无需任何凭据。
           out.add(DownloadUrl(url, mirrorId: null, label: url.host, headers: headers));
         }
         continue;

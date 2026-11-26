@@ -48,7 +48,7 @@ class FakeUpdate extends AppUpdateController {
   }
 
   @override
-  Future<void> startDownload() async {
+  Future<void> startDownload({Uri? forcedUrl}) async {
     calls.add('startDownload');
     state = state.copyWith(task: UpdateTaskPhase.downloading, received: 0, total: () => state.asset?.size);
   }

@@ -162,5 +162,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "updateDownloadChannels": "下载渠道"
 }

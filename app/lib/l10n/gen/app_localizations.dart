@@ -44972,6 +44972,12 @@ abstract class L10n {
   /// **'正在下载 {percent}%'**
   String updateDownloadingPercent(int percent);
 
+  /// No description provided for @updateDownloadChannels.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载渠道'**
+  String get updateDownloadChannels;
+
   /// No description provided for @usageStatsTitle.
   ///
   /// In zh, this message translates to:
