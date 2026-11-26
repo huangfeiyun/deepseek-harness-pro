@@ -55,6 +55,11 @@ void main() {
 
   Map<String, dynamic> manifest({String? page = 'https://updates.example/ohos/releases/1.2.0'}) {
     final result = jsonDecode(fixture('update.json')) as Map<String, dynamic>;
+    // The feed has to be newer than whatever this build calls itself. Pinning a
+    // literal (1.2.0) breaks the moment pubspec's version passes it: the app is
+    // then "up to date" and every contract here fails for the wrong reason.
+    final current = AppInfo.version.split('+').first.split('.').map(int.parse).toList();
+    result['version'] = '${current[0]}.${current[1]}.${current[2] + 1}';
     if (page == null) {
       result.remove('page');
     } else {
