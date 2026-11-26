@@ -12,8 +12,14 @@ release builds share one sequence: whatever is built later installs over
 whatever was built earlier. The clock is a fixed UTC+8, not the machine's zone,
 so a timezone or DST change can't make it go backwards.
 
+A machine whose clock reads *earlier* than a build that already shipped (a
+restored VM, a mis-set time) would still go backwards. Pass the highest code
+already shipped as `--floor` — tooling/build-apk.sh keeps it in
+tooling/version_code_floor — and the result is lifted above it.
+
     python3 tooling/build_number.py                              # now
     python3 tooling/build_number.py --at 2026-10-25T12:34+08:00
+    python3 tooling/build_number.py --floor 11281705             # above that build
     python3 tooling/build_number.py --decode 10251234
     python3 tooling/build_number.py --check 10251234             # exit 1 if not a valid versionCode
 """
@@ -28,8 +34,13 @@ MAX_VERSION_CODE = 2_100_000_000
 YEAR_SPAN = 100_000_000
 
 
-def build_number(at: datetime.datetime | None = None) -> int:
-    """The versionCode for a build at [at] (timezone-aware; default now)."""
+def build_number(at: datetime.datetime | None = None, floor: int = 0) -> int:
+    """The versionCode for a build at [at] (timezone-aware; default now).
+
+    [floor] is the highest versionCode already shipped: the result is always
+    above it, so a build made while the clock sits in the past (a rolled-back
+    VM, a mis-set time) still installs over what is on people's phones.
+    """
     if at is None:
         at = datetime.datetime.now(datetime.timezone.utc)
     if at.tzinfo is None or at.utcoffset() is None:
@@ -38,6 +49,9 @@ def build_number(at: datetime.datetime | None = None) -> int:
     if t.year < EPOCH_YEAR:
         raise ValueError(f"{t:%Y-%m-%d %H:%M} is before {EPOCH_YEAR}")
     code = (t.year - EPOCH_YEAR) * YEAR_SPAN + int(t.strftime("%m%d%H%M"))
+    if floor:
+        check(floor)
+        code = max(code, floor + 1)
     if code > MAX_VERSION_CODE:
         raise ValueError(f"{code} is over Android's versionCode limit {MAX_VERSION_CODE}")
     return code
@@ -69,6 +83,8 @@ def main() -> None:
     group.add_argument("--at", help="ISO time with offset, e.g. 2026-10-25T12:34+08:00")
     group.add_argument("--decode", type=int, metavar="CODE", help="print the build time a versionCode stands for")
     group.add_argument("--check", type=int, metavar="CODE", help="exit 1 unless CODE is a valid versionCode")
+    parser.add_argument("--floor", type=int, metavar="CODE",
+                        help="highest versionCode already shipped; never return CODE or less")
     args = parser.parse_args()
     try:
         if args.decode is not None:
@@ -76,7 +92,8 @@ def main() -> None:
         elif args.check is not None:
             check(args.check)
         else:
-            print(build_number(datetime.datetime.fromisoformat(args.at) if args.at else None))
+            print(build_number(datetime.datetime.fromisoformat(args.at) if args.at else None,
+                               floor=args.floor or 0))
     except ValueError as e:
         sys.exit(f"build_number: {e}")
 

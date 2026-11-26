@@ -79,9 +79,16 @@ if [[ -z $name ]]; then
 fi
 [[ $name =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || die "not a version name: '$name'"
 
-# Build number: the build minute unless given.
+# Build number: the build minute unless given, never at or below what has
+# already shipped. A VM whose clock sits in the past would otherwise hand out a
+# versionCode below the one on people's phones, and Android refuses to install
+# that ("package is older than the installed version").
+floor_file="$ROOT/tooling/version_code_floor"
+floor=$(tr -dc '0-9' < "$floor_file" 2>/dev/null || true)
+[[ -n $floor ]] || floor=0
+floor=$((10#$floor))
 if [[ -z $code ]]; then
-  code=$(python3 "$ROOT/tooling/build_number.py")
+  code=$(python3 "$ROOT/tooling/build_number.py" --floor "$floor")
 else
   [[ $code =~ ^[0-9]+$ ]] || die "build number is a positive integer: $code"
   python3 "$ROOT/tooling/build_number.py" --check "$code" || exit 1
@@ -89,7 +96,13 @@ else
   # Gradle treats 1 as pubspec's placeholder and replaces it with the build minute.
   ((code != 1)) || die "build number 1 is reserved for the pubspec placeholder; omit --build-number for automatic numbering"
 fi
+if ((code <= floor)); then
+  echo "build-apk: warning: $code is not above the last shipped $floor; Android will refuse to install it over that build" >&2
+fi
 when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
+if ((code > floor)) && ((code - floor > 60)); then
+  echo "build-apk: versionCode $code is above the last shipped $floor because this machine's clock reads earlier than that build; keeping the number monotonic" >&2
+fi
 
 platform_of() { case "$1" in arm64) echo android-arm64 ;; x64) echo android-x64 ;; esac; }
 
@@ -191,6 +204,10 @@ for i in "${!flavors[@]}"; do
   fi
   built+=("$apk")
 done
+
+# Remember it, so no later build (on this or any machine sharing the checkout)
+# can hand out a versionCode at or below this one.
+((code > floor)) && printf '%s\n' "$code" > "$floor_file"
 
 echo
 echo "dshp $name ($code, $when)"

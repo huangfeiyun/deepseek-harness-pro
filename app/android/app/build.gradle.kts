@@ -34,6 +34,16 @@ fun buildMinuteVersionCode(): Int {
     return (t.year - 2026) * 100_000_000 + t.monthValue * 1_000_000 + t.dayOfMonth * 10_000 + t.hour * 100 + t.minute
 }
 
+// tooling/version_code_floor holds the highest versionCode already shipped. A
+// machine whose clock reads earlier than that build (a restored VM, a mis-set
+// time) would otherwise hand out a number Android refuses to install over it.
+fun floorVersionCode(): Int {
+    val f = rootProject.projectDir.parentFile.parentFile.resolve("tooling/version_code_floor")
+    return f.takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull() ?: 0
+}
+
+fun autoVersionCode(): Int = maxOf(buildMinuteVersionCode(), floorVersionCode() + 1)
+
 android {
     namespace = "com.deepseekharness.huangfeiyun"
     compileSdk = flutter.compileSdkVersion
@@ -55,7 +65,7 @@ android {
         // Target 28 like Termux, so the API 29+ exec restriction on app-private
         // files does not apply to binaries inside the rootfs.
         targetSdk = 28
-        versionCode = flutter.versionCode.takeIf { it > 1 } ?: buildMinuteVersionCode()
+        versionCode = flutter.versionCode.takeIf { it > 1 } ?: autoVersionCode()
         versionName = flutter.versionName
     }
 

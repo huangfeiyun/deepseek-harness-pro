@@ -87,6 +87,15 @@ class BuildNumberTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(bad)
 
+    def test_floor_keeps_the_number_above_what_shipped(self):
+        # A VM whose clock sits behind the last release must still hand out a
+        # versionCode that installs over it (1.2.8 shipped 11281705 on a clock
+        # that read 2026-11-28; a 11-26 build would otherwise be 11262242).
+        self.assertEqual(build_number(at("2026-11-26T22:42+08:00"), floor=11281705), 11281706)
+        # Below the clock it changes nothing.
+        self.assertEqual(build_number(at("2026-11-26T22:42+08:00"), floor=11260000), 11262242)
+        self.assertEqual(build_number(at("2026-11-26T22:42+08:00")), 11262242)
+
     def test_gradle_fallback_uses_the_same_encoding(self):
         gradle = (ROOT / "app" / "android" / "app" / "build.gradle.kts").read_text(encoding="utf-8")
         self.assertIn("ZoneOffset.ofHours(8)", gradle)
@@ -94,7 +103,11 @@ class BuildNumberTest(unittest.TestCase):
             "(t.year - 2026) * 100_000_000 + t.monthValue * 1_000_000 + t.dayOfMonth * 10_000 + t.hour * 100 + t.minute",
             gradle,
         )
-        self.assertIn("flutter.versionCode.takeIf { it > 1 } ?: buildMinuteVersionCode()", gradle)
+        self.assertIn("flutter.versionCode.takeIf { it > 1 } ?: autoVersionCode()", gradle)
+        # …and that fallback respects the shipped floor, so `flutter run` on a
+        # rolled-back clock doesn't downgrade (and uninstall) the app.
+        self.assertIn("tooling/version_code_floor", gradle)
+        self.assertIn("maxOf(buildMinuteVersionCode(), floorVersionCode() + 1)", gradle)
 
 
 class BuildApkDryRunTest(unittest.TestCase):
@@ -119,7 +132,11 @@ class BuildApkDryRunTest(unittest.TestCase):
         self.assertEqual(len(codes), 1)
         code = int(codes.pop())
         now = datetime.datetime.now(UTC_OFFSET)
-        self.assertLess(abs((decode(code) - now).total_seconds()), 180)
+        floor = int((ROOT / "tooling" / "version_code_floor").read_text().strip() or 0)
+        # Never at or below a shipped build, even when the clock reads earlier.
+        self.assertGreater(code, floor)
+        # Otherwise it is this minute; a rolled-back clock can only push it later.
+        self.assertGreaterEqual((decode(code) - now).total_seconds(), -180)
         self.assertIn("--flavor arm64 --target-platform android-arm64", commands[0])
         self.assertIn("--flavor x64 --target-platform android-x64", commands[1])
         for c in commands:
