@@ -89,9 +89,12 @@ class AutoRun {
 
 /// 从当前目录把可用模型随机打乱成候选队列。目录为空（无可用模型）返回 null。
 AutoRun? startAutoRun(ModelCatalog? catalog, String text, List<DraftAttachment> attachments, {Random? random}) {
-  final candidates = [
+  // 哨兵绝不能成为候选：一旦引擎目录里混入 __dshp_auto__/__auto__（例如被污染的默认
+  // 模型），把它当真实线路下发会让引擎报 NO_ADAPTER。这里做第一道防御，只保留真实模型。
+  final candidates = <ModelSelection>[
     for (final model in catalog?.models ?? const <ModelInfo>[])
-      ModelSelection(provider: model.provider, model: model.id, reasoningEffort: startingEffort(model)),
+      if (!isAutoSelection(ModelSelection(provider: model.provider, model: model.id)))
+        ModelSelection(provider: model.provider, model: model.id, reasoningEffort: startingEffort(model)),
   ];
   if (candidates.isEmpty) return null;
   candidates.shuffle(random ?? Random());

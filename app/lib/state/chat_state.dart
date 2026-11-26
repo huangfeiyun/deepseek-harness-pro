@@ -1362,6 +1362,13 @@ class ChatController extends Notifier<ChatState> {
     if (_autoMode && _autoRun == null) {
       _autoRun = startAutoRun(ref.read(modelCatalogProvider).value, body, attachments);
     }
+    // Auto 必须先把哨兵解析成真实模型才能发送。若目录还没加载好/没有任何可用模型，
+    // 绝不能放着哨兵不管直接 prompt —— 引擎没有 __dshp_auto__ 的 adapter，会报 NO_ADAPTER。
+    // 这里直接拒绝丢弃本次发送并给出明确提示，等目录就绪后用户可重试。
+    if (_autoMode && _autoRun == null) {
+      state = state.copyWith(error: appL10n.stateChatModelSwitchFailed);
+      return false;
+    }
     final operation = _ChatOperation(ref, client, _syncScope);
     final content = _contentKey(body, attachments);
     final retrying = _unsettled?.content == content;
@@ -1546,6 +1553,9 @@ class ChatController extends Notifier<ChatState> {
         reasoningEffort: selection.reasoningEffort,
       );
       if (!_currentOperation(operation)) return false;
+      // 引擎回显若仍是哨兵，说明会话/默认模型被污染过，这次发送必须中止，
+      // 否则 prompt 会带着 __dshp_auto__ 让引擎报 NO_ADAPTER。
+      if (isAutoSelection(result.selected)) return false;
       _autoLastReal = result.selected;
       return true;
     } catch (_) {

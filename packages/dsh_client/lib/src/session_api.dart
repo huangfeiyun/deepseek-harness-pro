@@ -763,6 +763,17 @@ class DshClient {
     required String model,
     String? reasoningEffort,
   }) async {
+    // 最后一道防线：Auto 哨兵（__dshp_auto__ / __auto__）只是客户端编排用的虚拟
+    // 路由，引擎根本没有对应 adapter。若让它进入 session/selectModel，引擎会把这个
+    // 会话（及其后续默认模型）钉在哨兵上，导致每次发送都报 NO_ADAPTER。真正的模型
+    // 必须在下发前解析好；这里拦截任何漏网的哨兵，且不接触网络。
+    if (provider == '__dshp_auto__' || model == '__auto__') {
+      throw ArgumentError.value(
+        '$provider/$model',
+        'setModelResult',
+        'Auto sentinel must be resolved to a real model before reaching the engine',
+      );
+    }
     final value = asMapOrEmpty(
       await rpc.call('session/selectModel', {
         'request': {'sessionId': sessionId, 'provider': provider, 'model': model, 'reasoningEffort': ?reasoningEffort},
