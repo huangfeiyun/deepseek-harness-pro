@@ -2604,7 +2604,9 @@ var GITEE_PARTS = GITEE_PARTS_BASE;
 var DAV_BASE = "https://webdav.123pan.cn/webdav";
 // 123pan 上真实文件名不带 "v" 前缀（与 GitHub/Gitee 的发布名不同），务必与此保持一致。
 var DAV_PATH = "/apk/DeepSeek-Harness-Pro-1.2.12-arm64.apk";
-var DAV_AUTH_B64 = "MTUxMzIxMzgwMDU6c3M5b3N2cjQ=";
+// 网盘凭据只放在 Worker secret（DAV_AUTH）里，不写进仓库：这是公开仓库，
+// base64 一解就是账号密码。留空时网盘通道自动跳过，回退 GitHub 中转。
+var DAV_AUTH_B64 = "";
 // 新用户注册赠送额度（点）。0 表示不赠送。
 var DEFAULT_SIGNUP_CREDITS = 1000;
 // 后付费模式下允许的最低余额（点），低于此值拒绝请求，避免无限欠费。
@@ -2797,10 +2799,13 @@ async function serveDavApk(env, request) {
     } catch (e) {}
   }
   // 签名过期/网盘失败：回退到 WebDAV 带鉴权实时拉取，再退到 GitHub 直链中转。
-  try {
-    var d = await proxyStream(request, DAV_BASE + "/" + DAV_PATH, DAV_AUTH_B64.startsWith("Basic " ) ? DAV_AUTH_B64 : ("Basic " + DAV_AUTH_B64));
-    if (d && d.ok) return d;
-  } catch (e) {}
+  var davAuth = (env && env.DAV_AUTH) || DAV_AUTH_B64;
+  if (davAuth) {
+    try {
+      var d = await proxyStream(request, DAV_BASE + "/" + DAV_PATH, davAuth.startsWith("Basic ") ? davAuth : ("Basic " + davAuth));
+      if (d && d.ok) return d;
+    } catch (e) {}
+  }
   return proxyStream(request, APK_DIRECT_URL, null);
 }
 
@@ -4116,8 +4121,8 @@ var index_default = {
       response = fail("not_found", "Not found.", 404);
     }
     }
-    // 诊断用：记录每一次账号接口请求（含成功），用于排查「App 提示出错」。
-    // 只保留最近 300 条，一天前的自动清理。
+    // 诊断用：只记录失败的账号接口（4xx/5xx），用来排查「App 提示出错」。
+    // 两天前的自动清理，避免占用 D1 的免费额度。
     if (path.indexOf("/api/v1/auth/") === 0 && response.status >= 400) {
       try {
         let code = "";
