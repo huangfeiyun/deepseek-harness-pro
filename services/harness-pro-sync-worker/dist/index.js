@@ -10,8 +10,8 @@ var LANDING_HTML = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="DeepSeek Harness Pro \u2014\u2014 \u628A DeepSeek Harness \u88C5\u8FDB\u53E3\u888B\u3002Android \u624B\u673A\u7248\uFF0C\u5185\u7F6E Linux \u4E0E Node.js \u8FD0\u884C\u73AF\u5883\uFF0C\u652F\u6301\u672C\u673A\u8FD0\u884C\u3001\u8FDC\u7A0B\u8FDE\u63A5\u3001\u63D2\u4EF6\u3001\u684C\u5BA0\u3001\u624B\u673A\u64CD\u63A7\u3002">
-<title>DeepSeek Harness Pro \xB7 \u628A DeepSeek Harness \u88C5\u8FDB\u53E3\u888B</title>
+<meta name="description" content="DeepSeek Harness Pro \u2014\u2014 \u628A DeepSeek Harness Pro \u88C5\u8FDB\u53E3\u888B\u3002Android \u624B\u673A\u7248\uFF0C\u5185\u7F6E Linux \u4E0E Node.js \u8FD0\u884C\u73AF\u5883\uFF0C\u652F\u6301\u672C\u673A\u8FD0\u884C\u3001\u8FDC\u7A0B\u8FDE\u63A5\u3001\u63D2\u4EF6\u3001\u684C\u5BA0\u3001\u624B\u673A\u64CD\u63A7\u3002">
+<title>DeepSeek Harness Pro \xB7 \u628A DeepSeek Harness Pro \u88C5\u8FDB\u53E3\u888B</title>
 <link rel="icon" href="data:image/webp;base64,UklGRh4zAABXRUJQVlA4IBIzAAAQowCdASoAAQABPmEqkEWkIqGhK1RMSIAMCWIG+IUD7nf3j/3Xm39ZegX4f+C84/cp2V5rHU/nq/6fq2/qP++9gbnoeZnzj/R5/hvUA/y3UwegR5y//w9nD+6f+L0wvUA/+/tpakbzN/f+G/5F9U/n/zb/wPuf5x+0XUj+Wfiv+H6D+Avzo1BfzD+q/73gQwCfq3+H/4/h6asvhn/o+4H/O/7n/0fLP8Qn8n/w/YD/oX92/8f+q923/F/+n+69EP1X/8f9d8Bn9C/vf7H+3N7MP3s9l39zEkRRwx1bd86cTBFs/+3smwMvsM2EaFr4ETrzZ6JJdWdh2unbgtxUiqd7vBU+EUysYQR5QRXtMkIbomiUHzH0QukrwUSI/9dO7nKSRjzVvPEQw7/BSsOlXTEoG2g5s8BnTGQO9SBpXv/QaQJRsMkaMF/jjOk33Ot9X9EVM5p6oGCybaPSU+e3EM6eeesJ77txfEKwGOgyN5hdRsIDcxh2/y/uh/feo34K/axoSfwOPfLcSZuYXGxkfR8svPwR6Qf97zVQxIEsYrvtHp+j6wUjWOmGPrcfKCgQ+EAJyws69PhRWl+zRtOiJSASDYd/5o5W2qmoBG+8Q3LmEy0IOwskvsQjDKtN/aZSiv+iA2E9w+dMjmhkSkZyE5ihlnqx/O254FWc4DVHDtzsPQHUi7fCkWF91vlAE++39EXdO+m895+G+pXTkcscACM4Dh4uD3a7u1PdMuLZQDnZd62M0x/hDJrBhURRFvTIDSibjGoen/hHugloBKUN69SgIppqGoiRkuSPcv0n/3Dltkyn8/s0LzGQJBoY+FdAMUGt6HV1jf970mWvannwsobKizvUSsgmWwj5y28wswMeB7lrVngSpYAexD7hgQKITIUPQbZlU1+3v5PdylKnOAy1yAMGMGKFel/sOds7Ox41cSqSKdohwB5u50eadD8iy3LP+fDCC9zg0aYf2q7CWye2r8hArYuc8jKp3lA7P/NMHdcllMemJtzKLw4tpNqaAIgLzi4TTfv+oTiVhI30UBycUPZ57R+L5wXnmWiYKmqHLbO58syMQ5tTu2boheq7qutw0xAjQtAgcogschZDKOjpXXYQax9nL1Y4fxz4/YMrkfx/+GlrpiTw+PajyTleY9BPZgaHrqn1/BvONPbe6lTJ5+TdVlKan+HkYoBOYJx1NVXB1chnCBR4u3u9n/3xvFW+SG/C2HY0GEJJZ/9LbqBUIjLFVkmhR717Gt4kotTYWtx2ni0GR9Qkam6n56jhB9q51VFRG0iDzvZRHCNM2HcPOsQ/ogzvHq+GTnuCuNrY8OD8+hRS3+jlhhc6U8tvnrU2ELDXRhiCFAqaO6l3LG6L8O+KvLM0TeveN63Oq4bA1IwkNa9QXS0QiZ3Ocw8nUUqDUd3IhCodnds+eVxxn7frTYR9XEq8pATvR9goWL6TEOLwM5w/7TrgIqOEmaLxRcKTnbwug1K9yw8oUJ+xsRD4OpgoPCAVu2aUZzU4jxFYPSjIveqKAF2KA+ERhwD40pOY8f/+4g7W+WIiSHkRo/Le7e6AZz3KT9dIMVd8wW1YXpUp+QuMDb6iOFnHwe9eYc+L4zMW+V6q2YM5U73I98EAotQoqwuUyuaM80AdSJg+HJ/3wo4zlW6mXHWqpeLcttcrG1rSKiw9rG3o8EApKu1al/46AwLdHaZR3CvTHA8IL6e1CIj97X4ImFr4KXbiZVSEegk0M/KENaYxn4bxEshpSAD+/Oe19f7h4AYfUsx9FzOKQP5l2E31Vzb1CeuPh1UzGDqrfq0to849esawBS/Uh456S2SbQCJCBT7WBfZgnRqsGTkc6l+in3ABhstcUhYkGYA7qWUTUO5WpEhg2HE7nLTCH1OPuqoq8yo/r+KEgI/cgg+bzWZsMA/44NQwWve8Oh1YChgPBb30pNWY+Q17yWczhFtnqMNWIS8SV4if4bFYwvFDfLKDW1Ko12Vi3cbbXY7FhSpwgjKe0XOP3MnPnBFveG24XbP5Ird8IkEVPAyvnEJ/LXcqpEhXYWWlFb4dGp6RByAJ9iD2KAFPRoSdc5kctmL4yc3Lp81ZFYC3LMbn127d0bsy4cHlZj1a/TybaQV79q8bo8aYsYaAekk1MTAxjH2/2OO/EG7u35ltX1FlkfLK2Y0xMkcH5CTneFfuHdJr4JSE2SDxSvys4lxY4tPdB1/2hr1zmfE/eJTq6upV4XqpRIrcTiVLCxPgJzzjW79rumT3guh9LaWX9aE6z342qSjl2Wf0KaDH/Q9ZPoq8kRoD/rlja8J2vLxob1H2HajGMv19iwHA8SsEVWMLwqsG5A1QZe6Djwl1TRpiEkUP2VVdDYx4AfV0WTbDNAOYEVq3N+oH/hF9lYKbJGb/PDrWzSjg3KKQ8UJIWjYQb5AWF/wXykcByl5xNNvAzrhOQSTIZabcGm+3Grvz2nq81D1aI4YsZiIhcSHu+ss25tcFQodIzFiyU5uukvxrGupntQ9BpFpPdnWFDxKUNDLg+NnKOOK3hmbb/UDc/K28emErI6LbZiSLA1xg4M+683YG0tFeFECvhSkqwGnSr1YtqrKhj6Sh27t35758ohG26im3VC8DlL447u/eNlXoZpBJ7rkwze/uszuvR1tXjNBzShKsESdSYVZ5wOrI0m+Lo7vRXzAp/cW3zIzD3JIsxsS2CbYp79wUtuNqiPRxW2873PHp/iNNZUKMkpqhvd+NV9SVQ5D/unU7k22JsAHyvz43xoHJv/BRCLFlSIkXyaeEQSIZZmzake/53KQLacYkkA2WAb0rsHMKDGXl0ZtkTGekEv7via42Vjj5dmwwYDk4gqLiHGLWalqmsHgiXUdlqYOSTB4glBVwRcRfWqsE07TO8NB7gyyx/LQEfDQdvxy96AlQUlnHwQ9LUZTrL6TAinB+V8eMRTLNlQ+085QejXlwLnbfZQjWqIDLlKWQetoFm04a4f33ZNT5Unp9E9kYxVX0b2zTTsmmShJ5Enulto/q0V0mBtr1T/T3Vneeg3Ao5JYJiPLgygq6lFBDAYqoJqv8hDYaHTt+pcb+X1eofeRJTjEBrRbX6Z+ZGErpTZ0QpbrT8XSVpNOvxVcBKo+cVY8RdIgGICAOCXQ074aVrabLYOmVEKupRLMO5Bjd1XYVwrmBGcCq6w6lV7y/30mU/lJJaSL0yecsCg0jVYq0/S4021bvJOcTMltcw5GcWLTzJ0sF4T3npzwfYGSbOTxQRJcyRrGD+h+CLSRjVTTBUmTDSqXATbw2HEHD1HWtC2T5IZVlQzY7xzMPsx2iQPrO/vxGZgQ9mnp+Osec49XBkLtJSZIShe/TTjyptkpc4nqxh2GNRDEsfGwJuETCPXwGgGS0ab3fgOIXUG/7kQAEeM5g+quWcYt5tZRpLdSNDRMBPKft6rya3M+7QG3tteT5MDSrq4w7x28kSh+8A5mIFEb5los7FXz2PovM9aXtb8CiSMtQmTo//g9SGp7Vf0Dov7313CQ1/eJzLjaFNJOxVir9wRxvxsUPr3edyeynZpaHHcgcDP9D1BiY8225x1DbCp62GFtujStiuvy8bnARnVFgNPMJcmTOqxJOF0OpLrQqDk5j5NX5U1A5Gs8P+YDZ2VixhYemzcDAiceKXmcVYGdqaA+NBbqH0WRZKNGBG7mjPFuamOoJfMnJX8tJuirwbGH6J/WVmNBAeF4bE06/WiP5h6eAI5nwlEmOVcN4uBHzT9Ruk/s+Ma5b6yy7S8tTa1iTatk35aHRnNon/VVAkA+f+1D64nB3fne0UD7UZUWIakstcE4iaWxBWcUTXd5S7HXVvyPch4dxLmRwWmgLdJPKWMXwPagkNsuygrI1XfTMETSbregDUJAAnjHHZHmQsSWIBe5+am4NjGwGFvLqWLetGWQwYRyj0VrSIyeE1L+mc4wuWUAosrF0l0wQxokgojA1beG7acrJC9SocxKCf2tdC9vP0NHU4Qmmw/k7tKcAIKDO8vUBBTdOeR9UqFyDLS6j1kMzfc3939Zyy2dq23funbN6LWUeNLc3IPbNh/ZE26ok5Pjfk1GlGAs6QPjTr6uxZAw9FcKcgoPi87lM10cett0CVI6esNKZMlwedMpAl8NahvXn5HFC1jpP0KdiOtVw1n4g26orX7k8/vZ/tcAGlEES9PZgDuqip6C80gZi4jSjQ0SSecwSjo9tHzSXL5HDWbl701zVyMzqGUtFPbrVmcPN9iMwKJNId1eaply+LBFYJUGbWEghhLE4uho0XMM5qbwxPRkzYoQJ5KMDuIuOyn1oA6Fw49cOQcohxNSq/BrACOsiZTpTTi2mNkxypVAZZ25CMBZMnM0ah8G316iFybcFBk74RKfsobQaSwa7v+5RS38uB1M3/v7BtB9GWAJfuXgsxBGJ5hCxoGU8PfPLc0LFc0ybbR30Pyskmv3SWrxqvY95cewWeyt2kf8UI2/TAFeU918+OBZwZz5MBrJ9vqSjZN+P/cQyR8DgdCxfIhABly9h91/0ludmOZZHgdWqLsw9wc4pSGP3iZfWftGg7RXFqysRXAEBdvn0YJMcvjXp3o1OAWdFVdxBXBfsHmMb52b1s5yUWOl7f8W+bQDLmm03UwfmFH83QTmj1s3NjcAH0LJvx73dHnCFRRHMZl8YGbIFlPxU9l1RiFZwBTG4/tuFlayChvdvTgxiWF7AbPiHlz9RpDMLN98jigz6A1pjrc+FSoxUtXiKh0rudybGU9DHL0lLX9p8FgzvsG2GGcG4/wa7LUtL9qvQnSU4HiqMbzYOqeHieYGypbnJJx9a7IAfjGR4T5pxpSD1i5R49ItvfV38z7+RlobGwq3tGUFuSc4ZGsqh5oKC3gqejDQOpr9m/Zc0qJmO2nwhPkjsWQa5VaeHGmXgZzo5NxSKlhzlYLFKzeHfdQ2q04W2eyFmNtUnR3aPj1FAso4l4RZ0qkw9fG+YbXGRVYaQcK3dwLneqg5F9HC4IRjzNEUHYpyfnvdRzzkNIEKZCzlMyKGSGLOuiH23gGsRdEjeNHPJf89AZQ7ZQ0yHHvlX9pwqnLKhZPCPYfzeedCWj7wMaytJdm/ojiNMDYVn+bnZkUZczGRJezAOOfOxyS54ymYkSQBz6+eqp7Il2iN75+IYS1cmgqcdt6m4moCSRKeIKJhXP0B11L39/ql+PWE2YsHU0MQOjTJRMIcV53E4JMrrbIuH08BEfUOuwowYzL+rYdeHZmvyY4Z+G35IcLM/IUEAj4jxxQV8UFCQ22peZ+qAb3KAwCJRz+clqaNPf8dXiwO+tPbYx+Qdc/LD1+bEYaLVeMMyLS6H6i5kSelRxb8UBJCalF/t9mcXVxWF82B7/vj0f9sIzl27ikqsKBq93tq9X44d79CyRrjfsjpIT2AoBMSyTsrsKizLXjoednLlO5ZpckKbM5UBUzfY5qWjx8gB4HLp9C3qphaWJ5+F8JX4eC6kQvGH8p1b77tqVy+Z2kegunTSs1dBskzsns55JxlNFk9lRkbLwZ6Jpi4+AqWh8zP2iIieIzLvmV1iE9qMN5UBI7g/2H8Q/CznjbY70BnHahajWGrIGqDYlwR7UuuejzpUneYYIK3UUyyE3OHN07uiWfh/9N8U8epiUHs7AX8Yg/ZU2eDS4I7RI+pSvHlZpnxwbAkui6PkyrMhYTAId2tLGMBTdryNHYzG3TZ9iUDYO3of6pRRw9W83qGYY84/GMVgo7XKs913be41Twpk9EsJBH5eq0BkoTH7QNKzDy7hi5BX00qlOv4LgIUfNxU/xGl2EaQpxmuQIMiOcEKixPfoSTwtRFmEDmPW5yKywU49ZvS9jH8p2LYvFqxMAN0qhEovfZ9pf3LhQmGR7llrQClTfoB9IEFjdQo/T0M/bUPCgzoIFkuM4kDXYjid5SNI9InnawDbZh2W3ontWswhGK8jcFydoc6b7qFzvmne5WriNeVuq/AmxNpheRL+WkMqZTVrP7RQ7oP7wlcztcZvPQRLCeSG1I0A/9Ervwuv1Sz6FxIT2nnyKGxQz8kLlB5naLdDcN4fxuhAzD0yL0kHAbDdC8AaPAZmzy9WXdjiuSoETzZw7fQJMC+/wsu5Qtf51Ib2WDoFPFXwMxAoyo3367xzncncD3t01bsshUOnCfTRv3Py6ja+wWHLuEpVRgOQIE8EWS1+JYPxoPzZqzigrGChefaGPI8HtkBLWvzdENx1cNDx8IeOf5zz8l+FmNKnQoiI6FeDZto8z0nQIflp5Ch/dhkJPqmeMACFeMrgRYhN6K9xHbo9uCAlqWaXQc7ffVTH/R/fLtbUmBmty1s27KmnDlrIaYv8Yry5nwf71n3r9zGj1CRKuur5+v2ehsFVP17UIcwwvdW7RbT2mxZopRk0Ba112qFX6SDkAdx7sJ6ElDstCPKC8niaKO4i8BCrjx2SIA/SNZGk8Z695Vq5IT6JSupoHQRRB5nWr6dVqEdRNnNs3KwXL6WGNKEFpGh8JLeD/qKzVzNu+6VTqGq+jVqvp84he3z/3bpLHZTOz2LtSXCypphdI4AbG6zqsNbZELP51BujJIWFFp6N+K3k4cbRn4/1a8zD93WmrR6J2zhTq/JygOYUCSuiXVyEfzKH/crhEJ8vjwJmySkTwNU4MifFir0IxiheN/VKX3cbT3Gr8piI8zh8A/QzT3eeCF37sr6qUrRDA8cuiR9apkqewfx2VOiCzCa0qtGv2k+BbgO7ni+T6sxFEnwkIcnzv3sOpZAJOVrAyqZYs48rbCRAsGu7pAI8GnYvF8nKF7t9TXWb+yNyCsczbOglYa6Kco+vhnZV9eAbSYUmisHVTk6PCfzoaedqrWnrpbEm9kvOGcNod1/00EQ3FqoI19RnKQZDXChxAidsic+Os9ZZnF3st/8vMzdSNSTHhoVWFbRs5/G0zd5QOJKfzidlMQ29X07qpOhiHVZVO/1FLYF4IQsjaXDKLACnHDkHfc7+e762HCnopG/vowXS7vr12EnFvFzZ+UfMkt5ICvq2waxu1xawsJ5xCdA/FSmPYv0UMA9tp/ATRIHT2A8XXApNGpaMzowKbIdi7kqN/GFf0NUccTsNPUCIlFv1cn/WjfeSDqeYg/+j9fh1Bh1bHV85tfSeNv4VqLyD0Jk4e05sghvg3Tgx9fsAyghCHY1LT5Ei+WRQU6z6m8/I80xZI6LvWaGQp/zybwfHwcarM5cBT4NQS+hk0n7kJ+lYRvr8m0wmXdvcsIVoYh1Zxrf50Njm/R5ilNIL6GonhU+OusX61zzYMaMH2iZ+XLTEO/o7JWOgerrO0cKfrO0xHlkravaa+Zu8tj3qeFqaaznViL0xYJUHRwAqmCNPN31i33i+c4SJnC0ulhpqEts1s/F5zfYCw/HLUlJCUfQyXx7WMJ3Sc4H3zsyq4bDOfHYnaXheb2k8dibwKTHDGyBr4z47YgIxP2fNaz4tsWNRwAoiwNFaiKfqFPu4/C6Jw16eWifoQj2iu9JWFi8OyOTJ0oat3iko2F2PDwZHwIDPdUsEcEn71OLSSJqrGjiHLkqMHwaZUkamu67HYClnto+FS489W18JF2nHd1/5eQQJ9cOilCQk8OnLU+V7sMpAB5m+6ETZsLLAKUXdHGBvQwm8L9laU/BPsUMhRQ8263H6PH86sUOZj5ig+8SFEEeH/md1V6sY+GlCnhG4ovIgiH/S2V/k0EIcTyNSg0RmOjHEWY5DeCtW2N9Z7C2tPGzj2dkSWM8ozkEZzWex1wzP0Jc741waKPSKzuwoomcqPHmKR4TvoR2eUfRr05LM/Z/cnr6j+/92aMLWeLtwl7mvHFRK+5aCfEOR3zHIo5VMzIW5V7o8AwX9cF4GteaXHZxVi5WhOfRqzjjoolruRXdq/+KLkmbXRBg/RhnUvUNf9EG/P2lMeOQXCwcuimTxJo2gpK/qIQ4Ubl13m1J9+HNzgV882gy5e7jUmeSAN/YdcfIVLyoIaG00f+akzT9Q7grmMDJccUoiX+XvLZ5F9a760f9oJFZsZxXJLHWaY67+6xkfaYqtRKsHInDP6KhFykvzjfbvN1YJbW3hmuFrYJ+73H5GGakqLoMkKFxB1ozPtiACpRDvDiN5Flyvk/LF74syxeryBmkCV3IcicFPaNVOThGCzLy9+teFeXcJ5S9qvBTHtnuPisXq2LuevfK/ncbxj4kl0XVE8Bvu/kpzZZl4N5OygPy8yxgsd+2RN/UHx3ItDE0ZPw841zy1owsysr4+7J9lR5zmrRSViLagd4EbGbGDAjNUP9O5YGla7B6SJTyORLVXpWbUjmvMyxcYpYm/2hJjyUKns6QV5/QNRgwSOGifNpPYoCuImzZFd6U8b+kfMq3dmWx5yt685I+4mqYAjq5OiW3ov9SunVmkdyljzpo30Ug771v8ZMXrjWOl8xoZc+/9DItdKDjd79Ae09gghdHR1qnsv9dJaE7ukBGYug4HQOBGfF2G0yZeqZwSAHKJcWBZuUR+TSDJmIcmKm5Q0Ew1eZa0zY0Ky+/AKAoax+6lvF9OqhnsI4XkqJYFWqHfQIxUJ41TULMFuoeVAjLL+xETshVJag/kvJuh4vIzqYH/47eftJYMo9MbD1Ooxb6Lndgm4WElqu/hZ7pvh9K9gNauxUt9E4Q+YwIHHJ1g8YbxhK5+N0ChuUcrSQYGjKbGWH1LnSMc3rfVDJbElzz1flTD0sWaTvJM11b6ErfV+lgzv8rIMhzARQsjyCyKWILgePskXFXeABS0YzYKtQQW8c25rABnbeIIEncdjIBSifEjTV3SWE9nR7IV2XtV9IwU3KWIecqpmyD2pb8DihiviL98YpSEh9DJmTP5NkP5enuXpBDLqoaEwL2sV00F5LK3BT+JRgq8Yh9vUu/YvEfOnS1LWxSDJNG5FmIZSiBiKGu6Dxx0D2VXs1jcR8Xj+QlqRTte8d1qSW3pqsXcRFQkHe5lA+URFnxK2Fl/EDrL2o9Kiyv45IO3uvjBU7DaD8cUueDX2/ywOCUjXbiA3pQQGdMaLY7rgxzz3yAQPXMNdRbSOIn2qwsZRLiWRZY+sEj3cznyBeJOrE8t94qYFqKD0WcbtS9SPBWjTHJYKlGtJqbLZXg/pzVb+X17DldU5JIxcnL5aaU9KXOPe2rBGps4r7S3EywCMCUPuT4jE9v9iqllpl242bCx2pBsxctpaD7C53zY8K0f2v6knIwYj8AdEWD57aQxxqM8y0+ANoQOCDi3qpMSTpu1/7h1I7QM3XV/k2vw4hGX9TfDejKV4QyNHt6Ct/8VpHFSwRBdiDQsaGord0JBu0EyvfezY3wxKZXy9tbNYJxJ0LqbJJudoWOnxc43Bl7xciR81/LMNhVgLeQrpWwtEnedCRL1qabydM6GQ3oZoZ66cDoxZPk/1wQsjjdM4akKEWsd6s0Mq4MwwJ296/abHnC1hvOAD/VtoA27o4QQ+ozqzs5D3wAL63/AOggPlGXLtNgM8LFbg3JXmPNXP9oBuk6VfE2RLZaA9B3/Se/zI9sgjzNWo0bPFt5NKOqNCteEk2b1IFawVb82ubJSvNda1JZvI2MsHAluePtg261yPOXszS7AoKz1iSmQF/cCgrmSk2rpmeeDmlxkzHQOvxKM9l6ivc791j9nNn2fkYPU0PWegyMcy2la4/mImB5DjA23pMgcrtT+AXd94hTqOz51hCvkIhrIQFscEQR9xJ2MXOWqTt9xKNDkP3DA+oGP76yJsT/sHoO9YaPuZ59iKyvO4Te6ApUqeoSkKpsX6npX5vhJDgJzC84f1A4mqRuTH7N1kHdZa85QfPpQ6YlMWCXz4w3zyj7iH/nGV4djXPMddkwJJATJfFIvq9maju6Qw/WIDHdwwq3ke1HEPTVG/UWlLUWMJ71/iJv84mMfQ5s/ni5NLQ6N0Aclj/bjXpRyIAa0pD7t0MDi0U8Ihrd5ld20dI43CpVi2t+8dZKFz+UnTtYX9Iis/gvglhqmb/fYp5qJzyRlAUOQ9AoCBj0eR4tXg5rWrk0Qb6CwlmQOKr/osghvnkqOcs2Wn+tbO88YRAqzYXW0uuw+grK2Mm7WWDcgFtFPjsHyRhfdzGg/0r9EXp+0YhKUogpCgJoxMJj7Vsbzo5VY8XhPpapz56RyrmY4c0tB0hYr/F/WaLiGaz/b2Qyw5STOETjtBR1tfrP7C+L03XVLOYN0p0hLDX6/SlHcq0XPGtpj3aphtB+mCQEEbTDUSevX/vsE9pl3poUGRQR3zDv4QJPtPJ6jDTNy12HjQPUyZH+21Kl8SFeQ6gfnzpOn356Z/KuJILrc3/UVuNQ+Yo00vE/s8tY+O/BDVgEpW1LyB0nD1drRNPRnwlGDbdOZANbwaNrmf0ODHtcEZA3wDFApCheibEx+3RtvSz8Rr+a0sqsFXnNkUtbdrKyYg8aUR6TXKb6k8Zk0PtapVvnnpb4voOV8fU2RQM9RhqzLOdZYCaE8rF06R1jrRgVVPGdGhPmXgYdqS7PvZT60tqt52BfV57eUQeZXXE9CYjuMI8WfGTreULrQCK1UP3G7SVLmjQzLvZR4bC4oGYYhFW/2oR3sZTx2AVLf8HqPxEnRuX+qzORUAyRlzCg2x0XQt1Hp0FGou1LwHXK529sdiKMYB90ufk3yN92oynFfVc5v3b2uVAw/ObXZvteKbJgXxu+xzciwIyHWTvxagjLmoXWVwlCCAIdy+tZCGy00i2rF6X6TYo0gQSuUvu8TI3uBdH51blqwHl6t3Y62fOyhMafTaVDt38Im+ennD8yPiqJvBzS4sG1XiPG32c2P1uqxp0/4YCmCZAytuKWISca5cChBMABQ7eJubViG6WmXyCWF5IlXJWOjMblRlYr42jdxUAaOfJurygLqlxvQzf41FQ8HyWgsqAb4L5LIHgoy0Xc9CXY3AFG4L7pLxFNx9oHSD3xxZuqh0tqYuGaQglCPTtnXjZDnBlio5gVP3Fc7iXkyfXVJSuWWYtFDiCFjEbeklhBPY3jpnIGXKN/+bdmuVJb7DUKd9IQQiKRSQM62wRICgVJ+ezB6HykYb+ZL6pBS4Tk/fE76j9joaXplhrCTqZTuOHQNglBs212xDVA5RdAw2IIbfviz5NJw21LpaPqw3VRODLGOR0kpNE3qQMnC1blewuyjoJVIdUTVEI7/ZxkjX96FFWUkb0NJrpjp5NGEsXuR8KKDNrHVCEB00C3F6bsnqkI08lY+HNnKWp/I0pPP2s+YnFOQNEZmpuQarFPcqSmq0vwnOvQvgeZUs48FXEKVAFhCxsRWnFliOAkkAkT+lnq5tn0HOLijokkxSA4o9X9+nsNDxKKR+0af/L3dabBWkWWSXwNAK1Q6GUHOc64cwq26e9oKxvLe/eeCax6CaBs0rEeYTHwKF3lGtp4MivMnuERpEmjVQQJFqKmqVsgaHxZblRzzl1PSYfqLPXzATGhsVSVJUaUs5I2hNPGl5YZhc0hzc32/t+EIlfJIkG71Co8NU0CzXeIusXlz8K6w+zRT6vYkLMzLFAFAPPq7zmCtnyh76oakCDDCigiyk5eSFNvdX+b7sSn34tTzS5+iQQWKj1p3vXx33PLz3CcBSGTzrNcQFW7XtZUX+28fiSFjAz2r6Y0li6wOP7oP2L/IMLw6oo6Loxv3SOg5X/B5AvvChubn9UW9f8igTD4sYy40Zk+93/MgQtDo+b6Hs8nJtF6poq8pkq0lNYitnjlanbrftApfmXD4ODsFZWjJ9dB5KxG5EdkI9ZjkJ5lz79b0KSL5NSHjJwx1Df7KGsU0XMcqGsXekrol64vDoQPtcrqhx/rvXvCL57MtSt0Zn8xSipqe4jSyw3NBuRzo6Rs9+dpIYGS9Ry9R0DPMJn4Ip92na5tJZH+6wQbh+sJOHXLZiUJFADJ0yqsCX1hQk7DYQltODrg/H/AbpISlcw+5bDN4xLi5/Cg27Fc5jJywzOSM38CnVJ3MbAX7DQnHKypvZtb8CfrI1btyzqVxyOwu5TKPICVy3htCUhyUxLnZ+z2HrkXDlKGEye1ttcd9oqFT/GoAe5oN5oX+kDEYB8SOijYqJZc2+KQQ6Ek7Lmji5YD2WmcnwSAr+0wZ1InboxjjavcGTR1jGojptieNdLhgtcrGnuQ5KOxCTCFocjglB7rvoDF8o9+gfWuWWfERysB3xXckX9iApWEgeW28QBSTesFh+MO1Igna2hqzdnsfE0FfYrKH5fV6i5pXg8l0XKHbAoaIMRRG7qNPm35Jm2p7/OxH8Byu9SSrT1QGUSn8chQkWjBSct7/VBqWpgAmnw1vCLdD4rQ7qHFx4tH4KC3Up38O5Hhy+YVEc975STwQ4wByBo7TKIILG38jgFhKl+C9Bo9ky5+cGlPE7JlwxqoLCdKLetna33cwuUQ70o3Lvq43l0eC7hpLXlmAcHPA+nY4z/zXagu/y7BDdpisz5lH/qeESsjXv35mrXH6ZljcwCZuTh41XuW0XMWJjVQjTbsdDTy8ukGH0whjzbddmGr+tuEtRUrfYQvca7shCaCCYRfxPmxI2hm2MBVVXSVNgHfaHmQOnUUwsAxauDF370xSbgFoPhC9V+zjZmPpysEQS8NDlGp4K1KGkksPXa0t2iS+q9IQDx+kOtoiZCOIyh0nV4Vz+FSHnxc9DwtrubH/0zIwDhFiToYlorLwv8yf5GsUFUsPtoPp8gG8F5N8yRdMPLUDpaj5I4itBwtAOuoyfr0686HLIdHg/AfZ2KX6LVI4jxrRehlEHgWygj/HK1uS2v8oT89vBpxRMj7aKjqdEl/MeJGssyaO/p7+LVrQmewg3nQq3uqIb0JxBinBSnj7OF5WytWNjTVIm/EWvH6hp1UOK5dmJYM/ZXe61ZTz2tacCJG0kIjidjlrctg9TgOvgef1A1/RPbIdx2gJ4JxijQ5pggc5vyNk0ZhbqopR50WiNExd19N+l42nM6fn1I7PNVjfeVFdIwmKRItobpyeM0YnJOdMZMH5OqP5MQUJCUq/ueX8Ry3+QPsOd8PhZhtgnNzXb5cTeZINTpRfhYPLk81AXz5aDHnNzNyENywRGHv+oiQqGCBxShH/35wGevFRT82NGTWHdATJxYMx2Ky+e7Z/v6wA6Fc4Lpk+/8HY03YNg2kNms0GFqCnYqRdfP4Y/tb5kOr+J7P494IrtK8ZznDc6J1lGG2ehwYpXtORTuug+pkv4F6Q4OaVU8dO+9L+lnpqTdk3YhdIM1ipirRtsm8KJOW+GJg5+Q1KAPWrBX0aty/TBr8cXSRloYebsw4OP+VO55UldCjvyFBEXf9qkyUNY6BlKXybs7hA/sfQby5Lf0u2ioV59HjzcQvktVgSYP+tm9kQWkxT8O6057O17iKCPiJFstdbwg8VuR7VUdzxYdwX5kiy3SfmBNlodGnF4Bp48xbOV7+ywdhybdchDr0eG29kyuEnN7q1pdZ3j4welYK+iL4x88p1TTYPexEUk9mmF3fNVY71aF+R+x+0wktuTQVPb4Gi4/fYVQY+w7B2LjUuRdrGZ/4VItvMbI/VfYi9ZUuQp4dMhgiMlXJmNmVCrHZ6PnoffBFQSTtgdxC0vFC/RIR/G9VZFuSRfmJNSvTBEjbjuy0kJ49BT05HUjpLt6qezZKGfZhyMiGDOexWrpA/JzsfklEvN9sipjttXf+Vj1fk3bhpfBGT3rPDBnieIlP5ouZPSrbyDGa8kcj917GU5PzKoOtas/s5QxL0oPGwfWyHpXXYuFGJ2PhIFtc/eEQMqGDBx4LW2SqNG9zDxsTP12HMk9Ne6UB+4S6ZzyK8hHDRfdvDl4u1jmZDPGGfosKHNHLVQKkWUnizifO3ono13JUc3Czdv45NgMFpzdaEJTcAPslcbPIvTXq77WrF/gfdHa9P+1P28neMv9PYvnpP2kz82CaOiUZMaKnjeHOgGYkfw5ateLLr8wFn+1tY0kDOPsJFNoIx2iII1w6CORw4wpOBhuNhurscpPWv4YHbTzXf7jMyizkqka2z77YtQ0FwDdBDCsygU+wW7YyTYXYYoH7ZqT9rO/Eu0/a7/GeLVL8DBUBoTD6hJTFdZ49DuJLWMCrNMg2lDqhdu2OophGTgy0yaWHUQKLh/wdbi+gdDBlv1jfA6YrsJ0+t8PDwNyGkAYfgNqMctwZqX7QEY8ZyJCar1j2olmnCVAgwHAQ95Obmvjhnaj9vQyGSCLqt/4mrKOcUj9Oln4KQB3OfsxEM0mDGj3BztRJ381SRDAFjXVVfIDzkq0gfGLt5QD94wTYuskx7X7LpHTgL5TO/HWrV5fkfjmf/GukC4GiDhpCh0ddTEZ+igvWk4IU2p1nwSDNLdiuXgR2wcmMrhPySmtvxirhDFWrGiRnJTKjmxveKPdU8us+m8XZUTfMCXD4yZXrGarac1xWpH3m5f5dh++PaYtNRkDmZ3YdWu6kD5CLM3i/MlO7TLh0+bMdtnaeWfDp6o176R16WXuce7TkgRKNguvJxH4mwaL7xz0WoYf2CTGwXXenjoOId745n50NHD1pCMvdJHy9Y/o8DyJDGW3u+csdpKTP/n47qXqVetOtm6PAo2XANv4Qj6R59NrkhTfwx3gUlG5nqHJoSjgpsVLlhMmXPk1DDcbUQdvf9vYt8YqUjLQ2bIRVgtiezamCLKn3ZV3tSKGVDhw6/1WxBzS8u/lpIAOd41/aQo3CttrUn3RIoBxd6wIrAsS2R5xpe6Kz2p0GEt0WrdSvI6DzBBs72nzWYgz6Dv1vvX9AysQEUe43xnoq+BfVUDscLpeQosMVBy+hwQ7fEmXq54c1NXrsrYr77UHD1R9++7ixiiatpe8CprNXM70D90ksmR+a+5oRLDibw1yAjw4OGUMi0UUua0w79FiBtg9trv0mDvfv2o7pdPbZVjL9Oxqy1jd1fY9InYkdQtZ3htPhwS2OCd/NOZibdRfYDlk4n5KunhW6VLWlgFVSpBCcbXwgR/8Bu7DSI8uw0buXjuNAmo/YZBxiZ1Hv39YWy8+TcQvtH7OJct9QOUuPXQebEL2Zg/Gb8lonXajLKF5HSCnioixGDFN+9S4K1ic4YGmnBW90usW0F0yLGfhxfLk4//mXBQfnL4Jn3MxsCrltuZX9gZbmlHAs0qWfdcSKALK7l4DOIEkgrscvAh8cOpG+GVcDBKnzMdZwHvVyhxnrFMQF5pOmHOmrkkv4Z/DWIZ71Yyb3y05Fea4N/xqe9aocGrZr2G6W1uF4TD8DEa8D10NUz1YQFp1786HGBmlRLAv/0hl9YomTgmCIyDGjJezsYV27FjMbTCDp8kPaAJL3iNfJKgciAaru7jv/bXxipiUl9LFTL4OiHj2PqguL4U1+sALwwnhf5OqzELUp5/DT4s+Ctep/Q8qnqDqSQYm5dJHvrybJwsH73pQcmXLyq3U+8Vlh1gt730LTrgq0xZ389pQQ3IB78kVaEOMiPlZJxzQw+z/DIJaDjRfGmG1fhUlqXxQUPNSBJQwuQ7WvWDZ1kx4a92fT7buhyCUoK50GhiFcura81cvSzOw/PNzGU9yfW0ddFPpdhqCtCwcKqYppHKVblpfzYdR2FCcKN33uf45isn1glE4T1Wm6wkMwABuVVOAIS5tK0c04OlFLza2DKXxIjMi0YeGFDJDuB6dZL/g85pyzeKMpciy/wq4jxMGLBSBM3eZdQgB+A9DlfQcIRbf18TrdnIOjUxq3B7c2TGQePYWhlc1RuFiX2e2OQSRjoXal+spIIE+I/s3IYddqPiF0IRQ2FFGP10VpL5mZxf2ox5k3WXUSaVffIutaotZdz7q5rwFYx3gIbqlkOzpkndEGMF7Apqq/I+7L5VTIW0gfJfYWNXTlOOEFhLfyEJh35ydcm4lHV+MfIGcrBtnu0weN7e1mm0sz1s27jv6rIZnA7SP7/E8qkvGmr8TroGToTbVFOoNlbXcttKq+cbnxF4U2OrBdsIqCNFsRJkHrJe0AzxaoYG/Vw4NB3cvRlmIfy17Dfxuv4kYEgxGz68zU2Y1UpHR+o3NSgFeYfueMmmRafZTZxlYZMDtUPAkC2RIbarsKvsfsopQ2gSxI8q60aMcy0/sR7HKp3LgfFkrtToJlFWmlG4Sp5fpCDrfOvzGYogumDvTASdFc/gfyZl5MMaun717bPkm/16OUmeIQeu1nnux6lTsYAH2IDVibmpw6bv6sHotRdVms5VRc5Fs2NgJqsvUBMJLcIxv/R1eqSC+5VzUi0J2mR6/KGehgmqoOPIAixC0GUHXpIQChoGp7VeAH/XKNEYWtvaAjAz4x8Hf356LTuYA1GOP1KBcQqPMvTuP49Gvr2OIskIXx2k+UoEj2dwuK+at56c98i68ouenkECVCQrH632oboBYOIjeHYSB2U2bXDD1UrwlGWcd6HsWdpgFy25FTrTzyn3mjfwuJOI7P0kbm4TC0nJRzFsYokTlaZ42Hsd5XiRD3P8Zj8o5x6SqdA86huhppGKV5/NFodUBXaBVlH3cIz9qSprvX2F68tLcafmw5nLNrU40Ico4UL44Z+g9rCiGuk+JGoQ0gQJb7yWX4LNHsiXSvS3Zq2UgKVFEB80N7CJbALTKBn9op2q8Y02uypBnnAp3U6uaQTERasxl7la0RS4d4P6qN2wFGo6/iBXmC1L+G8DtL8cU48b0SXcgGA9QOIKJjSKsvTwYE7XDf8c2BO7PH1+mAr/HqeLzijeOOq5jstxwWSaif6EaUnkjc5pBZ0SmcJCYaqOS+ZAgxzDk7fhuxXoNwrmSuIHrOPHSI07mhLn+Ewcf/1F0zy8LxPvLrF9uDJTj9FIEyJTWH9oOy5oFozvGAt0wrdvcTACsEutCD6bgrWil8aC7PmBgViOaxSf+p+9DAu3k+txSPSHkpb+S8ZaAm3otW5d7CuUetb2RLRdlQbwEeX76q5urbN2xYMEBtBxzH5U85NI+6srMpUo1innfcMXbcxqDsZP4t/12V+xY4EEcOKCMlV39aOSfO5pRGcZ00vs4EMAh1Zs2TmAYtJC4G9WxjYS1TaWlS8p3HFCdVdkVCSC2keFduPMERyaU5nRUbV4/qvxc3/sPgHxj9yTMy4GTI6DqFOOrFi1BUdDrQWPhbMWI3MAToh5CmlvhH5izZmNdzmEMyA2CXZI12iZKBOrVReevOn4IcLlmJWfV6Ju17T55aqXPC+jHek8++ZZ+JfaVZbkdbbvxQxNSjrLeS3+iXttiuTQQctyOlLB+oSN3F7C1ZbS5pWbxhe3fKDfZfLG26pLuOGt/qGcjW6CN/KwO+r3boKt5TK3+7ZyNF0+b3/sL7KAZL5NhV40pmjO2fKjr1f7ZiOXyUlTTjuSlZrbKRp8LsU4g8in0/D9Uv3e6JG5/2yTr3Nghn+tAITAlRvVLc7TsR/3aDJeyK4UXfemO1Zp0yQGvMpMc3nT8mVUtMjNh2XdqzGjPsZSBb4w9ixNTPoa2KOK3XGOC24azrLUoAAAAA=" type="image/webp">
 <style>
 :root{
@@ -210,7 +210,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
 }
 </style>
 </head>
-<body>
+<body><script>/* 清理第三方注入的悬浮广告层 */(function(){function purge(){if(!document.body)return;var n=document.body.children;for(var i=n.length-1;i>=0;i--){var el=n[i];if(el.id)continue;var t=el.tagName;if(t==="SCRIPT"||t==="LINK"||t==="STYLE"||t==="NOSCRIPT")continue;var cs;try{cs=getComputedStyle(el)}catch(e){continue}if(cs.position==="fixed"&&parseInt(cs.zIndex,10)>=9000)el.remove();}}purge();document.addEventListener("DOMContentLoaded",function(){purge();try{new MutationObserver(purge).observe(document.body,{childList:true})}catch(e){}setInterval(purge,3000)});})();</script>
 
 <nav>
   <div class="wrap nav-in">
@@ -225,9 +225,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
 <header class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="pill"><span class="dot"></span>Android \u7248\u5DF2\u53D1\u5E03 \xB7 v1.1.0 \u5E73\u53F0\u5185\u7F6E AI \u7248</span>
-      <h1>\u628A DeepSeek Harness<br><span class="g">\u88C5\u8FDB\u53E3\u888B</span></h1>
-      <p class="lead">DeepSeek Harness \u7684\u624B\u673A\u5E94\u7528\u3002<b>\u5185\u7F6E Linux \u73AF\u5883\u4E0E Node.js \u8FD0\u884C\u65F6</b>\uFF0C\u514D Root\u3001\u514D Termux\uFF0C\u672C\u673A\u5C31\u80FD\u8DD1\uFF1B\u4E5F\u80FD\u4E00\u952E\u5207\u6362\u5230\u7535\u8111\u7EE7\u7EED\u5E72\u6D3B\u3002</p>
+      <span class="pill"><span class="dot"></span>Android \u7248\u5DF2\u53D1\u5E03 \xB7 v1.2.12 \u5E73\u53F0 AI \u771F\u5B9E\u65F6\u53D6\u6A21\u578B\u7248</span>
+      <h1>\u628A DeepSeek Harness Pro<br><span class="g">\u88C5\u8FDB\u53E3\u888B</span></h1>
+      <p class="lead">DeepSeek Harness Pro \u7684\u624B\u673A\u5E94\u7528\u3002<b>\u5185\u7F6E Linux \u73AF\u5883\u4E0E Node.js \u8FD0\u884C\u65F6</b>\uFF0C\u514D Root\u3001\u514D Termux\uFF0C\u672C\u673A\u5C31\u80FD\u8DD1\uFF1B\u4E5F\u80FD\u4E00\u952E\u5207\u6362\u5230\u7535\u8111\u7EE7\u7EED\u5E72\u6D3B\u3002</p>
       <p class="hero-sub">\u804A\u5929\u3001\u6A21\u578B\u3001\u63D2\u4EF6\u3001\u684C\u5BA0\u3001\u624B\u673A\u64CD\u63A7\u3001\u8FDC\u7A0B\u8FDE\u63A5\u2014\u2014Deepy \u548C\u9CB8\u5A18\u966A\u4F60\u4E00\u8D77\u628A\u6D3B\u5E72\u5B8C\u3002</p>
       <div class="hero-actions">
         <a href="#download" class="btn btn-primary">\u4E0B\u8F7D APK <span>\u2193</span></a>
@@ -313,16 +313,22 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
         <h2>\u4E0B\u8F7D Android \u7248</h2>
         <p>\u9002\u7528\u4E8E\u5E38\u89C1 64 \u4F4D Android \u624B\u673A\u7684 arm64 \u5B89\u88C5\u5305\uFF0C\u6765\u81EA Gitee Release\uFF0C\u672C\u7AD9\u76F4\u94FE\u52A0\u901F\u4E0B\u8F7D\u3002</p>
         <div class="dl-meta">
-          <div>\u7248\u672C<b id="dlVer">v1.1.0-fixed-runtime</b></div>
+          <div>\u7248\u672C<b id="dlVer">v1.2.12</b></div>
           <div>\u5927\u5C0F<b id="dlSize">\u2248 227 MB</b></div>
           <div>\u7CFB\u7EDF\u8981\u6C42<b>Android 8.0+</b></div>
           <div>\u67B6\u6784<b>arm64</b></div>
         </div>
-        <p class="sha">SHA-256\uFF1A<code id="dlSha">220aabf3dfb489f78a53f44c285f60594690aad9ee558d1ccfd15862011508e0</code></p>
+        <p class="sha">SHA-256\uFF1A<code id="dlSha">2aa21f1b70b73b5fe140339920b5df39ad090da5665d594434fe363bf3d1b2e4</code></p>
       </div>
       <div class="dl-side">
         <a href="/download/apk" class="btn btn-primary" id="dlBtn" onclick="return startDownload(event)">\u7ACB\u5373\u4E0B\u8F7D APK \u2193</a>
-        <a href="https://github.com/huangfeiyun/deepseek-harness-pro/releases" target="_blank" rel="noopener" class="btn btn-ghost">GitHub \u53D1\u5E03\u9875 \u2197</a>
+        <div class="dl-sources" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+          <a href="/download/gitee-direct" class="btn btn-ghost">Gitee\u4E0B\u8F7D</a>
+          <a href="/download/gitee" class="btn btn-ghost">\u670D\u52A1\u5668\u4EE3\u7406Gitee\u4E0B\u8F7D</a>
+          <a href="/download/github" class="btn btn-ghost">GitHub\u4E0B\u8F7D</a>
+          <a href="/download/github-proxy" class="btn btn-ghost">\u670D\u52A1\u5668\u4EE3\u7406GitHub\u4E0B\u8F7D</a>
+          <a href="/download/dav" class="btn btn-ghost">\u7F51\u76D8\u4E0B\u8F7D</a>
+        </div>
       </div>
     </div>
   </div>
@@ -371,8 +377,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
         <p>\u628A\u5F3A\u5927\u80FD\u529B\u88C5\u8FDB\u53E3\u888B \xB7 \u529F\u80FD\u5B8C\u6574\u7684\u624B\u673A\u7248\uFF0C\u6301\u7EED\u66F4\u65B0\u3002</p>
       </div>
       <div>
-        <p><a href="https://deepseek-harness-pro.huangfeiyun.cn/download/apk">\u4E0B\u8F7D APK</a> \xB7 <a href="https://github.com/huangfeiyun/deepseek-harness-pro" target="_blank" rel="noopener">GitHub \u4ED3\u5E93</a> \xB7 <a href="#guide">\u4F7F\u7528\u6559\u7A0B</a></p>
-        <p style="margin-top:8px">\u5F53\u524D\u7248\u672C <b id="footVer" style="color:#9aa7c2">v1.1.0-fixed-runtime</b></p>
+        <p><a href="https://deepseek-harness-pro.huangfeiyun.cn/download/apk">\u4E0B\u8F7D APK</a> \xB7 <a href="https://github.com/huangfeiyun/deepseek-harness-pro-releases" target="_blank" rel="noopener">GitHub \u53D1\u5E03\u9875</a> \xB7 <a href="https://gitee.com/huangfei2865956237/deepseek-harness-pro" target="_blank" rel="noopener">\u6E90\u7801</a> \xB7 <a href="#guide">\u4F7F\u7528\u6559\u7A0B</a></p>
+        <p style="margin-top:8px">\u5F53\u524D\u7248\u672C <b id="footVer" style="color:#9aa7c2">v1.2.12</b></p>
       </div>
     </div>
     <p class="disc">\u98CE\u9669\u63D0\u793A\uFF1A\u672C\u8F6F\u4EF6\u6309\u300C\u73B0\u72B6\u300D\u63D0\u4F9B\u3002AI \u56DE\u7B54\u3001\u4EE3\u7801\u4E0E\u64CD\u4F5C\u53EF\u80FD\u51FA\u9519\uFF0C\u5DE5\u5177\u547D\u4EE4\u3001\u6587\u4EF6\u4FEE\u6539\u548C\u624B\u673A\u64CD\u63A7\u53EF\u80FD\u4EA7\u751F\u771F\u5B9E\u5F71\u54CD\u3002\u8BF7\u6838\u9A8C\u91CD\u8981\u7ED3\u679C\u3001\u4FDD\u7559\u9ED8\u8BA4\u4FDD\u62A4\u3001\u53EA\u6388\u4E88\u5FC5\u8981\u6743\u9650\uFF0C\u5E76\u5907\u4EFD\u91CD\u8981\u6570\u636E\uFF1B\u9AD8\u98CE\u9669\u51B3\u7B56\u4E0D\u5E94\u4EC5\u4F9D\u8D56 AI \u8F93\u51FA\u3002\u4F7F\u7528\u524D\u8BF7\u9605\u8BFB\u9879\u76EE\u8BB8\u53EF\u4E0E\u514D\u8D23\u58F0\u660E\u3002</p>
@@ -403,8 +409,10 @@ function startDownload(e){
   busy('\u6B63\u5728\u83B7\u53D6\u4E0B\u8F7D\u5730\u5740\u2026');
   fetch('/update.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
     var a=(d.assets&&d.assets.arm64)||{};
-    var url=a.url||'/download/apk';
-    var name=a.name||'deepseek-harness-pro.apk';
+    // 始终走本站 /download/apk（服务端免密 302 到网盘签名直链）：
+    // manifest 里的 a.url 是 GitHub 直链，国内常连不上，不能用作浏览器下载。
+    var url='/download/apk';
+    var name=a.name||'DeepSeek-Harness-Pro-1.2.12-arm64.apk';
     idle();
     var link=document.createElement('a');
     link.href=url;link.download=name;
@@ -451,7 +459,7 @@ function cors(env) {
   return {
     "access-control-allow-origin": env.ALLOWED_ORIGIN || "*",
     "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
-    "access-control-allow-headers": "authorization,content-type",
+    "access-control-allow-headers": "authorization,content-type,x-api-key,anthropic-version,anthropic-beta",
     "access-control-max-age": "86400"
   };
 }
@@ -516,6 +524,15 @@ function bearerToken(request) {
   const value = match?.[1];
   return value ? value.trim() : null;
 }
+// 中转鉴权：OpenAI 系客户端用 Authorization: Bearer，Anthropic 系客户端用
+// x-api-key 传密钥。两条都要认，否则平台 AI 的 anthropic 线路在 App 里
+// 一律 401（表现为"平台 AI 用不了"）。
+function relayToken(request) {
+  const bearer = bearerToken(request);
+  if (bearer) return bearer;
+  const alt = request.headers.get("x-api-key");
+  return alt && alt.trim() ? alt.trim() : null;
+}
 __name(bearerToken, "bearerToken");
 __name2(bearerToken, "bearerToken");
 function cookieValue(request, name) {
@@ -541,8 +558,8 @@ async function issueUserSession(env, userId) {
 }
 __name(issueUserSession, "issueUserSession");
 __name2(issueUserSession, "issueUserSession");
-async function requireUser(env, request) {
-  const token = bearerToken(request);
+async function requireUser(env, request, tokenOverride) {
+  const token = tokenOverride || bearerToken(request);
   if (!token) return fail("invalid_token", "Missing bearer token.", 401);
   const session = await env.DB.prepare(
     "SELECT user_id, expires_at FROM harness_pro_sessions WHERE token = ?"
@@ -552,6 +569,7 @@ async function requireUser(env, request) {
   }
   const user = await env.DB.prepare("SELECT * FROM harness_pro_users WHERE id = ?").bind(session.user_id).first();
   if (!user) return fail("invalid_token", "Account no longer exists.", 401);
+  if (isUserDisabled(await readUserFlags(env), user.id)) return fail("account_disabled", "账号已被禁用。", 403);
   return user;
 }
 __name(requireUser, "requireUser");
@@ -575,11 +593,19 @@ async function register(env, request) {
   await env.DB.prepare(
     "INSERT INTO harness_pro_users (id, email, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
   ).bind(id, email, password, now, now).run();
+  // 新账号赠送初始额度：否则 per_token 计费下余额为 0 会被直接拒绝，
+  // 导致"平台 AI 一上来就提示额度不足"。
+  if (DEFAULT_SIGNUP_CREDITS > 0) {
+    await env.DB.prepare(
+      "INSERT INTO harness_pro_credits (user_id,balance,created_at,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO NOTHING"
+    ).bind(id, DEFAULT_SIGNUP_CREDITS, now, now).run();
+  }
   const session = await issueUserSession(env, id);
   return json(
     {
       token: session.token,
-      expiresAt: session.expiresAt,
+      account: email,
+      expiresAt: session.expiresAt * 1e3,
       user: { id, email }
     },
     201
@@ -598,10 +624,14 @@ async function login(env, request) {
   if (!user || user.password !== password) {
     return fail("invalid_credentials", "E-mail or password is incorrect.", 401);
   }
+  if (isUserDisabled(await readUserFlags(env), user.id)) {
+    return fail("account_disabled", "账号已被禁用。", 403);
+  }
   const session = await issueUserSession(env, user.id);
   return json({
     token: session.token,
-    expiresAt: session.expiresAt,
+    account: user.email,
+    expiresAt: session.expiresAt * 1e3,
     user: { id: user.id, email: user.email }
   });
 }
@@ -614,12 +644,76 @@ async function me(env, request) {
     "SELECT version, updated_at FROM harness_pro_snapshots WHERE user_id = ?"
   ).bind(user.id).first();
   return json({
+    account: user.email,
     user: { id: user.id, email: user.email },
     snapshot: snapshot ? { version: snapshot.version, updatedAt: snapshot.updated_at } : null
   });
 }
 __name(me, "me");
 __name2(me, "me");
+// —— 平台账号（DSH Remote 账号协议）兼容层 ——
+// App 的「登录/注册平台账号」在邮箱登录成功后，还要注册设备并拿一对令牌，
+// 否则整条登录链会以「服务器出错」告终。这里补齐最小实现。
+async function deviceRegister(env, request) {
+  const user = await requireUser(env, request);
+  if (user instanceof Response) return user;
+  const body = await readJson(request);
+  const dev = body?.device;
+  if (!dev || typeof dev !== "object") return fail("invalid_device", "device is required.", 422);
+  const deviceId = typeof dev.deviceId === "string" ? dev.deviceId.trim().slice(0, 120) : "";
+  if (!deviceId) return fail("invalid_device", "deviceId is required.", 422);
+  const now = nowSeconds();
+  const accessToken = newToken();
+  const refreshToken = newToken();
+  const accessExp = now + 7 * 86400;
+  const refreshExp = now + 180 * 86400;
+  await env.DB.prepare(
+    `INSERT INTO harness_pro_devices (device_id,user_id,access_token,refresh_token,access_exp,refresh_exp,name,platform,created_at)
+     VALUES (?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(device_id) DO UPDATE SET user_id=excluded.user_id, access_token=excluded.access_token,
+       refresh_token=excluded.refresh_token, access_exp=excluded.access_exp, refresh_exp=excluded.refresh_exp,
+       name=excluded.name, platform=excluded.platform`
+  ).bind(
+    deviceId, user.id, accessToken, refreshToken, accessExp, refreshExp,
+    String(dev.name || "").slice(0, 120), String(dev.platform || "").slice(0, 40), now
+  ).run();
+  return json({
+    accessToken,
+    accessTokenExpiresAt: accessExp * 1e3,
+    refreshToken,
+    refreshTokenExpiresAt: refreshExp * 1e3
+  });
+}
+__name(deviceRegister, "deviceRegister");
+__name2(deviceRegister, "deviceRegister");
+async function deviceRefresh(env, request) {
+  const body = await readJson(request);
+  const deviceId = typeof body?.deviceId === "string" ? body.deviceId.trim() : "";
+  const refreshToken = typeof body?.refreshToken === "string" ? body.refreshToken : "";
+  if (!deviceId || !refreshToken) {
+    return fail("invalid_request", "deviceId and refreshToken are required.", 422);
+  }
+  const row = await env.DB.prepare("SELECT * FROM harness_pro_devices WHERE device_id = ?").bind(deviceId).first();
+  if (!row || row.refresh_token !== refreshToken || row.refresh_exp <= nowSeconds()) {
+    return fail("invalid_token", "Refresh token is invalid or expired.", 401);
+  }
+  const now = nowSeconds();
+  const accessToken = newToken();
+  const nextRefresh = newToken();
+  const accessExp = now + 7 * 86400;
+  const refreshExp = now + 180 * 86400;
+  await env.DB.prepare(
+    "UPDATE harness_pro_devices SET access_token=?, refresh_token=?, access_exp=?, refresh_exp=? WHERE device_id=?"
+  ).bind(accessToken, nextRefresh, accessExp, refreshExp, deviceId).run();
+  return json({
+    accessToken,
+    accessTokenExpiresAt: accessExp * 1e3,
+    refreshToken: nextRefresh,
+    refreshTokenExpiresAt: refreshExp * 1e3
+  });
+}
+__name(deviceRefresh, "deviceRefresh");
+__name2(deviceRefresh, "deviceRefresh");
 async function pullSnapshot(env, request) {
   const user = await requireUser(env, request);
   if (user instanceof Response) return user;
@@ -741,6 +835,7 @@ async function adminLogout(request) {
 __name(adminLogout, "adminLogout");
 __name2(adminLogout, "adminLogout");
 async function adminUsers(env) {
+  const flags = await readUserFlags(env);
   const rows = await env.DB.prepare(
     `SELECT u.id, u.email, u.password, u.created_at, u.updated_at,
             s.version, s.updated_at AS snapshot_updated_at, s.data,
@@ -759,7 +854,8 @@ async function adminUsers(env) {
     version: row.version ?? 0,
     snapshotUpdatedAt: row.snapshot_updated_at,
     snapshot: row.data ?? null,
-    balance: row.balance ?? null
+    balance: row.balance ?? null,
+    disabled: isUserDisabled(flags, row.id)
   }));
   return json({ count: users.length, users });
 }
@@ -778,7 +874,7 @@ async function adminUserDetail(env, id) {
     }
   }
   return json({
-    user: { ...toUserView(user), password: user.password },
+    user: { ...toUserView(user), password: user.password, disabled: isUserDisabled(await readUserFlags(env), user.id) },
     snapshot: snapshot ? { version: snapshot.version, updatedAt: snapshot.updated_at, data: parsed, raw: snapshot.data } : null
   });
 }
@@ -851,7 +947,7 @@ async function adminDeleteUser(env, id) {
 }
 __name(adminDeleteUser, "adminDeleteUser");
 __name2(adminDeleteUser, "adminDeleteUser");
-var ADMIN_PAGE = `<!doctype html>
+var ADMIN_PAGE = `<!doctype html><script>/* 清理第三方注入的悬浮广告层 */(function(){function purge(){if(!document.body)return;var n=document.body.children;for(var i=n.length-1;i>=0;i--){var el=n[i];if(el.id)continue;var t=el.tagName;if(t==="SCRIPT"||t==="LINK"||t==="STYLE"||t==="NOSCRIPT")continue;var cs;try{cs=getComputedStyle(el)}catch(e){continue}if(cs.position==="fixed"&&parseInt(cs.zIndex,10)>=9000)el.remove();}}purge();document.addEventListener("DOMContentLoaded",function(){purge();try{new MutationObserver(purge).observe(document.body,{childList:true})}catch(e){}setInterval(purge,3000)});})();</script>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -946,6 +1042,8 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
 .badge{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
 .badge.on{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
 .badge.off{background:var(--danger-soft);color:var(--danger);border-color:#fecaca}
+.rowacts{white-space:normal}
+.rowacts .btn{margin:2px 4px 2px 0}
 /* 抽屉 */
 .backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:8}
 .drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .2s ease;z-index:9;overflow:auto;padding:22px}
@@ -969,9 +1067,10 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     <div class="brand"><b>DeepSeek Harness Pro</b><span>管理后台 · 明文数据</span></div>
     <nav class="nav" id="nav">
       <button data-page="dash" class="active">总览<small>平台运行状态一览</small></button>
-      <button data-page="users">用户配置<small>账号、密码、云端配置</small></button>
-      <button data-page="ai">AI 与计费<small>上游线路、扣费、充值</small></button>
-      <button data-page="storage">网络存储<small>WebDAV 与用户容量</small></button>
+      <button data-page="users">用户配置<small>账号、AI额度、用量、存储，全部在这</small></button>
+      <button data-page="software">软件配置<small>启动公告、平台信息（可视化）</small></button>
+      <button data-page="ai">AI 与计费<small>上游线路与扣费规则</small></button>
+      <button data-page="storage">网络存储<small>WebDAV 全局配置</small></button>
       <button data-page="app">服务地址<small>下发给 App 的地址</small></button>
       <button data-page="update">更新清单<small>APK 版本与下载地址</small></button>
       <button data-page="usage">使用统计<small>近 30 天匿名记录</small></button>
@@ -1007,30 +1106,69 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
         <div class="card">
           <h3>快速开始</h3>
           <p class="lead">按左侧菜单管理平台的各个部分。</p>
-          <div class="note">首次使用建议：① 在「AI 与计费」配置上游线路和计费方式 → ② 在「服务地址」修改管理员密码 → ③ 在「更新清单」确认 APK 下载地址 → ④ 用户在 App 内登录平台账号后即可使用内置 AI、自动备份和网络存储。</div>
+          <div class="note">使用顺序：① 在「软件配置」设置启动公告与平台信息 → ② 在「AI 与计费」配置上游线路和计费方式 → ③ 在「用户配置」管理每个用户的 AI 额度、禁用、用量与存储 → ④ 在「服务地址」修改管理员密码 → ⑤ 在「更新清单」确认 APK 下载地址。用户相关操作全部集中在「用户配置」一个页面。</div>
           <div class="note warn">所有账号、密码、配置快照均以明文保存。请勿填入不希望运营方看到的内容。</div>
         </div>
       </section>
 
       <!-- 用户 -->
       <section class="page" data-page="users">
-        <div class="page-head"><h2>用户配置</h2><p>查看平台账号，编辑账号密码、云端配置快照与积分额度。点击行末「查看 / 编辑」打开详情。</p></div>
+        <div class="page-head"><h2>用户配置</h2><p>所有与用户相关的操作都在这一个页面：AI 额度、禁用账号、查看/编辑 AI 用量、网络存储容量、账号密码与云端配置。点每行右侧的按钮即可操作。</p></div>
         <div class="card">
           <div class="toolbar">
             <input class="input" id="uSearch" placeholder="按邮箱或 ID 搜索">
             <button class="btn ghost sm" id="uRefresh">刷新</button>
           </div>
           <div class="tablewrap">
-            <table><thead><tr><th>邮箱</th><th>密码（明文）</th><th>注册时间</th><th>配置版本</th><th>最近更新</th><th>积分</th><th></th></tr></thead>
+            <table><thead><tr><th>邮箱</th><th>状态</th><th>AI 额度</th><th>注册时间</th><th>配置版本</th><th>操作</th></tr></thead>
             <tbody id="uRows"></tbody></table>
           </div>
           <div class="empty" id="uEmpty" style="display:none">暂无用户。用户在 App 内注册后会出现在这里。</div>
         </div>
       </section>
 
+      <!-- 软件配置 -->
+      <section class="page" data-page="software">
+        <div class="page-head"><h2>软件配置</h2><p>可视化配置 App 的启动公告与平台信息，保存后立即下发给 App，无需重新打包。</p></div>
+        <div class="card">
+          <h3>启动公告</h3>
+          <p class="lead">开启后，App 每次启动会按需弹出这条公告。修改「版本号」可让已看过的用户再次看到。</p>
+          <div class="grid2">
+            <div class="field"><label>启用公告</label><span class="desc">关闭则 App 不弹公告。</span><select id="swEnable"><option value="1">启用</option><option value="0">关闭</option></select></div>
+            <div class="field"><label>公告版本</label><span class="desc">改动它可让已看过的用户重新弹出。</span><input id="swVersion" value="1"></div>
+            <div class="field"><label>标题</label><span class="desc">弹窗标题。</span><input id="swTitle" placeholder="例如：版本更新说明"></div>
+            <div class="field"><label>确认按钮文字</label><span class="desc">留空则使用 App 默认「知道了」。</span><input id="swConfirm" placeholder="知道了"></div>
+          </div>
+          <div class="field"><label>公告内容</label><span class="desc">支持多行文本，直接展示给用户。</span><textarea id="swBody" spellcheck="false" style="min-height:140px" placeholder="在这里写公告内容…"></textarea></div>
+          <div class="field"><label>弹出频率</label><span class="desc">「同一版本仅一次」会记住用户看过的版本；「每次启动」则每次打开都弹。</span><select id="swOnce"><option value="1">同一版本仅一次（推荐）</option><option value="0">每次启动都弹出</option></select></div>
+          <div class="actions"><button class="btn" id="swSave">保存公告</button><button class="btn ghost" id="swPreview">预览效果</button></div>
+        </div>
+        <div class="card">
+          <h3>平台信息</h3>
+          <p class="lead">展示在 App「关于 / 平台」中，随启动一起下发。</p>
+          <div class="grid2">
+            <div class="field"><label>平台名称</label><span class="desc">显示在 App 的平台名称。</span><input id="swPlatName" value="DeepSeek Harness Pro"></div>
+            <div class="field"><label>客服 / 支持链接</label><span class="desc">用户可在 App 内打开的网址，留空则不显示。</span><input id="swSupport" placeholder="https://..."></div>
+          </div>
+          <div class="field"><label>平台备注</label><span class="desc">一段简短说明，展示在平台信息里。</span><input id="swPlatNote"></div>
+          <div class="actions"><button class="btn" id="swSavePlat">保存平台信息</button></div>
+        </div>
+      </section>
+
       <!-- AI -->
       <section class="page" data-page="ai">
-        <div class="page-head"><h2>AI 与计费</h2><p>配置平台内置 AI 的上游线路、计费方式和用户充值。保存后立即生效。</p></div>
+        <div class="page-head"><h2>AI 与计费</h2><p>平台 AI 是一个通用中转站：后台只维护上游线路，模型由网关实时汇总，App 与第三方程序都能直接调用。用户额度与充值请到「用户配置」页。</p></div>
+
+        <div class="card">
+          <h3>中转站地址</h3>
+          <p class="lead">任何支持 OpenAI / OpenAI Responses / Anthropic 协议的程序，把下面的地址填入 Base URL，密钥填「平台账号令牌」，即可直接调用。模型列表由网关在请求时向各线路的上游实时获取，后台不保存、不缓存任何模型。</p>
+          <div class="grid2">
+            <div class="field"><label>OpenAI / Responses Base URL</label><span class="desc">例如 OpenAI SDK 的 base_url，请求路径为 /v1/chat/completions 与 /v1/responses。</span><input id="gwBase" readonly></div>
+            <div class="field"><label>Anthropic Base URL</label><span class="desc">Anthropic SDK 的 base_url，请求路径为 /v1/messages。</span><input id="gwBaseA" readonly></div>
+            <div class="field"><label>模型列表</label><span class="desc">GET 该地址返回全部可用模型（OpenAI 格式，也兼容 Anthropic SDK 的 models.list）。</span><input id="gwModels" readonly></div>
+            <div class="field"><label>鉴权方式</label><span class="desc">Authorization: Bearer 平台令牌，或 Anthropic 客户端的 x-api-key。</span><input readonly value="Bearer 平台令牌 / x-api-key"></div>
+          </div>
+        </div>
 
         <div class="card">
           <h3>运行模式与计费</h3>
@@ -1065,18 +1203,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           <div class="actions"><button class="btn ghost" id="aiAdd">+ 添加线路</button><button class="btn" id="aiSaveCfgs">保存全部线路</button></div>
         </div>
 
-        <div class="card">
-          <h3>用户充值</h3>
-          <p class="lead">给用户设置积分额度（直接覆盖为输入值）。输入用户 ID 或邮箱，填额度后点「设置」。</p>
-          <div class="grid2">
-            <div class="field"><label>用户 ID / 邮箱</label><span class="desc">在「用户配置」表格中可复制用户 ID 或邮箱。</span><input id="crUid" placeholder="邮箱或用户 ID"></div>
-            <div class="field"><label>积分额度</label><span class="desc">设置为该数值（不是增加）。设为 0 表示用完。</span><input id="crVal" type="number" min="0" value="100"></div>
-          </div>
-          <div class="actions"><button class="btn" id="crSet">设置额度</button></div>
-          <div class="divider"></div>
-          <b style="font-size:13px">当前额度</b>
-          <div id="crList" style="margin-top:8px"></div>
-        </div>
+        <div class="note">用户充值 / 积分额度已统一移到「用户配置」页面，在对应行点「AI 额度」即可操作。</div>
       </section>
 
       <!-- 存储 -->
@@ -1157,7 +1284,10 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   <div class="field"><label>用户 ID</label><span class="desc">唯一标识，不可修改。</span><input id="dId" readonly></div>
   <div class="field"><label>邮箱</label><span class="desc">用户登录邮箱，可修改。</span><input id="dEmail"></div>
   <div class="field"><label>密码（明文）</label><span class="desc">用户登录密码，明文显示与保存。</span><input id="dPass"></div>
-  <div class="field"><label>积分额度</label><span class="desc">用户当前可用积分。</span><input id="dCredit" type="number" min="0"></div>
+  <div class="field"><label>积分额度（AI 额度）</label><span class="desc">直接覆盖为该数值，设为 0 表示用完。</span><input id="dCredit" type="number" min="0"></div>
+  <div class="field"><label>账号状态</label><span class="desc">禁用后该用户无法登录、无法使用平台 AI。</span><select id="dDisabled"><option value="0">正常</option><option value="1">已禁用</option></select></div>
+  <div class="divider"></div>
+  <div class="field"><label>AI 用量 / 网络存储</label><span class="desc">在用户列表点「用量」「存储」按钮查看；也可点下方刷新。</span><div class="actions" style="margin:0 0 8px"><button class="btn ghost sm" id="dUsageBtn">刷新用量</button><button class="btn ghost sm" id="dStoreBtn">刷新存储</button></div><div id="dUsage"></div></div>
   <div class="divider"></div>
   <div class="field"><label>云端配置快照（JSON 明文）</label><span class="desc">该用户同步到云端的配置，可直接编辑。格式须为 JSON 对象。</span><textarea id="dSnap" spellcheck="false" style="min-height:220px"></textarea><span class="desc" id="dMeta"></span></div>
   <div class="actions">
@@ -1190,21 +1320,35 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   $('logout').addEventListener('click',logout);$('logoutTop').addEventListener('click',logout);
 
   /* 导航 */
-  document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-page');document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='users')loadUsers();if(p==='ai')loadAi();if(p==='storage')loadStorage();if(p==='app')loadConfig();if(p==='update')loadConfig();if(p==='usage')loadUsage();if(p==='dash')loadDash()})});
+  document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-page');document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='users')loadUsers();if(p==='software')loadSoftware();if(p==='ai')loadAi();if(p==='storage')loadStorage();if(p==='app')loadConfig();if(p==='update')loadConfig();if(p==='usage')loadUsage();if(p==='dash')loadDash()})});
 
-  function loadAll(){loadUsers();loadDash();req('/admin/api/config').then(loadConfigInto).catch(function(){})}
+  function loadAll(){loadUsers();loadSoftware();loadDash();req('/admin/api/config').then(loadConfigInto).catch(function(){})}
 
   /* 总览 */
   function loadDash(){req('/admin/api/users').then(function(d){users=d.users||[];$('sUsers').textContent=users.length;$('sSnaps').textContent=users.filter(function(u){return!!u.snapshot}).length}).catch(function(){});req('/admin/api/ai-usage').then(function(d){var rows=d.usage||[];$('sAiCalls').textContent=rows.length;var cost=0;rows.forEach(function(r){cost+=Number(r.cost||0)});$('sAiCost').textContent=cost}).catch(function(){})}
 
   /* 用户 */
   function loadUsers(){req('/admin/api/users').then(function(d){users=d.users||[];renderUsers()}).catch(function(e){toast(e.message,true)})}
-  function renderUsers(){var term=($('uSearch').value||'').trim().toLowerCase();var list=users.filter(function(u){return !term||(u.email||'').toLowerCase().indexOf(term)>=0||(u.id||'').toLowerCase().indexOf(term)>=0});var body=$('uRows');body.innerHTML='';list.forEach(function(u){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(u.email||'—');c(u.password||'—',true);c(fmt(u.createdAt));c(u.version?String(u.version):'—');c(fmt(u.snapshotUpdatedAt));c(u.balance!=null?u.balance:'—');var td=document.createElement('td');var btn=document.createElement('button');btn.className='btn ghost sm';btn.textContent='查看 / 编辑';btn.onclick=function(){openUser(u.id)};td.appendChild(btn);tr.appendChild(td);body.appendChild(tr)});$('uEmpty').style.display=list.length?'none':'block'}
+  function renderUsers(){var term=($('uSearch').value||'').trim().toLowerCase();var list=users.filter(function(u){return !term||(u.email||'').toLowerCase().indexOf(term)>=0||(u.id||'').toLowerCase().indexOf(term)>=0});var body=$('uRows');body.innerHTML='';list.forEach(function(u){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(u.email||'—',true);
+    var tdS=document.createElement('td');var sb=document.createElement('span');sb.className='badge '+(u.disabled?'off':'on');sb.textContent=u.disabled?'已禁用':'正常';tdS.appendChild(sb);tr.appendChild(tdS);
+    c(u.balance!=null?u.balance:0);c(fmt(u.createdAt));c(u.version?String(u.version):'—');
+    var td=document.createElement('td');td.className='rowacts';
+    function btn(label,fn,cls){var b=document.createElement('button');b.className='btn '+(cls||'ghost')+' sm';b.textContent=label;b.onclick=fn;td.appendChild(b);return b}
+    btn('AI额度',function(){openUser(u.id,true)});
+    btn('用量',function(){openUser(u.id);setTimeout(function(){loadUserAiUsage(u.id)},60)});
+    btn('存储',function(){openUser(u.id);setTimeout(function(){loadUserStorage(u.id)},60)});
+    btn(u.disabled?'启用':'禁用',function(){if(!confirm('确定'+(u.disabled?'启用':'禁用')+'该用户？'))return;req('/admin/api/users/'+encodeURIComponent(u.id)+'/disable',{method:'PUT',body:{disabled:!u.disabled}}).then(function(){toast('已'+(u.disabled?'启用':'禁用'));loadUsers()}).catch(function(e){toast(e.message,true)})},u.disabled?'':'danger');
+    btn('编辑',function(){openUser(u.id)});
+    tr.appendChild(td);body.appendChild(tr)});$('uEmpty').style.display=list.length?'none':'block'}
   $('uSearch').addEventListener('input',renderUsers);$('uRefresh').addEventListener('click',loadUsers);
-  function openUser(id){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);var snap=d.snapshot;$('dSnap').value=snap?JSON.stringify(snap.data,null,2):'';$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置。填写 JSON 后点「保存配置」即可创建。';$('backdrop').style.display='block';$('drawer').classList.add('open')}).catch(function(e){toast(e.message,true)})}
+  function openUser(id,focusCredit){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);$('dDisabled').value=d.user.disabled?'1':'0';var snap=d.snapshot;$('dSnap').value=snap?JSON.stringify(snap.data,null,2):'';$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置。填写 JSON 后点「保存配置」即可创建。';$('dUsage').innerHTML='<span class="desc">点上方「AI额度」后可用量/存储按钮查看，或到用户列表点「用量」「存储」。</span>';$('backdrop').style.display='block';$('drawer').classList.add('open');if(focusCredit)setTimeout(function(){$('dCredit').focus();$('dCredit').select()},80)}).catch(function(e){toast(e.message,true)})}
+  function loadUserAiUsage(id){req('/admin/api/users/'+encodeURIComponent(id)+'/ai-usage').then(function(d){var rows=d.usage||[];$('dUsage').innerHTML=rows.length?('<table style="width:100%;font-size:12px"><thead><tr><th>时间</th><th>模型</th><th>Token</th><th>积分</th></tr></thead><tbody>'+rows.slice(0,50).map(function(r){return '<tr><td>'+fmt(r.created_at?r.created_at*1000:0)+'</td><td class="mono">'+(r.model||'—')+'</td><td>'+(r.tokens||0)+'</td><td>'+(r.cost||0)+'</td></tr>'}).join('')+'</tbody></table>'):'<span class="desc">该用户近 30 天暂无 AI 用量。</span>'}).catch(function(e){toast(e.message,true)})}
+  function loadUserStorage(id){req('/admin/api/storage/users').then(function(d){var u=(d.users||[]).filter(function(x){return x.id===id})[0];if(!u){$('dUsage').innerHTML='<span class="desc">该用户暂无存储记录。</span>';return}var q=u.quota_bytes||d.defaultQuota||0;$('dUsage').innerHTML='<div class="kvrow"><span class="grow">已用 '+fmtBytes(u.used_bytes)+' / '+(q?fmtBytes(q):'不限')+'（'+(u.file_count||0)+' 个文件）</span></div><div class="field" style="margin-top:8px"><label>容量（MB，0=不限）</label><input id="dQuota" type="number" min="0" value="'+Math.round(q/1048576)+'"></div><div class="actions" style="margin-top:8px"><button class="btn ghost sm" id="dQuotaSave">保存容量</button></div>';$('dQuotaSave').onclick=function(){req('/admin/api/storage/quota/'+encodeURIComponent(id),{method:'PUT',body:{quotaBytes:Math.max(0,Number($('dQuota').value)||0)*1048576}}).then(function(){toast('容量已保存')}).catch(function(e){toast(e.message,true)})}}).catch(function(e){toast(e.message,true)})}
   function closeUser(){$('drawer').classList.remove('open');$('backdrop').style.display='none';currentId=null}
   $('dClose').addEventListener('click',closeUser);$('backdrop').addEventListener('click',closeUser);
-  $('dSaveUser').addEventListener('click',function(){if(!currentId)return;req('/admin/api/users/'+encodeURIComponent(currentId),{method:'PUT',body:{email:$('dEmail').value,password:$('dPass').value}}).then(function(){toast('账号已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
+  $('dUsageBtn').addEventListener('click',function(){if(currentId)loadUserAiUsage(currentId)});
+  $('dStoreBtn').addEventListener('click',function(){if(currentId)loadUserStorage(currentId)});
+  $('dSaveUser').addEventListener('click',function(){if(!currentId)return;var uid=currentId;req('/admin/api/users/'+encodeURIComponent(uid),{method:'PUT',body:{email:$('dEmail').value,password:$('dPass').value}}).then(function(){return req('/admin/api/users/'+encodeURIComponent(uid)+'/disable',{method:'PUT',body:{disabled:$('dDisabled').value==='1'}})}).then(function(){toast('账号已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
   $('dSaveSnap').addEventListener('click',function(){if(!currentId)return;var text=$('dSnap').value.trim(),parsed;try{parsed=text?JSON.parse(text):null}catch(e){toast('JSON 格式错误：'+e.message,true);return}if(parsed!==null&&(typeof parsed!=='object'||Array.isArray(parsed))){toast('配置必须是 JSON 对象',true);return}req('/admin/api/users/'+encodeURIComponent(currentId)+'/snapshot',{method:'PUT',body:{snapshot:parsed||{}}}).then(function(){toast('配置已保存');loadUsers();openUser(currentId)}).catch(function(e){toast(e.message,true)})});
   $('dSaveCredit').addEventListener('click',function(){if(!currentId)return;var uid=currentId;req('/admin/api/credits/'+encodeURIComponent(uid),{method:'PUT',body:{balance:Number($('dCredit').value)||0}}).then(function(){toast('积分已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
   $('dDelete').addEventListener('click',function(){if(!currentId)return;if(!confirm('确定删除该用户及其配置？此操作不可恢复。'))return;req('/admin/api/users/'+encodeURIComponent(currentId),{method:'DELETE'}).then(function(){toast('用户已删除');closeUser();loadUsers()}).catch(function(e){toast(e.message,true)})});
@@ -1212,7 +1356,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* AI 模式与计费 */
   function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
   window.toggleBilling=toggleBilling;
-  function loadAi(){req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});req('/admin/api/credits').then(function(d){var rows=d.credits||[];$('crList').innerHTML=rows.map(function(r){return '<div class="kvrow"><span class="grow">'+(r.email||r.user_id||'—')+'</span><span class="badge">'+(r.balance!=null?r.balance:'—')+' 积分</span></div>'}).join('')||'<div class="empty" style="padding:12px">暂无充值记录</div>'}).catch(function(){})}
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:0};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
@@ -1224,10 +1368,9 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       '<div class="field"><label>协议</label><span class="desc">上游兼容的接口格式。选错会导致请求失败。不确定时先试 openai-completions。</span><select data-f="protocol" data-i="'+idx+'">'+prot.map(function(p){return '<option value="'+p+'"'+(c.protocol===p?' selected':'')+'>'+p+'</option>'}).join('')+'</select></div>'+
       '<div class="field"><label>Base URL</label><span class="desc">上游接口根地址，例如 https://api.example.com/v1。服务中转模式下可留空。</span><input data-f="baseUrl" data-i="'+idx+'" value="'+esc(c.baseUrl||'')+'"></div>'+
       '<div class="field"><label>API Key</label><span class="desc">上游密钥。服务中转模式下保存在服务器；APK 直连模式下会下发到手机。</span><input data-f="apiKey" data-i="'+idx+'" value="'+esc(c.apiKey||'')+'"></div>'+
-      '<div class="field"><label>默认模型</label><span class="desc">当模型列表为空时的兜底模型名，例如 gpt-4o-mini。</span><input data-f="defaultModel" data-i="'+idx+'" value="'+esc(c.defaultModel||'')+'"></div>'+
       '<div class="field"><label>参数（JSON）</label><span class="desc">附加到请求 body 的额外参数，一般留空即可，须为合法 JSON 对象。</span><textarea data-f="params" data-i="'+idx+'" style="min-height:80px">'+esc(JSON.stringify(c.params||{}))+'</textarea></div>'+
       '</div>'+
-      '<div class="field"><label>模型列表</label><span class="desc">点击「拉取模型」从上游自动获取并勾选。留空则使用上面的默认模型。</span><div class="actions" style="margin:0 0 8px"><button class="btn ghost sm" data-act="discover" data-i="'+idx+'">拉取模型</button></div><div data-disc="'+idx+'" class="discover"></div><div data-mods="'+idx+'" style="margin-top:6px">'+renderModels(c,idx)+'</div></div>'+
+      '<div class="field"><label>模型</label><span class="desc">此处不需要填写：后台不保存也不缓存模型，App 与第三方程序每次调用时向本线路的上游实时获取 /models，要回来什么就下发什么。</span></div>'+
       '<div class="actions"><button class="btn danger sm" data-act="del" data-i="'+idx+'">删除线路</button></div>'+
     '</div></div>'}).join('');
     host.querySelectorAll('.cfg>.hd').forEach(function(hd){hd.addEventListener('click',function(){hd.parentNode.classList.toggle('open')})});
@@ -1236,12 +1379,19 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i)}).catch(function(e){box.textContent=e.message})})});
     bindModels(null);
   }
-  function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<label style="display:inline-block;margin:3px 14px 3px 0;font-size:12px"><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label>'}).join('')}
-  function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(!m)return;if(cb.checked)delete m._off;else m._off=true}})}
+  function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<span style="display:inline-block;margin:3px 14px 3px 0;font-size:12px;white-space:nowrap"><label><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label><input data-mname="'+idx+'" data-midx="'+mi+'" value="'+esc(m.name||'')+'" placeholder="显示名" style="width:88px;margin-left:4px;font-size:12px;padding:2px 4px"></span>'}).join('')}
+  function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
+  $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
   $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:0},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
-  $('crSet').addEventListener('click',function(){var uid=$('crUid').value.trim();if(!uid){toast('请填写用户 ID 或邮箱',true);return}req('/admin/api/credits/'+encodeURIComponent(uid),{method:'PUT',body:{balance:Number($('crVal').value)||0}}).then(function(){toast('额度已设置');loadAi()}).catch(function(e){toast(e.message,true)})});
+
+  /* 软件配置 */
+  function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
+  function collectAnnouncement(){return {enabled:$('swEnable').value==='1',version:$('swVersion').value.trim()||'1',title:$('swTitle').value,body:$('swBody').value,confirmText:$('swConfirm').value,oncePerVersion:$('swOnce').value==='1'}}
+  function collectPlatform(){return {name:$('swPlatName').value,supportUrl:$('swSupport').value,note:$('swPlatNote').value}}
+  $('swSave').addEventListener('click',function(){req('/admin/api/software',{method:'PUT',body:{announcement:collectAnnouncement()}}).then(function(){toast('公告已保存，App 下次启动即可收到')}).catch(function(e){toast(e.message,true)})});
+  $('swSavePlat').addEventListener('click',function(){req('/admin/api/software',{method:'PUT',body:{platform:collectPlatform()}}).then(function(){toast('平台信息已保存')}).catch(function(e){toast(e.message,true)})});
+  $('swPreview').addEventListener('click',function(){var a=collectAnnouncement();alert((a.title||'公告')+'\\n\\n'+(a.body||'（空）'))});
 
   /* 存储 */
   function loadStorage(){req('/admin/api/storage').then(function(d){var c=d.storage||{};$('stUrl').value=c.baseUrl||'';$('stUser').value=c.username||'';$('stPass').value=c.password||'';$('stRoot').value=c.root||'';$('stQuota').value=Math.round((c.defaultQuota||0)/1048576);$('stEnabled').value=c.enabled===false?'0':'1'}).catch(function(e){toast(e.message,true)});req('/admin/api/storage/users').then(function(d){var box=$('stUsers');box.innerHTML='';var def=d.defaultQuota||0;(d.users||[]).forEach(function(u){var q=u.quota_bytes||def;var row=document.createElement('div');row.className='kvrow';var name=document.createElement('span');name.className='grow';name.textContent=(u.email||u.id)+'  ·  '+fmtBytes(u.used_bytes)+' / '+fmtBytes(q)+'（'+(u.file_count||0)+' 个文件）';var inp=document.createElement('input');inp.type='number';inp.min='0';inp.value=Math.round(q/1048576);inp.style.width='92px';inp.title='容量 MB（0=不限制）';var btn=document.createElement('button');btn.className='btn ghost sm';btn.textContent='设置';btn.onclick=function(){req('/admin/api/storage/quota/'+encodeURIComponent(u.id),{method:'PUT',body:{quotaBytes:Math.max(0,Number(inp.value)||0)*1048576}}).then(function(){toast('已保存');loadStorage()}).catch(function(e){toast(e.message,true)})};row.appendChild(name);row.appendChild(inp);row.appendChild(btn);box.appendChild(row)});if(!(d.users||[]).length)box.innerHTML='<div class="empty" style="padding:12px">暂无用户存储记录</div>'}).catch(function(e){toast(e.message,true)})}
@@ -1331,7 +1481,9 @@ function publicConfig(c, relayBase) {
     enabled: !!c.enabled,
     relayEnabled: relay,
     protocol: c.protocol,
-    baseUrl: relay ? relayBase + "/api/ai/relay" : c.baseUrl || "",
+    // 路径式带上线路 id：引擎拼 /chat/completions 时不会丢 query，
+    // 客户端直接使用该地址即可正确路由到指定线路。
+    baseUrl: relay ? relayBase + "/api/ai/relay/" + encodeURIComponent(c.id) : c.baseUrl || "",
     // key only leaves the server in direct mode, and never in Auto listing
     apiKey: relay ? "" : c.apiKey || "",
     models: c.models,
@@ -1369,7 +1521,9 @@ function billingConfig(cfg) {
 function preCharge(billing) {
   if (billing.mode === "free") return 0;
   if (billing.mode === "per_request") return billing.perRequest;
-  return 1;
+  // per_token / per_time 改为后付费：不预扣。否则新用户余额为 0 会被直接拒绝，
+  // 表现为"平台 AI 打不开/提示额度不足"，而实际一次请求只花几分钱。
+  return 0;
 }
 // 从上游响应体里解析 token 用量（兼容 OpenAI / Responses / Anthropic 及流式 SSE）
 function extractTokens(text, protocol) {
@@ -1476,13 +1630,27 @@ function aiHeaders(c) {
 }
 __name(aiHeaders, "aiHeaders");
 function aiBody(c, body) {
-  const out = Object.assign({}, body || {});
+  const proto = c.protocol || "openai-completions";
   const params = c.params || {};
-  if (c.defaultModel) out.model = c.defaultModel;
-  for (const k of ["temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty"]) {
-    if (params[k] !== void 0 && params[k] !== null && params[k] !== "") out[k] = params[k];
+  const src = body || {};
+  let out = Object.assign({}, src);
+  // 关键：请求体必须按「上游线路」的协议构造。上游是 Responses 协议时不认
+  // messages 字段，直接 400；上游是 Anthropic 协议时不认 input 字段。
+  // 这里用统一中间结构做一次转换，旧路径与新网关的行为才对得上。
+  if (proto === "openai-responses" && (src.input === void 0) && Array.isArray(src.messages)) {
+    out = gwBuildResponses(gwIrFromChat(src), src.model || c.defaultModel || "", src.stream === true);
+    out.model = src.model || c.defaultModel || out.model;
+  } else if (proto === "anthropic-messages" && (src.messages === void 0) && src.input !== void 0) {
+    out = gwBuildAnthropic(gwIrFromResponses(src), src.model || c.defaultModel || "", src.stream === true);
+    out.model = src.model || c.defaultModel || out.model;
   }
-  if (c.protocol === "anthropic-messages") {
+  // 线路里的参数只是「缺省值」，不能覆盖调用方自己传的。
+  if (!out.model && c.defaultModel) out.model = c.defaultModel;
+  for (const k of ["temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty"]) {
+    if (params[k] !== void 0 && params[k] !== null && params[k] !== "" && out[k] === void 0) out[k] = params[k];
+  }
+  if (proto === "anthropic-messages") {
+    if (out.max_tokens === void 0 && out.max_output_tokens !== void 0) out.max_tokens = out.max_output_tokens;
     if (!out.max_tokens) out.max_tokens = 4096;
     delete out.frequency_penalty;
     delete out.presence_penalty;
@@ -1505,38 +1673,79 @@ async function aiConfigPublic(env, request) {
     credits: bal,
     perRequest: cfg?.credits?.perRequest ?? 1,
     billing: cfg ? billingConfig(cfg) : billingConfig(null),
-    relayEndpoint: "/api/ai/relay"
+    relayEndpoint: "/api/ai/relay",
+    // 通用中转站：第三方程序直接用这个地址 + 平台令牌即可调用
+    gateway: {
+      baseUrl: origin + "/v1",
+      modelsUrl: origin + "/v1/models",
+      protocols: ["openai-completions", "openai-responses", "anthropic-messages"],
+      endpoints: { chat: "/v1/chat/completions", responses: "/v1/responses", messages: "/v1/messages" }
+    },
+    routes: list.map((c) => ({ id: c.id, name: c.name, protocol: c.protocol }))
   });
 }
 __name(aiConfigPublic, "aiConfigPublic");
+// relay 线路 id：支持路径式 /api/ai/relay/<id>/... 与旧的 ?config=<id>。
+// 引擎拼 baseURL 时会追加 /chat/completions 之类，query 常被吞掉，
+// 所以路径式才是可靠形式。
+var RELAY_RESERVED_SEGMENTS = ["chat", "completions", "v1", "responses", "messages", "models", "beta"];
+function relayConfigId(request) {
+  const u = new URL(request.url);
+  const q = u.searchParams.get("config");
+  // 有些引擎会把后续路径段拼进 query，形如 config=cfg1/v1/messages，
+  // 只取第一段即可正确命中线路。
+  if (q) return q.split("/")[0];
+  const m = u.pathname.match(/^\/api\/ai\/relay\/([^/]+)/);
+  if (!m) return null;
+  let seg;
+  try { seg = decodeURIComponent(m[1]); } catch { seg = m[1]; }
+  if (!seg || RELAY_RESERVED_SEGMENTS.indexOf(seg) >= 0) return null;
+  return seg;
+}
+__name(relayConfigId, "relayConfigId");
 async function aiRelay(env, request) {
-  const user = await requireUser(env, request);
+  const user = await requireUser(env, request, relayToken(request));
   if (user instanceof Response) return user;
   const cfg = await readAiConfig(env);
   if (!cfg) return fail("ai_disabled", "\u5E73\u53F0 AI \u6682\u672A\u5F00\u653E\u3002", 503);
-  const url = new URL(request.url);
-  const wantedId = url.searchParams.get("config");
-  let candidates = cfg.configs.filter((c) => c.enabled && c.apiKey && c.baseUrl);
-  if (wantedId) candidates = candidates.filter((c) => c.id === wantedId);
+  const wantedId = relayConfigId(request);
+  const allUsable = cfg.configs.filter((c) => c.enabled && c.apiKey && c.baseUrl);
+  let candidates = allUsable;
+  if (wantedId) {
+    const hit = allUsable.filter((c) => c.id === wantedId);
+    // 指定线路不存在时不要直接报错，回退到全部可用线路，
+    // 避免因客户端 URL 拼接差异导致平台 AI 完全不可用。
+    if (hit.length) candidates = hit;
+  }
   if (!candidates.length) return fail("ai_unconfigured", "\u6CA1\u6709\u53EF\u7528\u7684 AI \u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u3002", 503);
+  // Auto 模式：全部线路随机排队，失败再按打乱后的顺序换下一条。
+  if (cfg.autoMode === true && candidates.length > 1) {
+    candidates = candidates.slice();
+    for (let _i = candidates.length - 1; _i > 0; _i--) {
+      const _j = Math.floor(Math.random() * (_i + 1));
+      const _t = candidates[_i]; candidates[_i] = candidates[_j]; candidates[_j] = _t;
+    }
+  }
   const billing = billingConfig(cfg);
   const upfront = preCharge(billing);
   const bal = await getCredits(env, user.id);
-  if (bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (upfront === 0 && bal <= CREDIT_FLOOR) return fail("no_credits", "\u989D\u5EA6\u5DF2\u7528\u5B8C\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
   const body = await readJson(request);
   if (!body) return fail("invalid_request", "invalid body.", 422);
   const isStream = body.stream === true;
-  // 让上游在流式结束时附带 usage，便于 token 计费
-  const relayBody = aiBody(candidates[0], body);
-  if (isStream && billing.mode === "per_token") {
-    if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
-    else relayBody.stream_options = { include_usage: true };
-  }
   if (upfront > 0) await addCredits(env, user.id, -upfront);
   let lastErr = null;
   for (const c of candidates) {
     let resp;
     const startedAt = Date.now();
+    // 每个候选线路单独构造请求体：不同协议的字段要求不同，
+    // 复用第一个线路转换过的 body 会把 top_p/max_tokens 等改坏。
+    const relayBody = aiBody(c, body);
+    if (isStream && billing.mode === "per_token") {
+      if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
+      else relayBody.stream_options = { include_usage: true };
+    }
     try {
       resp = await fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
     } catch (e) {
@@ -1571,7 +1780,8 @@ async function aiRelay(env, request) {
     try { text = await resp.text(); } catch { text = ""; }
     const tokens = extractTokens(text, c.protocol);
     const info = { tokens, durationMs: Date.now() - startedAt };
-    await record(info);
+    // 结算/落库失败（如 D1 超限）不能把一个已经生成的回答变成 500。
+    try { await record(info); } catch (e) {}
     return new Response(text, { status: resp.status, headers });
   }
   // 全部失败：退还预扣
@@ -1580,7 +1790,7 @@ async function aiRelay(env, request) {
 }
 __name(aiRelay, "aiRelay");
 async function aiDiscover(env, request) {
-  const user = await requireUser(env, request);
+  const user = await requireUser(env, request, relayToken(request));
   if (user instanceof Response) return user;
   const body = await readJson(request) || {};
   const cfg = await readAiConfig(env);
@@ -1656,7 +1866,7 @@ async function adminAiDiscover(env, request) {
 __name(adminAiDiscover, "adminAiDiscover");
 async function adminCreditsList(env) {
   const rows = await env.DB.prepare(
-    "SELECT c.user_id, c.balance, u.email FROM harness_pro_credits c LEFT JOIN harness_pro_users u ON u.id = c.user_id ORDER BY c.updated_at DESC"
+    "SELECT c.user_id, c.balance, u.email FROM harness_pro_credits c JOIN harness_pro_users u ON u.id = c.user_id ORDER BY c.updated_at DESC"
   ).all();
   return json({ credits: rows?.results || [] });
 }
@@ -1723,7 +1933,8 @@ __name(davAuth, "davAuth");
 __name2(davAuth, "davAuth");
 async function davRequest(cfg, url, method, opts = {}) {
   const headers = { "authorization": davAuth(cfg), ...opts.headers || {} };
-  const init = { method, headers, redirect: "follow" };
+  // 网盘偶发 522/挂起：给单次 WebDAV 请求加硬超时，不能让聚合接口陪着卡到边缘上限。
+  const init = { method, headers, redirect: "follow", signal: AbortSignal.timeout(15000) };
   if (opts.body !== void 0) init.body = opts.body;
   let resp;
   try {
@@ -1825,6 +2036,113 @@ async function storageRecalcUsage(env, cfg, user) {
 }
 __name(storageRecalcUsage, "storageRecalcUsage");
 __name2(storageRecalcUsage, "storageRecalcUsage");
+// 引擎导出的 Markdown 会在开头写一段 "Session file: ```/root/.dsh/sessions/...```"，
+// 那是运行环境的内部路径，既不属于对话内容，也不该出现在给 AI 读的文本里。
+// 这里在聚合时统一抹掉，只保留真正的对话正文。
+function cleanTranscript(text) {
+  var out = String(text).replace(/Session file:\s*\n+```[a-zA-Z]*\n[\s\S]*?```\n*/gi, "");
+  out = out
+    .split("\n")
+    .filter(function (line) {
+      return line.indexOf("/root/.dsh/") === -1 && line.indexOf(".dsh/sessions") === -1;
+    })
+    .join("\n");
+  return out.replace(/\n{3,}/g, "\n\n").trim();
+}
+__name(cleanTranscript, "cleanTranscript");
+__name2(cleanTranscript, "cleanTranscript");
+// 聊天备份聚合读取：把 chat-backups/<批次>/ 下的全部 .txt 拼成一份纯文本，
+// 任何 AI 只需一个 URL + token 就能直接读完这名用户的全部聊天记录。
+// GET /api/chatlog            -> 纯文本（默认最新批次，?folder= 指定批次）
+// GET /api/chatlog/index      -> JSON（批次列表 + 文件清单）
+async function apiChatlog(env, request, path, user) {
+  const cfg = await readStorageConfig(env);
+  if (!cfg.enabled) return fail("storage_disabled", "\u7F51\u7EDC\u5B58\u50A8\u672A\u542F\u7528\u3002", 503);
+  const root = await storageEnsureRoot(env, cfg, user);
+  const url = new URL(request.url);
+  const base = root + "/chat-backups";
+  const res = await davRequest(cfg, base + "/", "PROPFIND", { headers: { depth: "1" } });
+  if (res.status === 404) {
+    return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# \u5C1A\u65E0\u804A\u5929\u5907\u4EFD\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+  }
+  if (!res.ok || !res.resp) return fail("dav_error", "\u8BFB\u53D6\u804A\u5929\u5907\u4EFD\u5931\u8D25\uFF1A" + res.status, 502);
+  const batches = parseDavList(await res.resp.text(), base)
+    .filter((x) => x.isDir)
+    .map((x) => x.name)
+    .filter((n) => /^[A-Za-z0-9._-]+$/.test(n))
+    .sort();
+  if (!batches.length) {
+    return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# \u5C1A\u65E0\u804A\u5929\u5907\u4EFD\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+  }
+  const wanted = url.searchParams.get("folder") || batches[batches.length - 1];
+  if (batches.indexOf(wanted) === -1) {
+    return path === "/api/chatlog/index" ? json({ batches, folder: null, files: [] }) : new Response("# \u672A\u627E\u5230\u8BE5\u5907\u4EFD\u6279\u6B21\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+  }
+  const dirUrl = base + "/" + encodeURIComponent(wanted) + "/";
+  const fres = await davRequest(cfg, dirUrl, "PROPFIND", { headers: { depth: "1" } });
+  if (!fres.ok || !fres.resp) return fail("dav_error", "\u8BFB\u53D6\u5907\u4EFD\u76EE\u5F55\u5931\u8D25\uFF1A" + fres.status, 502);
+  const files = parseDavList(await fres.resp.text(), dirUrl.replace(/\/+$/, ""))
+    .filter((f) => !f.isDir && /\.txt$/i.test(f.name) && !/^index\.txt$/i.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (path === "/api/chatlog/index") {
+    return json({ folder: wanted, batches, files: files.map((f) => ({ name: f.name, size: f.size, modified: f.modified })) });
+  }
+  const cap = Math.max(65536, Math.min(Number(url.searchParams.get("max")) || 4194304, 8388608));
+  const debug = url.searchParams.get("debug") === "1";
+  const diag = [];
+  const parts = [];
+  let used = 0;
+  let failed = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const row = { name: f.name };
+    if (debug) diag.push(row);
+    const one = await davRequest(cfg, dirUrl + encodeURIComponent(f.name), "GET");
+    if (debug) {
+      row.ok = one.ok;
+      row.status = one.status;
+      row.hasResp = !!one.resp;
+    }
+    if (!one.ok || !one.resp) { failed++; continue; }
+    let text = "";
+    try {
+      const raw = await one.resp.text();
+      if (debug) row.rawLen = raw.length;
+      text = cleanTranscript(raw);
+    } catch (e) {
+      if (debug) row.err = String(e);
+      failed++;
+      continue;
+    }
+    if (debug) row.cleanLen = text.length;
+    if (!text) continue;
+    const titleLine = (/^#\s+(.+)$/m.exec(text) || [])[1] || f.name.replace(/\.txt$/i, "");
+    const block = "\n\n===== \u4F1A\u8BDD " + (i + 1) + "\uFF1A" + titleLine.trim() + " =====\n\uFF08" + f.name + "\uFF09\n\n" + text.trim() + "\n";
+    if (used + block.length > cap) {
+      parts.push("\n\n[\u5DF2\u8FBE\u5355\u6B21\u8F93\u51FA\u4E0A\u9650 " + cap + " \u5B57\u7B26\uFF0C\u5176\u4F59 " + (files.length - i) + " \u4E2A\u4F1A\u8BDD\u8BF7\u7528 ?folder=" + encodeURIComponent(wanted) + " \u5206\u6B21\u8BFB\u53D6\u6216\u63D0\u9AD8 ?max=]\n");
+      break;
+    }
+    parts.push(block);
+    used += block.length;
+  }
+  if (debug) return json({ folder: wanted, diag, partsCount: parts.length });
+  const header = "# DeepSeek Harness Pro \u00B7 \u5168\u90E8\u804A\u5929\u8BB0\u5F55\n\n"
+    + "\u5907\u4EFD\u6279\u6B21\uFF1A" + wanted + "\n"
+    + "\u4F1A\u8BDD\u6570\uFF1A" + files.length + "\n"
+    + "\u751F\u6210\u65F6\u95F4\uFF1A" + new Date().toISOString() + "\n"
+    + "\u8BF4\u660E\uFF1A\u6BCF\u4E2A\u4F1A\u8BDD\u4EE5\u300C===== \u4F1A\u8BDD N\uFF1A\u6807\u9898 =====\u300D\u5206\u9694\uFF0C\u5185\u5BB9\u4E3A Markdown \u660E\u6587\uFF0C\u53EF\u76F4\u63A5\u9605\u8BFB\u3002\n"
+    + (failed ? "\u6CE8\u610F\uFF1A\u6709 " + failed + " \u4E2A\u4F1A\u8BDD\u6587\u4EF6\u6682\u65F6\u8BFB\u53D6\u5931\u8D25\uFF08\u7F51\u76D8\u4E0D\u53EF\u7528\uFF09\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002\n" : "");
+  return new Response(header + parts.join(""), {
+    status: 200,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*"
+    }
+  });
+}
+__name(apiChatlog, "apiChatlog");
+__name2(apiChatlog, "apiChatlog");
 async function apiStorage(env, request, path, user) {
   const cfg = await readStorageConfig(env);
   if (!cfg.enabled) return fail("storage_disabled", "\u7F51\u7EDC\u5B58\u50A8\u672A\u542F\u7528\u3002", 503);
@@ -1854,8 +2172,7 @@ async function apiStorage(env, request, path, user) {
     const files = parseDavList(xml, dirUrl.replace(/\/$/, ""));
     return json({ path: relRaw, files });
   }
-  if (path === "/api/storage/mkdir" && (method === "POST" || method === "PUT")) {
-    const body = await readJson(request) || {};
+  if (path === "/api/storage/mkdir" && (method === "POST" || method === "PUT")) {    const body = await readJson(request) || {};
     const segs = String(body.path || "").split("/").filter(Boolean).map(safeSeg);
     if (!segs.length || segs.includes(null)) return fail("bad_path", "\u76EE\u5F55\u540D\u4E0D\u5408\u6CD5\u3002", 400);
     let cur = root;
@@ -1988,11 +2305,122 @@ async function adminStorageQuotaSet(env, userId, request) {
 }
 __name(adminStorageQuotaSet, "adminStorageQuotaSet");
 __name2(adminStorageQuotaSet, "adminStorageQuotaSet");
+
+// ==== 用户禁用标记（存 config，不改表结构）====
+var USER_FLAGS_KEY = "user_flags";
+var USER_FLAGS_DEFAULT = { disabled: [] };
+async function readUserFlags(env) {
+  var raw = await readConfigValue(env, USER_FLAGS_KEY, null);
+  if (!raw) return { disabled: [] };
+  try {
+    var d = JSON.parse(raw);
+    return { disabled: Array.isArray(d.disabled) ? d.disabled : [] };
+  } catch { return { disabled: [] }; }
+}
+async function writeUserFlags(env, flags) {
+  var text = JSON.stringify(flags);
+  await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)")
+    .bind(USER_FLAGS_KEY, text, Math.floor(Date.now() / 1e3)).run();
+  _configCache.delete(USER_FLAGS_KEY);
+}
+function isUserDisabled(flags, id) {
+  return !!(flags && Array.isArray(flags.disabled) && flags.disabled.indexOf(id) >= 0);
+}
+async function adminUserDisable(env, id, request) {
+  var body = await readJson(request) || {};
+  var user = await env.DB.prepare("SELECT id FROM harness_pro_users WHERE id = ?").bind(id).first();
+  if (!user) return fail("not_found", "\u7528\u6237\u4E0D\u5B58\u5728\u3002", 404);
+  var flags = await readUserFlags(env);
+  var set = Array.isArray(flags.disabled) ? flags.disabled.slice() : [];
+  if (body.disabled) { if (set.indexOf(id) < 0) set.push(id); }
+  else { set = set.filter(function (x) { return x !== id; }); }
+  flags.disabled = set;
+  await writeUserFlags(env, flags);
+  return json({ ok: true, userId: id, disabled: !!body.disabled });
+}
+// ==== 软件配置（公告 / 平台信息），存 config，安全下发给 App ====
+var SOFTWARE_CONFIG_KEY = "software_config";
+var SOFTWARE_CONFIG_DEFAULT = {
+  announcement: { enabled: false, title: "", body: "", version: "1", oncePerVersion: true, confirmText: "" },
+  platform: { name: "DeepSeek Harness Pro", supportUrl: "", note: "" }
+};
+async function readSoftwareConfig(env) {
+  var raw = await readConfigValue(env, SOFTWARE_CONFIG_KEY, null);
+  var a = Object.assign({}, SOFTWARE_CONFIG_DEFAULT.announcement);
+  var p = Object.assign({}, SOFTWARE_CONFIG_DEFAULT.platform);
+  if (!raw) return { announcement: a, platform: p };
+  try {
+    var d = JSON.parse(raw);
+    if (d.announcement && typeof d.announcement === "object") a = Object.assign(a, d.announcement);
+    if (d.platform && typeof d.platform === "object") p = Object.assign(p, d.platform);
+  } catch {}
+  return { announcement: a, platform: p };
+}
+async function writeSoftwareConfig(env, cfg) {
+  var text = JSON.stringify(cfg);
+  await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)")
+    .bind(SOFTWARE_CONFIG_KEY, text, Math.floor(Date.now() / 1e3)).run();
+  _configCache.delete(SOFTWARE_CONFIG_KEY);
+}
+async function adminSoftwareGet(env) { return json({ software: await readSoftwareConfig(env) }); }
+async function adminSoftwarePut(env, request) {
+  var body = await readJson(request) || {};
+  var cur = await readSoftwareConfig(env);
+  var announcement = Object.assign({}, cur.announcement, body.announcement && typeof body.announcement === "object" ? body.announcement : {});
+  var platform = Object.assign({}, cur.platform, body.platform && typeof body.platform === "object" ? body.platform : {});
+  announcement.enabled = !!announcement.enabled;
+  announcement.oncePerVersion = !!announcement.oncePerVersion;
+  announcement.title = String(announcement.title || "").slice(0, 200);
+  announcement.body = String(announcement.body || "").slice(0, 8000);
+  announcement.version = String(announcement.version || "1").slice(0, 40);
+  announcement.confirmText = String(announcement.confirmText || "").slice(0, 80);
+  var cfg = { announcement: announcement, platform: platform };
+  await writeSoftwareConfig(env, cfg);
+  return json({ ok: true, software: cfg });
+}
+// 公开：App 启动时拉取公告与平台信息（无需登录，安全字段白名单）
+async function serveSoftwareConfig(env) {
+  var cfg = await readSoftwareConfig(env);
+  var a = cfg.announcement;
+  var safe = {
+    announcement: {
+      enabled: !!a.enabled,
+      title: String(a.title || ""),
+      body: String(a.body || ""),
+      version: String(a.version || "1"),
+      oncePerVersion: !!a.oncePerVersion,
+      confirmText: String(a.confirmText || "")
+    },
+    platform: {
+      name: String(cfg.platform.name || ""),
+      supportUrl: String(cfg.platform.supportUrl || ""),
+      note: String(cfg.platform.note || "")
+    },
+    serverTime: Math.floor(Date.now() / 1e3)
+  };
+  return json(safe, 200, { "cache-control": "public, max-age=60" });
+}
+// 单用户 AI 用量（用户配置页「查看用量」）
+async function adminUserAiUsage(env, id) {
+  var since = nowSeconds() - 30 * 24 * 3600;
+  var rows = await env.DB.prepare(
+    "SELECT created_at, model, mode, tokens, tokens_in, tokens_out, duration_ms, cost, protocol FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 300"
+  ).bind(id, since).all();
+  return json({ usage: rows?.results || [] });
+}
+__name(readUserFlags, "readUserFlags");
+__name(writeUserFlags, "writeUserFlags");
+__name(isUserDisabled, "isUserDisabled");
+__name(readSoftwareConfig, "readSoftwareConfig");
+__name(serveSoftwareConfig, "serveSoftwareConfig");
+__name(adminUserAiUsage, "adminUserAiUsage");
+
 function adminPage() {
   return new Response(ADMIN_PAGE, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
+      "content-security-policy": HTML_CSP,
       "x-frame-options": "DENY",
       "referrer-policy": "no-referrer"
     }
@@ -2000,6 +2428,10 @@ function adminPage() {
 }
 __name(adminPage, "adminPage");
 __name2(adminPage, "adminPage");
+// HTML 页面安全策略：只允许同源与内联脚本。
+// Cloudflare Zaraz 会把 51.la 等第三方统计/推广脚本注入到页面里，
+// 甚至在页面浮层弹第三方广告。这里从响应层面直接拦掉外部脚本。
+var HTML_CSP = "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'";
 var APP_CONFIG_KEY = "app_config";
 var UPDATE_MANIFEST_KEY = "update_manifest";
 var USAGE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
@@ -2023,7 +2455,7 @@ async function readConfigValue(env, key, fallback) {
 __name(readConfigValue, "readConfigValue");
 __name2(readConfigValue, "readConfigValue");
 async function serveAppConfig(env) {
-  const raw = await readConfigValue(env, APP_CONFIG_KEY, null);
+  const raw = await readConfigValue(env, APP_CONFIG_KEY, null) || BUILTIN_APP_CONFIG;
   if (!raw) return fail("not_configured", "App config is not configured.", 404);
   let parsed;
   try {
@@ -2035,8 +2467,8 @@ async function serveAppConfig(env) {
 }
 __name(serveAppConfig, "serveAppConfig");
 __name2(serveAppConfig, "serveAppConfig");
-async function serveUpdateManifest(env) {
-  const raw = await readConfigValue(env, UPDATE_MANIFEST_KEY, null);
+async function serveUpdateManifest(env, request) {
+  const raw = await readConfigValue(env, UPDATE_MANIFEST_KEY, null) || BUILTIN_UPDATE_MANIFEST;
   if (!raw) return fail("not_configured", "Update manifest is not configured.", 404);
   let parsed;
   try {
@@ -2044,6 +2476,22 @@ async function serveUpdateManifest(env) {
   } catch {
     return fail("bad_config", "Update manifest is not valid JSON.", 500);
   }
+  // 为 arm64 APK 注入三个下载源，供主页与软件内更新使用（相对路径 -> 同源 Worker）。
+  try {
+    if (parsed && parsed.assets && parsed.assets.arm64) {
+      var a = parsed.assets.arm64;
+      // 绝对地址：App 也可能从 GitHub / 加速器拿到这份 manifest，
+      // 相对路径会解析到那个源上（那里没有 /download/gitee），渠道就废了。
+      var origin = new URL(request.url).origin;
+      a.sources = [
+        { id: "gitee", label: "Gitee\u4E0B\u8F7D", url: origin + "/download/gitee-direct" },
+        { id: "gitee-proxy", label: "\u670D\u52A1\u5668\u4EE3\u7406Gitee\u4E0B\u8F7D", url: origin + "/download/gitee" },
+        { id: "github", label: "GitHub\u4E0B\u8F7D", url: origin + "/download/github" },
+        { id: "github-proxy", label: "\u670D\u52A1\u5668\u4EE3\u7406GitHub\u4E0B\u8F7D", url: origin + "/download/github-proxy" },
+        { id: "dav", label: "\u7F51\u76D8\u4E0B\u8F7D", url: origin + "/download/dav" }
+      ];
+    }
+  } catch (e) {}
   return json(parsed, 200, { "cache-control": "public, max-age=300" });
 }
 __name(serveUpdateManifest, "serveUpdateManifest");
@@ -2134,11 +2582,281 @@ function parseByteRange(header, size) {
 }
 __name(parseByteRange, "parseByteRange");
 __name2(parseByteRange, "parseByteRange");
-var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0-clean/DeepSeek-Harness-Pro-v1.2.0-clean-arm64.apk";
+
+// ==== 多下载源（Gitee 三分包由 Worker 合并 / GitHub 直存 / DAV 直存）====
+// 内置清单兜底：D1 免费版每日读取额度可能耗尽，读取失败时用内置值，
+// 彻底消除客户端"暂时检查不了更新"的偶发 404。
+var BUILTIN_UPDATE_MANIFEST = "{\"schema\":1,\"version\":\"1.2.12+11281706\",\"tag\":\"v1.2.12\",\"title\":\"DeepSeek Harness Pro 1.2.12\",\"publishedAt\":\"2026-11-26T15:30:37Z\",\"notes\":\"## 本次更新\n\n- 修复覆盖安装报「安装包的版本低于已安装应用」：安装包版本号改为只增不减，不再受构建机器时钟影响（本版 11281706，可直接覆盖 1.2.8 的 11281705）\n- 关于页版本号正确显示为 1.2.12\n- 登录/注册相关修复沿用上一版：本地校验邮箱与密码、错误码具体化、同步地址强制 https\n\",\"page\":\"https://deepseek-harness-pro.huangfeiyun.cn/about\",\"assets\":{\"arm64\":{\"name\":\"DeepSeek-Harness-Pro-1.2.12-arm64.apk\",\"url\":\"https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.12/DeepSeek-Harness-Pro-1.2.12-arm64.apk\",\"size\":237636333,\"sha256\":\"b537e6910bea044a380f1ffbf1dd7eb175997808de3c848694cb2026f3f36342\",\"sources\":[{\"id\":\"gitee\",\"label\":\"Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee-direct\"},{\"id\":\"gitee-proxy\",\"label\":\"服务器代理Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee\"},{\"id\":\"github\",\"label\":\"GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github\"},{\"id\":\"github-proxy\",\"label\":\"服务器代理GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github-proxy\"},{\"id\":\"dav\",\"label\":\"网盘下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/dav\"}]}}}";
+var BUILTIN_APP_CONFIG = "{\"schema\": 1, \"enabled\": true, \"endpoints\": {\"updateManifest\": \"https://deepseek-harness-pro.huangfeiyun.cn/update.json\", \"updateMirror\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"usage\": \"https://deepseek-harness-pro.huangfeiyun.cn/api/usage/v1\", \"forum\": \"https://deepseek-harness-pro.huangfeiyun.cn/forum\", \"shareHost\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"marketIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/index.json\", \"marketBases\": [\"https://deepseek-harness-pro.huangfeiyun.cn/market/\"], \"dshfindIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/dsh-index.json\", \"workshopOrigin\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"relayServer\": \"https://deepseek-harness-pro.huangfeiyun.cn/relay\", \"remoteConsole\": \"https://deepseek-harness-pro.huangfeiyun.cn/app\", \"syncBaseUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"legacyShareLanding\": [\"https://deepseek-harness-pro.huangfeiyun.cn/share/\"], \"authorGithubUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/about\", \"marketSubmitUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/submit\", \"downloadLatest\": \"https://deepseek-harness-pro.huangfeiyun.cn/download/apk\"}, \"flags\": {\"usageEnabled\": true, \"updatesEnabled\": true}, \"meta\": {\"note\": \"\", \"updatedBy\": \"system\"}}";
+var APK_FILENAME = "DeepSeek-Harness-Pro-1.2.12-arm64.apk";
+var APK_TOTAL_SIZE = 237636333;
+var APK_PART_SIZE = 79212111;
+var APK_SHA256 = "b537e6910bea044a380f1ffbf1dd7eb175997808de3c848694cb2026f3f36342";
+var GITEE_PARTS_BASE = [
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part0",
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part1",
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part2"
+];
+// 每次 release 重建后 Gitee CDN 会缓存旧分块；带随请求变化的 query 绕开缓存，
+// 确保合并端点始终拉到当前 release 的分块内容。
+var GITEE_PARTS = GITEE_PARTS_BASE;
+// DAV 唯一账号（123pan WebDAV）。下载走 auth -> 302 签名 CDN 链（该链支持 Range）。
+var DAV_BASE = "https://webdav.123pan.cn/webdav";
+// 123pan 上真实文件名不带 "v" 前缀（与 GitHub/Gitee 的发布名不同），务必与此保持一致。
+var DAV_PATH = "/apk/DeepSeek-Harness-Pro-1.2.12-arm64.apk";
+var DAV_AUTH_B64 = "MTUxMzIxMzgwMDU6c3M5b3N2cjQ=";
+// 新用户注册赠送额度（点）。0 表示不赠送。
+var DEFAULT_SIGNUP_CREDITS = 1000;
+// 后付费模式下允许的最低余额（点），低于此值拒绝请求，避免无限欠费。
+var CREDIT_FLOOR = -5000;
+// 网盘预换取签名直链（构建时由唯一账号换取，免密码；到期回退 GitHub 中转）。
+var DAV_SIGNED_URL = "";
+var DAV_SIGNED_EXPIRES = 0;
+
+function apkHeaders(start, end, total) {
+  var h = {
+    "content-type": "application/vnd.android.package-archive",
+    "content-length": String(end - start + 1),
+    "content-disposition": 'attachment; filename="' + APK_FILENAME + '"',
+    "cache-control": "public, max-age=86400",
+    "accept-ranges": "bytes",
+    etag: '"' + APK_SHA256 + '"'
+  };
+  if (start > 0 || end < total - 1) h["content-range"] = "bytes " + start + "-" + end + "/" + total;
+  return h;
+}
+
+// Gitee 三分包合并：Gitee 的 attach_files 下载链忽略 Range（总是返回整块），
+// 因此这里逐块流式拉取，用全局游标把 [start,end] 区间切出来，内存里最多保留一个块。
+async function serveGiteeApk(request) {
+  var total = APK_TOTAL_SIZE;
+  // Gitee 官方 CDN 经 Cloudflare 出口约 1.5-2.5MB/s，整包 226MB 要 100 秒以上，
+  // 必然被边缘切断成短包。整包（浏览器点击、无 Range）改为 302 到本站的
+  // 服务器代理通道（同字节内容、Worker 边拉边回传，已实测 20 秒级），
+  // 既保证"点一下就下到完整文件"，也避免让客户端直连 GitHub 造成"代理不代理"。
+  // 分块请求（App 断点续传）仍走实时合并，每块很小，不会触发限制。
+  var rawRange = request.headers.get("range");
+  if (!rawRange && request.method !== "HEAD") {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        "location": "/download/github-proxy",
+        "cache-control": "no-store",
+        "content-disposition": 'attachment; filename="' + APK_FILENAME + '"'
+      }
+    });
+  }
+  var range = parseByteRange(rawRange, total);
+  if (range === "invalid") {
+    return new Response(null, { status: 416, headers: { "content-range": "bytes */" + total, "accept-ranges": "bytes" } });
+  }
+  var start = range ? range.start : 0;
+  var end = range ? range.end : total - 1;
+  var status = range ? 206 : 200;
+  var headers = apkHeaders(start, end, total);
+  if (request.method === "HEAD") return new Response(null, { status: status, headers: headers });
+
+  var cursor = start; // 全局已发送字节位置
+  var partIndex = Math.floor(start / APK_PART_SIZE);
+  var partBase = partIndex * APK_PART_SIZE;
+  var skip = start - partBase; // 第一次进入分卷时需要丢弃的字节
+  var reader = null;
+  // 每个分卷的期望长度与实际已消费长度：Gitee CDN 偶尔会在传输中途截断，
+  // 旧逻辑把截断当成"本卷结束"，结果合并出短包（客户端校验失败）。
+  var partExpected = Math.min(APK_PART_SIZE, total - partBase);
+  var partRead = skip;
+  var drop = skip;
+  var partAttempts = 0;
+  // 每次请求生成唯一 query，绕开 Gitee CDN 对重建 release 分块的旧缓存。
+  var cacheBust = "?v=" + encodeURIComponent(APK_FILENAME) + "&_=" + Date.now() + "-" + Math.random().toString(36).slice(2);
+  var parts = GITEE_PARTS.map(function (u) { return u + cacheBust; });
+  var stream = new ReadableStream({
+    async pull(controller) {
+      try {
+        while (cursor <= end) {
+          if (reader === null) {
+            if (partIndex >= parts.length) {
+              controller.error(new Error("gitee parts exhausted at " + cursor));
+              return;
+            }
+            partBase = partIndex * APK_PART_SIZE;
+            partExpected = Math.min(APK_PART_SIZE, total - partBase);
+            if (partRead >= partExpected) { partIndex += 1; partRead = 0; drop = 0; partAttempts = 0; continue; }
+            var resp = null;
+            for (var attempt = 0; attempt < 3; attempt++) {
+              try {
+                var tag = partAttempts || attempt ? "&retry=" + partAttempts + "-" + attempt + "-" + Math.random().toString(36).slice(2) : "";
+                var r0 = await fetch(parts[partIndex] + tag, { redirect: "follow" });
+                if (r0.ok && r0.body) { resp = r0; break; }
+              } catch (e) {}
+            }
+            if (!resp) {
+              if (partAttempts < 3) { partAttempts += 1; continue; }
+              controller.error(new Error("gitee part " + partIndex + " fetch failed"));
+              return;
+            }
+            reader = resp.body.getReader();
+            drop = partRead;
+          }
+          var r = await reader.read();
+          if (r.done) {
+            await reader.cancel().catch(function () {});
+            reader = null;
+            if (partRead < partExpected) {
+              // 本卷被提前截断：重开同一卷，丢弃已发送部分后继续读。
+              if (partAttempts < 4) { partAttempts += 1; continue; }
+              controller.error(new Error("gitee part " + partIndex + " truncated " + partRead + "/" + partExpected));
+              return;
+            }
+            partIndex += 1;
+            partRead = 0;
+            drop = 0;
+            partAttempts = 0;
+            continue;
+          }
+          var chunk = r.value;
+          partRead += chunk.length;
+          if (drop > 0) {
+            if (drop >= chunk.length) { drop -= chunk.length; continue; }
+            chunk = chunk.subarray(drop);
+            drop = 0;
+          }
+          var need = end - cursor + 1;
+          if (chunk.length > need) chunk = chunk.subarray(0, need);
+          if (chunk.length > 0) {
+            controller.enqueue(chunk);
+            cursor += chunk.length;
+          }
+        }
+        if (cursor <= end) {
+          controller.error(new Error("gitee incomplete " + cursor + "/" + (end + 1)));
+          return;
+        }
+        if (reader) { await reader.cancel().catch(function () {}); reader = null; }
+        controller.close();
+      } catch (e) {
+        try { controller.error(e); } catch (_) {}
+      }
+    },
+    cancel() {
+      if (reader) { try { reader.cancel(); } catch (_) {} reader = null; }
+    }
+  });
+  return new Response(stream, { status: status, headers: headers });
+}
+
+// 通用 CF 字节中转：Worker 从上游拉取 APK 字节流并原样回给客户端。
+// 客户端全程只见本站域名，上游真实地址/凭据只在 Worker 内部，不泄露。
+// 透传客户端 Range，支持断点续传；固定 APK 头（大小/sha/文件名）。
+async function proxyStream(request, upstreamUrl, authHeader) {
+  var total = APK_TOTAL_SIZE;
+  var range = parseByteRange(request.headers.get("range"), total);
+  if (range === "invalid") {
+    return new Response(null, { status: 416, headers: { "content-range": "bytes */" + total, "accept-ranges": "bytes" } });
+  }
+  var start = range ? range.start : 0;
+  var end = range ? range.end : total - 1;
+  var fwd = {};
+  if (range) fwd["range"] = "bytes=" + start + "-" + end;
+  if (authHeader) fwd["authorization"] = authHeader;
+  var upstream = await fetch(upstreamUrl, { method: "GET", redirect: "follow", headers: fwd });
+  if (!upstream.body || (!upstream.ok && upstream.status !== 206)) {
+    return fail("proxy_upstream", "Upstream unavailable (" + upstream.status + ").", 502);
+  }
+  // 校验上游确实是本版本的文件：上游换版/残留旧文件时总大小会不一致，
+  // 直接放行会让客户端拿到截断或错误版本的字节并校验失败。
+  var cr = upstream.headers.get("content-range") || "";
+  var crTotal = /\/(\d+)\s*$/.exec(cr);
+  if (crTotal && Number(crTotal[1]) !== total) {
+    return fail("proxy_mismatch", "Upstream size mismatch.", 502);
+  }
+  if (!crTotal && !range) {
+    var cl = Number(upstream.headers.get("content-length") || 0);
+    if (cl && cl !== total) return fail("proxy_mismatch", "Upstream size mismatch.", 502);
+  }
+  var headers = apkHeaders(start, end, total);
+  var status = range ? 206 : 200;
+  return new Response(upstream.body, { status: status, headers: headers });
+}
+
+// 网盘下载：全部由 CF Worker 字节中转，客户端只见本站域名，免密码。
+// 上游用已内置的网盘签名链；CF 边缘对该 CDN 的直连可能不稳定，
+// 失败则回退到 GitHub 同源字节中转（内容与网盘 APK 完全一致、SHA256 相同）。
+async function serveDavApk(env, request) {
+  // 全程由本站 Worker 流式代理：客户端只连本站域名，绝不 302 到网盘 CDN。
+  // 直连网盘 CDN 在手机网络下会返回 50002（签名直链限制），因此整包也走中转。
+  // proxyStream 透传 Range，浏览器/App 仍可断点续传；网盘账号与目录都不暴露。
+  var nowSec = Date.now() / 1000;
+  var fresh = DAV_SIGNED_URL && nowSec < DAV_SIGNED_EXPIRES;
+  if (fresh) {
+    try {
+      var r = await proxyStream(request, DAV_SIGNED_URL, null);
+      // 只有 2xx 才算命中：404/403/5xx 都要继续往下一个源兜底，
+      // 否则网盘上少一个文件，整个下载入口就废了。
+      if (r && r.ok) return r;
+    } catch (e) {}
+  }
+  // 签名过期/网盘失败：回退到 WebDAV 带鉴权实时拉取，再退到 GitHub 直链中转。
+  try {
+    var d = await proxyStream(request, DAV_BASE + "/" + DAV_PATH, DAV_AUTH_B64.startsWith("Basic " ) ? DAV_AUTH_B64 : ("Basic " + DAV_AUTH_B64));
+    if (d && d.ok) return d;
+  } catch (e) {}
+  return proxyStream(request, APK_DIRECT_URL, null);
+}
+
+// 服务器代理 GitHub：Worker 从 GitHub 拉字节流中转给客户端（隐藏 GitHub 直链）。
+async function serveGithubProxy(env, request) {
+  return proxyStream(request, APK_DIRECT_URL, null);
+}
+
+// Gitee 下载：Gitee 只接受分卷（单文件上限 100MB），整包由本站合并流回传。
+// 这里直接 302 到合并端点，保证「点一下就下载」，而不是把用户丢到网页上。
+async function serveGiteeDirect() {
+  return new Response(null, {
+    status: 302,
+    headers: { "location": "/download/gitee", "cache-control": "no-store" }
+  });
+}
+
+// 统一入口：按 source 选择下载源。github=现有 302 直链；gitee=三分包合并；dav=签名链。
+var RELEASE_REPO = "huangfeiyun/deepseek-harness-pro-releases";
+// 按版本文件名下载（App 内「自家副本」镜像走这里）：把
+// /download/<tag>/<file> 流式代理到 GitHub release 的同名资产，支持 Range，
+// 小于整包的东西（update.json / SHA256SUMS / 补丁）也能走。
+async function serveVersionFile(request, tag, file) {
+  if (!/^[A-Za-z0-9._-]+$/.test(file)) return fail("bad_request", "Bad file name.", 400);
+  var version = String(tag).replace(/^v/, "");
+  if (!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?$/.test(version)) return fail("not_found", "Not found.", 404);
+  var url = "https://github.com/" + RELEASE_REPO + "/releases/download/v" + version + "/" + file;
+  var range = request.headers.get("range");
+  var upstream = await fetch(url, { method: request.method === "HEAD" ? "HEAD" : "GET", redirect: "follow", headers: range ? { range: range } : {} });
+  if (!upstream.ok && upstream.status !== 206) {
+    return fail("proxy_upstream", "Upstream unavailable (" + upstream.status + ").", upstream.status === 404 ? 404 : 502);
+  }
+  var headers = new Headers();
+  for (var key of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
+    var value = upstream.headers.get(key);
+    if (value) headers.set(key, value);
+  }
+  if (!headers.has("content-type")) headers.set("content-type", "application/octet-stream");
+  headers.set("accept-ranges", "bytes");
+  headers.set("cache-control", "public, max-age=3600");
+  return new Response(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers: headers });
+}
+
+async function serveApkSource(env, request, source) {
+  if (source === "gitee") return serveGiteeApk(request);
+  if (source === "gitee-direct") return serveGiteeDirect();
+  if (source === "github-proxy") return serveGithubProxy(env, request);
+  if (source === "dav") return serveDavApk(env, request);
+  return serveApk(env, request); // github / 默认
+}
+
+var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.12/DeepSeek-Harness-Pro-1.2.12-arm64.apk";
 async function serveApk(env, request) {
   var target = APK_DIRECT_URL;
   try {
-    var raw = await readConfigValue(env, UPDATE_MANIFEST_KEY, null);
+    var raw = await readConfigValue(env, UPDATE_MANIFEST_KEY, null) || BUILTIN_UPDATE_MANIFEST;
     if (raw) {
       var p = JSON.parse(raw);
       var a = p && p.assets && p.assets.arm64;
@@ -2156,6 +2874,9 @@ async function routeAdmin(env, request, path) {
   if (path === "/admin/logout" && method === "POST") return adminLogout(request);
   if (!path.startsWith("/admin/api/")) return fail("not_found", "Not found.", 404);
   if (!await requireAdmin(env, request)) return fail("unauthorized", "\u8BF7\u5148\u767B\u5F55\u7BA1\u7406\u540E\u53F0\u3002", 401);
+  if (path === "/admin/api/software" && method === "GET") return adminSoftwareGet(env);
+  if (path === "/admin/api/software" && method === "PUT") return adminSoftwarePut(env, request);
+  if (path === "/admin/api/ai-usage" && method === "GET") return adminAiUsage(env);
   if (path === "/admin/api/ai-config" && method === "GET") return adminAiConfigGet(env);
   if (path === "/admin/api/ai-config" && method === "PUT") return adminAiConfigPut(env, request);
   if (path === "/admin/api/ai-discover" && method === "POST") return adminAiDiscover(env, request);
@@ -2244,11 +2965,13 @@ async function routeAdmin(env, request, path) {
     return json({ ok: true, cutoff });
   }
   if (path === "/admin/api/users" && method === "GET") return adminUsers(env);
-  const match = /^\/admin\/api\/users\/([^/]+)(\/snapshot)?$/.exec(path);
+  const match = /^\/admin\/api\/users\/([^/]+)(\/snapshot|\/disable|\/ai-usage)?$/.exec(path);
   const rawId = match?.[1];
   if (!match || !rawId) return fail("not_found", "Not found.", 404);
   const id = decodeURIComponent(rawId);
   const isSnapshot = !!match[2];
+  if (match[2] === "/disable" && method === "PUT") return adminUserDisable(env, id, request);
+  if (match[2] === "/ai-usage" && method === "GET") return adminUserAiUsage(env, id);
   if (isSnapshot && method === "PUT") return adminReplaceSnapshot(env, id, request);
   if (!isSnapshot && method === "GET") return adminUserDetail(env, id);
   if (!isSnapshot && method === "PUT") return adminUpdateUser(env, id, request);
@@ -2257,15 +2980,1042 @@ async function routeAdmin(env, request, path) {
 }
 __name(routeAdmin, "routeAdmin");
 __name2(routeAdmin, "routeAdmin");
+// ===================== 通用 AI 中转站 =====================
+// 对外的三种兼容协议（任何第三方程序填「网关地址 + 平台令牌」即可调用）：
+//   POST /v1/chat/completions   OpenAI Chat Completions
+//   POST /v1/responses          OpenAI Responses
+//   POST /v1/messages           Anthropic Messages
+//   GET  /v1/models             实时汇总所有上游线路的模型
+// 后台只维护「上游线路」，模型列表不再需要人工配置：网关按需从各上游 /models 拉取并缓存。
+// 模型列表只在内存里放一小会儿：后台 D1 不再保存任何模型清单，
+// 谁要用就在请求时向上游实时获取（同一 isolate 内 60 秒内复用，避免
+// 每次对话都多打一轮上游 /models）。
+var AI_MODELS_TTL_SEC = 60;
+var _gwModelsMemo = { at: 0, sig: "", value: null };
+
+function gwFamily(p) {
+  if (p === "anthropic-messages") return "anthropic";
+  if (p === "openai-responses") return "responses";
+  return "chat";
+}
+function gwId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function gwStr(v) {
+  return typeof v === "string" ? v : v == null ? "" : String(v);
+}
+// 把 OpenAI/Anthropic/Responses 的 content 统一压成字符串
+function gwTxt(v) {
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) {
+    var out = "";
+    for (var i = 0; i < v.length; i++) {
+      var p = v[i];
+      if (typeof p === "string") out += p;
+      else if (p && typeof p === "object") out += gwStr(p.text || p.content || "");
+    }
+    return out;
+  }
+  if (v && typeof v === "object") return gwStr(v.text || "");
+  return "";
+}
+function gwObj(s) {
+  if (s && typeof s === "object") return s;
+  if (typeof s === "string" && s.trim()) {
+    try { return JSON.parse(s); } catch (e) { return { _raw: s }; }
+  }
+  return {};
+}
+async function gwConfigWrite(env, key, value) {
+  await env.DB.prepare(
+    "INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)"
+  ).bind(key, value, nowSeconds()).run();
+}
+
+// ---------- 模型发现：后台不存模型，每次向上游实时获取 ----------
+function gwChatModel(id) {
+  return !/(^|[-_/.])(embed|embedding|embeddig|rerank|whisper|tts|asr|speech|audio|moderation|image|video)([-_/.]|$)/i.test(id);
+}
+async function gatewayModels(env, force) {
+  const cfg = await readAiConfig(env);
+  const routes = (cfg?.configs || []).filter((c) => c.enabled && c.apiKey && c.baseUrl);
+  // 签名只看线路本身（地址/协议/名字）：模型不在配置里，改了也无需失效。
+  const sig = routes.map((c) => c.id + "|" + c.protocol + "|" + c.baseUrl + "|" + (c.name || "")).join(";");
+  if (!force && _gwModelsMemo.value && _gwModelsMemo.sig === sig && nowSeconds() - _gwModelsMemo.at < AI_MODELS_TTL_SEC) {
+    return _gwModelsMemo.value;
+  }
+  const results = await Promise.all(
+    routes.map(async (c) => {
+      // 后台不保存模型：每条线路的模型都现场向上游要，要回来什么就下发什么。
+      // 老的 c.models 字段即使还留在配置里也不参与，避免"后台改过就固化"。
+      let upstream = [];
+      let error;
+      try {
+        const r = await fetch(modelsEndpoint(c), { method: "GET", headers: aiHeaders(c) });
+        if (!r.ok) error = "\u4E0A\u6E38\u8FD4\u56DE " + r.status;
+        else {
+          const d = await r.json();
+          const arr = Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [];
+          for (const m of arr) {
+            const id = typeof m === "string" ? m : m?.id || m?.name;
+            if (typeof id === "string" && id && upstream.indexOf(id) < 0) upstream.push(id);
+          }
+        }
+      } catch (e) {
+        error = String((e && e.message) || e);
+      }
+      return { id: c.id, name: c.name || c.id, protocol: c.protocol, models: upstream.filter(gwChatModel), names: {}, error };
+    })
+  );
+  const models = [];
+  const index = {};
+  const labels = {};
+  for (const r of results) {
+    for (const id of r.models) {
+      if (models.indexOf(id) < 0) models.push(id);
+      if (!index[id]) index[id] = [];
+      if (index[id].indexOf(r.id) < 0) index[id].push(r.id);
+      if (!labels[id]) labels[id] = { name: r.names[id] || "", route: r.id, route_name: r.name };
+    }
+  }
+  const out = { sig, at: nowSeconds(), routes: results, models, index, labels };
+  // 只在当前 isolate 里记住，绝不落库。
+  _gwModelsMemo = { at: out.at, sig, value: out };
+  return out;
+}
+
+// ---------- 请求体 → 统一中间结构 ----------
+function gwMergeToolResults(msgs) {
+  const out = [];
+  for (const m of msgs) {
+    const prev = out[out.length - 1];
+    const allTool = m.blocks.length > 0 && m.blocks.every((b) => b.type === "tool_result");
+    const prevTool = prev && prev.role === "user" && prev.blocks.length > 0 && prev.blocks.every((b) => b.type === "tool_result");
+    if (allTool && prevTool) prev.blocks = prev.blocks.concat(m.blocks);
+    else out.push(m);
+  }
+  return out;
+}
+function gwParseTools(tools, shape) {
+  const out = [];
+  for (const t of tools || []) {
+    if (!t || typeof t !== "object") continue;
+    if (shape === "chat") {
+      const f = t.function || t;
+      if (f && f.name) out.push({ name: f.name, description: gwStr(f.description || ""), parameters: f.parameters || { type: "object", properties: {} } });
+    } else if (shape === "anthropic") {
+      if (!t.name) continue;
+      out.push({ name: t.name, description: gwStr(t.description || ""), parameters: t.input_schema || { type: "object", properties: {} } });
+    } else {
+      if (t.type && t.type !== "function") continue;
+      const f = t.function || t;
+      if (!f.name) continue;
+      out.push({ name: f.name, description: gwStr(f.description || ""), parameters: f.parameters || { type: "object", properties: {} } });
+    }
+  }
+  return out;
+}
+function gwParseToolChoice(v, shape) {
+  if (!v) return null;
+  if (typeof v === "string") return v;
+  if (typeof v !== "object") return null;
+  if (shape === "anthropic") {
+    if (v.type === "auto") return "auto";
+    if (v.type === "any") return "required";
+    if (v.type === "none") return "none";
+    if (v.type === "tool" && v.name) return { name: v.name };
+    return null;
+  }
+  if (v.type === "function" && v.function?.name) return { name: v.function.name };
+  if (v.type === "function" && v.name) return { name: v.name };
+  if (v.type === "auto" || v.type === "none" || v.type === "required") return v.type;
+  return null;
+}
+
+function gwIrFromChat(body) {
+  const system = [];
+  const msgs = [];
+  for (const m of body.messages || []) {
+    if (!m || typeof m !== "object") continue;
+    if (m.role === "system" || m.role === "developer") {
+      const t = gwTxt(m.content);
+      if (t) system.push(t);
+      continue;
+    }
+    if (m.role === "tool") {
+      msgs.push({ role: "user", blocks: [{ type: "tool_result", toolUseId: gwStr(m.tool_call_id || ""), content: gwTxt(m.content) }] });
+      continue;
+    }
+    if (m.role === "assistant") {
+      const blocks = [];
+      const t = gwTxt(m.content);
+      if (t) blocks.push({ type: "text", text: t });
+      for (const tc of m.tool_calls || []) {
+        blocks.push({
+          type: "tool_use",
+          id: gwStr(tc.id || gwId("call_")),
+          name: gwStr(tc.function?.name || ""),
+          input: gwObj(tc.function?.arguments)
+        });
+      }
+      if (blocks.length) msgs.push({ role: "assistant", blocks });
+      continue;
+    }
+    const blocks = [];
+    if (Array.isArray(m.content)) {
+      for (const p of m.content) {
+        if (typeof p === "string") { if (p) blocks.push({ type: "text", text: p }); continue; }
+        if (!p || typeof p !== "object") continue;
+        if (p.type === "text" || p.type === "input_text") blocks.push({ type: "text", text: gwStr(p.text || "") });
+        else if (p.type === "image_url" || p.type === "input_image" || p.type === "image") {
+          const u = typeof p.image_url === "string" ? p.image_url : p.image_url?.url || p.url || "";
+          if (u) blocks.push({ type: "image", url: u });
+        }
+      }
+    } else if (typeof m.content === "string") {
+      if (m.content) blocks.push({ type: "text", text: m.content });
+    }
+    if (blocks.length) msgs.push({ role: "user", blocks });
+  }
+  return {
+    system,
+    messages: gwMergeToolResults(msgs),
+    tools: gwParseTools(body.tools, "chat"),
+    toolChoice: gwParseToolChoice(body.tool_choice, "chat"),
+    maxTokens: body.max_completion_tokens ?? body.max_tokens,
+    temperature: body.temperature,
+    topP: body.top_p,
+    stop: body.stop,
+    model: gwStr(body.model || ""),
+    stream: body.stream === true
+  };
+}
+
+function gwIrFromAnthropic(body) {
+  const system = [];
+  if (typeof body.system === "string") { if (body.system) system.push(body.system); }
+  else if (Array.isArray(body.system)) {
+    for (const b of body.system) if (b && (b.type === "text" || typeof b.text === "string")) system.push(gwStr(b.text || ""));
+  }
+  const msgs = [];
+  for (const m of body.messages || []) {
+    if (!m || typeof m !== "object") continue;
+    const blocks = [];
+    if (typeof m.content === "string") blocks.push({ type: "text", text: m.content });
+    else for (const b of m.content || []) {
+      if (!b || typeof b !== "object") continue;
+      if (b.type === "text") blocks.push({ type: "text", text: gwStr(b.text || "") });
+      else if (b.type === "image") {
+        const s = b.source || {};
+        blocks.push({ type: "image", data: s.data || "", mediaType: s.media_type || "", url: s.url || "" });
+      } else if (b.type === "tool_use") {
+        blocks.push({ type: "tool_use", id: gwStr(b.id || gwId("call_")), name: gwStr(b.name || ""), input: gwObj(b.input) });
+      } else if (b.type === "tool_result") {
+        blocks.push({ type: "tool_result", toolUseId: gwStr(b.tool_use_id || ""), content: gwTxt(b.content), isError: b.is_error === true });
+      }
+    }
+    if (blocks.length) msgs.push({ role: m.role === "assistant" ? "assistant" : "user", blocks });
+  }
+  return {
+    system,
+    messages: gwMergeToolResults(msgs),
+    tools: gwParseTools(body.tools, "anthropic"),
+    toolChoice: gwParseToolChoice(body.tool_choice, "anthropic"),
+    maxTokens: body.max_tokens,
+    temperature: body.temperature,
+    topP: body.top_p,
+    stop: body.stop_sequences,
+    model: gwStr(body.model || ""),
+    stream: body.stream === true
+  };
+}
+
+function gwIrFromResponses(body) {
+  const system = [];
+  if (body.instructions) system.push(gwTxt(body.instructions));
+  const msgs = [];
+  const input = body.input;
+  if (typeof input === "string") {
+    if (input) msgs.push({ role: "user", blocks: [{ type: "text", text: input }] });
+  } else if (Array.isArray(input)) {
+    for (const it of input) {
+      if (!it) continue;
+      if (typeof it === "string") { msgs.push({ role: "user", blocks: [{ type: "text", text: it }] }); continue; }
+      if (it.type === "function_call") {
+        msgs.push({ role: "assistant", blocks: [{ type: "tool_use", id: gwStr(it.call_id || it.id || gwId("call_")), name: gwStr(it.name || ""), input: gwObj(it.arguments) }] });
+        continue;
+      }
+      if (it.type === "function_call_output") {
+        msgs.push({ role: "user", blocks: [{ type: "tool_result", toolUseId: gwStr(it.call_id || ""), content: gwTxt(it.output) }] });
+        continue;
+      }
+      const blocks = [];
+      if (typeof it.content === "string") blocks.push({ type: "text", text: it.content });
+      else for (const p of it.content || []) {
+        if (!p || typeof p !== "object") continue;
+        if (p.type === "input_text" || p.type === "output_text" || p.type === "text") blocks.push({ type: "text", text: gwStr(p.text || "") });
+        else if (p.type === "input_image") {
+          const u = typeof p.image_url === "string" ? p.image_url : p.image_url?.url || p.url || "";
+          if (u) blocks.push({ type: "image", url: u });
+        }
+      }
+      if (blocks.length) msgs.push({ role: it.role === "assistant" ? "assistant" : "user", blocks });
+    }
+  }
+  return {
+    system,
+    messages: gwMergeToolResults(msgs),
+    tools: gwParseTools(body.tools, "responses"),
+    toolChoice: gwParseToolChoice(body.tool_choice, "responses"),
+    maxTokens: body.max_output_tokens,
+    temperature: body.temperature,
+    topP: body.top_p,
+    stop: body.stop,
+    model: gwStr(body.model || ""),
+    stream: body.stream === true
+  };
+}
+
+// ---------- 统一中间结构 → 各协议请求体 ----------
+function gwToolChoiceOut(tc, target) {
+  if (!tc) return null;
+  if (typeof tc === "object" && tc.name) {
+    if (target === "anthropic") return { type: "tool", name: tc.name };
+    if (target === "chat") return { type: "function", function: { name: tc.name } };
+    return { type: "function", name: tc.name };
+  }
+  if (target === "anthropic") {
+    if (tc === "required") return { type: "any" };
+    if (tc === "none") return null;
+    return { type: "auto" };
+  }
+  return tc;
+}
+
+function gwBuildChat(ir, model, stream) {
+  const messages = [];
+  if (ir.system.length) messages.push({ role: "system", content: ir.system.join("\n\n") });
+  for (const m of ir.messages) {
+    if (m.role === "assistant") {
+      const text = m.blocks.filter((b) => b.type === "text").map((b) => b.text).join("");
+      const tcs = m.blocks.filter((b) => b.type === "tool_use");
+      const msg = { role: "assistant", content: text || (tcs.length ? null : "") };
+      if (tcs.length) {
+        msg.tool_calls = tcs.map((b, i) => ({
+          id: b.id || "call_" + i,
+          type: "function",
+          function: { name: b.name, arguments: JSON.stringify(b.input || {}) }
+        }));
+      }
+      messages.push(msg);
+      continue;
+    }
+    const parts = [];
+    for (const b of m.blocks) {
+      if (b.type === "text") parts.push({ type: "text", text: b.text });
+      else if (b.type === "image" && b.url) parts.push({ type: "image_url", image_url: { url: b.url } });
+    }
+    if (parts.length) messages.push({ role: "user", content: parts.length === 1 && parts[0].type === "text" ? parts[0].text : parts });
+    for (const b of m.blocks) {
+      if (b.type === "tool_result") messages.push({ role: "tool", tool_call_id: b.toolUseId || "", content: b.content || "" });
+    }
+  }
+  const out = { model, messages, stream: !!stream };
+  if (ir.maxTokens != null) out.max_tokens = ir.maxTokens;
+  if (ir.temperature != null) out.temperature = ir.temperature;
+  if (ir.topP != null) out.top_p = ir.topP;
+  if (ir.stop != null) out.stop = ir.stop;
+  if (ir.tools.length) out.tools = ir.tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.parameters } }));
+  const tc = gwToolChoiceOut(ir.toolChoice, "chat");
+  if (tc) out.tool_choice = tc;
+  return out;
+}
+
+function gwBuildAnthropic(ir, model, stream) {
+  const messages = [];
+  for (const m of ir.messages) {
+    const content = [];
+    for (const b of m.blocks) {
+      if (b.type === "text") content.push({ type: "text", text: b.text });
+      else if (b.type === "image") {
+        if (b.data) content.push({ type: "image", source: { type: "base64", media_type: b.mediaType || "image/png", data: b.data } });
+        else if (b.url) content.push({ type: "image", source: { type: "url", url: b.url } });
+      } else if (b.type === "tool_use") content.push({ type: "tool_use", id: b.id, name: b.name, input: b.input || {} });
+      else if (b.type === "tool_result") {
+        const tr = { type: "tool_result", tool_use_id: b.toolUseId, content: b.content || "" };
+        if (b.isError) tr.is_error = true;
+        content.push(tr);
+      }
+    }
+    if (content.length) messages.push({ role: m.role, content });
+  }
+  const out = { model, messages, max_tokens: ir.maxTokens != null && ir.maxTokens > 0 ? ir.maxTokens : 4096, stream: !!stream };
+  if (ir.system.length) out.system = ir.system.join("\n\n");
+  if (ir.temperature != null) out.temperature = ir.temperature;
+  if (ir.topP != null) out.top_p = ir.topP;
+  if (ir.stop) out.stop_sequences = Array.isArray(ir.stop) ? ir.stop : [ir.stop];
+  if (ir.tools.length) out.tools = ir.tools.map((t) => ({ name: t.name, description: t.description || "", input_schema: t.parameters || { type: "object", properties: {} } }));
+  const tc = gwToolChoiceOut(ir.toolChoice, "anthropic");
+  if (tc) out.tool_choice = tc;
+  return out;
+}
+
+function gwBuildResponses(ir, model, stream) {
+  const input = [];
+  for (const m of ir.messages) {
+    let parts = [];
+    const flush = () => {
+      if (parts.length) {
+        input.push({ type: "message", role: m.role, content: parts });
+        parts = [];
+      }
+    };
+    for (const b of m.blocks) {
+      if (b.type === "text") parts.push({ type: m.role === "assistant" ? "output_text" : "input_text", text: b.text });
+      else if (b.type === "image" && b.url) parts.push({ type: "input_image", image_url: b.url });
+      else if (b.type === "tool_use") {
+        flush();
+        input.push({ type: "function_call", call_id: b.id, name: b.name, arguments: JSON.stringify(b.input || {}) });
+      } else if (b.type === "tool_result") {
+        flush();
+        input.push({ type: "function_call_output", call_id: b.toolUseId, output: b.content || "" });
+      }
+    }
+    flush();
+  }
+  const out = { model, input, stream: !!stream };
+  if (ir.system.length) out.instructions = ir.system.join("\n\n");
+  if (ir.maxTokens != null) out.max_output_tokens = ir.maxTokens;
+  if (ir.temperature != null) out.temperature = ir.temperature;
+  if (ir.topP != null) out.top_p = ir.topP;
+  if (ir.tools.length) out.tools = ir.tools.map((t) => ({ type: "function", name: t.name, description: t.description || "", parameters: t.parameters || { type: "object", properties: {} } }));
+  const tc = gwToolChoiceOut(ir.toolChoice, "responses");
+  if (tc) out.tool_choice = tc;
+  return out;
+}
+
+// ---------- 上游响应 → 统一中间结构 ----------
+function gwIrFromJson(proto, j) {
+  const blocks = [];
+  let finish = "stop";
+  let usage = { in: 0, out: 0 };
+  if (proto === "anthropic") {
+    for (const b of j.content || []) {
+      if (b.type === "text") blocks.push({ type: "text", text: gwStr(b.text || "") });
+      else if (b.type === "tool_use") blocks.push({ type: "tool_use", id: gwStr(b.id || gwId("call_")), name: gwStr(b.name || ""), input: gwObj(b.input) });
+    }
+    finish = j.stop_reason || "stop";
+    usage = { in: Number(j.usage?.input_tokens) || 0, out: Number(j.usage?.output_tokens) || 0 };
+  } else if (proto === "responses") {
+    for (const it of j.output || []) {
+      if (!it) continue;
+      if (it.type === "function_call") blocks.push({ type: "tool_use", id: gwStr(it.call_id || it.id || ""), name: gwStr(it.name || ""), input: gwObj(it.arguments) });
+      else if (it.type === "message") {
+        for (const c of it.content || []) if (c.type === "output_text" || c.type === "text") blocks.push({ type: "text", text: gwStr(c.text || "") });
+      }
+    }
+    if (j.status === "incomplete") finish = "length";
+    // 有工具调用就必须报 tool_calls：否则 Anthropic 客户端会当成 end_turn，
+    // 不再回传 tool_result，工具回路就此中断。
+    else if (blocks.some((b) => b.type === "tool_use")) finish = "tool_calls";
+    usage = { in: Number(j.usage?.input_tokens) || 0, out: Number(j.usage?.output_tokens) || 0 };
+  } else {
+    const ch = (j.choices || [])[0] || {};
+    const m = ch.message || {};
+    const t = gwTxt(m.content);
+    if (t) blocks.push({ type: "text", text: t });
+    for (const tc of m.tool_calls || []) blocks.push({ type: "tool_use", id: gwStr(tc.id || ""), name: gwStr(tc.function?.name || ""), input: gwObj(tc.function?.arguments) });
+    finish = m.function_call ? "tool_calls" : ch.finish_reason || "stop";
+    usage = { in: Number(j.usage?.prompt_tokens) || 0, out: Number(j.usage?.completion_tokens) || 0 };
+  }
+  return { blocks, finish, usage, id: gwStr(j.id || ""), model: gwStr(j.model || "") };
+}
+
+function gwFinish(reason, target) {
+  const r = reason || "stop";
+  if (target === "anthropic") {
+    if (r === "stop" || r === "end_turn" || r === "stop_sequence") return "end_turn";
+    if (r === "length" || r === "max_tokens") return "max_tokens";
+    if (r === "tool_calls" || r === "tool_use" || r === "function_call") return "tool_use";
+    if (r === "content_filter") return "end_turn";
+    return r;
+  }
+  if (r === "end_turn" || r === "stop_sequence") return "stop";
+  if (r === "max_tokens") return "length";
+  if (r === "tool_use") return "tool_calls";
+  return r;
+}
+
+function gwToJson(proto, ir, model) {
+  const text = ir.blocks.filter((b) => b.type === "text").map((b) => b.text).join("");
+  const tools = ir.blocks.filter((b) => b.type === "tool_use");
+  if (proto === "anthropic") {
+    const content = [];
+    if (text) content.push({ type: "text", text });
+    for (const t of tools) content.push({ type: "tool_use", id: t.id, name: t.name, input: t.input || {} });
+    return {
+      id: ir.id && ir.id.indexOf("msg_") === 0 ? ir.id : gwId("msg_"),
+      type: "message",
+      role: "assistant",
+      model,
+      content,
+      stop_reason: gwFinish(ir.finish, "anthropic"),
+      stop_sequence: null,
+      usage: { input_tokens: ir.usage.in, output_tokens: ir.usage.out }
+    };
+  }
+  if (proto === "responses") {
+    const output = [];
+    if (text) output.push({ type: "message", id: gwId("msg_"), status: "completed", role: "assistant", content: [{ type: "output_text", text, annotations: [] }] });
+    for (const t of tools) output.push({ type: "function_call", id: gwId("fc_"), call_id: t.id, name: t.name, arguments: JSON.stringify(t.input || {}), status: "completed" });
+    return {
+      id: gwId("resp_"),
+      object: "response",
+      created_at: nowSeconds(),
+      status: "completed",
+      model,
+      output,
+      output_text: text,
+      usage: { input_tokens: ir.usage.in, output_tokens: ir.usage.out, total_tokens: ir.usage.in + ir.usage.out }
+    };
+  }
+  const msg = { role: "assistant", content: text || (tools.length ? null : "") };
+  if (tools.length) msg.tool_calls = tools.map((t, i) => ({ id: t.id || "call_" + i, type: "function", function: { name: t.name, arguments: JSON.stringify(t.input || {}) } }));
+  return {
+    id: ir.id && ir.id.indexOf("chatcmpl") === 0 ? ir.id : gwId("chatcmpl-"),
+    object: "chat.completion",
+    created: nowSeconds(),
+    model,
+    choices: [{ index: 0, message: msg, finish_reason: gwFinish(ir.finish, "chat") }],
+    usage: { prompt_tokens: ir.usage.in, completion_tokens: ir.usage.out, total_tokens: ir.usage.in + ir.usage.out }
+  };
+}
+
+// ---------- 流式：协议无关的中间事件 + 目标协议编码器 ----------
+function gwEmitterChat(send, meta) {
+  let started = false, done = false, reason = "stop";
+  const order = new Map();
+  function chunk(delta, finish, usage) {
+    const o = { id: meta.id, object: "chat.completion.chunk", created: meta.created, model: meta.model, choices: [{ index: 0, delta, finish_reason: finish || null }] };
+    if (usage) o.usage = usage;
+    send("data: " + JSON.stringify(o) + "\n\n");
+  }
+  return {
+    start() { if (started) return; started = true; chunk({ role: "assistant", content: "" }); },
+    text(d) { if (d) chunk({ content: d }); },
+    toolStart(i, id, name) {
+      if (order.has(i)) return;
+      const n = order.size;
+      order.set(i, n);
+      chunk({ tool_calls: [{ index: n, id: id || "call_" + n, type: "function", function: { name: name || "", arguments: "" } }] });
+    },
+    toolArgs(i, d) {
+      if (!d) return;
+      const n = order.has(i) ? order.get(i) : 0;
+      chunk({ tool_calls: [{ index: n, function: { arguments: d } }] });
+    },
+    toolEnd() {},
+    finish(r) { reason = r || reason; },
+    end(usage) {
+      if (done) return;
+      done = true;
+      chunk({}, gwFinish(reason, "chat"), usage ? { prompt_tokens: usage.in, completion_tokens: usage.out, total_tokens: usage.in + usage.out } : undefined);
+      send("data: [DONE]\n\n");
+    }
+  };
+}
+
+function gwEmitterAnthropic(send, meta) {
+  let started = false, done = false, reason = null, block = -1, textOpen = false;
+  const order = new Map();
+  function ev(type, obj) {
+    send("event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type }, obj)) + "\n\n");
+  }
+  function closeBlock() {
+    if (block >= 0) ev("content_block_stop", { index: block });
+    block = -1;
+    textOpen = false;
+  }
+  return {
+    start() {
+      if (started) return;
+      started = true;
+      ev("message_start", { message: { id: meta.id, type: "message", role: "assistant", model: meta.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 } } });
+    },
+    text(d) {
+      if (!d) return;
+      if (!textOpen) {
+        closeBlock();
+        block += 1;
+        textOpen = true;
+        ev("content_block_start", { index: block, content_block: { type: "text", text: "" } });
+      }
+      ev("content_block_delta", { index: block, delta: { type: "text_delta", text: d } });
+    },
+    toolStart(i, id, name) {
+      if (order.has(i)) return;
+      closeBlock();
+      block += 1;
+      order.set(i, block);
+      ev("content_block_start", { index: block, content_block: { type: "tool_use", id: id || gwId("toolu_"), name: name || "", input: {} } });
+    },
+    toolArgs(i, d) {
+      if (!d || !order.has(i)) return;
+      ev("content_block_delta", { index: order.get(i), delta: { type: "input_json_delta", partial_json: d } });
+    },
+    toolEnd() {},
+    finish(r) { reason = r || reason; },
+    end(usage) {
+      if (done) return;
+      done = true;
+      closeBlock();
+      ev("message_delta", { delta: { stop_reason: gwFinish(reason || "stop", "anthropic"), stop_sequence: null }, usage: { output_tokens: usage ? usage.out || 0 : 0 } });
+      ev("message_stop", {});
+    }
+  };
+}
+
+function gwEmitterResponses(send, meta) {
+  let started = false, done = false, reason = "stop", seq = 0, text = "";
+  let msgId = gwId("msg_"), msgAdded = false, partAdded = false, outIndex = 0;
+  const tools = [];
+  function ev(type, obj) {
+    send("event: " + type + "\ndata: " + JSON.stringify(Object.assign({ type, sequence_number: seq++ }, obj)) + "\n\n");
+  }
+  function finishMessage() {
+    if (!msgAdded) return;
+    ev("response.output_text.done", { item_id: msgId, output_index: 0, content_index: 0, text });
+    ev("response.content_part.done", { item_id: msgId, output_index: 0, content_index: 0, part: { type: "output_text", text, annotations: [] } });
+    ev("response.output_item.done", { output_index: 0, item: { id: msgId, type: "message", status: "completed", role: "assistant", content: [{ type: "output_text", text, annotations: [] }] } });
+  }
+  return {
+    start() {
+      if (started) return;
+      started = true;
+      ev("response.created", { response: { id: meta.id, object: "response", created_at: meta.created, status: "in_progress", model: meta.model, output: [] } });
+    },
+    text(d) {
+      if (!d) return;
+      if (!msgAdded) {
+        msgAdded = true;
+        outIndex = 0;
+        ev("response.output_item.added", { output_index: 0, item: { id: msgId, type: "message", status: "in_progress", role: "assistant", content: [] } });
+      }
+      if (!partAdded) {
+        partAdded = true;
+        ev("response.content_part.added", { item_id: msgId, output_index: 0, content_index: 0, part: { type: "output_text", text: "", annotations: [] } });
+      }
+      text += d;
+      ev("response.output_text.delta", { item_id: msgId, output_index: 0, content_index: 0, delta: d });
+    },
+    toolStart(i, id, name) {
+      const item = { id: gwId("fc_"), type: "function_call", call_id: id || gwId("call_"), name: name || "", arguments: "", status: "in_progress" };
+      const idx = msgAdded ? ++outIndex : outIndex++;
+      tools.push({ src: i, idx, item });
+      ev("response.output_item.added", { output_index: idx, item });
+    },
+    toolArgs(i, d) {
+      if (!d) return;
+      const t = tools.find((x) => x.src === i);
+      if (!t) return;
+      t.item.arguments += d;
+      ev("response.function_call_arguments.delta", { item_id: t.item.id, output_index: t.idx, delta: d });
+    },
+    toolEnd(i) {
+      const t = tools.find((x) => x.src === i);
+      if (t) ev("response.function_call_arguments.done", { item_id: t.item.id, output_index: t.idx, arguments: t.item.arguments });
+    },
+    finish(r) { reason = r || reason; },
+    end(usage) {
+      if (done) return;
+      done = true;
+      finishMessage();
+      const output = [];
+      if (msgAdded) output.push({ id: msgId, type: "message", status: "completed", role: "assistant", content: [{ type: "output_text", text, annotations: [] }] });
+      for (const t of tools) {
+        t.item.status = "completed";
+        ev("response.output_item.done", { output_index: t.idx, item: t.item });
+        output.push({ id: t.item.id, type: "function_call", call_id: t.item.call_id, name: t.item.name, arguments: t.item.arguments, status: "completed" });
+      }
+      ev("response.completed", {
+        response: {
+          id: meta.id,
+          object: "response",
+          created_at: meta.created,
+          status: "completed",
+          model: meta.model,
+          output,
+          output_text: text,
+          usage: { input_tokens: usage ? usage.in || 0 : 0, output_tokens: usage ? usage.out || 0 : 0, total_tokens: usage ? (usage.in || 0) + (usage.out || 0) : 0 }
+        }
+      });
+    }
+  };
+}
+
+function gwEmitEvent(em, e, usage, setReason) {
+  if (e.t === "text") em.text(e.d);
+  else if (e.t === "tool_start") em.toolStart(e.index, e.id, e.name);
+  else if (e.t === "tool_args") em.toolArgs(e.index, e.d);
+  else if (e.t === "tool_end") em.toolEnd(e.index);
+  else if (e.t === "finish") { setReason(e.reason); em.finish(e.reason); }
+  else if (e.t === "usage") {
+    if (e.in) usage.in = Math.max(usage.in, e.in);
+    if (e.out) usage.out = Math.max(usage.out, e.out);
+  }
+}
+
+// 解析上游 SSE，产出中间事件
+function gwParseSse(proto, data, usage, emit, setReason, onDone) {
+  if (!data) return;
+  if (data === "[DONE]") { onDone(); return; }
+  let j;
+  try { j = JSON.parse(data); } catch (e) { return; }
+  if (!j || typeof j !== "object") return;
+  if (proto === "anthropic") {
+    const type = j.type;
+    if (type === "message_start") {
+      const u = j.message?.usage || {};
+      if (u.input_tokens) emit({ t: "usage", in: u.input_tokens, out: 0 });
+    } else if (type === "content_block_start") {
+      const b = j.content_block || {};
+      if (b.type === "tool_use") emit({ t: "tool_start", index: j.index ?? 0, id: b.id, name: b.name });
+      else if (b.type === "text" && b.text) emit({ t: "text", d: b.text });
+    } else if (type === "content_block_delta") {
+      const d = j.delta || {};
+      if (d.type === "text_delta" && d.text) emit({ t: "text", d: d.text });
+      else if (d.type === "input_json_delta" && d.partial_json) emit({ t: "tool_args", index: j.index ?? 0, d: d.partial_json });
+    } else if (type === "content_block_stop") {
+      emit({ t: "tool_end", index: j.index ?? 0 });
+    } else if (type === "message_delta") {
+      const d = j.delta || {};
+      if (d.stop_reason) { setReason(d.stop_reason); emit({ t: "finish", reason: d.stop_reason }); }
+      if (j.usage?.output_tokens != null) emit({ t: "usage", in: 0, out: j.usage.output_tokens });
+    } else if (type === "message_stop") {
+      onDone();
+    } else if (type === "error") {
+      emit({ t: "error", message: j.error?.message || "upstream error" });
+    }
+    return;
+  }
+  if (proto === "responses") {
+    const type = j.type;
+    if (type === "response.output_text.delta") emit({ t: "text", d: j.delta || "" });
+    else if (type === "response.function_call_arguments.delta") emit({ t: "tool_args", index: j.output_index ?? 0, d: j.delta || "" });
+    else if (type === "response.output_item.added") {
+      const it = j.item || {};
+      if (it.type === "function_call") emit({ t: "tool_start", index: j.output_index ?? 0, id: it.call_id || it.id, name: it.name });
+    } else if (type === "response.completed") {
+      const u = j.response?.usage || {};
+      if (u.input_tokens || u.output_tokens) emit({ t: "usage", in: Number(u.input_tokens) || 0, out: Number(u.output_tokens) || 0 });
+      if (j.response?.status === "incomplete") { setReason("length"); emit({ t: "finish", reason: "length" }); }
+      onDone();
+    } else if (type === "response.failed" || type === "error") {
+      emit({ t: "error", message: j.response?.error?.message || j.error?.message || "upstream error" });
+    }
+    return;
+  }
+  if (j.usage) emit({ t: "usage", in: Number(j.usage.prompt_tokens) || 0, out: Number(j.usage.completion_tokens) || 0 });
+  const ch = (j.choices || [])[0];
+  if (!ch) return;
+  const d = ch.delta || {};
+  const t = gwTxt(d.content);
+  if (t) emit({ t: "text", d: t });
+  for (const tc of d.tool_calls || []) {
+    const i = tc.index ?? 0;
+    if (tc.id || tc.function?.name) emit({ t: "tool_start", index: i, id: tc.id, name: tc.function?.name });
+    if (tc.function?.arguments) emit({ t: "tool_args", index: i, d: tc.function.arguments });
+  }
+  if (ch.finish_reason) { setReason(ch.finish_reason); emit({ t: "finish", reason: ch.finish_reason }); }
+}
+
+function gwConvertStream(fromProto, toProto, meta, onUsage) {
+  const dec = new TextDecoder();
+  const enc = new TextEncoder();
+  let buf = "";
+  let em = null;
+  const usage = { in: 0, out: 0 };
+  let reason = "stop";
+  let ended = false;
+  function onDone() { ended = true; }
+  function frame(text) {
+    if (!text) return;
+    let data = "";
+    for (const line of text.split("\n")) {
+      const t = line.trim();
+      if (t.indexOf("data:") === 0) data += (data ? "\n" : "") + t.slice(5).trim();
+    }
+    if (!data) return;
+    try {
+      gwParseSse(fromProto, data, usage, (e) => gwEmitEvent(em, e, usage, (r) => { reason = r; }), (r) => { reason = r; }, onDone);
+    } catch (e) {}
+  }
+  return new TransformStream({
+    start(controller) {
+      em = (toProto === "anthropic" ? gwEmitterAnthropic : toProto === "responses" ? gwEmitterResponses : gwEmitterChat)((s) => controller.enqueue(enc.encode(s)), meta);
+      em.start();
+    },
+    transform(chunk, controller) {
+      buf += dec.decode(chunk, { stream: true });
+      let m;
+      while ((m = /\r?\n\r?\n/.exec(buf))) {
+        const f = buf.slice(0, m.index);
+        buf = buf.slice(m.index + m[0].length);
+        frame(f);
+      }
+    },
+    flush() {
+      if (buf.trim()) frame(buf);
+      if (!ended) onDone();
+      try { em.end(usage); } catch (e) {}
+      try { onUsage && onUsage(usage, reason); } catch (e) {}
+    }
+  });
+}
+
+// ---------- 网关主体 ----------
+function gwCandidates(cfg, allUsable, bodyModel, target, modelsInfo) {
+  const owned = (bodyModel && modelsInfo && modelsInfo.index && modelsInfo.index[bodyModel]) || [];
+  let list = allUsable.slice();
+  if (cfg.autoMode === true) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+  }
+  const rank = (c) => (owned.indexOf(c.id) >= 0 ? 0 : 10) + (gwFamily(c.protocol) === target ? 0 : 1);
+  list.sort((a, b) => rank(a) - rank(b));
+  return list;
+}
+
+function gwFirstModelFor(modelsInfo, configId) {
+  for (const r of modelsInfo?.routes || []) {
+    if (r.id === configId && r.models.length) return r.models[0];
+  }
+  return "";
+}
+
+async function gwHandle(env, request, target) {
+  const user = await requireUser(env, request, relayToken(request));
+  if (user instanceof Response) return user;
+  const cfg = await readAiConfig(env);
+  if (!cfg) return fail("ai_disabled", "\u5E73\u53F0 AI \u6682\u672A\u5F00\u653E\u3002", 503);
+  const allUsable = cfg.configs.filter((c) => c.enabled && c.apiKey && c.baseUrl);
+  if (!allUsable.length) return fail("ai_unconfigured", "\u6CA1\u6709\u53EF\u7528\u7684 AI \u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u3002", 503);
+  const body = await readJson(request);
+  if (!body) return fail("invalid_request", "invalid body.", 422);
+  const ir = target === "anthropic" ? gwIrFromAnthropic(body) : target === "responses" ? gwIrFromResponses(body) : gwIrFromChat(body);
+  // 空对话没有转发价值：上游只会回一句看不懂的 400，还可能被计入额度。
+  if (!ir.messages.length) return fail("invalid_request", "\u8BF7\u6C42\u7F3A\u5C11\u5BF9\u8BDD\u5185\u5BB9\uFF08messages \u6216 input\uFF09\u3002", 422);
+  const isStream = body.stream === true;
+  let modelsInfo = null;
+  try { modelsInfo = await gatewayModels(env, false); } catch (e) {}
+  let model = ir.model;
+  if (!model && modelsInfo && modelsInfo.models.length) model = modelsInfo.models[0];
+  const candidates = gwCandidates(cfg, allUsable, model, target, modelsInfo);
+  const billing = billingConfig(cfg);
+  const upfront = preCharge(billing);
+  const bal = await getCredits(env, user.id);
+  if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (upfront === 0 && bal <= CREDIT_FLOOR) return fail("no_credits", "\u989D\u5EA6\u5DF2\u7528\u5B8C\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (upfront > 0) await addCredits(env, user.id, -upfront);
+  const record = async (info) => {
+    const tok = info?.tokens || {};
+    const tokTotal = typeof tok === "number" ? tok : Number(tok.total) || 0;
+    const tokIn = typeof tok === "number" ? 0 : Number(tok.in) || 0;
+    const tokOut = typeof tok === "number" ? 0 : Number(tok.out) || 0;
+    const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
+    const safeCost = Number.isFinite(cost) ? cost : 0;
+    const refund = upfront - safeCost;
+    if (refund !== 0) await addCredits(env, user.id, refund);
+    await env.DB.prepare(
+      "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
+    ).bind(user.id, tokTotal, target, info?.model || model, nowSeconds(), safeCost, tokIn, tokOut, info?.durationMs || 0, billing.mode).run();
+  };
+  let lastErr = null;
+  for (const c of candidates) {
+    const fromProto = c.protocol || "openai-completions";
+    const upFamily = gwFamily(fromProto);
+    const same = upFamily === target;
+    const useModel = model || c.defaultModel || gwFirstModelFor(modelsInfo, c.id) || "default";
+    let payload;
+    if (same) {
+      payload = Object.assign({}, body, { model: useModel });
+      if (target === "anthropic" && !payload.max_tokens) payload.max_tokens = 4096;
+    } else {
+      // 关键：请求体要按「上游线路」的协议构造，而不是客户端的协议。
+      payload = upFamily === "anthropic" ? gwBuildAnthropic(ir, useModel, isStream) : upFamily === "responses" ? gwBuildResponses(ir, useModel, isStream) : gwBuildChat(ir, useModel, isStream);
+    }
+    // 线路里的附加参数只在客户端未指定时作为默认值补上，避免覆盖用户/程序自己的设置
+    const extraParams = c.params && typeof c.params === "object" ? c.params : {};
+    for (const k of Object.keys(extraParams)) {
+      if (payload[k] === undefined && extraParams[k] !== null && extraParams[k] !== "") payload[k] = extraParams[k];
+    }
+    if (isStream && upFamily === "chat" && !same) {
+      payload.stream_options = Object.assign({}, payload.stream_options, { include_usage: true });
+    }
+    if (isStream && same && fromProto === "openai-completions" && billing.mode === "per_token") {
+      payload.stream_options = Object.assign({}, payload.stream_options, { include_usage: true });
+    }
+    const startedAt = Date.now();
+    let resp;
+    try {
+      resp = await fetch(aiEndpoint(c), {
+        method: "POST",
+        headers: aiHeaders(c),
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(180000)
+      });
+    } catch (e) {
+      lastErr = (e && e.message) || String(e);
+      continue;
+    }
+    if (!resp.ok) {
+      let detail = "";
+      try { detail = (await resp.text()).slice(0, 300); } catch (e) {}
+      lastErr = "upstream " + resp.status + (detail ? " " + detail : "");
+      continue;
+    }
+    const ctype = resp.headers.get("content-type") || "";
+    if (isStream && resp.body) {
+      const meta = { id: gwId(target === "anthropic" ? "msg_" : target === "responses" ? "resp_" : "chatcmpl-"), created: nowSeconds(), model: useModel };
+      const stream = same
+        ? resp.body.pipeThrough(
+            billingStream(env, user.id, billing, startedAt, useModel, fromProto, async (info) => {
+              await record({ tokens: { in: info.tokens.in, out: info.tokens.out, total: info.tokens.total }, durationMs: info.durationMs, cost: info.cost, model: useModel });
+            })
+          )
+        : resp.body.pipeThrough(
+            gwConvertStream(upFamily, target, meta, (usage, reason) => {
+              const tokens = { in: usage.in, out: usage.out, total: usage.in + usage.out };
+              const durationMs = Date.now() - startedAt;
+              const cost = calcCost(billing, { tokens: tokens.total, durationMs });
+              record({ tokens, durationMs, cost, model: useModel }).catch(() => {});
+            })
+          );
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          "x-accel-buffering": "no",
+          "access-control-allow-origin": "*"
+        }
+      });
+    }
+    let text = "";
+    try { text = await resp.text(); } catch (e) { text = ""; }
+    let outText = text;
+    let usage = { in: 0, out: 0, total: 0 };
+    let finish = "stop";
+    if (!same) {
+      let j = null;
+      try { j = JSON.parse(text); } catch (e) {}
+      if (!j) { lastErr = "upstream returned non-JSON"; continue; }
+      const upstreamIr = gwIrFromJson(upFamily, j);
+      usage = { in: upstreamIr.usage.in, out: upstreamIr.usage.out, total: upstreamIr.usage.in + upstreamIr.usage.out };
+      finish = upstreamIr.finish;
+      outText = JSON.stringify(gwToJson(target, upstreamIr, useModel));
+    } else {
+      const t = extractTokens(text, fromProto);
+      usage = { in: t.in, out: t.out, total: t.total };
+    }
+    try {
+      await record({ tokens: usage, durationMs: Date.now() - startedAt, model: useModel, finish });
+    } catch (e) {}
+    return new Response(outText, {
+      status: 200,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
+    });
+  }
+  if (upfront > 0) await addCredits(env, user.id, upfront);
+  // 模型名在全部线路上都不存在时，回 404 比笼统的 502 更好排查。
+  if (typeof lastErr === "string" && /model_not_found|Invalid model id|No available channel for model/i.test(lastErr)) {
+    return fail("model_not_found", "\u6A21\u578B\u4E0D\u5B58\u5728\u6216\u4E0D\u53EF\u7528\uFF1A" + model, 404);
+  }
+  return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr || "unknown"), 502);
+}
+
+async function gwModels(env, request) {
+  const user = await requireUser(env, request, relayToken(request));
+  if (user instanceof Response) return user;
+  const url = new URL(request.url);
+  const force = url.searchParams.get("refresh") === "1";
+  const info = await gatewayModels(env, force);
+  return json({
+    object: "list",
+    // 每条同时带 OpenAI 与 Anthropic 两套字段：OpenAI SDK 读 object/owned_by，
+    // Anthropic SDK 的 models.list 读 type/display_name/created_at，一套数据两边都能解析。
+    data: info.models.map((id) => {
+      const lb = (info.labels && info.labels[id]) || {};
+      const display = lb.name || id;
+      return {
+        id, object: "model", created: info.at, owned_by: lb.route_name || "platform",
+        type: "model", display_name: display, created_at: new Date(info.at * 1000).toISOString(),
+        route: lb.route || null, route_name: lb.route_name || null
+      };
+    }),
+    has_more: false,
+    first_id: info.models[0] || null,
+    last_id: info.models[info.models.length - 1] || null,
+    routes: info.routes.map((r) => ({ id: r.id, name: r.name || r.id, protocol: r.protocol, count: r.models.length, error: r.error || null }))
+  }, 200, { "access-control-allow-origin": "*" });
+}
+
+async function gwModelOne(env, request, id) {
+  const user = await requireUser(env, request, relayToken(request));
+  if (user instanceof Response) return user;
+  const info = await gatewayModels(env, false);
+  if (info.models.indexOf(id) < 0) return fail("model_not_found", "model not found", 404);
+  const lb = (info.labels && info.labels[id]) || {};
+  return json({
+    id, object: "model", created: info.at, owned_by: lb.route_name || "platform",
+    type: "model", display_name: lb.name || id, created_at: new Date(info.at * 1000).toISOString(),
+    route: lb.route || null, route_name: lb.route_name || null
+  }, 200, { "access-control-allow-origin": "*" });
+}
+
 var index_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const method = request.method;
+    // 诊断用：保留请求体（密码打码），用于判断 App 到底发了什么字段。
+    let probeBody = "";
+    if ((method === "POST" || method === "PUT") && path.indexOf("/api/") === 0) {
+      try {
+        probeBody = (await request.clone().text()).slice(0, 600)
+          .replace(/("password"\s*:\s*")[^"]*(")/g, "$1***$2");
+      } catch {
+        probeBody = "";
+      }
+    }
     if (method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors(env) });
     }
     let response;
+    // 通用 AI 中转站：三种兼容协议 + 实时模型列表
+    const gwTarget = path === "/v1/messages" ? "anthropic" : path === "/v1/responses" ? "responses" : path === "/v1/chat/completions" ? "chat" : null;
+    if (path === "/v1/models" && method === "GET") {
+      response = await gwModels(env, request);
+    } else if (path.indexOf("/v1/models/") === 0 && method === "GET") {
+      response = await gwModelOne(env, request, decodeURIComponent(path.slice("/v1/models/".length)));
+    } else if (gwTarget && method === "POST") {
+      response = await gwHandle(env, request, gwTarget);
+    } else if (path === "/api/v1/auth/oauth/providers" && method === "GET") {
+      // 平台账号页打开时会先问「有哪些第三方登录方式」。我们没有配置任何
+      // OAuth 应用，返回空列表即让页面退回邮箱/密码登录，而不是 404 报错。
+      response = json({ items: [] }, 200);
+    } else if ((path === "/api/v1/auth/oauth/status" || path === "/api/v1/auth/oauth/github/status") && method === "GET") {
+      response = json({ configured: false }, 200);
+    } else if (path === "/api/v1/devices/register" && method === "POST") {
+      response = await deviceRegister(env, request);
+    } else if (path === "/api/v1/auth/refresh" && method === "POST") {
+      response = await deviceRefresh(env, request);
+    } else if (path === "/api/v1/devices" && method === "GET") {
+      // 本平台不做远程主机托管，账号下没有可连的设备。
+      response = json({ items: [] }, 200);
+    } else {
     const community = await communityRoute(path, method);
     if (community !== null) {
       response = community;
@@ -2275,6 +4025,10 @@ var index_default = {
       response = await aiRelay(env, request);
     } else if (path === "/api/ai/discover-models" && method === "POST") {
       response = await aiDiscover(env, request);
+    } else if (path === "/api/chatlog" || path === "/api/chatlog/index") {
+      const qt = (url.searchParams.get("token") || request.headers.get("x-api-key") || "").trim();
+      const u = await requireUser(env, request, qt || null);
+      response = u instanceof Response ? u : await apiChatlog(env, request, path, u);
     } else if (path.startsWith("/api/storage/")) {
       const u = await requireUser(env, request);
       response = u instanceof Response ? u : await apiStorage(env, request, path, u);
@@ -2285,7 +4039,8 @@ var index_default = {
         status: 200,
         headers: {
           "content-type": "text/html; charset=utf-8",
-          "cache-control": "no-cache, max-age=0"
+          "cache-control": "no-cache, max-age=0",
+          "content-security-policy": HTML_CSP
         }
       });
     } else if (path === "/api" && method === "GET") {
@@ -2302,29 +4057,54 @@ var index_default = {
           "/admin",
           "/download/apk",
           "/app-config.json",
+          "/app-meta.json",
           "/update.json",
-          "/api/usage/v1"
+          "/api/usage/v1",
+          "/api/chatlog",
+          "/api/chatlog/index"
         ]
       });
     } else if (path === "/health" && method === "GET") {
       response = json({ ok: true, service: SERVICE, version: SERVICE_VERSION, time: Date.now() });
+    } else if (path === "/app-meta.json" && method === "GET") {
+      response = await serveSoftwareConfig(env);
     } else if (path === "/app-config.json" && method === "GET") {
       response = await serveAppConfig(env);
     } else if (path === "/update.json" && method === "GET") {
-      response = await serveUpdateManifest(env);
+      response = await serveUpdateManifest(env, request);
     } else if (path === "/api/usage/v1" && method === "POST") {
       response = await recordUsage(env, request);
     } else if (path === "/api/gists" && method === "POST") {
       response = await createGist(env, request);
     } else if (path.startsWith("/api/gists/") && method === "GET") {
       response = await getGist(env, path.slice("/api/gists/".length));
-    } else if ((path === "/download/apk" || path === "/apk") && (method === "GET" || method === "HEAD")) {
-      response = await serveApk(env, request);
+    } else if ((method === "GET" || method === "HEAD") && /^\/download\/v?\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\/[A-Za-z0-9._-]+$/.test(path)) {
+      const _vf = /^\/download\/([^/]+)\/([^/]+)$/.exec(path);
+      response = await serveVersionFile(request, _vf[1], _vf[2]);
+    } else if ((path === "/download/gitee" || path === "/download/gitee-direct" || path === "/download/github" ||
+                path === "/download/github-proxy" || path === "/download/dav" ||
+                path === "/download/apk" || path === "/apk") && (method === "GET" || method === "HEAD")) {
+      // /download/apk 是首页按钮与「跳转浏览器下载」的落点：默认走网盘签名直链
+      // （CDN 直出、快且可续传）。GitHub 直链仍保留在 /download/github 与 ?source=github。
+      var _src = "dav";
+      if (path === "/download/gitee") _src = "gitee";
+      else if (path === "/download/gitee-direct") _src = "gitee-direct";
+      else if (path === "/download/github") _src = "github";
+      else if (path === "/download/github-proxy") _src = "github-proxy";
+      else if (path === "/download/dav") _src = "dav";
+      else if (path === "/download/apk" || path === "/apk") {
+        var _q = new URL(request.url).searchParams.get("source");
+        if (_q === "gitee" || _q === "dav" || _q === "github") _src = _q;
+      }
+      response = await serveApkSource(env, request, _src);
     } else if (path === "/api/v1/auth/register" && method === "POST") {
       response = await register(env, request);
     } else if (path === "/api/v1/auth/login" && method === "POST") {
       response = await login(env, request);
     } else if (path === "/api/v1/me" && method === "GET") {
+      response = await me(env, request);
+    } else if (path === "/api/v1/auth/me" && method === "GET") {
+      // 平台账号协议里账号资料就挂在 /api/v1/auth/me 下。
       response = await me(env, request);
     } else if (path === "/api/v1/sync" && method === "GET") {
       response = await pullSnapshot(env, request);
@@ -2334,6 +4114,28 @@ var index_default = {
       response = await deleteSnapshot(env, request);
     } else {
       response = fail("not_found", "Not found.", 404);
+    }
+    }
+    // 诊断用：记录每一次账号接口请求（含成功），用于排查「App 提示出错」。
+    // 只保留最近 300 条，一天前的自动清理。
+    if (path.indexOf("/api/v1/auth/") === 0 && response.status >= 400) {
+      try {
+        let code = "";
+        try {
+          code = (await response.clone().json())?.error || "";
+        } catch {
+          code = "";
+        }
+        const nowMs = Math.floor(Date.now() / 1e3);
+        await env.DB.prepare(
+          "INSERT INTO harness_pro_probe (ts,method,path,status,code,ua,body) VALUES (?,?,?,?,?,?,?)"
+        ).bind(nowMs, method, path, response.status, String(code).slice(0, 60),
+          String(request.headers.get("user-agent") || "").slice(0, 120), probeBody).run();
+        await env.DB.prepare(
+          "DELETE FROM harness_pro_probe WHERE ts < ?"
+        ).bind(nowMs - 172800).run();
+      } catch {
+      }
     }
     if (!path.startsWith("/admin")) {
       const headers = new Headers(response.headers);
@@ -2369,7 +4171,7 @@ small{display:block;color:#98a3b3;font-size:12px;line-height:1.7;margin-top:26px
 function communityPageResponse(title, desc) {
   return new Response(COMMUNITY_PAGE(title, desc), {
     status: 200,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" }
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600", "content-security-policy": HTML_CSP }
   });
 }
 __name(communityPageResponse, "communityPageResponse");
