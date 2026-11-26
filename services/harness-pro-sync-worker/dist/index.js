@@ -1891,20 +1891,43 @@ async function adminAiUsage(env) {
 }
 __name(adminAiUsage, "adminAiUsage");
 var STORAGE_CONFIG_KEY = "storage_config";
+// 网盘账号密码一律不落仓库（这是公开仓库），运行时从 Worker secret DAV_AUTH 解出。
+// 这里留空占位；D1 里若存过旧 storage_config，也会被 secret 覆盖，保证改密码只改一处。
 var STORAGE_DEFAULT_CFG = {
   enabled: true,
   baseUrl: "https://webdav.123pan.cn/webdav",
-  username: "15132138005",
-  password: "ss9osvr4",
+  username: "",
+  password: "",
   root: "hpsp-cloud",
   defaultQuota: 104857600
 };
+function davEnvCredentials(env) {
+  var raw = (env && env.DAV_AUTH) || DAV_AUTH_B64 || "";
+  if (!raw) return null;
+  var b64 = String(raw).replace(/^Basic\s+/i, "").trim();
+  try {
+    var plain = typeof atob === "function" ? atob(b64) : "";
+    var i = plain.indexOf(":");
+    if (i <= 0) return null;
+    return { username: plain.slice(0, i), password: plain.slice(i + 1) };
+  } catch (e) {
+    return null;
+  }
+}
+__name(davEnvCredentials, "davEnvCredentials");
+__name2(davEnvCredentials, "davEnvCredentials");
 async function readStorageConfig(env) {
   let cfg = { ...STORAGE_DEFAULT_CFG };
   try {
     const raw = await readConfigValue(env, STORAGE_CONFIG_KEY, null);
     if (raw) cfg = { ...cfg, ...JSON.parse(raw) };
   } catch (e) {
+  }
+  // 网盘只有一个账号：secret 里的凭据永远优先，避免 D1 残留旧密码把存储功能打挂。
+  var cred = davEnvCredentials(env);
+  if (cred) {
+    cfg.username = cred.username;
+    cfg.password = cred.password;
   }
   return cfg;
 }
