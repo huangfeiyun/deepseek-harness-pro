@@ -331,6 +331,12 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
     return true;
   }
 
+  /// 聊天备份的对象：连同已归档的会话一起导出（抽屉里看不到，但记录仍在），
+  /// 只排除空会话与子代理会话。备份要求"所有聊天记录"，所以不能只取可见列表。
+  List<SessionSummary> get backupCandidates => _rows()
+      .where((s) => !s.blank && !s.isSubagent)
+      .toList(growable: false);
+
   List<SessionSummary> _visible() {
     final pendingIds = {for (final pending in _archives) ...pending.ids};
     // Her conversation lives in 伙伴小屋, not the drawer.

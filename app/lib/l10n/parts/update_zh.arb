@@ -163,5 +163,7 @@
       }
     }
   },
-  "updateDownloadChannels": "下载渠道"
+  "updateDownloadChannels": "下载渠道",
+  "updateBrowserDownload": "跳转浏览器下载",
+  "updateBrowserDownloadFailed": "没能打开浏览器，请手动访问本站下载"
 }

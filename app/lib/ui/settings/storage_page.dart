@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -129,14 +130,33 @@ class _StoragePageState extends ConsumerState<StoragePage> {
     } catch (e) { if (mounted) setState(() { _busy = false; _error = e.toString(); }); }
   }
 
-  /// 立即把所有聊天对话导出为 ZIP 并上传到云存储（与自动上传共用逻辑）。
+  /// 复制"AI 读取全部聊天"的链接：平台把最新一批 chat-backups 的 TXT 拼成一份
+  /// 纯文本，任何 AI 拿到这个链接就能一次读完所有聊天记录。
+  Future<void> _copyAiChatlogLink() async {
+    final account = ref.read(syncControllerProvider).account;
+    if (account == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录平台账号。')));
+      return;
+    }
+    final base = ref.read(syncControllerProvider).baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final link = '$base/api/chatlog?token=${account.token}';
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('已复制 AI 读取链接：打开即是一份包含全部聊天记录的 TXT。')));
+  }
+
+  /// 立即把所有聊天对话（含已归档）导出为 TXT 并上传到云存储（与自动上传共用逻辑）。
   Future<void> _backupChats() async {
     setState(() => _busy = true);
     final count = await ref.read(chatBackupControllerProvider.notifier).backupAllChats();
     if (!mounted) return;
     setState(() => _busy = false);
+    final skipped = ref.read(chatBackupControllerProvider).lastSkipped;
     if (count > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('已上传 $count 个对话到云端。')));
+      final extra = skipped > 0 ? '，$skipped 个会话因引擎隧道不支持 Markdown 导出被跳过' : '';
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('已上传 $count 个对话到云端（TXT 明文，AI 可直接读）$extra。')));
       await _refresh();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -253,7 +273,8 @@ class _StoragePageState extends ConsumerState<StoragePage> {
                     leading: Icon(Icons.cloud_upload_outlined, color: colors.primary),
                     title: const Text('聊天自动上传'),
                     subtitle: Text(
-                      '每 ${_chatIntervalLabel(backup.intervalHours)} 自动上传全部聊天${last == null ? ' · 尚未上传' : ' · 上次 ${_fmtTime(last)}'}',
+                      '每 ${_chatIntervalLabel(backup.intervalHours)} 自动上传全部聊天'
+                      '${last == null ? ' · 尚未上传' : ' · 上次 ${_fmtTime(last)}（${backup.lastUploaded} 个 TXT）'}',
                     ),
                     onTap: _pickChatInterval,
                     trailing: backup.running
@@ -265,11 +286,23 @@ class _StoragePageState extends ConsumerState<StoragePage> {
             ),
           ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Card(
+              child: ListTile(
+                leading: Icon(Icons.content_copy, color: colors.primary),
+                title: const Text('复制 AI 读取链接'),
+                subtitle: const Text('一份 TXT 包含全部聊天记录，直接发给 AI 就能读'),
+                onTap: _copyAiChatlogLink,
+              ),
+            ),
+          ),
+        ),
         if (_path.isNotEmpty)
           SliverToBoxAdapter(
             child: ListTile(leading: const Icon(Icons.arrow_upward), title: const Text('返回上一级'), onTap: _back),
-          ),
-        if (_error != null)
+          ),        if (_error != null)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

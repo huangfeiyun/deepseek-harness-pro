@@ -173,6 +173,26 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     if (!ok) messenger?.showSnackBar(SnackBar(content: Text(appL10n.updateBrowserOpenFailed(uri.host, uri.path))));
   }
 
+  /// 最后一个「下载源」：交给系统浏览器直接下载。走本站 /download/apk，
+  /// 服务端免密 302 到网盘签名直链，浏览器会自己续传并落到「下载」目录。
+  Future<void> _openBrowserDownload(AppUpdateState update) async {
+    final asset = update.asset;
+    if (asset == null) return;
+    Uri target;
+    if (asset.channels.isNotEmpty) {
+      final base = asset.channels.first.url;
+      target = base.replace(path: '/download/apk', query: '', fragment: '');
+    } else {
+      target = asset.url;
+    }
+    final ok = await launchUrl(target, mode: LaunchMode.externalApplication).catchError((_) => false);
+    if (!ok && mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(appL10n.updateBrowserDownloadFailed)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -244,7 +264,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${latest.version.name}', style: theme.textTheme.titleLarge),
+                            Text(latest.version.name, style: theme.textTheme.titleLarge),
                             const SizedBox(height: 2),
                             Text(facts, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
                           ],
@@ -271,6 +291,10 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                               ref.read(appUpdateProvider.notifier).downloadChannel(ch.url),
                             ),
                           ),
+                        ActionChip(
+                          label: Text(l10n.updateBrowserDownload),
+                          onPressed: () => unawaited(_openBrowserDownload(update)),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),

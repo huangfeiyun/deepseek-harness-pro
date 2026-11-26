@@ -24526,6 +24526,12 @@ class L10nZh extends L10n {
   String get updateDownloadChannels => '下载渠道';
 
   @override
+  String get updateBrowserDownload => '跳转浏览器下载';
+
+  @override
+  String get updateBrowserDownloadFailed => '没能打开浏览器，请手动访问本站下载';
+
+  @override
   String get usageStatsTitle => '发送匿名使用统计';
 
   @override

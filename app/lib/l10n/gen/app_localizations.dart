@@ -44978,6 +44978,18 @@ abstract class L10n {
   /// **'下载渠道'**
   String get updateDownloadChannels;
 
+  /// No description provided for @updateBrowserDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳转浏览器下载'**
+  String get updateBrowserDownload;
+
+  /// No description provided for @updateBrowserDownloadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没能打开浏览器，请手动访问本站下载'**
+  String get updateBrowserDownloadFailed;
+
   /// No description provided for @usageStatsTitle.
   ///
   /// In zh, this message translates to:

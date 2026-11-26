@@ -4,6 +4,7 @@
 // 手动「立即上传全部聊天」与自动定时共用 backupAllChats()。
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +19,8 @@ class ChatBackupState {
     this.intervalHours = 1,
     this.running = false,
     this.lastBackupAt,
+    this.lastUploaded = 0,
+    this.lastSkipped = 0,
     this.error,
   });
 
@@ -25,6 +28,10 @@ class ChatBackupState {
   final double intervalHours;
   final bool running;
   final DateTime? lastBackupAt;
+
+  /// 最近一次备份成功上传的会话数 / 因引擎隧道不支持而跳过的会话数。
+  final int lastUploaded;
+  final int lastSkipped;
   final String? error;
 
   ChatBackupState copyWith({
@@ -32,6 +39,8 @@ class ChatBackupState {
     bool? running,
     DateTime? lastBackupAt,
     bool clearLastBackup = false,
+    int? lastUploaded,
+    int? lastSkipped,
     String? error,
     bool clearError = false,
   }) =>
@@ -39,6 +48,8 @@ class ChatBackupState {
         intervalHours: intervalHours ?? this.intervalHours,
         running: running ?? this.running,
         lastBackupAt: clearLastBackup ? null : lastBackupAt ?? this.lastBackupAt,
+        lastUploaded: lastUploaded ?? this.lastUploaded,
+        lastSkipped: lastSkipped ?? this.lastSkipped,
         error: clearError ? null : error ?? this.error,
       );
 }
@@ -121,11 +132,14 @@ class ChatBackupController extends Notifier<ChatBackupState> {
     } catch (_) {}
   }
 
-  /// 导出所有对话 ZIP 并上传到 chat-backups/<日期>/。返回成功上传数量。
+  /// 导出所有对话（含已归档）为 TXT 明文并上传到 chat-backups/<日期>/，
+  /// 同时写一份 index.txt 索引（标题 / ID / 时间 / 文件名），方便 AI 与用户
+  /// 一眼看清这批备份包含哪些聊天。返回成功上传的会话数。
   Future<int> backupAllChats({bool silent = false}) async {
     if (_inFlight) return 0;
     if (ref.read(syncControllerProvider).account == null) return 0;
-    final sessions = ref.read(sessionsProvider).value ?? const [];
+    // 备份对象取"全部会话"（含归档），而不是抽屉里的可见列表。
+    final sessions = ref.read(sessionsProvider.notifier).backupCandidates;
     final ids = sessions.map((s) => s.sessionId).where((id) => id.isNotEmpty).toList();
     if (ids.isEmpty) return 0;
 
@@ -142,22 +156,45 @@ class ChatBackupController extends Notifier<ChatBackupState> {
         await api.mkdir(folder);
       } catch (_) {}
       final exporter = ref.read(sessionLogExporterProvider);
+      final index = <String>[];
       var done = 0;
-      for (final id in ids) {
+      var skipped = 0;
+      for (final s in sessions) {
+        final id = s.sessionId;
+        if (id.isEmpty) continue;
         try {
           // TXT 明文对话（Markdown）直接上传，AI 无需解压/解析 JSON 即可读取。
           final bytes = await exporter.exportTxtBytes(id);
           await api.upload('$id.txt', bytes, path: folder);
           done++;
+          index.add(
+            '${done.toString().padLeft(2, '0')}. ${s.title?.trim().isNotEmpty == true ? s.title!.trim() : id}\n'
+            '    ID: $id\n'
+            '    更新: ${_fmtTime(s.updatedAt)}\n'
+            '    文件: $id.txt',
+          );
         } catch (_) {
-          // relay 隧道下 /api/session.markdown 不可用：保持静默跳过该会话。
+          // relay 隧道下 /api/session.markdown 不可用：记下跳过数，不再完全静默。
+          skipped++;
         }
+      }
+      if (done > 0) {
+        final head = 'DeepSeek Harness Pro · 聊天记录索引\n'
+            '备份时间：${_fmtTime(now)}\n'
+            '会话数：$done\n'
+            '目录：$folder\n\n';
+        final body = utf8.encode('$head${index.join('\n\n')}\n');
+        try {
+          await api.upload('index.txt', body, path: folder);
+        } catch (_) {}
       }
       final at = DateTime.now();
       try {
         await _storage.write(key: lastAtKey, value: at.toIso8601String());
       } catch (_) {}
-      if (ref.mounted) state = state.copyWith(running: false, lastBackupAt: at);
+      if (ref.mounted) {
+        state = state.copyWith(running: false, lastBackupAt: at, lastUploaded: done, lastSkipped: skipped);
+      }
       return done;
     } catch (e) {
       if (ref.mounted) state = state.copyWith(running: false, error: silent ? null : e.toString());
@@ -165,5 +202,11 @@ class ChatBackupController extends Notifier<ChatBackupState> {
     } finally {
       _inFlight = false;
     }
+  }
+
+  static String _fmtTime(DateTime t) {
+    final l = t.toLocal();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
   }
 }

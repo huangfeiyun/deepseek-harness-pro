@@ -83,5 +83,7 @@
   "updateNoAbiPackage": "No {abi} package for this release yet. Check the release page.",
   "updateNoPackage": "No package for this release yet. Check the release page.",
   "updateDownloadingPercent": "Downloading {percent}%",
-  "updateDownloadChannels": "Download channels"
+  "updateDownloadChannels": "Download channels",
+  "updateBrowserDownload": "Open in browser",
+  "updateBrowserDownloadFailed": "Could not open the browser. Please visit the site manually."
 }

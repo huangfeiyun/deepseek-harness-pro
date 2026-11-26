@@ -25835,6 +25835,12 @@ class L10nEn extends L10n {
   String get updateDownloadChannels => 'Download channels';
 
   @override
+  String get updateBrowserDownload => 'Open in browser';
+
+  @override
+  String get updateBrowserDownloadFailed => 'Could not open the browser. Please visit the site manually.';
+
+  @override
   String get usageStatsTitle => 'Send anonymous usage stats';
 
   @override

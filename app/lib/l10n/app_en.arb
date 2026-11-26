@@ -7481,6 +7481,8 @@
   "updateNoPackage": "No package for this release yet. Check the release page.",
   "updateDownloadingPercent": "Downloading {percent}%",
   "updateDownloadChannels": "Download channels",
+  "updateBrowserDownload": "Open in browser",
+  "updateBrowserDownloadFailed": "Could not open the browser. Please visit the site manually.",
   "usageStatsTitle": "Send anonymous usage stats",
   "usageStatsSection": "Improve DeepSeek Harness Pro",
   "usageStatsFooter": "This switch controls dshp’s own statistics: feature counts (tavern messages, companion room visits and voice calls included), the token counts model replies report, versions, phone maker and model, and system version. It includes no chats, character cards, files or accounts, and does not control Google ML Kit SDK statistics.",
