@@ -1,7 +1,9 @@
-/// Platform built-in AI: uses the owner's configured AI through the signed-in
-/// platform account (sync account). No key is compiled into the app — in relay
-/// mode the key stays on the server; in direct mode it is delivered over TLS
-/// and stored as a provider credential on the engine.
+/// 平台内置 AI（通用中转站）。
+///
+/// 平台对外提供三种兼容协议（OpenAI Chat / OpenAI Responses / Anthropic），
+/// 后台只配置上游线路，模型由网关实时汇总。App 端登录后自动把中转站写入
+/// 引擎的 Provider 列表（baseURL = 站点 /v1，key = 账号令牌），用户可以直接
+/// 在模型列表里选择，不需要任何手工配置。第三方程序也可以拿同样的地址 + 令牌调用。
 library;
 
 import 'dart:async';
@@ -12,118 +14,108 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'sync_state.dart' show syncControllerProvider;
 import 'providers_state.dart' show providerBackendProvider;
+import 'sync_state.dart' show syncControllerProvider;
 
-/// Route id for the primary platform provider (matches providerRoutePattern).
+/// 平台中转站在引擎里的固定 route。
 const platformAiRoute = 'dshp-platform-ai';
 
-class AiConfig {
-  const AiConfig({
-    required this.id,
-    required this.name,
-    required this.enabled,
-    required this.relayEnabled,
-    required this.protocol,
-    required this.baseUrl,
-    required this.apiKey,
-    required this.models,
-    required this.defaultModel,
-    required this.params,
-  });
+/// 网关返回的一个模型：`id` 是上游真正要的名字，`name` 是后台给它的显示名，
+/// `routeName` 是它所属线路的名字（后台「AI 与计费」里填的那个）。
+class PlatformAiModel {
+  const PlatformAiModel({required this.id, String? name, this.routeName}) : name = name ?? id;
 
   final String id;
   final String name;
-  final bool enabled;
-  final bool relayEnabled;
-  final String protocol;
-  final String baseUrl;
-  final String apiKey;
-  final List<String> models;
-  final String defaultModel;
-  final Map<String, dynamic> params;
+  final String? routeName;
 
-  bool get relay => relayEnabled;
+  /// 显示名与 id 不同才值得单独展示，否则用 id 本身。
+  bool get hasLabel => name.isNotEmpty && name != id;
 
-  /// 供 UI 展示的安全摘要：只含线路名/协议/模型数，绝不含 apiKey。
-  String get safeSummary => '$name · $protocol · ${models.length} 个模型';
+  @override
+  String toString() => hasLabel ? '$name ($id)' : id;
+}
 
-  static AiConfig fromJson(Map m) => AiConfig(
-        id: (m['id'] as String?) ?? 'cfg',
-        name: (m['name'] as String?) ?? '',
-        enabled: m['enabled'] == true,
-        relayEnabled: m['relayEnabled'] != false,
-        protocol: (m['protocol'] as String?) ?? 'openai-completions',
-        baseUrl: (m['baseUrl'] as String?) ?? '',
-        apiKey: (m['apiKey'] as String?) ?? '',
-        models: [
-          for (final x in (m['models'] is List ? m['models'] as List : const []))
-            if (x is String) x
-            else if (x is Map && x['id'] is String) x['id'] as String
-        ].where((s) => s.isNotEmpty).toList(),
-        defaultModel: (m['defaultModel'] as String?) ?? '',
-        params: m['params'] is Map ? Map<String, dynamic>.from(m['params'] as Map) : {},
-      );
+/// 后台配置的一条上游线路。
+class PlatformAiRoute {
+  const PlatformAiRoute({required this.id, required this.name, this.protocol, this.count = 0});
+
+  final String id;
+  final String name;
+  final String? protocol;
+  final int count;
 }
 
 class PlatformAiState {
   const PlatformAiState({
     this.enabled = false,
     this.autoMode = false,
-    this.configs = const [],
+    this.models = const [],
+    this.routes = const [],
     this.credits = 0,
-    this.perRequest = 1,
     this.busy = false,
     this.error,
     this.refreshHours = 1,
     this.lastRefreshAt,
+    this.gatewayBase = '',
+    this.imported = false,
   });
 
   final bool enabled;
   final bool autoMode;
-  final List<AiConfig> configs;
+
+  /// 网关返回的模型（以后台配置为准），带显示名与所属线路。
+  final List<PlatformAiModel> models;
+
+  /// 后台配置的线路（名字 / 协议），用来解释模型从哪里来。
+  final List<PlatformAiRoute> routes;
   final int credits;
-  final int perRequest;
   final bool busy;
   final String? error;
 
-  /// 自动拉取平台模型的间隔（小时）。默认 1 小时，无「关闭」选项。
+  /// 自动拉取间隔（小时），无关闭选项。
   final double refreshHours;
-
-  /// 上次成功拉取时间，用于展示距离下次拉取。
   final DateTime? lastRefreshAt;
+
+  /// 中转站 Base URL（如 https://example.com/v1）。
+  final String gatewayBase;
+
+  /// 是否已把中转站写入引擎。
+  final bool imported;
 
   PlatformAiState copyWith({
     bool? enabled,
     bool? autoMode,
-    List<AiConfig>? configs,
+    List<PlatformAiModel>? models,
+    List<PlatformAiRoute>? routes,
     int? credits,
-    int? perRequest,
     bool? busy,
     Object? error = _sentinel,
     double? refreshHours,
     Object? lastRefreshAt = _sentinel,
+    String? gatewayBase,
+    bool? imported,
   }) =>
       PlatformAiState(
         enabled: enabled ?? this.enabled,
         autoMode: autoMode ?? this.autoMode,
-        configs: configs ?? this.configs,
+        models: models ?? this.models,
+        routes: routes ?? this.routes,
         credits: credits ?? this.credits,
-        perRequest: perRequest ?? this.perRequest,
         busy: busy ?? this.busy,
         error: identical(error, _sentinel) ? this.error : (error as String?),
         refreshHours: refreshHours ?? this.refreshHours,
-        lastRefreshAt:
-            identical(lastRefreshAt, _sentinel) ? this.lastRefreshAt : (lastRefreshAt as DateTime?),
+        lastRefreshAt: identical(lastRefreshAt, _sentinel) ? this.lastRefreshAt : (lastRefreshAt as DateTime?),
+        gatewayBase: gatewayBase ?? this.gatewayBase,
+        imported: imported ?? this.imported,
       );
 }
 
 const _sentinel = Object();
 
-/// 自动拉取间隔可选值（小时）：无「关闭」，默认 1 小时。
+/// 自动拉取间隔可选值（小时）。
 const platformAiRefreshOptions = <double>[1, 2, 3, 4, 5, 10, 12, 24];
 
-/// 持久化键（非敏感，普通 SharedPreferences 即可）。
 const _kRefreshHours = 'dshp_platform_ai_refresh_hours';
 
 final platformAiProvider = NotifierProvider<PlatformAiController, PlatformAiState>(PlatformAiController.new);
@@ -134,7 +126,12 @@ class PlatformAiController extends Notifier<PlatformAiState> {
   @override
   PlatformAiState build() {
     ref.onDispose(() => _timer?.cancel());
-    // 异步读出持久化的间隔；读完再按间隔排定时器。
+    // 账号登录/切换时自动拉取并导入，用户什么都不用点。
+    ref.listen(syncControllerProvider, (previous, next) {
+      if (next.account != null && previous?.account?.token != next.account?.token) {
+        unawaited(refresh());
+      }
+    });
     unawaited(_loadPrefs());
     return const PlatformAiState();
   }
@@ -153,7 +150,6 @@ class PlatformAiController extends Notifier<PlatformAiState> {
     _schedule();
   }
 
-  /// 设置自动拉取间隔并持久化，同时重排定时器。
   Future<void> setRefreshHours(double hours) async {
     final v = hours > 0 ? hours : 1.0;
     state = state.copyWith(refreshHours: v);
@@ -164,7 +160,6 @@ class PlatformAiController extends Notifier<PlatformAiState> {
     } catch (_) {}
   }
 
-  /// 按当前间隔安排周期性拉取（仅登录后生效；无关闭选项）。
   void _schedule() {
     _timer?.cancel();
     if (ref.read(syncControllerProvider).account == null) return;
@@ -182,48 +177,114 @@ class PlatformAiController extends Notifier<PlatformAiState> {
     return Uri.parse('${base.replaceFirst(RegExp(r'/+$'), '')}$path');
   }
 
-  /// Fetch the platform AI config using the signed-in sync account token.
+  /// 拉取平台状态 + 实时模型列表，并自动写入引擎。
   Future<void> refresh() async {
     final account = ref.read(syncControllerProvider).account;
     if (account == null) {
-      state = state.copyWith(error: '请先登录平台账号。', configs: const []);
+      state = state.copyWith(error: '请先登录平台账号。', models: const [], imported: false);
       return;
     }
+    if (state.busy) return;
     state = state.copyWith(busy: true, error: null);
+    final headers = {
+      'authorization': 'Bearer ${account.token}',
+      'accept': 'application/json',
+    };
     try {
-      final res = await http.get(_uri('/api/ai/config'), headers: {
-        'authorization': 'Bearer ${account.token}',
-        'accept': 'application/json',
-      }).timeout(const Duration(seconds: 15));
-      if (res.statusCode != 200) {
-        state = state.copyWith(busy: false, error: '读取 AI 配置失败（${res.statusCode}）。');
+      // 1) 平台状态（是否开放、额度、计费），同时拿到网关地址
+      String gatewayBase = '';
+      bool enabled = false;
+      bool autoMode = false;
+      int credits = 0;
+      try {
+        final res = await http.get(_uri('/api/ai/config'), headers: headers).timeout(const Duration(seconds: 15));
+        if (res.statusCode == 401) {
+          state = state.copyWith(busy: false, error: '登录已过期，请重新登录平台账号。');
+          return;
+        }
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          if (decoded is Map) {
+            enabled = decoded['enabled'] == true;
+            autoMode = decoded['autoMode'] == true;
+            final c = decoded['credits'];
+            credits = c is num ? c.toInt() : 0;
+            final gw = decoded['gateway'];
+            if (gw is Map && gw['baseUrl'] is String) gatewayBase = gw['baseUrl'] as String;
+          }
+        }
+      } catch (e) {
+        state = state.copyWith(busy: false, error: '连接平台失败：$e');
         return;
       }
-      final decoded = jsonDecode(res.body) as Map;
-      final raw = decoded['configs'];
-      final list = <AiConfig>[];
-      if (raw is List) {
-        for (final c in raw) {
-          if (c is Map) list.add(AiConfig.fromJson(c));
-        }
+      if (gatewayBase.isEmpty) {
+        gatewayBase = '${ref.read(syncControllerProvider).baseUrl.replaceFirst(RegExp(r'/+$'), '')}/v1';
       }
-      final credits = decoded['credits'];
-      final perReq = decoded['perRequest'];
+
+      // 2) 模型列表：网关在请求时向上游实时获取（后台不存模型），带上线路名。
+      List<PlatformAiModel> models = const [];
+      List<PlatformAiRoute> routes = const [];
+      String? modelError;
+      try {
+        final res = await http.get(_uri('/v1/models'), headers: headers).timeout(const Duration(seconds: 25));
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          final raw = decoded is Map ? decoded['data'] : null;
+          final list = <PlatformAiModel>[];
+          final seen = <String>{};
+          if (raw is List) {
+            for (final item in raw) {
+              if (item is String) {
+                if (item.isNotEmpty && seen.add(item)) list.add(PlatformAiModel(id: item));
+                continue;
+              }
+              if (item is! Map) continue;
+              final id = item['id'];
+              if (id is! String || id.isEmpty || !seen.add(id)) continue;
+              final rawName = item['display_name'] ?? item['name'];
+              final label = rawName is String && rawName.trim().isNotEmpty && rawName != id ? rawName.trim() : null;
+              final routeName = item['route_name'];
+              list.add(PlatformAiModel(
+                id: id,
+                name: label,
+                routeName: routeName is String && routeName.isNotEmpty ? routeName : null,
+              ));
+            }
+          }
+          models = list;
+          final rawRoutes = decoded is Map ? decoded['routes'] : null;
+          if (rawRoutes is List) {
+            routes = [
+              for (final r in rawRoutes)
+                if (r is Map && r['id'] is String)
+                  PlatformAiRoute(
+                    id: r['id'] as String,
+                    name: (r['name'] is String && (r['name'] as String).isNotEmpty) ? r['name'] as String : r['id'] as String,
+                    protocol: r['protocol'] is String ? r['protocol'] as String : null,
+                    count: r['count'] is num ? (r['count'] as num).toInt() : 0,
+                  ),
+            ];
+          }
+        } else {
+          modelError = '拉取模型失败（${res.statusCode}）';
+        }
+      } catch (e) {
+        modelError = '拉取模型失败：$e';
+      }
+
       state = state.copyWith(
         busy: false,
-        enabled: decoded['enabled'] == true,
-        autoMode: decoded['autoMode'] == true,
-        configs: list,
-        credits: credits is num ? credits.toInt() : 0,
-        perRequest: perReq is num ? perReq.toInt() : 1,
-        error: null,
+        enabled: enabled,
+        autoMode: autoMode,
+        models: models,
+        routes: routes,
+        credits: credits,
+        gatewayBase: gatewayBase,
         lastRefreshAt: DateTime.now(),
+        error: enabled ? modelError : '平台暂未开放 AI。',
       );
-      // 登录后首次成功拉取时启动周期定时器（之前未登录时 _schedule 直接返回）。
       _schedule();
-      // 配置拉取成功后自动同步线路：既能在升级后纠正旧的 query 式中转地址，
-      // 也能让新账号登录后无需手动点一次"启用"就能在模型列表里看到平台 AI。
-      if (state.enabled && state.configs.isNotEmpty) {
+      if (state.enabled && models.isNotEmpty) {
         await _apply(silent: true);
       }
     } catch (e) {
@@ -231,11 +292,12 @@ class PlatformAiController extends Notifier<PlatformAiState> {
     }
   }
 
-  /// Create/update platform provider(s) on the engine. Each enabled config
-  /// becomes its own provider so the user can switch (Auto = try all). In relay
-  /// mode all point at the gateway with the platform token as key.
+  /// 手动同步（页面上的「立即同步」）。
   Future<void> enable() => _apply(silent: false);
 
+  /// 把中转站写成引擎里的一个 Provider：
+  ///   baseURL = `<origin>/v1`，协议 = OpenAI Chat Completions，key = 平台令牌。
+  /// 引擎会拼接 /chat/completions，正好命中网关的 /v1/chat/completions。
   Future<void> _apply({required bool silent}) async {
     final account = ref.read(syncControllerProvider).account;
     if (account == null) {
@@ -244,60 +306,51 @@ class PlatformAiController extends Notifier<PlatformAiState> {
     }
     final backend = ref.read(providerBackendProvider);
     if (backend == null) {
-      if (!silent) state = state.copyWith(error: '引擎未连接。');
+      if (!silent) state = state.copyWith(error: '引擎未连接，请稍后重试。');
       return;
     }
-    final usable = state.configs.where((c) => c.enabled).toList();
-    if (usable.isEmpty) {
-      if (!silent) state = state.copyWith(error: '平台 AI 暂未开放。');
+    if (state.models.isEmpty) {
+      if (!silent) state = state.copyWith(error: '平台暂未返回模型，请稍后重试。');
       return;
     }
     if (!silent) state = state.copyWith(busy: true, error: null);
     try {
       final origin = ref.read(syncControllerProvider).baseUrl.replaceFirst(RegExp(r'/+$'), '');
+      final baseUrl = '$origin/v1';
       final current = await backend.read();
       final existing = {for (final p in current?.profiles ?? const <ProviderProfile>[]) p.route};
-
-      for (var i = 0; i < usable.length; i++) {
-        final c = usable[i];
-        final protocol = ProviderApi.fromWire(c.protocol) ?? ProviderApi.openaiCompletions;
-        final route = i == 0 ? platformAiRoute : '$platformAiRoute-$i';
-        // 优先用服务端下发的路径式中转地址（/api/ai/relay/<id>）。
-        // 引擎会在 baseURL 后追加 /chat/completions 之类的路径段，
-        // 若把线路 id 放在 query 上会被拼坏，导致中转找不到线路。
-        final relayPath = '/api/ai/relay/${Uri.encodeComponent(c.id)}';
-        final baseUrl = c.relay
-            ? (c.baseUrl.isNotEmpty && !c.baseUrl.contains('?'))
-                ? c.baseUrl
-                : '$origin$relayPath'
-            : c.baseUrl;
-        final key = c.relay ? account.token : c.apiKey;
-        final models = c.models.isEmpty
-            ? [ProviderModelSpec(id: c.defaultModel.isNotEmpty ? c.defaultModel : 'default')]
-            : [for (final m in c.models) ProviderModelSpec(id: m)];
-        final keyRef = deriveProviderKeyRef(route);
-        if (existing.contains(route)) {
-          await backend.update(route,
-              displayName: '平台 AI · ${c.name.isNotEmpty ? c.name : c.id}',
-              api: protocol,
-              baseUrl: baseUrl,
-              apiKeyEnv: key.isEmpty ? null : keyRef,
-              models: models);
-        } else {
-          await backend.create(ProviderProfile(
-            route: route,
-            displayName: '平台 AI · ${c.name.isNotEmpty ? c.name : c.id}',
-            api: protocol.wire,
-            baseUrl: baseUrl,
-            apiKeyEnv: key.isEmpty ? null : keyRef,
-            models: models,
-          ));
-        }
-        if (key.isNotEmpty) await backend.storeKey(keyRef, key);
+      final keyRef = deriveProviderKeyRef(platformAiRoute);
+      // 模型 id 就是上游真正要的名字；上游若给了显示名就用它，否则用 id。
+      final models = [
+        for (final m in state.models) ProviderModelSpec(id: m.id, name: m.hasLabel ? m.name : null),
+      ];
+      // 引擎里显示的 provider 名字带上后台线路名，模型一多也能看出从哪来。
+      final providerName = state.routes.isEmpty
+          ? '平台 AI（中转站）'
+          : '平台 AI（${state.routes.map((r) => r.name).join(' · ')}）';
+      if (existing.contains(platformAiRoute)) {
+        await backend.update(
+          platformAiRoute,
+          displayName: providerName,
+          api: ProviderApi.openaiCompletions,
+          baseUrl: baseUrl,
+          apiKeyEnv: keyRef,
+          models: models,
+        );
+      } else {
+        await backend.create(ProviderProfile(
+          route: platformAiRoute,
+          displayName: providerName,
+          api: ProviderApi.openaiCompletions.wire,
+          baseUrl: baseUrl,
+          apiKeyEnv: keyRef,
+          models: models,
+        ));
       }
-      state = state.copyWith(busy: false, enabled: true, error: null);
+      await backend.storeKey(keyRef, account.token);
+      state = state.copyWith(busy: false, imported: true, error: null);
     } catch (e) {
-      state = state.copyWith(busy: false, error: silent ? null : '启用失败：$e');
+      state = state.copyWith(busy: false, error: silent ? null : '同步失败：$e');
     }
   }
 }

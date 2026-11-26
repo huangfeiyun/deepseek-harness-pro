@@ -85,7 +85,26 @@ class SyncApi {
     while (url.endsWith('/')) {
       url = url.substring(0, url.length - 1);
     }
+    // 旧版本可能把 http:// 的地址写进了安全存储。对外域名走 http 时，
+    // Cloudflare 会把 POST 直接 301 到 https，请求根本到不了服务端，
+    // App 只能显示「同步服务器出错了」。非本机地址一律升级成 https。
+    final uri = Uri.tryParse(url);
+    if (uri != null && uri.scheme == 'http' && !_isLocalHost(uri.host)) {
+      final host = uri.hasPort && uri.port != 80 ? '${uri.host}:${uri.port}' : uri.host;
+      url = 'https://$host${uri.path}';
+    }
     return url;
+  }
+
+  static bool _isLocalHost(String host) {
+    final h = host.toLowerCase();
+    return h == 'localhost' ||
+        h == '127.0.0.1' ||
+        h == '::1' ||
+        h.endsWith('.local') ||
+        h.startsWith('192.168.') ||
+        h.startsWith('10.') ||
+        RegExp(r'^172\.(1[6-9]|2\d|3[01])\.').hasMatch(h);
   }
 
   /// Whether [value] is an http(s) address the client can use.

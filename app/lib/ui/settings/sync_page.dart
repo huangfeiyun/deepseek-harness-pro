@@ -200,8 +200,8 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 title: '平台内置 AI',
                 subtitle: ai.error ??
                     (!ai.enabled
-                        ? '查看平台 AI 线路与额度'
-                        : '${ai.configs.length} 套配置 · ${ai.autoMode ? 'Auto 自动' : '手动选择'} · 剩余额度 ${ai.credits}'),
+                        ? '通用中转站 · 点击查看模型与额度'
+                        : '${ai.models.length} 个模型 · 剩余额度 ${ai.credits}'),
                 onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const PlatformAiPage())),
               ),

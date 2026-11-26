@@ -1,8 +1,10 @@
-// 平台内置 AI 配置页：展示平台下发的线路（仅名称/协议/模型数量，绝不显示 apiKey
-// 等敏感信息），并提供「立即拉取」与「自动拉取间隔」等可配置项。
-// 之前设置页那一行只做静默 refresh，点了看不到任何变化，用户以为"点不进去"。
+// 平台 AI：通用中转站页面。
+// 登录平台账号后实时向上游拉取模型并写入引擎，用户直接在模型列表里选择即可；
+// 后台只存线路（地址/密钥/协议），不保存任何模型清单。
+// 页面同时展示中转站地址与三种兼容协议，方便第三方程序接入。
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/platform_ai_state.dart';
@@ -27,25 +29,19 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _pull());
   }
 
-  /// 立即拉取：请求平台配置，成功且可用时同步到引擎。
   Future<void> _pull({bool announce = false}) async {
     await ref.read(platformAiProvider.notifier).refresh();
-    if (!mounted) return;
-    final next = ref.read(platformAiProvider);
-    if (next.enabled && next.configs.isNotEmpty) {
-      await _apply(silent: true);
-    }
     if (!mounted || !announce) return;
-    final err = ref.read(platformAiProvider).error;
+    final ai = ref.read(platformAiProvider);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (err == null) {
-      messenger?.showSnackBar(SnackBar(content: Text('已拉取平台 AI：${ref.read(platformAiProvider).configs.length} 套线路')));
+    if (ai.error == null) {
+      messenger?.showSnackBar(SnackBar(content: Text('已同步：${ai.models.length} 个模型可直接使用')));
     } else {
-      messenger?.showSnackBar(SnackBar(content: Text(err)));
+      messenger?.showSnackBar(SnackBar(content: Text(ai.error!)));
     }
   }
 
-  Future<void> _apply({bool silent = false}) async {
+  Future<void> _apply() async {
     if (_applying) return;
     setState(() => _applying = true);
     try {
@@ -53,13 +49,13 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
     } finally {
       if (mounted) setState(() => _applying = false);
     }
-    if (!mounted || silent) return;
-    final err = ref.read(platformAiProvider).error;
+    if (!mounted) return;
+    final ai = ref.read(platformAiProvider);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (err == null) {
-      messenger?.showSnackBar(const SnackBar(content: Text('已启用平台内置 AI，可在模型列表中选择')));
+    if (ai.error == null) {
+      messenger?.showSnackBar(const SnackBar(content: Text('已写入引擎，可在模型列表中选择「平台 AI」')));
     } else {
-      messenger?.showSnackBar(SnackBar(content: Text(err)));
+      messenger?.showSnackBar(SnackBar(content: Text(ai.error!)));
     }
   }
 
@@ -68,7 +64,7 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
     final picked = await showDialog<double>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('自动拉取间隔'),
+        title: const Text('自动刷新间隔'),
         children: [
           for (final h in platformAiRefreshOptions)
             SimpleDialogOption(
@@ -87,6 +83,13 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
     if (picked != null) await ref.read(platformAiProvider.notifier).setRefreshHours(picked);
   }
 
+  Future<void> _copy(String text, String label) async {
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('已复制$label')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -97,19 +100,19 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
 
     final statusText = account == null
         ? '未登录'
-        : ai.error != null
+        : ai.error != null && ai.models.isEmpty
             ? '异常'
             : ai.enabled
                 ? '已开放'
                 : '未开放';
 
     return AppPage(
-      title: '平台内置 AI',
-      subtitle: Text('登录平台账号即可使用，无需自备密钥'),
+      title: '平台 AI',
+      subtitle: Text('通用中转站 · 登录后自动配置'),
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh),
-          tooltip: '立即拉取',
+          tooltip: '立即刷新',
           onPressed: busy ? null : () => _pull(announce: true),
         ),
       ],
@@ -137,21 +140,26 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
                     const SizedBox(height: 12),
                     Text(
                       account == null
-                          ? '请先在上一个页面登录平台账号，再回来拉取。'
+                          ? '请先登录平台账号，登录后会自动导入平台 AI。'
                           : ai.error != null
                               ? ai.error!
                               : ai.enabled
-                                  ? '共 ${ai.configs.length} 套线路 · ${ai.autoMode ? 'Auto 自动（随机排队全部模型）' : '手动选择'}'
-                                  : '平台暂未开放 AI 线路，点右上角刷新重试。',
+                                  ? '已就绪 · ${ai.models.length} 个模型 · ${ai.imported ? '已写入引擎' : '等待同步'}'
+                                  : '平台暂未开放 AI，点右上角刷新重试。',
                       style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     if (account != null) ...[
                       const SizedBox(height: 8),
                       Text('剩余额度：${ai.credits}',
                           style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                      if (ai.routes.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('线路：${ai.routes.map((r) => r.name).join(' · ')}',
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                      ],
                       if (ai.lastRefreshAt != null) ...[
                         const SizedBox(height: 4),
-                        Text('上次拉取：${_formatTime(ai.lastRefreshAt!)}',
+                        Text('上次刷新：${_formatTime(ai.lastRefreshAt!)}',
                             style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                       ],
                     ],
@@ -161,74 +169,134 @@ class _PlatformAiPageState extends ConsumerState<PlatformAiPage> {
             ),
           ),
         ),
-        // 可配置项
-        SettingsSection(
-          title: '配置',
-          footer: const Text('平台 AI 的密钥只在服务器与引擎之间传递，App 内不保存、也不显示任何密钥。'),
-          children: [
-            SettingsTile(
-              icon: AppIcons.refresh,
-              title: '立即拉取平台 AI',
-              subtitle: '从平台获取最新线路与额度并同步到引擎',
-              onTap: busy || account == null ? null : () => _pull(announce: true),
-            ),
-            SettingsTile(
-              icon: AppIcons.settings,
-              title: '自动拉取间隔',
-              subtitle: '按间隔自动拉取平台模型（不可关闭）',
-              value: Text(_intervalLabel(ai.refreshHours)),
-              onTap: account == null ? null : () => _pickInterval(),
-            ),
-            SettingsTile(
-              icon: AppIcons.checkboxOn,
-              title: '启用 / 同步到引擎',
-              subtitle: '把平台线路写入当前引擎的模型列表',
-              onTap: busy || account == null || ai.configs.isEmpty ? null : () => _apply(),
-            ),
-          ],
-        ),
-        if (ai.configs.isNotEmpty)
-          SettingsSection(
-            title: '可用线路',
-            footer: const Text('Auto 模式下会在这些线路的全部模型里随机排队，失败自动换下一个，直到成功或全部试完。'),
+        // AppPage 会把每个 sliver 再包一层 SliverPadding，这里必须都是真正的 Sliver。
+        SliverToBoxAdapter(
+          child: SettingsSection(
+            title: '中转站',
+            footer: const Text('平台账号令牌即 API Key；令牌只写入本机引擎的凭据存储，不会显示在界面上。'),
             children: [
-              for (var i = 0; i < ai.configs.length; i++)
-                SettingsTile(
-                  icon: AppIcons.model,
-                  title: ai.configs[i].name.isNotEmpty ? ai.configs[i].name : ai.configs[i].id,
-                  subtitle: '${_protocolLabel(ai.configs[i].protocol)} · '
-                      '${ai.configs[i].models.length} 个模型'
-                      '${ai.configs[i].relay ? ' · 服务器中转' : ' · 直连'}',
-                  tint: i,
-                  chevron: false,
-                ),
+              SettingsTile(
+                icon: AppIcons.cloud,
+                title: '接口地址',
+                subtitle: ai.gatewayBase.isEmpty ? '登录后自动获取' : ai.gatewayBase,
+                chevron: false,
+                onTap: () => _copy(ai.gatewayBase, '接口地址'),
+              ),
+              SettingsTile(
+                icon: AppIcons.model,
+                title: '同步到引擎',
+                subtitle: '向各线路上游实时拉取模型，令牌直接可用',
+                value: Text(ai.imported ? '已同步' : '未同步'),
+                onTap: busy || account == null || ai.models.isEmpty ? null : _apply,
+              ),
+              SettingsTile(
+                icon: AppIcons.refresh,
+                title: '自动刷新间隔',
+                subtitle: '按间隔自动拉取最新模型（不可关闭）',
+                value: Text(_intervalLabel(ai.refreshHours)),
+                onTap: account == null ? null : _pickInterval,
+              ),
             ],
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-          child: Text(
-            '提示：平台 AI 由管理员统一配置线路与模型，用户侧只读展示，不包含密钥等敏感数据。',
-            style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+        ),
+        if (ai.models.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SettingsSection(
+              title: '可用模型（${ai.models.length}）',
+              footer: const Text('模型由网关在请求时向各线路的上游实时获取，后台不保存也不缓存；列表来自上游，能否调用以上游实际返回为准，点右上角可随时重新拉取。'),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final m in ai.models)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(m.name,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  )),
+                              if (m.hasLabel)
+                                Text(m.id,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontFamily: 'monospace',
+                                      color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                                    )),
+                              if (m.routeName case final route?)
+                                Text(route,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colors.primary.withValues(alpha: 0.8),
+                                    )),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: SettingsSection(
+            title: '给其他程序调用',
+            footer: const Text('任何兼容 OpenAI / Responses / Anthropic 的客户端都能用这个地址，消耗同一份平台额度。'),
+            children: [
+              SettingsTile(
+                icon: AppIcons.link,
+                title: 'OpenAI / Responses',
+                subtitle: '${ai.gatewayBase.isEmpty ? '/v1' : ai.gatewayBase} · /chat/completions 与 /responses',
+                chevron: false,
+                onTap: () => _copy(ai.gatewayBase, 'OpenAI 地址'),
+              ),
+              SettingsTile(
+                icon: AppIcons.link,
+                title: 'Anthropic Messages',
+                subtitle: '${_origin(ai.gatewayBase)} · /v1/messages',
+                chevron: false,
+                onTap: () => _copy(_origin(ai.gatewayBase), 'Anthropic 地址'),
+              ),
+              SettingsTile(
+                icon: AppIcons.model,
+                title: '模型列表接口',
+                subtitle: '${ai.gatewayBase.isEmpty ? '/v1' : ai.gatewayBase}/models',
+                chevron: false,
+                onTap: () => _copy(ai.gatewayBase.isEmpty ? '' : '${ai.gatewayBase}/models', '模型列表地址'),
+              ),
+            ],
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+            child: Text(
+              '提示：平台 AI 的密钥只保存在服务器；App 与第三方程序使用平台账号令牌调用，不包含任何上游密钥。',
+              style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ),
         ),
       ],
     );
   }
 
+  static String _origin(String base) {
+    final v = base.trim();
+    if (v.isEmpty) return '';
+    return v.endsWith('/v1') ? v.substring(0, v.length - 3) : v;
+  }
+
   static String _intervalLabel(double hours) {
     if (hours >= 24 && hours % 24 == 0) return '${(hours / 24).round()} 天';
     return '${hours.round()} 小时';
-  }
-
-  static String _protocolLabel(String wire) {
-    switch (wire) {
-      case 'anthropic-messages':
-        return 'Anthropic';
-      case 'openai-responses':
-        return 'OpenAI Responses';
-      default:
-        return 'OpenAI Chat';
-    }
   }
 
   static String _formatTime(DateTime time) {

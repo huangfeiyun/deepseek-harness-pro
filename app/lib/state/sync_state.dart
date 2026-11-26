@@ -218,12 +218,31 @@ class SyncController extends Notifier<SyncState> {
       state = state.copyWith(error: appL10n.syncServerInvalid, clearNotice: true);
       return;
     }
+    // 本地先拦一道：邮箱空/格式不对、密码太短，都在这里说清楚，
+    // 不要等服务端 422 再显示成含糊的「服务器出错」。
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) {
+      state = state.copyWith(error: '请先填写邮箱地址。', clearNotice: true);
+      return;
+    }
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(trimmed)) {
+      state = state.copyWith(error: '邮箱格式不正确，请填完整地址，例如 name@qq.com。', clearNotice: true);
+      return;
+    }
+    if (password.isEmpty) {
+      state = state.copyWith(error: '请填写密码。', clearNotice: true);
+      return;
+    }
+    if (create && password.length < 8) {
+      state = state.copyWith(error: '密码至少 8 位。', clearNotice: true);
+      return;
+    }
     state = state.copyWith(busy: true, clearError: true, clearNotice: true);
     final api = _api();
     try {
       final session = create
-          ? await api.register(email.trim(), password)
-          : await api.login(email.trim(), password);
+          ? await api.register(trimmed, password)
+          : await api.login(trimmed, password);
       try {
         await _storage.write(key: tokenKey, value: session.token);
         await _storage.write(key: emailKey, value: session.user.email);
@@ -236,6 +255,8 @@ class SyncController extends Notifier<SyncState> {
         busy: false,
         loaded: true,
         remoteVersion: 0,
+        clearError: true,
+        clearNotice: true,
       );
       _scheduleAutoBackup();
       final info = await api.me(session.token);
@@ -435,6 +456,12 @@ class SyncController extends Notifier<SyncState> {
     'invalid_token' || 'missing_token' => appL10n.syncErrorExpired,
     'conflict' => appL10n.syncErrorConflict,
     'snapshot_too_large' => appL10n.syncErrorTooLarge,
-    _ => appL10n.syncErrorServer,
+    'invalid_email' => '邮箱格式不正确，请填完整地址，例如 name@qq.com。',
+    'invalid_password' => '密码长度需为 8–64 位。',
+    'account_disabled' => '该账号已被禁用，请联系管理员。',
+    'not_found' => '服务器上找不到这个接口（HTTP 404），请把服务器地址改成 https://deepseek-harness-pro.huangfeiyun.cn。',
+    _ => error.status != null && error.status! >= 400
+        ? '同步服务器返回 HTTP ${error.status}（${error.code}），请稍后再试。'
+        : appL10n.syncErrorServer,
   };
 }
