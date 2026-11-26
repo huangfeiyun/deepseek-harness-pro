@@ -33,10 +33,10 @@
   "updateInstallUnconfirmedMessage": "The package is saved. Check any system prompts, then retry or open it with the system installer.",
   "updateSignatureMismatch": "App signatures don’t match",
   "updateSignatureMismatchMessage": "The DeepSeek Harness Pro on your phone has a different signature (usually a test build). Uninstall it before installing this version. Uninstalling erases your chats, Linux environment, and settings.",
-  "updateWrongPackage": "This isn’t a DeepSeek Assistant package",
+  "updateWrongPackage": "This isn’t a DeepSeek Harness Pro package",
   "updateWrongPackageMessage": "The wrong file was downloaded and deleted. Try again later.",
   "updateDowngradeBlocked": "Can’t install an older version",
-  "updateDowngradeBlockedMessage": "The DeepSeek Assistant on your phone is newer than this package.",
+  "updateDowngradeBlockedMessage": "The DeepSeek Harness Pro on your phone is newer than this package.",
   "updateIncompatible": "Incompatible with this phone",
   "updateIncompatibleMessage": "The package’s required Android version or processor architecture doesn’t match your phone.",
   "updatePackageCorrupt": "Package is damaged",
@@ -85,5 +85,8 @@
   "updateDownloadingPercent": "Downloading {percent}%",
   "updateDownloadChannels": "Download channels",
   "updateBrowserDownload": "Open in browser",
-  "updateBrowserDownloadFailed": "Could not open the browser. Please visit the site manually."
+  "updateBrowserDownloadFailed": "Could not open the browser. Please visit the site manually.",
+  "updateDownloadInApp": "In app",
+  "updateDownloadInBrowser": "In browser",
+  "updateDownloadDirect": "Direct link (recommended)"
 }

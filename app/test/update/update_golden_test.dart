@@ -227,7 +227,7 @@ void main() {
       final update = await pump(tester, FakeUpdate(_offer()));
       await _openSheet(tester);
       expect(find.text('发现新版本'), findsOneWidget);
-      expect(find.text('DSH 1.2.0'), findsOneWidget);
+      expect(find.text('1.2.0'), findsOneWidget);
       expect(find.textContaining('171.8 MB'), findsOneWidget);
       expect(find.byKey(const ValueKey('update-star')), findsNothing);
       await tester.tap(find.text('立即更新'));
@@ -420,7 +420,7 @@ void main() {
       expect(update.calls, isEmpty);
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(update.calls, ['autoCheckIfDue']);
+      expect(update.calls, ['autoCheckIfDue(force)']);
       expect(find.text('发现新版本'), findsOneWidget);
     });
 
@@ -428,7 +428,7 @@ void main() {
       final update = await mount(tester, keyboard: true);
       await tester.pump(const Duration(seconds: 3));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(update.calls, ['autoCheckIfDue']);
+      expect(update.calls, ['autoCheckIfDue(force)']);
       expect(find.text('发现新版本'), findsNothing);
     });
 

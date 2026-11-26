@@ -897,8 +897,11 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     // DAV, primary first), then the GitHub release asset through every mirror.
     // downloadUrls() falls through to the next candidate on failure, so one
     // dead mirror never blocks the update.
-    List<DownloadUrl> urls(Uri own, String name) {
-      final candidates = <Uri>[own, ...asset.allUrls.where((u) => u != own), githubReleaseAsset(release.tag, name)];
+    // [alt] is for the APK only: a patch sits next to it under its own name,
+    // so the APK's other URLs are not places that patch can come from (they
+    // would answer with the whole APK, at the wrong size, and be retried).
+    List<DownloadUrl> urls(Uri own, String name, {List<Uri> alt = const []}) {
+      final candidates = <Uri>[own, ...alt.where((u) => u != own), githubReleaseAsset(release.tag, name)];
       final forced = _forcedUrl;
       if (forced != null) {
         candidates.remove(forced);
@@ -939,7 +942,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     outcome ??= await downloader.download(
       fileName: asset.name,
       sha256: sha256,
-      urls: urls(asset.url, asset.name),
+      urls: urls(asset.url, asset.name, alt: asset.altUrls),
       expectedSize: asset.size,
       cancel: cancel,
       onProgress: onProgress,

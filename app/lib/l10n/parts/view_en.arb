@@ -169,7 +169,7 @@
   "viewTipSettingsSearch": "Long-press Settings in the sidebar to search settings",
   "viewTipQuickPanel": "Swipe left on a chat to open the quick panel",
   "viewTipFolderNewChat": "Long-press a folder in the sidebar to start a chat inside it",
-  "viewTipSwitchHost": "Tap the host name at the sidebar's foot to switch to DeepSeek Assistant on your computer",
+  "viewTipSwitchHost": "Tap the host name at the sidebar's foot to switch to DeepSeek Harness Pro on your computer",
   "viewTipPasteImage": "Screenshots and stickers from your keyboard can go straight into the composer",
   "viewTipLauncher": "Long-press the app icon to ask by voice or start a new chat",
   "viewTipPetBubble": "When the pet pops a bubble, tap it to jump to the chat that's waiting",
@@ -306,8 +306,8 @@
   "viewTemplateGlass": "Glass",
   "viewTemplateCard": "Card",
   "viewShareProjectQr": "Project QR code",
-  "viewShareBrandLine": "DeepSeek Assistant on your phone · Scan to get it",
-  "viewShareBrandLineNoQr": "DeepSeek Assistant on your phone",
+  "viewShareBrandLine": "DeepSeek Harness Pro on your phone · Scan to get it",
+  "viewShareBrandLineNoQr": "DeepSeek Harness Pro on your phone",
   "viewShareSteps": "{count, plural, =1{1 step} other{{count} steps}}",
   "viewShareWebSearch": "Web search",
   "viewShareOpenPage": "Open web page",
@@ -320,7 +320,7 @@
   "viewShareWorkflow": "Workflow",
   "viewSharePlugin": "Call plugin",
   "viewShareStars": "Stars",
-  "viewSharePluginTitle": "DeepSeek Assistant plugin “{value}”",
+  "viewSharePluginTitle": "DeepSeek Harness Pro plugin “{value}”",
   "viewShareInstallCommand": "Install: dsh plugin add {value}",
   "viewSharePhoneInstall": "Install on your phone: {value}",
   "viewShareImages": "Images",
@@ -375,7 +375,7 @@
   "viewContinueNotice": "\n({text})\n",
   "viewShareAltMarker": "[{alt}]",
   "viewModelThinkingXhigh": "Extra high",
-  "viewUiDialectWebOnly": "{kind} · View in DeepSeek Assistant Web",
+  "viewUiDialectWebOnly": "{kind} · View in DeepSeek Harness Pro Web",
   "viewUiDialectKindInteractive": "Interactive part",
   "viewUiDialectKindChart": "Chart",
   "viewUiDialectKindDiagram": "Diagram",
@@ -386,8 +386,8 @@
   "viewUiDialectKindFiles": "File tree",
   "viewUiDialectKindMap": "Map",
   "viewUiDialectKindOther": "This part",
-  "viewUiDialectInvalid": "This block shows in DeepSeek Assistant Web",
-  "viewUiDialectNote": "Shown in DeepSeek Assistant Web",
+  "viewUiDialectInvalid": "This block shows in DeepSeek Harness Pro Web",
+  "viewUiDialectNote": "Shown in DeepSeek Harness Pro Web",
   "viewAutoTitle": "Auto",
   "viewAutoDesc": "Try every model at random, switch to one that works",
   "viewAutoOn": "Auto mode on",
@@ -395,8 +395,12 @@
   "viewAutoTrying": "Switching model and retrying ({index}/{total})",
   "@viewAutoTrying": {
     "placeholders": {
-      "index": { "type": "int" },
-      "total": { "type": "int" }
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "viewAnnouncementTitle": "Announcement",

@@ -228,7 +228,7 @@ class L10nZh extends L10n {
   String get accessRestrictedTitle => '先允许受限制的设置';
 
   @override
-  String get accessRestrictedTap => '在无障碍里点一下「DeepSeek 助手 手机操控」，出现「受限制的设置」时点确定';
+  String get accessRestrictedTap => '在无障碍里点一下「DeepSeek Harness Pro 手机操控」，出现「受限制的设置」时点确定';
 
   @override
   String get accessRestrictedMenu => '在应用信息里点右上角的三个点，选「允许受限制的设置」';
@@ -237,7 +237,7 @@ class L10nZh extends L10n {
   String get accessRestrictedAdvanced => '在应用信息的「高级设置」里打开「允许受限制的设置」';
 
   @override
-  String get accessRestrictedBack => '回到无障碍，打开「DeepSeek 助手 手机操控」';
+  String get accessRestrictedBack => '回到无障碍，打开「DeepSeek Harness Pro 手机操控」';
 
   @override
   String get accessRestrictedHelp => '看图示';
@@ -1695,7 +1695,7 @@ class L10nZh extends L10n {
   String get androidShellAuthorize => '申请 Shizuku 授权';
 
   @override
-  String get androidShellAuthorizeHint => '先安装并启动 Shizuku，再点此按钮允许 dshp。打开本页或刷新不会申请授权。';
+  String get androidShellAuthorizeHint => '先安装并启动 Shizuku，再点此按钮允许 Harness Pro。打开本页或刷新不会申请授权。';
 
   @override
   String get androidShellStatus => '执行状态';
@@ -2943,7 +2943,7 @@ class L10nZh extends L10n {
   String get botsPetCodexFps => '帧率换算成毫秒时取了整';
 
   @override
-  String get botsPetCodexOneShot => '只播一次的动作，播完回到哪里由 DeepSeek 助手 决定';
+  String get botsPetCodexOneShot => '只播一次的动作，播完回到哪里由 DeepSeek Harness Pro 决定';
 
   @override
   String get botsPetCodexMissingAuthor => '包里没写作者';
@@ -3850,7 +3850,7 @@ class L10nZh extends L10n {
   String get chatGeneratingSteerHint => '生成中 · 可直接插话';
 
   @override
-  String get chatComposerHint => '给 DeepSeek 助手 发消息…';
+  String get chatComposerHint => '给 DeepSeek Harness Pro 发消息…';
 
   @override
   String get chatStopGenerating => '停止生成';
@@ -4040,7 +4040,7 @@ class L10nZh extends L10n {
   String get chatImageNotFound => '找不到图片';
 
   @override
-  String get chatImageOffline => '未连接 DeepSeek 助手';
+  String get chatImageOffline => '未连接 DeepSeek Harness Pro';
 
   @override
   String get chatImageTooLarge => '图片过大';
@@ -5227,7 +5227,7 @@ class L10nZh extends L10n {
   String get companionMemoryUnsupported => '这台主机还不能保存她的记忆';
 
   @override
-  String get companionMemoryUnsupportedHint => '经 DeepSeek 助手 Remote 中继连接时用不了，或者这台主机的 dshp 桥接比较旧。';
+  String get companionMemoryUnsupportedHint => '经 DeepSeek Harness Pro Remote 中继连接时用不了，或者这台主机的 Harness Pro 桥接比较旧。';
 
   @override
   String get companionMemoryLoadFailed => '没读到';
@@ -5293,7 +5293,7 @@ class L10nZh extends L10n {
   String get companionModeFull => '完整';
 
   @override
-  String get companionModeFullHint => '主机上的 DeepSeek 助手 引擎，带工具和手机操控';
+  String get companionModeFullHint => '主机上的 DeepSeek Harness Pro 引擎，带工具和手机操控';
 
   @override
   String get companionLightNoKey => '轻量模式要用 DeepSeek API Key，在设置里填上就能和我聊啦。';
@@ -6111,7 +6111,7 @@ class L10nZh extends L10n {
   String get engineAccountUsageFact => '用量从账号余额中扣除';
 
   @override
-  String get engineAccountBrowserFact => '在浏览器中登录，密码不经过 DeepSeek 助手';
+  String get engineAccountBrowserFact => '在浏览器中登录，密码不经过 DeepSeek Harness Pro';
 
   @override
   String get engineAccountCredentialsFact => '登录凭据只保存在本机';
@@ -6201,7 +6201,7 @@ class L10nZh extends L10n {
   String get engineGeneralMissing => '这台主机没有通用设置';
 
   @override
-  String get engineSettingsVersionRequired => '需要 DeepSeek 助手 0.2.1 或更新版本';
+  String get engineSettingsVersionRequired => '需要 DeepSeek Harness Pro 0.2.1 或更新版本';
 
   @override
   String get engineGeneralWebDisplay => '网页版显示';
@@ -7139,7 +7139,7 @@ class L10nZh extends L10n {
   String get featuresCordisUnavailable => '这个连接看不到 Cordis';
 
   @override
-  String get featuresCordisRemoteUnavailable => '经 DeepSeek 助手 Remote 中转时不可用';
+  String get featuresCordisRemoteUnavailable => '经 DeepSeek Harness Pro Remote 中转时不可用';
 
   @override
   String get featuresCordisReadFailed => '没能读取插件';
@@ -7304,7 +7304,7 @@ class L10nZh extends L10n {
   String get featuresPresetMinimalDescription => '只用终端和读图，适合测试对比';
 
   @override
-  String get featuresPresetCreatorDescription => '让 Agent 写插件，定制 DeepSeek 助手 本身';
+  String get featuresPresetCreatorDescription => '让 Agent 写插件，定制 DeepSeek Harness Pro 本身';
 
   @override
   String featuresHostUnreachable(String name) {
@@ -7357,7 +7357,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get featuresJobOutputSubject => 'DeepSeek 助手 任务输出';
+  String get featuresJobOutputSubject => 'DeepSeek Harness Pro 任务输出';
 
   @override
   String get featuresJobOutputReadFailed => '没能读取输出';
@@ -8214,7 +8214,7 @@ class L10nZh extends L10n {
   String get featuresExportUnavailable => '这个连接导不了';
 
   @override
-  String get featuresExportRemoteHint => '经 DeepSeek 助手 Remote 中转时拿不到日志，可以在电脑上的网页版导出';
+  String get featuresExportRemoteHint => '经 DeepSeek Harness Pro Remote 中转时拿不到日志，可以在电脑上的网页版导出';
 
   @override
   String get featuresExportShareHint => '附在问题反馈里，或发给自己';
@@ -8516,7 +8516,7 @@ class L10nZh extends L10n {
 
   @override
   String get harmonyCredentialsClearBody =>
-      '重试没有用。清除后，App 保存的 API key、DeepSeek 助手 Remote 登录、SSH 密码和私钥、论坛登录都会被删除，需要重新填写或登录。已发布的分享链接还在，但这台手机上删不掉了。对话和主机列表会保留。此操作无法撤销。';
+      '重试没有用。清除后，App 保存的 API key、DeepSeek Harness Pro Remote 登录、SSH 密码和私钥、论坛登录都会被删除，需要重新填写或登录。已发布的分享链接还在，但这台手机上删不掉了。对话和主机列表会保留。此操作无法撤销。';
 
   @override
   String get harmonyCredentialsClearAction => '清除密钥';
@@ -8745,7 +8745,7 @@ class L10nZh extends L10n {
 
   @override
   String harmonySafeRepairPrompt(String what) {
-    return '我的 DeepSeek 助手 正常模式出了问题（$what）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。';
+    return '我的 DeepSeek Harness Pro 正常模式出了问题（$what）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。';
   }
 
   @override
@@ -9013,7 +9013,7 @@ class L10nZh extends L10n {
   String get hubPluginInstalledVersion => '已装版本';
 
   @override
-  String get hubPluginRequiresDsh => '需要 DeepSeek 助手';
+  String get hubPluginRequiresDsh => '需要 DeepSeek Harness Pro';
 
   @override
   String get hubPluginPackageName => '包名';
@@ -9352,10 +9352,11 @@ class L10nZh extends L10n {
 
   @override
   String get iosPluginsPermissionLocalThirdParty =>
-      '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。由第三方提供，应用未审核。';
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。由第三方提供，应用未审核。';
 
   @override
-  String get iosPluginsPermissionLocalTrusted => '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。只装你信任的插件。';
+  String get iosPluginsPermissionLocalTrusted =>
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。只装你信任的插件。';
 
   @override
   String get iosIconChanged => '桌面图标已更换';
@@ -9594,7 +9595,7 @@ class L10nZh extends L10n {
 
   @override
   String get iosSpeechCallEndNoRecognizerSignedIn =>
-      '当前连接不能用已登录账号识别通话录音（例如经 DeepSeek 助手 Remote 中继）；请填写 DeepSeek API Key 或配置其他可用的云端识别。iOS 暂不提供本地语音模型下载。';
+      '当前连接不能用已登录账号识别通话录音（例如经 DeepSeek Harness Pro Remote 中继）；请填写 DeepSeek API Key 或配置其他可用的云端识别。iOS 暂不提供本地语音模型下载。';
 
   @override
   String get iosPhoneLinkErrorPairingRejected => '手机不认这份配对凭据。重新生成一份再导入。';
@@ -9996,16 +9997,16 @@ class L10nZh extends L10n {
   String get liveChipFailed => '出错';
 
   @override
-  String get livePublicRunning => 'DeepSeek 助手 正在干活';
+  String get livePublicRunning => 'DeepSeek Harness Pro 正在干活';
 
   @override
-  String get livePublicWaiting => 'DeepSeek 助手 在等你处理';
+  String get livePublicWaiting => 'DeepSeek Harness Pro 在等你处理';
 
   @override
-  String get livePublicDone => 'DeepSeek 助手 做完了';
+  String get livePublicDone => 'DeepSeek Harness Pro 做完了';
 
   @override
-  String get livePublicFailed => 'DeepSeek 助手 出错了';
+  String get livePublicFailed => 'DeepSeek Harness Pro 出错了';
 
   @override
   String get liveSettingsTitle => '实时活动';
@@ -10042,7 +10043,7 @@ class L10nZh extends L10n {
   String get localeEn => 'English';
 
   @override
-  String get localEnvChooseTitle => 'DeepSeek 助手 在哪里运行？';
+  String get localEnvChooseTitle => 'DeepSeek Harness Pro 在哪里运行？';
 
   @override
   String get localEnvChooseMessage => '之后可以在设置里更改';
@@ -10063,10 +10064,10 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => '连接电脑或服务器上的 DeepSeek 助手';
+  String get localEnvRemoteDetail => '连接电脑或服务器上的 DeepSeek Harness Pro';
 
   @override
-  String get localEnvUnavailable => '这台设备暂时不能在本机运行 DeepSeek 助手';
+  String get localEnvUnavailable => '这台设备暂时不能在本机运行 DeepSeek Harness Pro';
 
   @override
   String get localEnvUnsupported => '暂不支持';
@@ -10078,7 +10079,7 @@ class L10nZh extends L10n {
   String get localEnvInstallTitle => '安装本机运行环境';
 
   @override
-  String get localEnvInstallMessage => '在这台手机上运行 DeepSeek 助手';
+  String get localEnvInstallMessage => '在这台手机上运行 DeepSeek Harness Pro';
 
   @override
   String localEnvFactStorage(int storage) {
@@ -10165,7 +10166,7 @@ class L10nZh extends L10n {
   String get marketInstallRefused => '这个引擎不能安装市场插件';
 
   @override
-  String get localEnvChooseUseTitle => '想怎么用 dshp？';
+  String get localEnvChooseUseTitle => '想怎么用 Harness Pro？';
 
   @override
   String get localEnvTavernTitle => '和角色聊天';
@@ -10901,7 +10902,7 @@ class L10nZh extends L10n {
   String get modeWork => '工作';
 
   @override
-  String get modeWorkSubtitle => '和 DeepSeek 助手 一起干活';
+  String get modeWorkSubtitle => '和 DeepSeek Harness Pro 一起干活';
 
   @override
   String get modeCompanionShort => '伙伴';
@@ -11220,7 +11221,7 @@ class L10nZh extends L10n {
   String get phoneLogEmpty => '还没有日志';
 
   @override
-  String get phoneLogShareTitle => 'DeepSeek 助手 引擎日志';
+  String get phoneLogShareTitle => 'DeepSeek Harness Pro 引擎日志';
 
   @override
   String get phoneLogCopyAll => '复制全部';
@@ -11310,7 +11311,7 @@ class L10nZh extends L10n {
   String get phoneActionLogEmpty => '还没有记录';
 
   @override
-  String get phoneActionLogEmptyHint => 'DeepSeek 助手 在手机上的每一步都会记在这里';
+  String get phoneActionLogEmptyHint => 'DeepSeek Harness Pro 在手机上的每一步都会记在这里';
 
   @override
   String get phoneAppRuleDeny => '不碰';
@@ -11381,7 +11382,7 @@ class L10nZh extends L10n {
   String get phoneAlwaysAllowSwitchHint => '不再询问就把内容发到你选的应用';
 
   @override
-  String get phoneAlwaysAllowWarning => '开启后 DeepSeek 助手 可不再询问就把内容发到这些应用，发出后无法撤回。';
+  String get phoneAlwaysAllowWarning => '开启后 DeepSeek Harness Pro 可不再询问就把内容发到这些应用，发出后无法撤回。';
 
   @override
   String get phoneAlwaysAllowConfirm => '确认开启';
@@ -11573,13 +11574,13 @@ class L10nZh extends L10n {
   String get phoneDndWirelessDebuggingStep => '在开发者选项里打开「无线调试」，要连着 Wi‑Fi。开发者选项一般在「系统」或「其他设置」里。';
 
   @override
-  String get phoneDndStartPairingStep => '回到这里点「开始配对」，DeepSeek 助手 会发一条通知。';
+  String get phoneDndStartPairingStep => '回到这里点「开始配对」，DeepSeek Harness Pro 会发一条通知。';
 
   @override
   String get phoneDndGetPairingCodeStep => '在「无线调试」里点「使用配对码配对设备」，屏幕上会出现 6 位配对码。';
 
   @override
-  String get phoneDndEnterPairingCodeStep => '下拉通知栏，把配对码填进 DeepSeek 助手 的通知。配对成功后点「连接」。';
+  String get phoneDndEnterPairingCodeStep => '下拉通知栏，把配对码填进 DeepSeek Harness Pro 的通知。配对成功后点「连接」。';
 
   @override
   String get phoneDndStartPairing => '开始配对';
@@ -11657,7 +11658,7 @@ class L10nZh extends L10n {
   String get phoneDisabled => '已关闭';
 
   @override
-  String get phoneOpenAccessibilityFailed => '打不开系统设置，请到「设置 → 无障碍」里找到 DeepSeek 助手';
+  String get phoneOpenAccessibilityFailed => '打不开系统设置，请到「设置 → 无障碍」里找到 DeepSeek Harness Pro';
 
   @override
   String get phoneOpenAppInfoFailed => '打不开应用信息，请到「设置 → 应用」里找到 DeepSeek Harness Pro';
@@ -11774,7 +11775,7 @@ class L10nZh extends L10n {
   String get phoneControlReadScreen => '读一下当前屏幕';
 
   @override
-  String get phoneControlReadScreenHint => '看看 DeepSeek 助手 读到了什么，不发给模型';
+  String get phoneControlReadScreenHint => '看看 DeepSeek Harness Pro 读到了什么，不发给模型';
 
   @override
   String get phoneControlEnableAccessibilityFirst => '先打开无障碍服务';
@@ -11861,7 +11862,7 @@ class L10nZh extends L10n {
   String get phoneDisclosureTitle => '开启手机操控前';
 
   @override
-  String get phoneDisclosureIntro => 'DeepSeek 助手 会像你一样看屏幕、点按，帮你把事办完。开启前，先了解这几点：';
+  String get phoneDisclosureIntro => 'DeepSeek Harness Pro 会像你一样看屏幕、点按，帮你把事办完。开启前，先了解这几点：';
 
   @override
   String get phoneDisclosureRestartNote => '开启后引擎会重启一次，进行中的回复会中断';
@@ -11897,13 +11898,14 @@ class L10nZh extends L10n {
   String get phoneRestrictedOpenOverlay => '去开悬浮窗';
 
   @override
-  String get phoneRestrictedTryAccessibility => '先去「无障碍」里点一次 DeepSeek 助手 的开关，看到「受限制的设置」提示后点「确定」。做过这一步，下面的选项才会出现。';
+  String get phoneRestrictedTryAccessibility =>
+      '先去「无障碍」里点一次 DeepSeek Harness Pro 的开关，看到「受限制的设置」提示后点「确定」。做过这一步，下面的选项才会出现。';
 
   @override
   String get phoneRestrictedOpenInfoStep => '回到这里，点「打开应用信息」。';
 
   @override
-  String get phoneRestrictedBackAccessibility => '回到「无障碍」，打开 DeepSeek 助手。';
+  String get phoneRestrictedBackAccessibility => '回到「无障碍」，打开 DeepSeek Harness Pro。';
 
   @override
   String get phoneRestrictedMenuStep => '点右上角的三个点，选「允许受限制的设置」，按提示验证锁屏密码。';
@@ -11918,7 +11920,7 @@ class L10nZh extends L10n {
   String get phoneRestrictedHuaweiOverlay => '华为 HarmonyOS 4 及更早的系统大多没有这一步，直接去「悬浮窗」设置打开 DeepSeek Harness Pro。';
 
   @override
-  String get phoneRestrictedHuaweiAccessibility => '华为 HarmonyOS 4 及更早的系统大多没有这一步，直接去「无障碍」打开 DeepSeek 助手。';
+  String get phoneRestrictedHuaweiAccessibility => '华为 HarmonyOS 4 及更早的系统大多没有这一步，直接去「无障碍」打开 DeepSeek Harness Pro。';
 
   @override
   String get phoneRestrictedVivoNote => '不同 OriginOS 版本位置可能不同。右上角没有三个点时，把应用信息页往下翻到底找一找。';
@@ -11928,7 +11930,7 @@ class L10nZh extends L10n {
 
   @override
   String get phoneRestrictedOppoNote =>
-      'ColorOS 有时找不到这个选项。这时用系统自带的「文件管理」找到 DeepSeek 助手 的安装包，点它覆盖安装一次（不用卸载，对话和设置都在），再去开无障碍。';
+      'ColorOS 有时找不到这个选项。这时用系统自带的「文件管理」找到 DeepSeek Harness Pro 的安装包，点它覆盖安装一次（不用卸载，对话和设置都在），再去开无障碍。';
 
   @override
   String get phoneRestrictedHuaweiNote => '如果在无障碍里看到「受限制的设置」提示，按「原生 / 其他」的步骤做。';
@@ -12030,13 +12032,13 @@ class L10nZh extends L10n {
   String get phoneFailureNoSpaceHint => '清理一些空间后重试';
 
   @override
-  String get phoneFailureStartup => 'DeepSeek 助手 启动失败';
+  String get phoneFailureStartup => 'DeepSeek Harness Pro 启动失败';
 
   @override
-  String get phoneFailureCrashedEarly => 'DeepSeek 助手 启动后很快崩溃了';
+  String get phoneFailureCrashedEarly => 'DeepSeek Harness Pro 启动后很快崩溃了';
 
   @override
-  String get phoneFailureCrashedLate => 'DeepSeek 助手 运行中崩溃了';
+  String get phoneFailureCrashedLate => 'DeepSeek Harness Pro 运行中崩溃了';
 
   @override
   String get phoneFailureFatal => '引擎报告了致命错误';
@@ -12096,7 +12098,7 @@ class L10nZh extends L10n {
   String get phoneSafeRestartIncomplete => '配置操作已完成，但引擎还未停止，暂未重启。请等待停止完成后再启动。';
 
   @override
-  String get phoneSafeRestoreIntro => 'DeepSeek 助手 会回到上次正常运行时的配置：';
+  String get phoneSafeRestoreIntro => 'DeepSeek Harness Pro 会回到上次正常运行时的配置：';
 
   @override
   String get phoneSafeRestoreSettings => '• 设置恢复到当时的版本（现在的另存为备份）';
@@ -12218,7 +12220,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneAppRulesLoosenTitle(String app) {
-    return '让 DeepSeek 助手 操作「$app」？';
+    return '让 DeepSeek Harness Pro 操作「$app」？';
   }
 
   @override
@@ -12282,7 +12284,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return '「$host」上的 DeepSeek 助手 操作不了这台手机，切回「本机」后可用';
+    return '「$host」上的 DeepSeek Harness Pro 操作不了这台手机，切回「本机」后可用';
   }
 
   @override
@@ -12307,7 +12309,7 @@ class L10nZh extends L10n {
 
   @override
   String phoneSafeRestoreAt(String when) {
-    return 'DeepSeek 助手 会回到 $when 正常运行时的配置：';
+    return 'DeepSeek Harness Pro 会回到 $when 正常运行时的配置：';
   }
 
   @override
@@ -12352,7 +12354,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get phoneAppRulesLoosenBody => '银行、支付类 App 会检测自动操作，可能限制登录甚至冻结账号；DeepSeek 助手 默认不输密码、不付款。';
+  String get phoneAppRulesLoosenBody => '银行、支付类 App 会检测自动操作，可能限制登录甚至冻结账号；DeepSeek Harness Pro 默认不输密码、不付款。';
 
   @override
   String get phoneAppRulesSkipStepsBody => '微信这类 App 有风控，曾有手机助手操作后账号被强制下线。改成照常后，只有发消息这类操作还会先问你。';
@@ -13811,7 +13813,7 @@ class L10nZh extends L10n {
   String get pluginsNoThirdParty => '还没装第三方插件';
 
   @override
-  String get pluginsPluginsDescription => '插件能给 DeepSeek 助手 加工具、记忆和模型';
+  String get pluginsPluginsDescription => '插件能给 DeepSeek Harness Pro 加工具、记忆和模型';
 
   @override
   String get pluginsBrowseMarket => '逛逛插件市场';
@@ -13876,7 +13878,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsInstalledRemoteRestart(String name, String host) {
-    return '已安装「$name」，重启$host上的 DeepSeek 助手 后生效';
+    return '已安装「$name」，重启$host上的 DeepSeek Harness Pro 后生效';
   }
 
   @override
@@ -13911,7 +13913,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsBuildScriptWarning(String host) {
-    return '脚本会以 DeepSeek 助手 的权限在$host上执行，能读写文件、联网。只在你信任这个插件时允许。';
+    return '脚本会以 DeepSeek Harness Pro 的权限在$host上执行，能读写文件、联网。只在你信任这个插件时允许。';
   }
 
   @override
@@ -13956,7 +13958,7 @@ class L10nZh extends L10n {
   String get pluginsThatComputer => '那台电脑';
 
   @override
-  String get pluginsCommandAfterInstall => '装好后重启那台电脑上的 DeepSeek 助手，再回来刷新';
+  String get pluginsCommandAfterInstall => '装好后重启那台电脑上的 DeepSeek Harness Pro，再回来刷新';
 
   @override
   String get pluginsError => '出错';
@@ -14064,14 +14066,14 @@ class L10nZh extends L10n {
   String get pluginsMissingFiles => '插件文件缺失，重新安装可修复';
 
   @override
-  String get pluginsNotDshPlugin => '不是 DeepSeek 助手 插件，无法加载';
+  String get pluginsNotDshPlugin => '不是 DeepSeek Harness Pro 插件，无法加载';
 
   @override
-  String get pluginsIncompatible => '与当前 DeepSeek 助手 版本不兼容，未加载';
+  String get pluginsIncompatible => '与当前 DeepSeek Harness Pro 版本不兼容，未加载';
 
   @override
   String pluginsRequiresDshVersion(String requiredVersion, String currentVersion) {
-    return '需要 DeepSeek 助手 $requiredVersion，当前 $currentVersion，未加载';
+    return '需要 DeepSeek Harness Pro $requiredVersion，当前 $currentVersion，未加载';
   }
 
   @override
@@ -14532,7 +14534,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsRemoteRestartToApply(String host) {
-    return '重启$host上的 DeepSeek 助手 后生效';
+    return '重启$host上的 DeepSeek Harness Pro 后生效';
   }
 
   @override
@@ -14654,7 +14656,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsUninstalledRestartRemote(String title, String host) {
-    return '已卸载「$title」，重启$host上的 DeepSeek 助手 后完全移除';
+    return '已卸载「$title」，重启$host上的 DeepSeek Harness Pro 后完全移除';
   }
 
   @override
@@ -14668,7 +14670,7 @@ class L10nZh extends L10n {
 
   @override
   String pluginsEnabledRestartRemote(String host) {
-    return '已启用，重启$host上的 DeepSeek 助手 后生效';
+    return '已启用，重启$host上的 DeepSeek Harness Pro 后生效';
   }
 
   @override
@@ -14676,27 +14678,29 @@ class L10nZh extends L10n {
 
   @override
   String pluginsDisabledRestartRemote(String host) {
-    return '已停用，重启$host上的 DeepSeek 助手 后生效';
+    return '已停用，重启$host上的 DeepSeek Harness Pro 后生效';
   }
 
   @override
   String pluginsRelayCommandInstruction(String host) {
-    return '经 DeepSeek 助手 Remote 中转时只能开关插件。在$host的终端里运行：';
+    return '经 DeepSeek Harness Pro Remote 中转时只能开关插件。在$host的终端里运行：';
   }
 
   @override
   String get pluginsPermissionLocalThirdParty =>
-      '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key 和已授权的手机存储，不受工作区沙箱限制。由第三方提供，应用未审核。';
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key 和已授权的手机存储，不受工作区沙箱限制。由第三方提供，应用未审核。';
 
   @override
   String get pluginsPermissionLocalTrusted =>
-      '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key 和已授权的手机存储，不受工作区沙箱限制。只装你信任的插件。';
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key 和已授权的手机存储，不受工作区沙箱限制。只装你信任的插件。';
 
   @override
-  String get pluginsPermissionRemoteThirdParty => '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。由第三方提供，应用未审核。';
+  String get pluginsPermissionRemoteThirdParty =>
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。由第三方提供，应用未审核。';
 
   @override
-  String get pluginsPermissionRemoteTrusted => '插件以 DeepSeek 助手 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。只装你信任的插件。';
+  String get pluginsPermissionRemoteTrusted =>
+      '插件以 DeepSeek Harness Pro 的权限运行：能读写文件、执行命令、读取 API Key，不受工作区沙箱限制。只装你信任的插件。';
 
   @override
   String pluginsSelectedQrCount(int count) {
@@ -15233,22 +15237,22 @@ class L10nZh extends L10n {
   String get remoteAttachOnly => '只连接';
 
   @override
-  String get remoteManagedHelp => '自动启动或复用 App 托管的 DeepSeek 助手；不会自动替换存活但无法复用的实例。';
+  String get remoteManagedHelp => '自动启动或复用 App 托管的 DeepSeek Harness Pro；不会自动替换存活但无法复用的实例。';
 
   @override
-  String get remoteAttachOnlyHelp => '只转发到远端 127.0.0.1 的固定端口；不启动、停止或重启 DeepSeek 助手。';
+  String get remoteAttachOnlyHelp => '只转发到远端 127.0.0.1 的固定端口；不启动、停止或重启 DeepSeek Harness Pro。';
 
   @override
-  String get remoteDshPort => '远端 DeepSeek 助手 端口';
+  String get remoteDshPort => '远端 DeepSeek Harness Pro 端口';
 
   @override
-  String get remoteDshToken => 'DeepSeek 助手 登录令牌';
+  String get remoteDshToken => 'DeepSeek Harness Pro 登录令牌';
 
   @override
   String get remoteDshTokenHelp => '填写既有实例启动链接中的 token，仅保存在这台手机的安全存储中。';
 
   @override
-  String get remoteAttachWorkingDirectoryHelp => '既有实例不执行目录探测；请填写远端绝对路径，留空使用 DeepSeek 助手 默认目录。';
+  String get remoteAttachWorkingDirectoryHelp => '既有实例不执行目录探测；请填写远端绝对路径，留空使用 DeepSeek Harness Pro 默认目录。';
 
   @override
   String get remoteSshCompression => 'SSH 压缩';
@@ -15257,21 +15261,21 @@ class L10nZh extends L10n {
   String get remoteSshCompressionHelp => '默认开启；与服务器协商认证后压缩，不支持时使用未压缩传输。';
 
   @override
-  String get remoteRestartManaged => '重启托管 DeepSeek 助手';
+  String get remoteRestartManaged => '重启托管 DeepSeek Harness Pro';
 
   @override
   String get remoteRestartManagedWarning =>
-      '这会停止 App 记录的远端 DeepSeek 助手 并重新启动，可能中断其他客户端和进行中的对话。确认没有其他人在使用后再继续。普通测试连接不会执行此操作。';
+      '这会停止 App 记录的远端 DeepSeek Harness Pro 并重新启动，可能中断其他客户端和进行中的对话。确认没有其他人在使用后再继续。普通测试连接不会执行此操作。';
 
   @override
   String get remoteErrSharedInstance =>
-      '远端托管 DeepSeek 助手 仍在运行，但启动命令不同或缺少有效启动日志。为保护共享实例，未自动重启；请检查配置，改用“只连接”，或在编辑主机中明确选择“重启托管 DeepSeek 助手”。';
+      '远端托管 DeepSeek Harness Pro 仍在运行，但启动命令不同或缺少有效启动日志。为保护共享实例，未自动重启；请检查配置，改用“只连接”，或在编辑主机中明确选择“重启托管 DeepSeek Harness Pro”。';
 
   @override
-  String get remoteErrAttachSettings => '请填写有效的远端 DeepSeek 助手 端口和登录令牌';
+  String get remoteErrAttachSettings => '请填写有效的远端 DeepSeek Harness Pro 端口和登录令牌';
 
   @override
-  String get remoteDshAttached => '已连接既有 DeepSeek 助手';
+  String get remoteDshAttached => '已连接既有 DeepSeek Harness Pro';
 
   @override
   String get remoteStartupSection => '启动';
@@ -15289,7 +15293,7 @@ class L10nZh extends L10n {
   String get remoteStepVerifyHostKey => '验证主机指纹';
 
   @override
-  String get remoteStepStartDsh => '启动 DeepSeek 助手';
+  String get remoteStepStartDsh => '启动 DeepSeek Harness Pro';
 
   @override
   String get remoteStepTunnel => '建立隧道';
@@ -15325,11 +15329,11 @@ class L10nZh extends L10n {
 
   @override
   String remoteErrHostRemoved(String name) {
-    return '$name已不在你的 DeepSeek 助手 Remote 账号下';
+    return '$name已不在你的 DeepSeek Harness Pro Remote 账号下';
   }
 
   @override
-  String get remoteErrRelaySignInExpired => 'DeepSeek 助手 Remote 登录已失效';
+  String get remoteErrRelaySignInExpired => 'DeepSeek Harness Pro Remote 登录已失效';
 
   @override
   String get remoteErrIdentityKeyChanged => '主机身份密钥和上次不一致';
@@ -15344,13 +15348,13 @@ class L10nZh extends L10n {
   String get remoteErrHostRejected => '主机拒绝了连接';
 
   @override
-  String get remoteErrHostNotOwned => '主机不在你的 DeepSeek 助手 Remote 账号下';
+  String get remoteErrHostNotOwned => '主机不在你的 DeepSeek Harness Pro Remote 账号下';
 
   @override
   String get remoteErrUpdateNeeded => '版本不匹配，请更新 DeepSeek Harness Pro 和主机上的远程插件';
 
   @override
-  String get remoteErrVersionIncompatible => '主机上的 DeepSeek 助手 或远程插件需要更新';
+  String get remoteErrVersionIncompatible => '主机上的 DeepSeek Harness Pro 或远程插件需要更新';
 
   @override
   String get remoteErrSignInTimeout => '登录超时';
@@ -15387,11 +15391,11 @@ class L10nZh extends L10n {
 
   @override
   String remoteBootstrapReusePort(int port) {
-    return '复用已在运行的 DeepSeek 助手（端口 $port）';
+    return '复用已在运行的 DeepSeek Harness Pro（端口 $port）';
   }
 
   @override
-  String get remoteBootstrapStarting => '正在远端启动 DeepSeek 助手…';
+  String get remoteBootstrapStarting => '正在远端启动 DeepSeek Harness Pro…';
 
   @override
   String remoteErrCommandNotFound(String command) {
@@ -15405,13 +15409,13 @@ class L10nZh extends L10n {
   String get remoteStartCommandExample => '启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web';
 
   @override
-  String get remoteErrDshStartTimeout => '远端 DeepSeek 助手 启动超时';
+  String get remoteErrDshStartTimeout => '远端 DeepSeek Harness Pro 启动超时';
 
   @override
-  String get remoteErrDshExited => '远端 DeepSeek 助手 启动后立即退出';
+  String get remoteErrDshExited => '远端 DeepSeek Harness Pro 启动后立即退出';
 
   @override
-  String get remoteErrDshStart => '没能在远端启动 DeepSeek 助手';
+  String get remoteErrDshStart => '没能在远端启动 DeepSeek Harness Pro';
 
   @override
   String remoteExitCode(int code) {
@@ -15431,31 +15435,31 @@ class L10nZh extends L10n {
   String get remoteHostTrustCancelled => '已取消信任主机';
 
   @override
-  String get remoteCheckingDsh => '检查远端的 DeepSeek 助手…';
+  String get remoteCheckingDsh => '检查远端的 DeepSeek Harness Pro…';
 
   @override
-  String get remoteErrDshPort => '远端 DeepSeek 助手 端口连不上';
+  String get remoteErrDshPort => '远端 DeepSeek Harness Pro 端口连不上';
 
   @override
-  String get remoteDshReused => '复用了远端已在运行的 DeepSeek 助手';
+  String get remoteDshReused => '复用了远端已在运行的 DeepSeek Harness Pro';
 
   @override
-  String get remoteDshStarted => '已在远端启动 DeepSeek 助手';
+  String get remoteDshStarted => '已在远端启动 DeepSeek Harness Pro';
 
   @override
-  String get remoteErrDshTokenRejected => '远端 DeepSeek 助手 拒绝了登录令牌，未自动重启；请检查令牌，或在编辑主机中明确重启托管实例';
+  String get remoteErrDshTokenRejected => '远端 DeepSeek Harness Pro 拒绝了登录令牌，未自动重启；请检查令牌，或在编辑主机中明确重启托管实例';
 
   @override
-  String get remoteErrDshSignIn => '没能登录远端 DeepSeek 助手';
+  String get remoteErrDshSignIn => '没能登录远端 DeepSeek Harness Pro';
 
   @override
-  String get remoteErrDshTunnel => '没能通过隧道连接 DeepSeek 助手';
+  String get remoteErrDshTunnel => '没能通过隧道连接 DeepSeek Harness Pro';
 
   @override
-  String get remoteErrDshSignInExpired => '远端 DeepSeek 助手 登录已失效';
+  String get remoteErrDshSignInExpired => '远端 DeepSeek Harness Pro 登录已失效';
 
   @override
-  String get remoteErrDshStopped => '远端 DeepSeek 助手 已停止运行';
+  String get remoteErrDshStopped => '远端 DeepSeek Harness Pro 已停止运行';
 
   @override
   String get remoteErrSshDisconnected => 'SSH 连接已断开';
@@ -16012,7 +16016,7 @@ class L10nZh extends L10n {
   String get remoteSwitchHost => '切换主机';
 
   @override
-  String get remoteThisPhoneDsh => '这台手机上的 DeepSeek 助手';
+  String get remoteThisPhoneDsh => '这台手机上的 DeepSeek Harness Pro';
 
   @override
   String get remoteRemoteLabel => '远程';
@@ -16023,7 +16027,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get remoteRelaySwitchWarning => 'DeepSeek 助手 Remote 一次只连一台主机，切换会断开上一台';
+  String get remoteRelaySwitchWarning => 'DeepSeek Harness Pro Remote 一次只连一台主机，切换会断开上一台';
 
   @override
   String get remoteConnectComputer => '连接电脑或服务器';
@@ -16032,7 +16036,7 @@ class L10nZh extends L10n {
   String get remoteManageHosts => '管理远程主机';
 
   @override
-  String get remoteConnectionMethods => '通过 SSH 或 DeepSeek 助手 Remote';
+  String get remoteConnectionMethods => '通过 SSH 或 DeepSeek Harness Pro Remote';
 
   @override
   String get remoteRelayLoginRequired => '填写服务器地址、邮箱和密码';
@@ -16065,13 +16069,13 @@ class L10nZh extends L10n {
   String get remoteConsole => '远程控制台';
 
   @override
-  String get remoteHostsIntro => '在手机上接着用电脑或服务器上的 DeepSeek 助手';
+  String get remoteHostsIntro => '在手机上接着用电脑或服务器上的 DeepSeek Harness Pro';
 
   @override
   String get remoteSshHosts => 'SSH 主机';
 
   @override
-  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好 DeepSeek 助手';
+  String get remoteSshRequirements => '需要那台主机开着 SSH，并装好 DeepSeek Harness Pro';
 
   @override
   String get remoteAddSshHost => '添加 SSH 主机';
@@ -16154,16 +16158,16 @@ class L10nZh extends L10n {
   String get remoteNoHosts => '还没有主机';
 
   @override
-  String get remoteRelaySetupHelp => '在主机的 DeepSeek 助手 里装好远程插件并登录';
+  String get remoteRelaySetupHelp => '在主机的 DeepSeek Harness Pro 里装好远程插件并登录';
 
   @override
-  String get remoteRelaySignOutTitle => '退出 DeepSeek 助手 Remote？';
+  String get remoteRelaySignOutTitle => '退出 DeepSeek Harness Pro Remote？';
 
   @override
-  String get remoteRelaySignOutBody => '这台手机会从账号中移除。主机上的 DeepSeek 助手 和对话不受影响，随时可以重新登录。';
+  String get remoteRelaySignOutBody => '这台手机会从账号中移除。主机上的 DeepSeek Harness Pro 和对话不受影响，随时可以重新登录。';
 
   @override
-  String get remoteRelaySignInTitle => '登录 DeepSeek 助手 Remote';
+  String get remoteRelaySignInTitle => '登录 DeepSeek Harness Pro Remote';
 
   @override
   String get remoteRelaySignInHelp => '无需配置网络，连接端到端加密';
@@ -16215,7 +16219,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get remoteDeleteHostBody => '这台主机的设置和保存在手机上的密码、私钥都会删除。主机上的 DeepSeek 助手 和对话不受影响。';
+  String get remoteDeleteHostBody => '这台主机的设置和保存在手机上的密码、私钥都会删除。主机上的 DeepSeek Harness Pro 和对话不受影响。';
 
   @override
   String remoteErrReadKey(String error) {
@@ -16232,7 +16236,7 @@ class L10nZh extends L10n {
   String get remoteEditHost => '编辑主机';
 
   @override
-  String get remoteSshHostIntro => '连接你电脑或服务器上的 DeepSeek 助手';
+  String get remoteSshHostIntro => '连接你电脑或服务器上的 DeepSeek Harness Pro';
 
   @override
   String get remoteHostBasicInfo => '基本信息';
@@ -16614,7 +16618,7 @@ class L10nZh extends L10n {
 
   @override
   String remoteSshInstallCommand(String command) {
-    return '还没装 DeepSeek 助手？在主机上运行 $command';
+    return '还没装 DeepSeek Harness Pro？在主机上运行 $command';
   }
 
   @override
@@ -16757,7 +16761,8 @@ class L10nZh extends L10n {
   String get remoteErrHistoryModeChanged => '主机已不支持精简历史，请切换到其他主机后再连回来，或重启 App，重新加载历史';
 
   @override
-  String get remoteCompactHistoryHint => '支持的 DeepSeek 助手 Remote 主机会精简历史工具详情，实时回复和审批不变。切换主机或重启 App 后生效；旧主机仍传输完整历史。';
+  String get remoteCompactHistoryHint =>
+      '支持的 DeepSeek Harness Pro Remote 主机会精简历史工具详情，实时回复和审批不变。切换主机或重启 App 后生效；旧主机仍传输完整历史。';
 
   @override
   String get searchKwRemoteCompactHistory => '精简 简洁 历史 工具 传输 流量 远程 compact slim lite';
@@ -17127,7 +17132,7 @@ class L10nZh extends L10n {
   String get searchKwDnd => '免打扰,Shizuku,Sui,root,ADB,后台操作';
 
   @override
-  String get searchKwEngine => '引擎,运行环境,启动,停止,重启,DeepSeek 助手';
+  String get searchKwEngine => '引擎,运行环境,启动,停止,重启,DeepSeek Harness Pro';
 
   @override
   String get searchKwBackground => '后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电';
@@ -17172,7 +17177,7 @@ class L10nZh extends L10n {
   String get searchKwAccount => '账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek';
 
   @override
-  String get searchKwRemote => '远程,SSH,电脑,服务器,DeepSeek 助手 Remote,连接电脑';
+  String get searchKwRemote => '远程,SSH,电脑,服务器,DeepSeek Harness Pro Remote,连接电脑';
 
   @override
   String get searchKwPermission => '权限,别问我,确认,审批,自动允许,只读,完全权限,自动执行命令';
@@ -17399,7 +17404,7 @@ class L10nZh extends L10n {
   String get searchKwPrivacy => '隐私,数据,日志,分享,统计';
 
   @override
-  String get searchKwAbout => '关于,版本,更新,许可,dshp';
+  String get searchKwAbout => '关于,版本,更新,许可,Harness Pro';
 
   @override
   String get searchKwPhoneConfirmEntry => '确认方式,手机操控,免确认';
@@ -18308,7 +18313,7 @@ class L10nZh extends L10n {
   String get shellConfigSlotName => 'slot 名格式不对';
 
   @override
-  String get shellConfigUnknownSlot => '当前 DeepSeek 助手 没有这个 slot，先保留';
+  String get shellConfigUnknownSlot => '当前 DeepSeek Harness Pro 没有这个 slot，先保留';
 
   @override
   String get shellConfigUnseatableSlot => '这个位置不放插件';
@@ -18404,7 +18409,7 @@ class L10nZh extends L10n {
 
   @override
   String shellSkillInstallDirectory(String skill) {
-    return '1. 目标目录是 `\$DeepSeek 助手_HOME/skills/$skill/`（没有设置 DeepSeek 助手_HOME 时是 `~/.dsh/skills/$skill/`），不存在就先建。';
+    return '1. 目标目录是 `\$DeepSeek Harness Pro_HOME/skills/$skill/`（没有设置 DeepSeek Harness Pro_HOME 时是 `~/.dsh/skills/$skill/`），不存在就先建。';
   }
 
   @override
@@ -18570,7 +18575,7 @@ class L10nZh extends L10n {
 
   @override
   String get speechAccountUnusable =>
-      '已登录的账号在这里付不了 DeepSeek 语音：当前连接的 DeepSeek 助手 版本较旧（更新后就行），或正经 DeepSeek 助手 Remote 中继连接。在设置里填 DeepSeek API Key 就能用';
+      '已登录的账号在这里付不了 DeepSeek 语音：当前连接的 DeepSeek Harness Pro 版本较旧（更新后就行），或正经 DeepSeek Harness Pro Remote 中继连接。在设置里填 DeepSeek API Key 就能用';
 
   @override
   String get speechSignIn => 'DeepSeek 账号用不了语音（可能登录过期，或语音只认 API Key）。重新登录，或在设置里填上 API Key';
@@ -18735,7 +18740,7 @@ class L10nZh extends L10n {
 
   @override
   String get speechCallEndNoRecognizerSignedIn =>
-      '通话要能识别录音。已登录的账号在这里付不了 DeepSeek 语音（当前连接的 DeepSeek 助手 版本较旧，或经 DeepSeek 助手 Remote 中继）：在设置里填 DeepSeek API Key，或在设置 › 语音里下载语音模型';
+      '通话要能识别录音。已登录的账号在这里付不了 DeepSeek 语音（当前连接的 DeepSeek Harness Pro 版本较旧，或经 DeepSeek Harness Pro Remote 中继）：在设置里填 DeepSeek API Key，或在设置 › 语音里下载语音模型';
 
   @override
   String get speechCallEndNoRecognizer => '通话需要能识别录音的方式：登录 DeepSeek 账号、填 API Key，或下载语音模型';
@@ -19190,7 +19195,7 @@ class L10nZh extends L10n {
   String get statePrivateKeyTooLarge => '文件太大，不像是私钥';
 
   @override
-  String get stateBotTeamBusy => '另一个 DeepSeek 助手 正在使用这个团队';
+  String get stateBotTeamBusy => '另一个 DeepSeek Harness Pro 正在使用这个团队';
 
   @override
   String get stateBotOperationFailed => '没能完成操作，再试一次';
@@ -19475,7 +19480,7 @@ class L10nZh extends L10n {
   String get stateInventoryConditional => '条件启用';
 
   @override
-  String get stateBundleBuiltIn => 'DeepSeek 助手 内置';
+  String get stateBundleBuiltIn => 'DeepSeek Harness Pro 内置';
 
   @override
   String get stateBundleHeadless => '无界面运行';
@@ -19547,7 +19552,7 @@ class L10nZh extends L10n {
   String get stateRegistryMirror => 'npmmirror 镜像';
 
   @override
-  String get statePluginIncompatible => '这个插件不支持当前的 DeepSeek 助手 版本。';
+  String get statePluginIncompatible => '这个插件不支持当前的 DeepSeek Harness Pro 版本。';
 
   @override
   String get statePluginInstallCancelled => '已取消安装';
@@ -19556,7 +19561,7 @@ class L10nZh extends L10n {
   String get statePluginNoChanges => '没有改动任何东西';
 
   @override
-  String get statePluginIncompatibleTitle => '和当前 DeepSeek 助手 不兼容';
+  String get statePluginIncompatibleTitle => '和当前 DeepSeek Harness Pro 不兼容';
 
   @override
   String get statePluginNetworkFailed => '网络连不上';
@@ -19625,7 +19630,7 @@ class L10nZh extends L10n {
   String get statePluginUninstallFirst => '换版本需先卸载';
 
   @override
-  String get statePluginInvalid => '这不是 DeepSeek 助手 插件';
+  String get statePluginInvalid => '这不是 DeepSeek Harness Pro 插件';
 
   @override
   String get statePluginNoEntry => '这个包没有插件入口，已撤销安装';
@@ -20036,12 +20041,12 @@ class L10nZh extends L10n {
 
   @override
   String statePluginRuntimeIncompatible(String version) {
-    return '这个插件不支持当前的 DeepSeek 助手 版本（$version）。';
+    return '这个插件不支持当前的 DeepSeek Harness Pro 版本（$version）。';
   }
 
   @override
   String statePluginRequiredVersion(String wanted, String current) {
-    return '这个插件要求 DeepSeek 助手 $wanted，当前是 $current。';
+    return '这个插件要求 DeepSeek Harness Pro $wanted，当前是 $current。';
   }
 
   @override
@@ -20092,7 +20097,7 @@ class L10nZh extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return '我的 DeepSeek 助手 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。';
+    return '我的 DeepSeek Harness Pro 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。';
   }
 
   @override
@@ -24358,7 +24363,7 @@ class L10nZh extends L10n {
       '手机上的 DeepSeek Harness Pro 签名不同（多半是测试包），需要先卸载旧版再装新版。卸载会清空对话、Linux 环境和设置。';
 
   @override
-  String get updateWrongPackage => '不是 DeepSeek 助手 的安装包';
+  String get updateWrongPackage => '不是 DeepSeek Harness Pro 的安装包';
 
   @override
   String get updateWrongPackageMessage => '下载到的文件不对，已删除，请稍后重试。';
@@ -24367,7 +24372,7 @@ class L10nZh extends L10n {
   String get updateDowngradeBlocked => '不能降级安装';
 
   @override
-  String get updateDowngradeBlockedMessage => '手机上的 DeepSeek 助手 比这个安装包还新。';
+  String get updateDowngradeBlockedMessage => '手机上的 DeepSeek Harness Pro 比这个安装包还新。';
 
   @override
   String get updateIncompatible => '和这台手机不兼容';
@@ -24532,6 +24537,15 @@ class L10nZh extends L10n {
   String get updateBrowserDownloadFailed => '没能打开浏览器，请手动访问本站下载';
 
   @override
+  String get updateDownloadInApp => '应用内下载';
+
+  @override
+  String get updateDownloadInBrowser => '浏览器下载';
+
+  @override
+  String get updateDownloadDirect => '本站直链（推荐）';
+
+  @override
   String get usageStatsTitle => '发送匿名使用统计';
 
   @override
@@ -24539,7 +24553,7 @@ class L10nZh extends L10n {
 
   @override
   String get usageStatsFooter =>
-      '这个开关只控制 dshp 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
+      '这个开关只控制 Harness Pro 自身的统计：各功能使用次数（含酒馆消息、伙伴小屋、语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、角色卡、文件和账号；它不控制 Google ML Kit SDK 的统计。';
 
   @override
   String get usageNoticeBody => '不含对话和个人信息，可随时关闭';
@@ -25200,7 +25214,7 @@ class L10nZh extends L10n {
   String get viewTipFolderNewChat => '长按侧栏的文件夹，可以直接在里面开新对话';
 
   @override
-  String get viewTipSwitchHost => '点侧栏底部的主机名，可以切到电脑上的 DeepSeek 助手';
+  String get viewTipSwitchHost => '点侧栏底部的主机名，可以切到电脑上的 DeepSeek Harness Pro';
 
   @override
   String get viewTipPasteImage => '输入法里的截图和贴图，可以直接贴进输入框';
@@ -25661,10 +25675,10 @@ class L10nZh extends L10n {
   String get viewShareProjectQr => 'GitHub 主页二维码';
 
   @override
-  String get viewShareBrandLine => '手机上的 DeepSeek 助手 · 扫码获取';
+  String get viewShareBrandLine => '手机上的 DeepSeek Harness Pro · 扫码获取';
 
   @override
-  String get viewShareBrandLineNoQr => '手机上的 DeepSeek 助手';
+  String get viewShareBrandLineNoQr => '手机上的 DeepSeek Harness Pro';
 
   @override
   String viewShareSteps(int count) {
@@ -25706,7 +25720,7 @@ class L10nZh extends L10n {
 
   @override
   String viewSharePluginTitle(String value) {
-    return 'DeepSeek 助手 插件「$value」';
+    return 'DeepSeek Harness Pro 插件「$value」';
   }
 
   @override
@@ -26378,13 +26392,13 @@ class L10nZh extends L10n {
   String get searchKwWallpaper => '背景,背景图,聊天背景,自定义背景,换背景,模糊,壁纸图片';
 
   @override
-  String get webTitle => 'DeepSeek 助手 网页版';
+  String get webTitle => 'DeepSeek Harness Pro 网页版';
 
   @override
   String get webSshAppOnly => '经 SSH 隧道的地址只能在 App 内打开';
 
   @override
-  String get webRelayUnavailable => '经 DeepSeek 助手 Remote 中转时打不开网页版，请在那台电脑上打开';
+  String get webRelayUnavailable => '经 DeepSeek Harness Pro Remote 中转时打不开网页版，请在那台电脑上打开';
 
   @override
   String get webSshHost => 'SSH 主机';

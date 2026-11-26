@@ -19,11 +19,11 @@ import 'support.dart';
 const _token = 'dshc_0123456789abcdefghijklmnopqrstuvwxyzABCDEFG';
 const _auth = 'Bearer $_token';
 const _feed = 'https://deepseek-harness-pro.huangfeiyun.cn/beta/update.json';
-const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro/releases/latest';
+const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro-releases/releases/latest';
 const _apk = 'dshp-1.2.0-arm64.apk';
 const _betaApk = 'https://deepseek-harness-pro.huangfeiyun.cn/beta/1.2.0/$_apk';
-const _githubApk = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0/$_apk';
-const _dlFeed = 'https://dl.dshterminal.com/update.json';
+const _githubApk = 'https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0/$_apk';
+const _dlFeed = 'https://deepseek-harness-pro.huangfeiyun.cn/update.json';
 
 final _bytes = utf8.encode('PK pretend this is the 1.2.0 beta for arm64');
 
@@ -115,7 +115,7 @@ void main() {
       final urls = sources.downloadUrls([Uri.parse(_betaApk), Uri.parse(_githubApk)]);
       expect(urls.map((u) => u.url.toString()), [
         _betaApk,
-        'https://dl.dshterminal.com/download/1.2.0/$_apk',
+        'https://deepseek-harness-pro.huangfeiyun.cn/download/1.2.0/$_apk',
         _githubApk,
         'https://ghfast.top/$_githubApk',
         'https://gh-proxy.com/$_githubApk',

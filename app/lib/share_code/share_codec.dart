@@ -198,7 +198,7 @@ ShareEnvelope readShareEnvelope(String text) {
     throw const ShareDecodeException('not JSON');
   }
   if (json is! Map || json['dshp'] is! int || json['code'] is! String) {
-    throw const ShareDecodeException('not a dshp file');
+    throw const ShareDecodeException('不是 Harness Pro 分享文件');
   }
   final assets = json['assets'];
   return ShareEnvelope(

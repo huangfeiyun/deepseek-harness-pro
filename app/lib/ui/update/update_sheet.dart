@@ -173,24 +173,23 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
     if (!ok) messenger?.showSnackBar(SnackBar(content: Text(appL10n.updateBrowserOpenFailed(uri.host, uri.path))));
   }
 
-  /// 最后一个「下载源」：交给系统浏览器直接下载。走本站 /download/apk，
-  /// 服务端免密 302 到网盘签名直链，浏览器会自己续传并落到「下载」目录。
-  Future<void> _openBrowserDownload(AppUpdateState update) async {
-    final asset = update.asset;
-    if (asset == null) return;
-    Uri target;
-    if (asset.channels.isNotEmpty) {
-      final base = asset.channels.first.url;
-      target = base.replace(path: '/download/apk', query: '', fragment: '');
-    } else {
-      target = asset.url;
-    }
+  /// 把某个下载源的地址交给系统浏览器：浏览器自己续传、自己落到「下载」目录，
+  /// 不受应用内下载器的网络策略影响。每个下载源都有这一个入口。
+  Future<void> _openInBrowser(Uri target) async {
     final ok = await launchUrl(target, mode: LaunchMode.externalApplication).catchError((_) => false);
     if (!ok && mounted) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(content: Text(appL10n.updateBrowserDownloadFailed)),
       );
     }
+  }
+
+  /// 兜底入口：本站免密直链（服务端挑当前最快的源并流式代理）。
+  Uri? _directDownloadUrl(AppUpdateState update) {
+    final asset = update.asset;
+    if (asset == null) return null;
+    if (asset.channels.isEmpty) return asset.url;
+    return asset.channels.first.url.replace(path: '/download/apk', query: '', fragment: '');
   }
 
   @override
@@ -274,27 +273,31 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   ),
                   const SizedBox(height: 16),
                   if (_status(context, update) case final status?) ...[status, const SizedBox(height: 16)],
-                  // Named download channels (all served through our Worker proxy).
+                  // 每个下载源两种走法:应用内下载 / 交给系统浏览器下载。
                   if (!update.busy && update.asset != null && update.asset!.channels.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
                       child: Text(l10n.updateDownloadChannels, style: SettingsSection.titleStyle(context)),
                     ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    SheetGroup(
+                      margin: EdgeInsets.zero,
                       children: [
                         for (final ch in update.asset!.channels)
-                          ActionChip(
-                            label: Text(ch.label),
-                            onPressed: () => unawaited(
+                          _DownloadSourceRow(
+                            label: ch.label,
+                            onApp: () => unawaited(
                               ref.read(appUpdateProvider.notifier).downloadChannel(ch.url),
                             ),
+                            onBrowser: () => unawaited(_openInBrowser(ch.url)),
                           ),
-                        ActionChip(
-                          label: Text(l10n.updateBrowserDownload),
-                          onPressed: () => unawaited(_openBrowserDownload(update)),
-                        ),
+                        if (_directDownloadUrl(update) case final direct?)
+                          _DownloadSourceRow(
+                            label: l10n.updateDownloadDirect,
+                            onApp: () => unawaited(
+                              ref.read(appUpdateProvider.notifier).downloadChannel(direct),
+                            ),
+                            onBrowser: () => unawaited(_openInBrowser(direct)),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -836,6 +839,46 @@ class _Progress extends StatelessWidget {
         const SizedBox(height: 8),
         Text(note, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
       ],
+    );
+  }
+}
+
+/// 一个下载源的一行:源名 + 「应用内下载」/「浏览器下载」两个动作。
+/// 两列并列,任何源都能两条路走,浏览器那条能绕开应用内下载器的限制。
+class _DownloadSourceRow extends StatelessWidget {
+  const _DownloadSourceRow({required this.label, required this.onApp, required this.onBrowser});
+
+  final String label;
+  final VoidCallback onApp;
+  final VoidCallback onBrowser;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final ButtonStyle style = TextButton.styleFrom(
+      minimumSize: const Size(0, 34),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 8, 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+          TextButton(onPressed: onApp, style: style, child: Text(l10n.updateDownloadInApp)),
+          const SizedBox(width: 2),
+          TextButton(onPressed: onBrowser, style: style, child: Text(l10n.updateDownloadInBrowser)),
+        ],
+      ),
     );
   }
 }

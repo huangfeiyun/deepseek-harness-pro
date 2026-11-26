@@ -24,31 +24,38 @@ library;
 /// No WebDAV host, account or password is embedded in the app: the credentials
 /// live only on the server, so a decompiled APK cannot leak them.
 
-/// Release repository label (kept for display / compat; all URLs now point to
-/// the owner's own server).
-const updateRepo = 'huangfeiyun/deepseek-harness-pro';
+/// The GitHub repository the release files are published to (`-releases`,
+/// not the source repository). Mirrors that rewrite a github.com URL match
+/// the owner and name against this: with the wrong name every rewrite
+/// silently declines and the only download left is github.com itself.
+const updateRepo = 'huangfeiyun/deepseek-harness-pro-releases';
+
+/// Our own server: the manifest, the copy of the release files and the
+/// download proxies (`/download/<tag>/<file>`, `/download/gitee`, …).
 const _ownerBase = 'https://deepseek-harness-pro.huangfeiyun.cn';
+const _githubBase = 'https://github.com/$updateRepo';
 
-/// Owner-hosted update manifest (replaces the old GitHub REST endpoint).
-final githubLatestApi = Uri.parse('$_ownerBase/update.json');
+/// GitHub's own REST endpoint, the last metadata fallback when our manifest
+/// cannot be reached (it carries each asset's SHA-256 in `digest`).
+final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');
 
-/// Owner-hosted release page, for "open in browser".
-final githubReleasesPage = Uri.parse('$_ownerBase/about');
+/// The release page, for "open in browser".
+final githubReleasesPage = Uri.parse('$_githubBase/releases');
 
-/// Owner-hosted asset URL.
-Uri githubLatestAsset(String name) => Uri.parse('$_ownerBase/download/$name');
+/// GitHub's "latest release" asset URL.
+Uri githubLatestAsset(String name) => Uri.parse('$_githubBase/releases/latest/download/$name');
 
-/// Owner-hosted asset URL for a tagged release.
-Uri githubReleaseAsset(String tag, String name) => Uri.parse('$_ownerBase/download/$name');
+/// GitHub's asset URL for a tagged release.
+Uri githubReleaseAsset(String tag, String name) => Uri.parse('$_githubBase/releases/download/$tag/$name');
 
 /// The share host (services/share-worker). It serves the beta channel under
 /// `/beta/`; public files come from [updateDownloadOrigin].
-const updateMirrorOrigin = 'https://deepseek-harness-pro.huangfeiyun.cn';
+const updateMirrorOrigin = _ownerBase;
 
 /// Our public copy of the release files (an R2 bucket): `/update.json`, the
 /// latest public manifest with absolute asset URLs, and
 /// `/download/<version>/<file>` for every file of every release.
-const updateDownloadOrigin = 'https://deepseek-harness-pro.huangfeiyun.cn';
+const updateDownloadOrigin = _ownerBase;
 
 /// The beta channel: `<origin>/beta/update.json` and `<origin>/beta/<version>/<file>`,
 /// both behind `Authorization: Bearer <token>`. The token is compiled into beta

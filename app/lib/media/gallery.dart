@@ -77,7 +77,7 @@ String galleryFileName(String? name, String mime, {DateTime? now}) {
     final t = now ?? DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
     base =
-        'DSH_${t.year}${two(t.month)}${two(t.day)}_'
+        'HP_${t.year}${two(t.month)}${two(t.day)}_'
         '${two(t.hour)}${two(t.minute)}${two(t.second)}';
   }
   if (base.length > 80) {

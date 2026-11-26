@@ -1,7 +1,6 @@
-// Update sources without a beta channel token: our copy of the release files
-// on dl.dshterminal.com first, then GitHub and its accelerators, the GitHub API
-// last; never deepseek-harness-pro.huangfeiyun.cn. The copy can be moved or dropped at build time
-// (DSH_UPDATE_MIRROR).
+// Update sources without a beta channel token: our own server's copy of the
+// release files first, then GitHub and its accelerators, the GitHub API last.
+// The copy can be moved or dropped at build time (DSH_UPDATE_MIRROR).
 
 import 'dart:convert';
 
@@ -12,12 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro/releases/latest';
+const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro-releases/releases/latest';
 const _apk = 'dshp-0.9.0-arm64.apk';
-const _githubApk = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v0.9.0/$_apk';
-const _manifest = 'https://deepseek-harness-pro.huangfeiyun.cn/download/apk/download/update.json';
-const _dlFeed = 'https://dl.dshterminal.com/update.json';
-const _dlApk = 'https://dl.dshterminal.com/download/0.9.0/$_apk';
+const _repo = 'https://github.com/huangfeiyun/deepseek-harness-pro-releases';
+const _githubApk = '$_repo/releases/download/v0.9.0/$_apk';
+const _manifest = '$_repo/releases/latest/download/update.json';
+const _dlFeed = 'https://deepseek-harness-pro.huangfeiyun.cn/update.json';
+const _dlApk = 'https://deepseek-harness-pro.huangfeiyun.cn/download/0.9.0/$_apk';
 const _mirror = 'https://dl.example.com';
 const _mirrorFeed = '$_mirror/update.json';
 const _mirrorApk = '$_mirror/download/0.9.0/$_apk';
@@ -26,7 +26,7 @@ void main() {
   group('defaults', () {
     final sources = buildUpdateSources();
 
-    test('dl.dshterminal.com, then GitHub and the accelerators, the API last; nothing on deepseek-harness-pro.huangfeiyun.cn', () {
+    test('our own copy, then GitHub and the accelerators, the API last', () {
       expect(sources.channel, isNull);
       expect(sources.feed.toString(), _dlFeed);
       expect(sources.mirrors.map((m) => m.id), ['dshp', 'github', 'ghfast', 'gh-proxy']);
@@ -41,9 +41,10 @@ void main() {
         'https://ghfast.top/$_githubApk',
         'https://gh-proxy.com/$_githubApk',
       ]);
-      expect(urls.first.label, 'dl.dshterminal.com');
+      expect(urls.first.label, 'deepseek-harness-pro.huangfeiyun.cn');
       expect(urls.every((u) => u.headers.isEmpty), isTrue);
-      expect([for (final e in endpoints) e.url.host], isNot(contains('deepseek-harness-pro.huangfeiyun.cn')));
+      expect([for (final e in endpoints) e.url.host], contains('deepseek-harness-pro.huangfeiyun.cn'));
+      expect(endpoints.first.url.host, 'deepseek-harness-pro.huangfeiyun.cn');
     });
 
     test('the shipped configuration (no token in tests) is the same', () {

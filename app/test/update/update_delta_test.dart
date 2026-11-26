@@ -27,9 +27,9 @@ import 'support.dart';
 const _version = '1.2.0+11011200';
 const _apk = 'dshp-1.2.0-arm64.apk';
 const _patchName = 'dshp-1.0.0-to-1.2.0-arm64.dshdlt';
-const _feed = 'https://dl.dshterminal.com/update.json';
-const _dl = 'https://dl.dshterminal.com/download/1.2.0';
-const _github = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0';
+const _feed = 'https://deepseek-harness-pro.huangfeiyun.cn/update.json';
+const _dl = 'https://deepseek-harness-pro.huangfeiyun.cn/download/1.2.0';
+const _github = 'https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0';
 
 final _old = utf8.encode('PK the installed 1.0.0, ${'resources ' * 300}${'classes ' * 300}');
 final _new = [..._old.sublist(0, 2000), ...utf8.encode('the 1.2.0 code'), ..._old.sublist(2400)];
@@ -127,7 +127,7 @@ void main() {
     state = c.read(appUpdateProvider);
     expect(state.task, UpdateTaskPhase.ready);
     expect(state.total, _patch.length);
-    expect(state.source, 'dl.dshterminal.com');
+    expect(state.source, 'deepseek-harness-pro.huangfeiyun.cn');
     expect(built().readAsBytesSync(), _new);
     expect(downloads().listSync().map((f) => f.uri.pathSegments.last), [_apk], reason: 'the patch is gone');
     expect(asked(_apk), isEmpty);

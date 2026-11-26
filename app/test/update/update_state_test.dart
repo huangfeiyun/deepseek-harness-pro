@@ -17,9 +17,10 @@ import 'support.dart';
 
 const _m1 = UpdateMirror(id: 'm1', label: 'mirror-one.example', prefix: 'https://mirror-one.example/');
 const _sources = UpdateSources(mirrors: [UpdateMirror.github, _m1]);
-const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro/releases/latest';
-const _manifest = 'https://deepseek-harness-pro.huangfeiyun.cn/download/apk/download/update.json';
-const _apkUrl = 'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/v1.2.0/dshp-1.2.0-arm64.apk';
+const _api = 'https://api.github.com/repos/huangfeiyun/deepseek-harness-pro-releases/releases/latest';
+const _manifest =
+    'https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/latest/download/update.json';
+const _apkUrl = 'https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.0/dshp-1.2.0-arm64.apk';
 
 final _apk = utf8.encode('PK pretend this is DSH 1.2.0 for arm64');
 
