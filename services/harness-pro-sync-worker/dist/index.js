@@ -1356,9 +1356,9 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* AI 模式与计费 */
   function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
   window.toggleBilling=toggleBilling;
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:0};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
-  function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages'];return '<div class="cfg" data-cfg="'+idx+'">'+
+  function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
       '<div class="grid2">'+
@@ -1370,15 +1370,21 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       '<div class="field"><label>API Key</label><span class="desc">上游密钥。服务中转模式下保存在服务器；APK 直连模式下会下发到手机。</span><input data-f="apiKey" data-i="'+idx+'" value="'+esc(c.apiKey||'')+'"></div>'+
       '<div class="field"><label>参数（JSON）</label><span class="desc">附加到请求 body 的额外参数，一般留空即可，须为合法 JSON 对象。</span><textarea data-f="params" data-i="'+idx+'" style="min-height:80px">'+esc(JSON.stringify(c.params||{}))+'</textarea></div>'+
       '</div>'+
-      '<div class="field"><label>模型</label><span class="desc">此处不需要填写：后台不保存也不缓存模型，App 与第三方程序每次调用时向本线路的上游实时获取 /models，要回来什么就下发什么。</span></div>'+
+      '<div class="field"><label>模型来源</label><span class="desc">自动：每次向本线路上游实时拉 /models；手动：只用下面的清单（上游没有模型接口、或拉取总失败时选它）。</span><select data-f="modelMode" data-i="'+idx+'"><option value="auto"'+(c.modelMode!=='manual'?' selected':'')+'>自动拉取</option><option value="manual"'+(c.modelMode==='manual'?' selected':'')+'>手动清单</option></select></div>'+
+      '<div class="field"><label>模型清单地址（可选）</label><span class="desc">留空按协议自动推断；Cloudflare Workers AI 会自动改用 /ai/models/search。</span><input data-f="modelsPath" data-i="'+idx+'" value="'+esc(c.modelsPath||'')+'" placeholder="留空按协议推断"></div>'+
+      '<div class="field"><label>模型清单</label><span class="desc">每行一个模型 id，可写「id|显示名」。填了就按它下发；点「拉取模型」会用上游结果覆盖这份清单。</span><textarea data-f="modelList" data-i="'+idx+'" style="min-height:110px" placeholder="@cf/meta/llama-3.1-8b-instruct">'+esc(modelLines(c))+'</textarea></div>'+
+      '<div class="actions"><button class="btn ghost sm" data-act="discover" data-i="'+idx+'">拉取模型</button><span data-disc="'+idx+'" style="margin-left:10px;font-size:12px;color:var(--muted)">'+(c.modelMode==='manual'?'手动清单模式':'')+'</span></div>'+
+      '<div data-mods="'+idx+'" style="margin-top:8px">'+renderModels(c,idx)+'</div>'+
       '<div class="actions"><button class="btn danger sm" data-act="del" data-i="'+idx+'">删除线路</button></div>'+
     '</div></div>'}).join('');
     host.querySelectorAll('.cfg>.hd').forEach(function(hd){hd.addEventListener('click',function(){hd.parentNode.classList.toggle('open')})});
-    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled'||f==='relayEnabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}aiCfgs[i][f]=v})});
+    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled'||f==='relayEnabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}if(f==='modelList'){aiCfgs[i].models=parseModelLines(v,aiCfgs[i].models);host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);return}aiCfgs[i][f]=v})});
     host.querySelectorAll('[data-act="del"]').forEach(function(b){b.addEventListener('click',function(){aiCfgs.splice(Number(b.getAttribute('data-i')),1);renderCfgs()})});
-    host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i)}).catch(function(e){box.textContent=e.message})})});
+    host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);var ta=host.querySelector('textarea[data-f="modelList"][data-i="'+i+'"]');if(ta)ta.value=modelLines(aiCfgs[i])}).catch(function(e){box.textContent=e.message})})});
     bindModels(null);
   }
+  function modelLines(c){return (c.models||[]).map(function(m){var id=typeof m==='string'?m:(m&&m.id)||'';var nm=(m&&typeof m==='object'&&m.name)||'';return id?(nm?id+'|'+nm:id):''}).filter(Boolean).join('\\n')}
+  function parseModelLines(text,prev){var out=[];String(text||'').split(/[\\n,;]+/).forEach(function(line){line=line.trim();if(!line)return;var p=line.split('|');var id=(p[0]||'').trim();if(!id)return;var a=out.filter(function(x){return x.id===id});if(a.length)return;var o={id:id};var nm=(p[1]||'').trim();if(nm)o.name=nm;var old0=(prev||[]).filter(function(m){return (typeof m==='string'?m:(m&&m.id))===id})[0];if(old0&&typeof old0==='object'&&old0._off)o._off=true;out.push(o)});return out}
   function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<span style="display:inline-block;margin:3px 14px 3px 0;font-size:12px;white-space:nowrap"><label><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label><input data-mname="'+idx+'" data-midx="'+mi+'" value="'+esc(m.name||'')+'" placeholder="显示名" style="width:88px;margin-left:4px;font-size:12px;padding:2px 4px"></span>'}).join('')}
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -1454,6 +1460,11 @@ function normalizeAiConfig(cfg) {
     baseUrl: c.baseUrl || "",
     apiKey: c.apiKey || "",
     models: Array.isArray(c.models) ? c.models : [],
+    // 模型来源：auto = 每次向上游要（默认）；manual = 只用下面这份清单。
+    // 上游没有 /models 接口（比如 Cloudflare Workers AI）或拉取失败时，
+    // 只要清单非空也会自动回退到清单，不会出现「一个模型都没有」。
+    modelMode: c.modelMode === "manual" ? "manual" : "auto",
+    modelsPath: typeof c.modelsPath === "string" ? c.modelsPath : "",
     defaultModel: c.defaultModel || "",
     params: c.params && typeof c.params === "object" ? c.params : {},
     headers: c.headers || ""
@@ -1599,12 +1610,22 @@ function aiEndpoint(c) {
   const base = (c.baseUrl || "").replace(/\/+$/, "");
   if (p === "anthropic-messages") return base + "/v1/messages";
   if (p === "openai-responses") return base + "/responses";
+  // cloudflare-ai 走 Workers AI 的 OpenAI 兼容层，形状与 chat 一致。
   return base + "/chat/completions";
 }
 __name(aiEndpoint, "aiEndpoint");
 function modelsEndpoint(c) {
   const p = c.protocol || "openai-completions";
   const base = (c.baseUrl || "").replace(/\/+$/, "");
+  // 后台显式填了模型清单地址就优先用它（任何协议都适用）。
+  if (c.modelsPath) return c.modelsPath;
+  // Cloudflare Workers AI：OpenAI 兼容端点没有 GET /models（405），
+  // 模型目录在 accounts/<id>/ai/models/search，必须单独拼。
+  if (p === "cloudflare-ai") {
+    const m = base.match(/accounts\/([0-9a-f]{32})/i);
+    if (m) return "https://api.cloudflare.com/client/v4/accounts/" + m[1] + "/ai/models/search?per_page=100";
+    return base + "/models";
+  }
   if (p === "anthropic-messages") return base + "/v1/models";
   if (p === "openai-responses") return base + "/models";
   return base + "/models";
@@ -1818,12 +1839,7 @@ async function aiDiscover(env, request) {
   } catch {
     return fail("upstream_error", "\u6A21\u578B\u5217\u8868\u683C\u5F0F\u6709\u8BEF\u3002", 502);
   }
-  const ids = [];
-  const arr = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-  for (const m of arr) {
-    const id = typeof m === "string" ? m : m?.id || m?.name;
-    if (typeof id === "string" && id && !ids.includes(id)) ids.push(id);
-  }
+  const ids = c.protocol === "cloudflare-ai" ? parseCfModelIds(data) : parseModelIds(data);
   return json({ models: ids });
 }
 __name(aiDiscover, "aiDiscover");
@@ -3034,6 +3050,51 @@ function gwFamily(p) {
   if (p === "openai-responses") return "responses";
   return "chat";
 }
+
+/// 把上游 /models 的任意形状摊平成模型 id 数组：
+///   [{id}] / ["a","b"] / {data:[...]} / {result:[{name:"@cf/..."}]}
+function parseModelIds(data) {
+  const arr = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data?.result)
+        ? data.result
+        : [];
+  const ids = [];
+  for (const m of arr) {
+    const id = typeof m === "string" ? m : m?.id || m?.name;
+    if (typeof id === "string" && id && ids.indexOf(id) < 0) ids.push(id);
+  }
+  return ids;
+}
+
+/// Cloudflare 的 /ai/models/search 返回全任务类型的模型（文生图、向量等），
+/// 这里只留对话类，避免用户选到一个根本不能聊天的模型。
+function parseCfModelIds(data) {
+  const arr = Array.isArray(data?.result) ? data.result : Array.isArray(data?.result?.models) ? data.result.models : [];
+  const out = [];
+  for (const m of arr) {
+    const id = m?.name || m?.id;
+    if (typeof id !== "string" || !id) continue;
+    const task = String((m?.task && (m.task.name || m.task.id)) || "");
+    if (task && !/text generation|text-generation|conversational/i.test(task)) continue;
+    if (out.indexOf(id) < 0) out.push(id);
+  }
+  return out;
+}
+
+/// 后台手工清单（c.models）→ 纯 id 数组，跳过被取消勾选的条目。
+function manualModelIds(list) {
+  const out = [];
+  for (const m of Array.isArray(list) ? list : []) {
+    const id = typeof m === "string" ? m : m?.id;
+    if (typeof id !== "string" || !id.trim()) continue;
+    if (m && typeof m === "object" && m._off === true) continue;
+    if (out.indexOf(id.trim()) < 0) out.push(id.trim());
+  }
+  return out;
+}
 function gwId(prefix) {
   return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -3072,8 +3133,59 @@ async function gwConfigWrite(env, key, value) {
 function gwChatModel(id) {
   return !/(^|[-_/.])(embed|embedding|embeddig|rerank|whisper|tts|asr|speech|audio|moderation|image|video)([-_/.]|$)/i.test(id);
 }
+// ---------- 模型可用性（被动学习） ----------
+// 上游 /models 会把「模型存在、但没对这个 key 开放推理」的条目也列出来，
+// 用户选中后必然 404。这里把真实 404 的 (线路, 模型) 记下来，下发列表时剔除，
+// 7 天后自动过期重试；只认 404/model_not_found，超时、限流一律不算坏。
+var MODEL_DEAD_KEY = "ai_model_dead";
+var MODEL_DEAD_TTL_SEC = 7 * 86400;
+
+async function readModelDead(env) {
+  try {
+    const raw = await readConfigValue(env, MODEL_DEAD_KEY, "");
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === "object" ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function modelIsDead(dead, routeId, model) {
+  const t = dead[routeId + "|" + model];
+  return typeof t === "number" && nowSeconds() - t < MODEL_DEAD_TTL_SEC;
+}
+
+async function markModelDead(env, routeId, model) {
+  if (!routeId || !model) return;
+  try {
+    const dead = await readModelDead(env);
+    const k = routeId + "|" + model;
+    const prev = dead[k];
+    if (typeof prev === "number" && nowSeconds() - prev < 600) return;
+    dead[k] = nowSeconds();
+    // 顺手清掉过期条目，避免这个 JSON 无限长大
+    for (const key of Object.keys(dead)) {
+      if (typeof dead[key] !== "number" || nowSeconds() - dead[key] > MODEL_DEAD_TTL_SEC * 2) delete dead[key];
+    }
+    const text = JSON.stringify(dead);
+    _configCache.set(MODEL_DEAD_KEY, { t: Date.now(), v: text });
+    _gwModelsMemo = { at: 0, sig: "", value: null };
+    await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)")
+      .bind(MODEL_DEAD_KEY, text, nowSeconds()).run();
+  } catch (e) {}
+}
+
+function looksLikeNoModel(text) {
+  // 各上游「这个模型我这儿没有」的说法都不一样，统一收在这里：
+  //   ModelScope: Model id : x , has no provider supported
+  //   OpenAI 系:  model_not_found / Invalid model id / The model `x` does not exist
+  //   中转站:     No available channel for model x
+  return /model_not_found|Invalid model id|No available channel for model|model_not_supported|has no provider supported|no provider supported|model[^.]{0,80}does not exist|does not support model|model_not_exist/i.test(String(text || ""));
+}
+
 async function gatewayModels(env, force) {
   const cfg = await readAiConfig(env);
+  const dead = await readModelDead(env);
   const routes = (cfg?.configs || []).filter((c) => c.enabled && c.apiKey && c.baseUrl);
   // 签名只看线路本身（地址/协议/名字）：模型不在配置里，改了也无需失效。
   const sig = routes.map((c) => c.id + "|" + c.protocol + "|" + c.baseUrl + "|" + (c.name || "")).join(";");
@@ -3084,23 +3196,37 @@ async function gatewayModels(env, force) {
     routes.map(async (c) => {
       // 后台不保存模型：每条线路的模型都现场向上游要，要回来什么就下发什么。
       // 老的 c.models 字段即使还留在配置里也不参与，避免"后台改过就固化"。
+      const manual = manualModelIds(c.models);
       let upstream = [];
       let error;
-      try {
-        const r = await fetch(modelsEndpoint(c), { method: "GET", headers: aiHeaders(c) });
-        if (!r.ok) error = "\u4E0A\u6E38\u8FD4\u56DE " + r.status;
-        else {
-          const d = await r.json();
-          const arr = Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [];
-          for (const m of arr) {
-            const id = typeof m === "string" ? m : m?.id || m?.name;
-            if (typeof id === "string" && id && upstream.indexOf(id) < 0) upstream.push(id);
+      // 手动模式：只认后台填的清单，不去打扰上游。
+      if (c.modelMode === "manual" && manual.length) {
+        upstream = manual.slice();
+      } else {
+        try {
+          const r = await fetch(modelsEndpoint(c), { method: "GET", headers: aiHeaders(c) });
+          if (!r.ok) error = "\u4E0A\u6E38\u8FD4\u56DE " + r.status;
+          else {
+            const d = await r.json();
+            upstream = c.protocol === "cloudflare-ai" ? parseCfModelIds(d) : parseModelIds(d);
           }
+        } catch (e) {
+          error = String((e && e.message) || e);
         }
-      } catch (e) {
-        error = String((e && e.message) || e);
+        // 拉不到（或拉回来是空）就退回手工清单——后台填过就不该让用户看到空列表。
+        if (!upstream.length && manual.length) {
+          upstream = manual.slice();
+          if (error) error = error + "\uFF08\u5DF2\u56DE\u9000\u5230\u624B\u586B\u6E05\u5355\uFF09";
+        }
       }
-      return { id: c.id, name: c.name || c.id, protocol: c.protocol, models: upstream.filter(gwChatModel), names: {}, error };
+      return {
+        id: c.id,
+        name: c.name || c.id,
+        protocol: c.protocol,
+        models: upstream.filter(gwChatModel).filter((id) => !modelIsDead(dead, c.id, id)),
+        names: {},
+        error
+      };
     })
   );
   const models = [];
@@ -3909,6 +4035,11 @@ async function gwHandle(env, request, target) {
     if (!resp.ok) {
       let detail = "";
       try { detail = (await resp.text()).slice(0, 300); } catch (e) {}
+      // 上游明确说「没有这个模型」时记下来，后续 /v1/models 不再下发，
+      // 用户就不会反复选中一个必然失败的条目。限流/超时/5xx 一律不算。
+      if (looksLikeNoModel(detail)) {
+        markModelDead(env, c.id, useModel).catch(() => {});
+      }
       lastErr = "upstream " + resp.status + (detail ? " " + detail : "");
       continue;
     }
@@ -3966,8 +4097,13 @@ async function gwHandle(env, request, target) {
   }
   if (upfront > 0) await addCredits(env, user.id, upfront);
   // 模型名在全部线路上都不存在时，回 404 比笼统的 502 更好排查。
-  if (typeof lastErr === "string" && /model_not_found|Invalid model id|No available channel for model/i.test(lastErr)) {
-    return fail("model_not_found", "\u6A21\u578B\u4E0D\u5B58\u5728\u6216\u4E0D\u53EF\u7528\uFF1A" + model, 404);
+  // 这类条目已经被 markModelDead 记下，下一次 /v1/models 就不会再出现。
+  if (typeof lastErr === "string" && looksLikeNoModel(lastErr)) {
+    return json({
+      error: "model_not_found",
+      message: "模型「" + model + "」当前不可用，已从列表中移除，请重新选择一个模型。",
+      removed: true
+    }, 404);
   }
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr || "unknown"), 502);
 }
