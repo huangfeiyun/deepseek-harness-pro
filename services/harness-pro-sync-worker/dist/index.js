@@ -1681,7 +1681,14 @@ async function aiConfigPublic(env, request) {
       protocols: ["openai-completions", "openai-responses", "anthropic-messages"],
       endpoints: { chat: "/v1/chat/completions", responses: "/v1/responses", messages: "/v1/messages" }
     },
-    routes: list.map((c) => ({ id: c.id, name: c.name, protocol: c.protocol }))
+    // App 把每条线路写成引擎里一个独立 provider（名字取 name、route 取 id），
+    // 所以这里必须把后台启用的线路**全部**返回，不能按名字去重——同名线路
+    // 也是两条独立配置，合并会让其中一条在 App 里消失。hidden 仅用于后台
+    // 临时隐藏某条渠道（能力仍在，网关照样能路由到它）。
+    routes: list
+      .filter((c) => c.hidden !== true)
+      .map((c) => ({ id: c.id, name: String(c.name || c.id || "").trim(), protocol: c.protocol }))
+      .filter((r) => r.name)
   });
 }
 __name(aiConfigPublic, "aiConfigPublic");
@@ -2609,16 +2616,17 @@ __name2(parseByteRange, "parseByteRange");
 // ==== 多下载源（Gitee 三分包由 Worker 合并 / GitHub 直存 / DAV 直存）====
 // 内置清单兜底：D1 免费版每日读取额度可能耗尽，读取失败时用内置值，
 // 彻底消除客户端"暂时检查不了更新"的偶发 404。
-var BUILTIN_UPDATE_MANIFEST = "{\"schema\":1,\"version\":\"1.2.12+11281706\",\"tag\":\"v1.2.12\",\"title\":\"DeepSeek Harness Pro 1.2.12\",\"publishedAt\":\"2026-11-26T15:30:37Z\",\"notes\":\"## 本次更新\n\n- 修复覆盖安装报「安装包的版本低于已安装应用」：安装包版本号改为只增不减，不再受构建机器时钟影响（本版 11281706，可直接覆盖 1.2.8 的 11281705）\n- 关于页版本号正确显示为 1.2.12\n- 登录/注册相关修复沿用上一版：本地校验邮箱与密码、错误码具体化、同步地址强制 https\n\",\"page\":\"https://deepseek-harness-pro.huangfeiyun.cn/about\",\"assets\":{\"arm64\":{\"name\":\"DeepSeek-Harness-Pro-1.2.12-arm64.apk\",\"url\":\"https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.12/DeepSeek-Harness-Pro-1.2.12-arm64.apk\",\"size\":237636333,\"sha256\":\"b537e6910bea044a380f1ffbf1dd7eb175997808de3c848694cb2026f3f36342\",\"sources\":[{\"id\":\"gitee\",\"label\":\"Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee-direct\"},{\"id\":\"gitee-proxy\",\"label\":\"服务器代理Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee\"},{\"id\":\"github\",\"label\":\"GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github\"},{\"id\":\"github-proxy\",\"label\":\"服务器代理GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github-proxy\"},{\"id\":\"dav\",\"label\":\"网盘下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/dav\"}]}}}";
+var BUILTIN_UPDATE_MANIFEST = "{\"schema\":1,\"version\":\"1.2.13+11281707\",\"tag\":\"v1.2.13\",\"title\":\"DeepSeek Harness Pro 1.2.13\",\"publishedAt\":\"2026-11-27T00:37:23Z\",\"notes\":\"## 本次更新\n\n- 平台 AI 改为**按后台线路各显示一条**：后台配几条线路，App 里就有几个独立入口（如「平台 AI『dgbmc』」「平台 AI『mota』」），各自只列自己的模型，不再合并成一个名字\n- 后台新增/删除线路后，App 同步时自动增删对应入口，并清理旧版的合并条目\n- 其余沿用 1.2.12：覆盖安装版本号只增不减、登录/注册校验与错误提示\n\",\"page\":\"https://deepseek-harness-pro.huangfeiyun.cn/about\",\"assets\":{\"arm64\":{\"name\":\"DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"url\":\"https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.13/DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"size\":237637821,\"sha256\":\"65febd7eb2e610d27b6185093e427552183facd21aa02f99e4ba4378bf677923\",\"sources\":[{\"id\":\"gitee\",\"label\":\"Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee-direct\"},{\"id\":\"gitee-proxy\",\"label\":\"服务器代理Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee\"},{\"id\":\"github\",\"label\":\"GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github\"},{\"id\":\"github-proxy\",\"label\":\"服务器代理GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github-proxy\"},{\"id\":\"dav\",\"label\":\"网盘下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/dav\"}]}}}";
 var BUILTIN_APP_CONFIG = "{\"schema\": 1, \"enabled\": true, \"endpoints\": {\"updateManifest\": \"https://deepseek-harness-pro.huangfeiyun.cn/update.json\", \"updateMirror\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"usage\": \"https://deepseek-harness-pro.huangfeiyun.cn/api/usage/v1\", \"forum\": \"https://deepseek-harness-pro.huangfeiyun.cn/forum\", \"shareHost\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"marketIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/index.json\", \"marketBases\": [\"https://deepseek-harness-pro.huangfeiyun.cn/market/\"], \"dshfindIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/dsh-index.json\", \"workshopOrigin\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"relayServer\": \"https://deepseek-harness-pro.huangfeiyun.cn/relay\", \"remoteConsole\": \"https://deepseek-harness-pro.huangfeiyun.cn/app\", \"syncBaseUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"legacyShareLanding\": [\"https://deepseek-harness-pro.huangfeiyun.cn/share/\"], \"authorGithubUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/about\", \"marketSubmitUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/submit\", \"downloadLatest\": \"https://deepseek-harness-pro.huangfeiyun.cn/download/apk\"}, \"flags\": {\"usageEnabled\": true, \"updatesEnabled\": true}, \"meta\": {\"note\": \"\", \"updatedBy\": \"system\"}}";
-var APK_FILENAME = "DeepSeek-Harness-Pro-1.2.12-arm64.apk";
-var APK_TOTAL_SIZE = 237636333;
+var APK_FILENAME = "DeepSeek-Harness-Pro-1.2.13-arm64.apk";
+var APK_TOTAL_SIZE = 237637821;
 var APK_PART_SIZE = 79212111;
-var APK_SHA256 = "b537e6910bea044a380f1ffbf1dd7eb175997808de3c848694cb2026f3f36342";
+var APK_SHA256 = "65febd7eb2e610d27b6185093e427552183facd21aa02f99e4ba4378bf677923";
 var GITEE_PARTS_BASE = [
-  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part0",
-  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part1",
-  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.12/DSHP-1.2.12-arm64.apk.part2"
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part0",
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part1",
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part2",
+  "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part3"
 ];
 // 每次 release 重建后 Gitee CDN 会缓存旧分块；带随请求变化的 query 绕开缓存，
 // 确保合并端点始终拉到当前 release 的分块内容。
@@ -2626,7 +2634,7 @@ var GITEE_PARTS = GITEE_PARTS_BASE;
 // DAV 唯一账号（123pan WebDAV）。下载走 auth -> 302 签名 CDN 链（该链支持 Range）。
 var DAV_BASE = "https://webdav.123pan.cn/webdav";
 // 123pan 上真实文件名不带 "v" 前缀（与 GitHub/Gitee 的发布名不同），务必与此保持一致。
-var DAV_PATH = "/apk/DeepSeek-Harness-Pro-1.2.12-arm64.apk";
+var DAV_PATH = "/apk/DeepSeek-Harness-Pro-1.2.13-arm64.apk";
 // 网盘凭据只放在 Worker secret（DAV_AUTH）里，不写进仓库：这是公开仓库，
 // base64 一解就是账号密码。留空时网盘通道自动跳过，回退 GitHub 中转。
 var DAV_AUTH_B64 = "";

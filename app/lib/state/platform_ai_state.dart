@@ -17,8 +17,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'providers_state.dart' show providerBackendProvider;
 import 'sync_state.dart' show syncControllerProvider;
 
-/// 平台中转站在引擎里的固定 route。
+/// 旧版「一条聚合线路」用的 route。1.2.13 起后台每条线路各写一个 provider，
+/// 这个常量只剩一个用途：同步时把旧的聚合条目清掉。
 const platformAiRoute = 'dshp-platform-ai';
+
+/// 后台一条线路在引擎里的 route：`dshp-platform-ai-<线路 id>`。
+/// 线路名会带中文/空格，id 是后台生成的短串，直接拼进 route 最稳。
+String platformAiRouteFor(String routeId) {
+  final safe = routeId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '-');
+  return '$platformAiRoute-$safe';
+}
 
 /// 网关返回的一个模型：`id` 是上游真正要的名字，`name` 是后台给它的显示名，
 /// `routeName` 是它所属线路的名字（后台「AI 与计费」里填的那个）。
@@ -309,7 +317,7 @@ class PlatformAiController extends Notifier<PlatformAiState> {
       if (!silent) state = state.copyWith(error: '引擎未连接，请稍后重试。');
       return;
     }
-    if (state.models.isEmpty) {
+    if (state.models.isEmpty && state.routes.isEmpty) {
       if (!silent) state = state.copyWith(error: '平台暂未返回模型，请稍后重试。');
       return;
     }
@@ -318,36 +326,57 @@ class PlatformAiController extends Notifier<PlatformAiState> {
       final origin = ref.read(syncControllerProvider).baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final baseUrl = '$origin/v1';
       final current = await backend.read();
-      final existing = {for (final p in current?.profiles ?? const <ProviderProfile>[]) p.route};
-      final keyRef = deriveProviderKeyRef(platformAiRoute);
-      // 模型 id 就是上游真正要的名字；上游若给了显示名就用它，否则用 id。
-      final models = [
-        for (final m in state.models) ProviderModelSpec(id: m.id, name: m.hasLabel ? m.name : null),
-      ];
-      // 引擎里显示的 provider 名字带上后台线路名，模型一多也能看出从哪来。
-      final providerName = state.routes.isEmpty
-          ? '平台 AI（中转站）'
-          : '平台 AI（${state.routes.map((r) => r.name).join(' · ')}）';
-      if (existing.contains(platformAiRoute)) {
-        await backend.update(
-          platformAiRoute,
-          displayName: providerName,
-          api: ProviderApi.openaiCompletions,
-          baseUrl: baseUrl,
-          apiKeyEnv: keyRef,
-          models: models,
-        );
-      } else {
-        await backend.create(ProviderProfile(
-          route: platformAiRoute,
-          displayName: providerName,
-          api: ProviderApi.openaiCompletions.wire,
-          baseUrl: baseUrl,
-          apiKeyEnv: keyRef,
-          models: models,
-        ));
+      final profiles = current?.profiles ?? const <ProviderProfile>[];
+      final existing = {for (final p in profiles) p.route};
+      // 后台配了几条线路就写几个 provider；一条都没有时兜底成「中转站」。
+      final routes = state.routes.isEmpty
+          ? const [PlatformAiRoute(id: 'default', name: '中转站')]
+          : state.routes;
+      final wanted = <String>{};
+      for (var i = 0; i < routes.length; i++) {
+        final route = routes[i];
+        final providerRoute = platformAiRouteFor(route.id);
+        wanted.add(providerRoute);
+        final keyRef = deriveProviderKeyRef(providerRoute);
+        // 模型 id 就是上游真正要的名字；上游若给了显示名就用它，否则用 id。
+        // 归属按网关返回的 route_name 判断，上游没标的模型归第一条线路，不能丢。
+        final specs = <ProviderModelSpec>[
+          for (final m in state.models)
+            if (m.routeName == null ? i == 0 : m.routeName == route.name)
+              ProviderModelSpec(id: m.id, name: m.hasLabel ? m.name : null),
+        ];
+        // 一条线路一个名字，用户一眼看出模型从哪条线路来。
+        final displayName = '平台 AI『${route.name}』';
+        if (existing.contains(providerRoute)) {
+          await backend.update(
+            providerRoute,
+            displayName: displayName,
+            api: ProviderApi.openaiCompletions,
+            baseUrl: baseUrl,
+            apiKeyEnv: keyRef,
+            models: specs,
+          );
+        } else {
+          await backend.create(ProviderProfile(
+            route: providerRoute,
+            displayName: displayName,
+            api: ProviderApi.openaiCompletions.wire,
+            baseUrl: baseUrl,
+            apiKeyEnv: keyRef,
+            models: specs,
+          ));
+        }
+        await backend.storeKey(keyRef, account.token);
       }
-      await backend.storeKey(keyRef, account.token);
+      // 旧版把线路合并成一条，这里顺手清掉；后台删掉的线路也一并移除。
+      for (final p in profiles) {
+        if (!p.route.startsWith(platformAiRoute)) continue;
+        if (wanted.contains(p.route)) continue;
+        try {
+          await backend.remove(p.route);
+          await backend.clearKey(deriveProviderKeyRef(p.route));
+        } catch (_) {}
+      }
       state = state.copyWith(busy: false, imported: true, error: null);
     } catch (e) {
       state = state.copyWith(busy: false, error: silent ? null : '同步失败：$e');
