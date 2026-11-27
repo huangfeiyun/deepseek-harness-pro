@@ -1878,11 +1878,11 @@ async function adminAiDiscover(env, request) {
   } catch {
     return json({ models: [], error: "\u683C\u5F0F\u6709\u8BEF" });
   }
-  const ids = [];
-  const arr = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-  for (const m of arr) {
-    const id = typeof m === "string" ? m : m?.id || m?.name;
-    if (typeof id === "string" && id && !ids.includes(id)) ids.push(id);
+  // Cloudflare 的 /ai/models/search 响应在 result[] 里、且混着文生图/向量等非对话模型，
+  // 必须走专用解析，否则后台点「拉取模型」永远是 0 个。
+  const ids = c.protocol === "cloudflare-ai" ? parseCfModelIds(data) : parseModelIds(data);
+  if (!ids.length) {
+    return json({ models: [], error: "\u4E0A\u6E38\u6CA1\u6709\u8FD4\u56DE\u53EF\u7528\u6A21\u578B\uFF0C\u53EF\u6539\u7528\u624B\u52A8\u586B\u5199\u6E05\u5355\u3002" });
   }
   return json({ models: ids });
 }
@@ -3071,6 +3071,38 @@ function parseModelIds(data) {
 
 /// Cloudflare 的 /ai/models/search 返回全任务类型的模型（文生图、向量等），
 /// 这里只留对话类，避免用户选到一个根本不能聊天的模型。
+///
+/// 下面的排除表来自 Cloudflare 官方文档 + 本账号（Workers 免费计划、未绑卡）实测：
+/// - 官方定价页明确「Some models require a paid billing method」，免费计划调用直接 403
+///   （kimi-k2.6、glm-5.2/5.3、deepseek-v4.1-flash 等）。
+/// - clef / clairic 系列走的是专用 JSON 契约（model+state+questions / model+fields），
+///   不是 chat/completions，塞进聊天列表只会 400。
+/// - llama-guard 是内容审核模型，虽然能返回 200，但输出是审核结论，不能当聊天用。
+/// - llama-3.2-11b-vision 需先在控制台同意模型条款，否则 403 Model Agreement；
+///   eurollm-9b 当前上游未配置（400 AI model does not have config）。
+var CF_BLOCKED_MODELS = [
+  "@cf/moonshotai/kimi-k2.6",
+  "@cf/moonshotai/kimi-k2.7-code",
+  "@cf/zai-org/glm-5.2",
+  "@cf/zai-org/glm-5.3",
+  "@cf/zai-org/glm-5.3-flash",
+  "@cf/deepseek-ai/deepseek-v4-flash-0731",
+  "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "@cf/deepseek-ai/deepseek-v4-pro-0813",
+  "@cf/thinkingmachines/inkling-2-small",
+  "@cf/cloudflare/clef",
+  "@cf/cloudflare/clef-omni",
+  "@cf/cloudflare/clef-flash",
+  "@cf/cloudflare/clairic",
+  "@cf/cloudflare/clairic-flash",
+  "@cf/meta/llama-guard-3-8b",
+  "@cf/meta/llama-3.2-11b-vision-instruct",
+  "@cf/utter-project/eurollm-9b-it",
+  "@cf/swiss-ai/apertus-v1.5-8b"
+];
+function cfModelBlocked(id) {
+  return CF_BLOCKED_MODELS.indexOf(String(id || "").trim()) >= 0;
+}
 function parseCfModelIds(data) {
   const arr = Array.isArray(data?.result) ? data.result : Array.isArray(data?.result?.models) ? data.result.models : [];
   const out = [];
@@ -3079,6 +3111,7 @@ function parseCfModelIds(data) {
     if (typeof id !== "string" || !id) continue;
     const task = String((m?.task && (m.task.name || m.task.id)) || "");
     if (task && !/text generation|text-generation|conversational/i.test(task)) continue;
+    if (cfModelBlocked(id)) continue;
     if (out.indexOf(id) < 0) out.push(id);
   }
   return out;
