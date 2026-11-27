@@ -3128,6 +3128,18 @@ function manualModelIds(list) {
   }
   return out;
 }
+/// 后台给模型起的显示名：`[{id,name}]` → `{id: name}`。
+/// 之前网关只下发 id，后台改的名字永远到不了 App。
+function modelNameMap(list) {
+  const out = {};
+  for (const m of Array.isArray(list) ? list : []) {
+    if (!m || typeof m !== "object") continue;
+    const id = typeof m.id === "string" ? m.id.trim() : "";
+    const nm = typeof m.name === "string" ? m.name.trim() : "";
+    if (id && nm) out[id] = nm;
+  }
+  return out;
+}
 function gwId(prefix) {
   return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -3223,7 +3235,13 @@ async function gatewayModels(env, force) {
   // 签名必须包含「模型来源 + 手动清单」：后台改完清单要立刻生效，
   // 只签地址/协议会让用户继续看到旧列表，直到 60 秒缓存过期。
   const sig = routes
-    .map((c) => [c.id, c.protocol, c.baseUrl, c.name || "", c.modelMode || "auto", manualModelIds(c.models).join(",")].join("|"))
+    .map((c) => {
+      const nm = modelNameMap(c.models);
+      const list = manualModelIds(c.models)
+        .map((id) => (nm[id] ? id + "=" + nm[id] : id))
+        .join(",");
+      return [c.id, c.protocol, c.baseUrl, c.name || "", c.modelMode || "auto", list].join("|");
+    })
     .join(";");
   if (!force && _gwModelsMemo.value && _gwModelsMemo.sig === sig && nowSeconds() - _gwModelsMemo.at < AI_MODELS_TTL_SEC) {
     return _gwModelsMemo.value;
@@ -3260,7 +3278,7 @@ async function gatewayModels(env, force) {
         name: c.name || c.id,
         protocol: c.protocol,
         models: upstream.filter(gwChatModel).filter((id) => !modelIsDead(dead, c.id, id)),
-        names: {},
+        names: modelNameMap(c.models),
         error
       };
     })
