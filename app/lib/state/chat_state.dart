@@ -581,7 +581,13 @@ class ChatController extends Notifier<ChatState> {
     // (not watch): changing it in setModel must not rebuild this controller and
     // tear down a live stream. Later picks update both field and provider.
     _autoMode = ref.read(autoModeProvider);
-    if (_autoMode && _model != null && !isAutoSelection(_model)) {
+    // 会话里若残留哨兵（旧版本把它当真实模型写进了 session/默认模型），
+    // 一律按 Auto 处理：发送前会解析成真实模型。否则哨兵会作为 provider
+    // 下发，引擎直接报 NO_ADAPTER。
+    if (isAutoSelection(_model)) {
+      _autoMode = true;
+      _model = autoSelection;
+    } else if (_autoMode && _model != null) {
       _model = autoSelection;
     }
     // Session ids and consent belong to one selected Host. A dependency
@@ -1161,7 +1167,13 @@ class ChatController extends Notifier<ChatState> {
   void _trackModel(DshEvent event) {
     switch (event) {
       case ModelSelectedEvent(:final selection?):
-        if (_autoMode && !isAutoSelection(selection)) {
+        if (isAutoSelection(selection)) {
+          // 引擎回放哨兵：说明这个会话被钉在 Auto 上（可能是旧版本写进去的）。
+          // 切回 Auto 模式，发送时再解析成真实模型，避免 NO_ADAPTER。
+          _autoMode = true;
+          _autoRun = null;
+          _model = selection;
+        } else if (_autoMode) {
           // Auto 轮换时引擎上报的真实模型：记住它，但 UI 仍展示 Auto 哨兵。
           _autoLastReal = selection;
         } else {
@@ -1175,7 +1187,11 @@ class ChatController extends Notifier<ChatState> {
           }
         }
         final resolved = latest ?? (isResync ? _model : null) ?? projections.nextModel ?? _model;
-        if (_autoMode && resolved != null && !isAutoSelection(resolved)) {
+        if (isAutoSelection(resolved)) {
+          _autoMode = true;
+          _autoRun = null;
+          _model = resolved;
+        } else if (_autoMode && resolved != null) {
           _autoLastReal = resolved;
         } else {
           _model = resolved;

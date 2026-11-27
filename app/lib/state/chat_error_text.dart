@@ -28,5 +28,9 @@ String chatErrorText(Object error, {required String action}) {
     DshHttpException() => engineErrorReason(error) ?? appL10n.commonEngineUnreachable,
     _ => engineErrorReason(error),
   };
-  return reason == null ? action : appL10n.stateActionReason(action, reason);
+  // 引擎找不到 provider 的 adapter（典型是会话被钉在 Auto 哨兵上）：
+  // 原始文本 "NO_ADAPTER no adapter registered for provider ..." 对人没意义，
+  // 统一说成「模型不可用，请重新选择」，用户重选一个具体模型即可恢复。
+  final resolved = reason ?? ('$error'.contains('NO_ADAPTER') ? appL10n.stateChatModelUnavailable : null);
+  return resolved == null ? action : appL10n.stateActionReason(action, resolved);
 }

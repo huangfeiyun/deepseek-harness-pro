@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
 <header class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="pill"><span class="dot"></span>Android \u7248\u5DF2\u53D1\u5E03 \xB7 v1.2.12 \u5E73\u53F0 AI \u771F\u5B9E\u65F6\u53D6\u6A21\u578B\u7248</span>
+      <span class="pill"><span class="dot"></span>Android \u7248\u5DF2\u53D1\u5E03 \xB7 v1.2.13 \u5E73\u53F0 AI \u771F\u5B9E\u65F6\u53D6\u6A21\u578B\u7248</span>
       <h1>\u628A DeepSeek Harness Pro<br><span class="g">\u88C5\u8FDB\u53E3\u888B</span></h1>
       <p class="lead">DeepSeek Harness Pro \u7684\u624B\u673A\u5E94\u7528\u3002<b>\u5185\u7F6E Linux \u73AF\u5883\u4E0E Node.js \u8FD0\u884C\u65F6</b>\uFF0C\u514D Root\u3001\u514D Termux\uFF0C\u672C\u673A\u5C31\u80FD\u8DD1\uFF1B\u4E5F\u80FD\u4E00\u952E\u5207\u6362\u5230\u7535\u8111\u7EE7\u7EED\u5E72\u6D3B\u3002</p>
       <p class="hero-sub">\u804A\u5929\u3001\u6A21\u578B\u3001\u63D2\u4EF6\u3001\u684C\u5BA0\u3001\u624B\u673A\u64CD\u63A7\u3001\u8FDC\u7A0B\u8FDE\u63A5\u2014\u2014Deepy \u548C\u9CB8\u5A18\u966A\u4F60\u4E00\u8D77\u628A\u6D3B\u5E72\u5B8C\u3002</p>
@@ -313,7 +313,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
         <h2>\u4E0B\u8F7D Android \u7248</h2>
         <p>\u9002\u7528\u4E8E\u5E38\u89C1 64 \u4F4D Android \u624B\u673A\u7684 arm64 \u5B89\u88C5\u5305\uFF0C\u6765\u81EA Gitee Release\uFF0C\u672C\u7AD9\u76F4\u94FE\u52A0\u901F\u4E0B\u8F7D\u3002</p>
         <div class="dl-meta">
-          <div>\u7248\u672C<b id="dlVer">v1.2.12</b></div>
+          <div>\u7248\u672C<b id="dlVer">v1.2.13</b></div>
           <div>\u5927\u5C0F<b id="dlSize">\u2248 227 MB</b></div>
           <div>\u7CFB\u7EDF\u8981\u6C42<b>Android 8.0+</b></div>
           <div>\u67B6\u6784<b>arm64</b></div>
@@ -378,7 +378,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:40px}
       </div>
       <div>
         <p><a href="https://deepseek-harness-pro.huangfeiyun.cn/download/apk">\u4E0B\u8F7D APK</a> \xB7 <a href="https://github.com/huangfeiyun/deepseek-harness-pro-releases" target="_blank" rel="noopener">GitHub \u53D1\u5E03\u9875</a> \xB7 <a href="https://gitee.com/huangfei2865956237/deepseek-harness-pro" target="_blank" rel="noopener">\u6E90\u7801</a> \xB7 <a href="#guide">\u4F7F\u7528\u6559\u7A0B</a></p>
-        <p style="margin-top:8px">\u5F53\u524D\u7248\u672C <b id="footVer" style="color:#9aa7c2">v1.2.12</b></p>
+        <p style="margin-top:8px">\u5F53\u524D\u7248\u672C <b id="footVer" style="color:#9aa7c2">v1.2.13</b></p>
       </div>
     </div>
     <p class="disc">\u98CE\u9669\u63D0\u793A\uFF1A\u672C\u8F6F\u4EF6\u6309\u300C\u73B0\u72B6\u300D\u63D0\u4F9B\u3002AI \u56DE\u7B54\u3001\u4EE3\u7801\u4E0E\u64CD\u4F5C\u53EF\u80FD\u51FA\u9519\uFF0C\u5DE5\u5177\u547D\u4EE4\u3001\u6587\u4EF6\u4FEE\u6539\u548C\u624B\u673A\u64CD\u63A7\u53EF\u80FD\u4EA7\u751F\u771F\u5B9E\u5F71\u54CD\u3002\u8BF7\u6838\u9A8C\u91CD\u8981\u7ED3\u679C\u3001\u4FDD\u7559\u9ED8\u8BA4\u4FDD\u62A4\u3001\u53EA\u6388\u4E88\u5FC5\u8981\u6743\u9650\uFF0C\u5E76\u5907\u4EFD\u91CD\u8981\u6570\u636E\uFF1B\u9AD8\u98CE\u9669\u51B3\u7B56\u4E0D\u5E94\u4EC5\u4F9D\u8D56 AI \u8F93\u51FA\u3002\u4F7F\u7528\u524D\u8BF7\u9605\u8BFB\u9879\u76EE\u8BB8\u53EF\u4E0E\u514D\u8D23\u58F0\u660E\u3002</p>
@@ -412,7 +412,7 @@ function startDownload(e){
     // 始终走本站 /download/apk（服务端免密 302 到网盘签名直链）：
     // manifest 里的 a.url 是 GitHub 直链，国内常连不上，不能用作浏览器下载。
     var url='/download/apk';
-    var name=a.name||'DeepSeek-Harness-Pro-1.2.12-arm64.apk';
+    var name=a.name||'DeepSeek-Harness-Pro-1.2.13-arm64.apk';
     idle();
     var link=document.createElement('a');
     link.href=url;link.download=name;
@@ -2616,12 +2616,12 @@ __name2(parseByteRange, "parseByteRange");
 // ==== 多下载源（Gitee 三分包由 Worker 合并 / GitHub 直存 / DAV 直存）====
 // 内置清单兜底：D1 免费版每日读取额度可能耗尽，读取失败时用内置值，
 // 彻底消除客户端"暂时检查不了更新"的偶发 404。
-var BUILTIN_UPDATE_MANIFEST = "{\"schema\":1,\"version\":\"1.2.13+11281707\",\"tag\":\"v1.2.13\",\"title\":\"DeepSeek Harness Pro 1.2.13\",\"publishedAt\":\"2026-11-27T00:37:23Z\",\"notes\":\"## 本次更新\n\n- 平台 AI 改为**按后台线路各显示一条**：后台配几条线路，App 里就有几个独立入口（如「平台 AI『dgbmc』」「平台 AI『mota』」），各自只列自己的模型，不再合并成一个名字\n- 后台新增/删除线路后，App 同步时自动增删对应入口，并清理旧版的合并条目\n- 其余沿用 1.2.12：覆盖安装版本号只增不减、登录/注册校验与错误提示\n\",\"page\":\"https://deepseek-harness-pro.huangfeiyun.cn/about\",\"assets\":{\"arm64\":{\"name\":\"DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"url\":\"https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.13/DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"size\":237637821,\"sha256\":\"65febd7eb2e610d27b6185093e427552183facd21aa02f99e4ba4378bf677923\",\"sources\":[{\"id\":\"gitee\",\"label\":\"Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee-direct\"},{\"id\":\"gitee-proxy\",\"label\":\"服务器代理Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee\"},{\"id\":\"github\",\"label\":\"GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github\"},{\"id\":\"github-proxy\",\"label\":\"服务器代理GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github-proxy\"},{\"id\":\"dav\",\"label\":\"网盘下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/dav\"}]}}}";
+var BUILTIN_UPDATE_MANIFEST = "{\"schema\":1,\"version\":\"1.2.13+11281708\",\"tag\":\"v1.2.13\",\"title\":\"DeepSeek Harness Pro 1.2.13\",\"publishedAt\":\"2026-11-27T01:06:22Z\",\"notes\":\"## 本次更新\n\n- 平台 AI 改为**按后台线路各显示一条**：后台配几条线路，App 里就有几个独立入口（如「平台 AI『dgbmc』」「平台 AI『mota』」），各自只列自己的模型，不再合并成一个名字\n- 后台新增/删除线路后，App 同步时自动增删对应入口，并清理旧版的合并条目\n- 其余沿用 1.2.12：覆盖安装版本号只增不减、登录/注册校验与错误提示\n\",\"page\":\"https://deepseek-harness-pro.huangfeiyun.cn/about\",\"assets\":{\"arm64\":{\"name\":\"DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"url\":\"https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.13/DeepSeek-Harness-Pro-1.2.13-arm64.apk\",\"size\":237637701,\"sha256\":\"73ecf0c31b87e23c0f28b87c72f63f6e6622e42fb39e42a217988d143eac3f45\",\"sources\":[{\"id\":\"gitee\",\"label\":\"Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee-direct\"},{\"id\":\"gitee-proxy\",\"label\":\"服务器代理Gitee下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/gitee\"},{\"id\":\"github\",\"label\":\"GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github\"},{\"id\":\"github-proxy\",\"label\":\"服务器代理GitHub下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/github-proxy\"},{\"id\":\"dav\",\"label\":\"网盘下载\",\"url\":\"https://deepseek-harness-pro.huangfeiyun.cn/download/dav\"}]}}}";
 var BUILTIN_APP_CONFIG = "{\"schema\": 1, \"enabled\": true, \"endpoints\": {\"updateManifest\": \"https://deepseek-harness-pro.huangfeiyun.cn/update.json\", \"updateMirror\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"usage\": \"https://deepseek-harness-pro.huangfeiyun.cn/api/usage/v1\", \"forum\": \"https://deepseek-harness-pro.huangfeiyun.cn/forum\", \"shareHost\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"marketIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/index.json\", \"marketBases\": [\"https://deepseek-harness-pro.huangfeiyun.cn/market/\"], \"dshfindIndex\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/dsh-index.json\", \"workshopOrigin\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"relayServer\": \"https://deepseek-harness-pro.huangfeiyun.cn/relay\", \"remoteConsole\": \"https://deepseek-harness-pro.huangfeiyun.cn/app\", \"syncBaseUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn\", \"legacyShareLanding\": [\"https://deepseek-harness-pro.huangfeiyun.cn/share/\"], \"authorGithubUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/about\", \"marketSubmitUrl\": \"https://deepseek-harness-pro.huangfeiyun.cn/market/submit\", \"downloadLatest\": \"https://deepseek-harness-pro.huangfeiyun.cn/download/apk\"}, \"flags\": {\"usageEnabled\": true, \"updatesEnabled\": true}, \"meta\": {\"note\": \"\", \"updatedBy\": \"system\"}}";
 var APK_FILENAME = "DeepSeek-Harness-Pro-1.2.13-arm64.apk";
-var APK_TOTAL_SIZE = 237637821;
+var APK_TOTAL_SIZE = 237637701;
 var APK_PART_SIZE = 79212111;
-var APK_SHA256 = "65febd7eb2e610d27b6185093e427552183facd21aa02f99e4ba4378bf677923";
+var APK_SHA256 = "73ecf0c31b87e23c0f28b87c72f63f6e6622e42fb39e42a217988d143eac3f45";
 var GITEE_PARTS_BASE = [
   "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part0",
   "https://gitee.com/huangfei2865956237/deepseek-harness-pro/releases/download/v1.2.13/DSHP-1.2.13-arm64.apk.part1",
@@ -2888,7 +2888,7 @@ async function serveApkSource(env, request, source) {
   return serveApk(env, request); // github / 默认
 }
 
-var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.12/DeepSeek-Harness-Pro-1.2.12-arm64.apk";
+var APK_DIRECT_URL = "https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/v1.2.13/DeepSeek-Harness-Pro-1.2.13-arm64.apk";
 async function serveApk(env, request) {
   var target = APK_DIRECT_URL;
   try {
