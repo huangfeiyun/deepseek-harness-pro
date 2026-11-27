@@ -3386,6 +3386,11 @@ function gwIrFromChat(body) {
         else if (p.type === "image_url" || p.type === "input_image" || p.type === "image") {
           const u = typeof p.image_url === "string" ? p.image_url : p.image_url?.url || p.url || "";
           if (u) blocks.push({ type: "image", url: u });
+        } else if (p.type === "input_audio" || p.type === "audio") {
+          // 语音输入：只搬运 base64，不落盘、不转码。
+          const a = p.input_audio || p.audio || {};
+          const data = typeof a === "string" ? "" : a.data || "";
+          if (data) blocks.push({ type: "audio", data: String(data), format: String(a.format || "wav") });
         }
       }
     } else if (typeof m.content === "string") {
@@ -3530,6 +3535,7 @@ function gwBuildChat(ir, model, stream) {
     for (const b of m.blocks) {
       if (b.type === "text") parts.push({ type: "text", text: b.text });
       else if (b.type === "image" && b.url) parts.push({ type: "image_url", image_url: { url: b.url } });
+      else if (b.type === "audio" && b.data) parts.push({ type: "input_audio", input_audio: { data: b.data, format: b.format || "wav" } });
     }
     if (parts.length) messages.push({ role: "user", content: parts.length === 1 && parts[0].type === "text" ? parts[0].text : parts });
     for (const b of m.blocks) {
@@ -3554,7 +3560,10 @@ function gwBuildAnthropic(ir, model, stream) {
     for (const b of m.blocks) {
       if (b.type === "text") content.push({ type: "text", text: b.text });
       else if (b.type === "image") {
+        // data URL 必须拆成 base64：Anthropic 不接受 source.type=url 里塞 data:。
+        const dm = b.url ? String(b.url).match(/^data:([^;,]+);base64,([\s\S]*)$/) : null;
         if (b.data) content.push({ type: "image", source: { type: "base64", media_type: b.mediaType || "image/png", data: b.data } });
+        else if (dm) content.push({ type: "image", source: { type: "base64", media_type: dm[1], data: dm[2] } });
         else if (b.url) content.push({ type: "image", source: { type: "url", url: b.url } });
       } else if (b.type === "tool_use") content.push({ type: "tool_use", id: b.id, name: b.name, input: b.input || {} });
       else if (b.type === "tool_result") {
@@ -3992,7 +4001,17 @@ function gwConvertStream(fromProto, toProto, meta, onUsage) {
 // ---------- 网关主体 ----------
 function gwCandidates(cfg, allUsable, bodyModel, target, modelsInfo) {
   const owned = (bodyModel && modelsInfo && modelsInfo.index && modelsInfo.index[bodyModel]) || [];
-  let list = allUsable.slice();
+  let pool = allUsable;
+  if (bodyModel) {
+    // 指定了模型就只打「确实拥有它」的线路：/v1/models 的归属表 + 后台手填清单。
+    // 之前 index 为空（新加线路、缓存未刷新）时会按协议随便排，把 glm-4.7-flash
+    // 发到魔搭，上游回一句 Invalid model id，反过来又把这个模型记成"已下线"。
+    const owners = allUsable.filter(
+      (c) => owned.indexOf(c.id) >= 0 || manualModelIds(c.models).indexOf(bodyModel) >= 0
+    );
+    if (owners.length) pool = owners;
+  }
+  let list = pool.slice();
   if (cfg.autoMode === true) {
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -4089,13 +4108,44 @@ async function gwHandle(env, request, target) {
     if (!resp.ok) {
       let detail = "";
       try { detail = (await resp.text()).slice(0, 300); } catch (e) {}
-      // 上游明确说「没有这个模型」时记下来，后续 /v1/models 不再下发，
-      // 用户就不会反复选中一个必然失败的条目。限流/超时/5xx 一律不算。
-      if (looksLikeNoModel(detail)) {
-        markModelDead(env, c.id, useModel).catch(() => {});
+      // 同一个 key 打同一个模型，第一次 429/Invalid model id、第二次就正常 ——
+      // 免费模型共享池和边缘节点未同步都会这样。先重试一次再判死。
+      const retryOnce = async () => {
+        try {
+          const r2 = await fetch(aiEndpoint(c), {
+            method: "POST",
+            headers: aiHeaders(c),
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(180000)
+          });
+          if (r2.ok) {
+            resp = r2;
+            detail = "";
+            return true;
+          }
+          try { detail = (await r2.text()).slice(0, 300); } catch (e) {}
+        } catch (e) {}
+        return false;
+      };
+      let recovered = false;
+      if (resp.status === 429 || resp.status >= 500) {
+        await new Promise((r) => setTimeout(r, 600));
+        recovered = await retryOnce();
       }
-      lastErr = "upstream " + resp.status + (detail ? " " + detail : "");
-      continue;
+      if (!recovered && looksLikeNoModel(detail)) {
+        recovered = await retryOnce();
+        if (!recovered && looksLikeNoModel(detail)) {
+          markModelDead(env, c.id, useModel).catch(() => {});
+        }
+      }
+      if (!recovered) {
+        lastErr = "upstream " + resp.status + (detail ? " " + detail : "");
+        // 排障用：带 x-dsh-debug: 1 时回显实际发出的地址与请求体。
+        if (request.headers.get("x-dsh-debug") === "1") {
+          lastErr += " | url=" + aiEndpoint(c) + " | sent=" + JSON.stringify(payload).slice(0, 300);
+        }
+        continue;
+      }
     }
     const ctype = resp.headers.get("content-type") || "";
     if (isStream && resp.body) {
@@ -4156,10 +4206,224 @@ async function gwHandle(env, request, target) {
     return json({
       error: "model_not_found",
       message: "模型「" + model + "」当前不可用，已从列表中移除，请重新选择一个模型。",
+      // 带上游原话，方便判断是"线路没这个模型"还是"账号没权限"。
+      upstream: String(lastErr).slice(0, 240),
       removed: true
     }, 404);
   }
+  if (/upstream 429/.test(String(lastErr || ""))) {
+    return fail("rate_limited", "\u514D\u8D39\u6A21\u578B\u5F53\u524D\u6392\u961F\u4E2D\uFF08\u5E73\u53F0\u9650\u6D41\uFF09\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
+  }
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr || "unknown"), 502);
+}
+
+/// 语音 / 图像这类「文件端点」的纯透传。
+///
+/// 设计前提：中转站不存任何文件 —— 请求体只在这一跳的内存里存在，
+/// 不写 D1 / KV / R2，也不进日志和错误信息；响应体直接流回客户端。
+function gwUpstreamBase(c, sub) {
+  const base = (c.baseUrl || "").replace(/\/+$/, "");
+  // baseUrl 已经带版本段（/v1、/v4/...）就不再补，避免拼成 /v1/v1。
+  if (/\/v\d+$/i.test(base)) return base + sub;
+  return base + "/v1" + sub;
+}
+function gwPickRoute(usable, model, modelsInfo) {
+  if (!model) return usable[0];
+  const ids = (modelsInfo && modelsInfo.index && modelsInfo.index[model]) || [];
+  for (const id of ids) {
+    const c = usable.find((x) => x.id === id);
+    if (c) return c;
+  }
+  // 手填清单里的模型（可能不在 /v1/models 里，比如 whisper、图像模型）。
+  const manual = usable.find((c) => manualModelIds(c.models).indexOf(model) >= 0);
+  if (manual) return manual;
+  // CF 的模型 ID 自带 @cf/ 前缀，语音/图像模型没进聊天清单也能认出来。
+  if (/^@cf\//.test(model)) {
+    const cf = usable.find((c) => (c.protocol || "") === "cloudflare-ai");
+    if (cf) return cf;
+  }
+  return usable[0];
+}
+async function gwFileRelay(env, request, sub) {
+  const user = await requireUser(env, request, relayToken(request));
+  if (user instanceof Response) return user;
+  const cfg = await readAiConfig(env);
+  if (!cfg) return fail("ai_disabled", "\u5E73\u53F0 AI \u6682\u672A\u5F00\u653E\u3002", 503);
+  const usable = (cfg.configs || []).filter((c) => c.enabled && c.apiKey && c.baseUrl);
+  if (!usable.length) return fail("ai_unconfigured", "\u6CA1\u6709\u53EF\u7528\u7684 AI \u914D\u7F6E\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u3002", 503);
+
+  const LIMIT = 30 * 1024 * 1024;
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > LIMIT) return fail("payload_too_large", "\u6587\u4EF6\u592A\u5927\uFF08\u4E0A\u9650 30MB\uFF09\u3002", 413);
+
+  const ctype = request.headers.get("content-type") || "";
+  let model = "";
+  let raw;
+  let jsonBody = null;
+  let fileBuf = null;
+  const fields = {};
+  if (/multipart\/form-data/i.test(ctype)) {
+    // multipart 必须原样转发：重新拼 boundary 会让上游解析失败。
+    // 只额外读一份出来取 model / file，原件照发；两份都只在内存里。
+    const buf = await request.arrayBuffer();
+    if (buf.byteLength > LIMIT) return fail("payload_too_large", "\u6587\u4EF6\u592A\u5927\uFF08\u4E0A\u9650 30MB\uFF09\u3002", 413);
+    raw = buf;
+    // 自己按字节切 multipart：Workers 的 Response.formData() 对某些客户端拼的
+    // boundary 会直接抛错，而这里只需要 model 和 file 两个字段。
+    const bm = ctype.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
+    const boundary = bm ? (bm[1] || bm[2] || "").trim() : "";
+    if (boundary) {
+      const pick = (name) => {
+        const part = mpPart(buf, name, boundary);
+        return part ? new TextDecoder().decode(part).trim() : "";
+      };
+      model = pick("model");
+      fields.language = pick("language");
+      fields.prompt = pick("prompt");
+      fields.filename = pick("filename");
+      const f = mpPart(buf, "file", boundary);
+      if (f && f.length) fileBuf = f;
+    }
+  } else {
+    const text = await request.text();
+    if (text.length > LIMIT) return fail("payload_too_large", "\u8BF7\u6C42\u592A\u5927\uFF08\u4E0A\u9650 30MB\uFF09\u3002", 413);
+    raw = text;
+    try {
+      jsonBody = JSON.parse(text);
+      if (jsonBody && typeof jsonBody.model === "string") model = jsonBody.model;
+    } catch (e) {}
+  }
+
+  let modelsInfo = null;
+  try { modelsInfo = await gatewayModels(env, false); } catch (e) {}
+  const c = gwPickRoute(usable, model, modelsInfo);
+
+  // Cloudflare 的 OpenAI 兼容层只有 /chat/completions，图像/语音必须走原生
+  // /ai/run/<model>。这里做一层形状转换，把结果包成 OpenAI 的响应格式，
+  // 客户端不用关心上游是哪种协议。全程内存中转，不落任何存储。
+  if ((c.protocol || "") === "cloudflare-ai") {
+    const runUrl = cfRunUrl(c.baseUrl, model);
+    if (runUrl) {
+      const out = await cfFileRun(runUrl, sub, c.apiKey, { json: jsonBody, fileBuf, fields });
+      if (out) return out;
+    }
+  }
+
+  const url = gwUpstreamBase(c, sub);
+  const headers = { authorization: "Bearer " + (c.apiKey || "") };
+  if (ctype) headers["content-type"] = ctype;
+  const accept = request.headers.get("accept");
+  if (accept) headers["accept"] = accept;
+
+  const startedAt = Date.now();
+  let resp;
+  try {
+    resp = await fetch(url, { method: "POST", headers, body: raw, signal: AbortSignal.timeout(300000) });
+  } catch (e) {
+    return fail("upstream_error", "\u4E0A\u6E38\u8FDE\u63A5\u5931\u8D25\uFF1A" + ((e && e.message) || e), 502);
+  }
+  const out = new Headers();
+  for (const k of ["content-type", "content-length", "content-disposition"]) {
+    const v = resp.headers.get(k);
+    if (v) out.set(k, v);
+  }
+  out.set("access-control-allow-origin", "*");
+  out.set("cache-control", "no-store");
+  // 只记「谁在什么时候用了哪个模型」这种元数据，不存请求/响应内容。
+  try {
+    const kind = /audio\//.test(sub) ? "audio" : "images";
+    await env.DB.prepare(
+      "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
+    ).bind(user.id, 0, kind, model || c.defaultModel || "", nowSeconds(), 0, 0, 0, Date.now() - startedAt, "file").run();
+  } catch (e) {}
+  return new Response(resp.body, { status: resp.status, headers: out });
+}
+
+function u8Index(hay, needle, from) {
+  outer: for (let i = from || 0; i <= hay.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+/// 取 multipart 里某个 part 的原始字节（不含头部与结尾 CRLF）。
+function mpPart(buf, name, boundary) {
+  try {
+    const u8 = new Uint8Array(buf);
+    const enc = new TextEncoder();
+    const at = u8Index(u8, enc.encode('name="' + name + '"'), 0);
+    if (at < 0) return null;
+    const hdrEnd = u8Index(u8, enc.encode("\r\n\r\n"), at);
+    if (hdrEnd < 0) return null;
+    const start = hdrEnd + 4;
+    let end = u8Index(u8, enc.encode("\r\n--" + boundary), start);
+    if (end < 0) end = u8.length;
+    return u8.subarray(start, end);
+  } catch (e) {
+    return null;
+  }
+}
+
+/// CF 原生推理地址：把 .../ai/v1 换成 .../ai/run/<model>。
+function cfRunUrl(baseUrl, model) {
+  if (!model) return "";
+  const m = String(baseUrl || "").match(/^(https?:\/\/[^/]+\/client\/v4\/accounts\/[0-9a-f]{32}\/ai)\/v\d+\/?$/i);
+  if (!m) return "";
+  return m[1] + "/run/" + model.replace(/^\/+/, "");
+}
+/// 三种文件端点的 CF 分支。返回 Response 表示已处理，null 表示交给通用透传。
+async function cfFileRun(runUrl, sub, key, ctx) {
+  const H = { authorization: "Bearer " + key, "content-type": "application/json" };
+  const post = (body, timeout) =>
+    fetch(runUrl, { method: "POST", headers: H, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout || 180000) });
+
+  // 文生图：CF 回 {result:{image:"<base64>"}}，包成 OpenAI 的 b64_json。
+  if (/images\/generations/.test(sub)) {
+    const j = ctx.json || {};
+    if (!j.prompt) return fail("invalid_request", "\u7F3A\u5C11 prompt\u3002", 422);
+    // 不同图像模型的入参 schema 差很多（flux 只认 prompt/seed），
+    // 多传字段会被拒，所以只带最通用的 prompt。
+    const body = { prompt: String(j.prompt) };
+    const r = await post(body);
+    const text = await r.text();
+    if (!r.ok) return fail("upstream_error", "\u751F\u56FE\u5931\u8D25\uFF1A" + text.slice(0, 200), 502);
+    let d = null;
+    try { d = JSON.parse(text); } catch (e) {}
+    const img = d && d.result ? (d.result.image || (Array.isArray(d.result) ? d.result[0] : "")) : "";
+    if (!img) return fail("upstream_error", "\u751F\u56FE\u5931\u8D25\uFF1A" + text.slice(0, 200), 502);
+    return json({ created: nowSeconds(), data: [{ b64_json: img }] }, 200, { "access-control-allow-origin": "*" });
+  }
+
+  // 语音合成：CF 直接回音频二进制，把 input 映射成 text。
+  if (/audio\/speech/.test(sub)) {
+    const j = ctx.json || {};
+    if (!j.input) return fail("invalid_request", "\u7F3A\u5C11 input\u3002", 422);
+    const body = { text: String(j.input) };
+    if (j.voice) body.speaker = String(j.voice);
+    const r = await post(body);
+    if (!r.ok) return fail("upstream_error", "\u8BED\u97F3\u5408\u6210\u5931\u8D25\uFF1A" + (await r.text()).slice(0, 200), 502);
+    const h = new Headers();
+    h.set("content-type", r.headers.get("content-type") || "audio/mpeg");
+    h.set("cache-control", "no-store");
+    h.set("access-control-allow-origin", "*");
+    return new Response(r.body, { status: 200, headers: h });
+  }
+
+  // 语音转写：CF 只收字节数组（不是 base64），回 {result:{text}}。
+  if (/audio\/transcriptions/.test(sub)) {
+    if (!ctx.fileBuf) return fail("invalid_request", "\u7F3A\u5C11 file \u5B57\u6BB5\u3002", 422);
+    if (ctx.fileBuf.byteLength > 10 * 1024 * 1024) return fail("payload_too_large", "\u97F3\u9891\u592A\u5927\uFF08\u4E0A\u9650 10MB\uFF09\u3002", 413);
+    const body = { audio: Array.from(new Uint8Array(ctx.fileBuf)) };
+    if (ctx.fields.language) body.language = String(ctx.fields.language);
+    const r = await post(body, 300000);
+    const text = await r.text();
+    if (!r.ok) return fail("upstream_error", "\u8F6C\u5199\u5931\u8D25\uFF1A" + text.slice(0, 200), 502);
+    let d = null;
+    try { d = JSON.parse(text); } catch (e) {}
+    const out = (d && d.result && (d.result.text || d.result.transcript)) || "";
+    return json({ text: String(out) }, 200, { "access-control-allow-origin": "*" });
+  }
+  return null;
 }
 
 async function gwModels(env, request) {
@@ -4228,6 +4492,9 @@ var index_default = {
       response = await gwModelOne(env, request, decodeURIComponent(path.slice("/v1/models/".length)));
     } else if (gwTarget && method === "POST") {
       response = await gwHandle(env, request, gwTarget);
+    } else if ((path.indexOf("/v1/audio/") === 0 || path.indexOf("/v1/images/") === 0) && method === "POST") {
+      // 语音转写/合成、图像生成/编辑：不解析内容，原样转发到上游线路。
+      response = await gwFileRelay(env, request, path.replace(/^\/v1/, ""));
     } else if (path === "/api/v1/auth/oauth/providers" && method === "GET") {
       // 平台账号页打开时会先问「有哪些第三方登录方式」。我们没有配置任何
       // OAuth 应用，返回空列表即让页面退回邮箱/密码登录，而不是 404 报错。
