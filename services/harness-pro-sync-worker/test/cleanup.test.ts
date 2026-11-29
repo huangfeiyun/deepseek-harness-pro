@@ -130,4 +130,13 @@ describe('runCleanup', () => {
     expect(report.deleted.usage).toBe(0);
     expect(report.errors?.[0]).toContain('probe: boom');
   });
+
+  it('把这次的结果记进 cleanup_last，方便确认 cron 真在跑', async () => {
+    const { db, runs } = fakeDb();
+    await runCleanup(env(db));
+    const write = runs.find((r) => r.sql.includes('INSERT OR REPLACE INTO harness_pro_config'));
+    expect(write).toBeTruthy();
+    expect(write!.binds[0]).toBe('cleanup_last');
+    expect(JSON.parse(String(write!.binds[1])).logDays).toBe(7);
+  });
 });

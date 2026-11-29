@@ -1020,15 +1020,26 @@ async function routeAdmin(env: Env, request: Request, path: string): Promise<Res
     if (extra) return extra;
   }
   if (path === '/admin/api/users' && method === 'GET') return adminUsers(env);
-  // 手动跑一次定时清理（cron 每天也会跑，这里是为了不用等到凌晨就能验证）。
-  if (path === '/admin/api/cleanup' && (method === 'POST' || method === 'GET')) {
+  // GET 看上次自动清理的结果（cron 没有日志可翻，靠这条确认它真在跑）；
+  // POST 立刻再跑一次，不用等到凌晨。
+  if (path === '/admin/api/cleanup' && method === 'GET') {
+    let last: unknown = null;
+    try {
+      const row = await env.DB.prepare('SELECT value FROM harness_pro_config WHERE key = ?')
+        .bind(CLEANUP_LAST_KEY)
+        .first<{ value: string }>();
+      last = row?.value ? JSON.parse(row.value) : null;
+    } catch {
+      last = null;
+    }
+    return json({ last, config: await cleanupSettings(env) });
+  }
+  if (path === '/admin/api/cleanup' && method === 'POST') {
     let body: { logDays?: number; aiUsageDays?: number } | null = null;
-    if (method === 'POST') {
-      try {
-        body = (await readJson(request)) as { logDays?: number; aiUsageDays?: number } | null;
-      } catch {
-        body = null;
-      }
+    try {
+      body = (await readJson(request)) as { logDays?: number; aiUsageDays?: number } | null;
+    } catch {
+      body = null;
     }
     return json(await runCleanup(env, body ?? undefined));
   }
@@ -1163,6 +1174,8 @@ async function communityRoute(path: string, method: string): Promise<Response | 
 // gists、存储配额一律不动。保留天数可在 harness_pro_config 的 cleanup 键覆盖：
 //   {"logDays": 7, "aiUsageDays": 30}
 const CLEANUP_CONFIG_KEY = 'cleanup';
+/** 上一次清理的结果，后台 GET /admin/api/cleanup 能翻到（cron 没有日志可查）。 */
+const CLEANUP_LAST_KEY = 'cleanup_last';
 const CLEANUP_DEFAULTS = { logDays: 7, aiUsageDays: 30 };
 const CLEANUP_BATCH = 400;
 const CLEANUP_MAX_ROUNDS = 50;
@@ -1253,6 +1266,13 @@ export async function runCleanup(
     }
   }
   report.ms = Date.now() - started;
+  try {
+    await env.DB.prepare('INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)')
+      .bind(CLEANUP_LAST_KEY, JSON.stringify(report), now)
+      .run();
+  } catch {
+    // 记不上不影响清理本身。
+  }
   return report;
 }
 

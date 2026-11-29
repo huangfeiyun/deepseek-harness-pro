@@ -1351,9 +1351,10 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
 
       <!-- 统计 -->
       <section class="page" data-page="usage">
-        <div class="page-head"><h2>使用统计</h2><p>匿名使用记录与 AI 用量。明文存储，仅保留最近 30 天。</p></div>
+        <div class="page-head"><h2>使用统计</h2><p>匿名使用记录与 AI 用量。明文存储；请求日志保留 7 天、AI 用量明细保留 30 天，每天 04:00 自动清理过期数据。</p></div>
         <div class="card">
-          <div class="toolbar"><b id="usCount" style="font-size:13px">—</b><span class="muted" style="color:var(--muted);font-size:12px">条记录</span><div style="flex:1"></div><button class="btn ghost sm" id="usRefresh">刷新</button><button class="btn danger sm" id="usClean">清理过期</button></div>
+          <div class="toolbar"><b id="usCount" style="font-size:13px">—</b><span class="muted" style="color:var(--muted);font-size:12px">条记录</span><div style="flex:1"></div><button class="btn ghost sm" id="usRefresh">刷新</button><button class="btn danger sm" id="usClean">立即清理</button></div>
+          <div id="clLast" style="font-size:12px;color:var(--muted);margin:0 0 10px">上次自动清理：—</div>
           <div class="tablewrap"><table><thead><tr><th>时间</th><th>事件</th><th>IP</th><th>内容（明文）</th></tr></thead><tbody id="usRows"></tbody></table></div>
         </div>
         <div class="card">
@@ -1625,7 +1626,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   $('cfgUpdateSave').addEventListener('click',function(){var p;try{p=JSON.parse($('cfgUpdate').value)}catch(e){toast('JSON 错误：'+e.message,true);return}req('/admin/api/config/update',{method:'PUT',body:p}).then(function(){toast('更新清单已保存');loadConfig()}).catch(function(e){toast(e.message,true)})});
 
   /* 统计 */
-  function loadUsage(){req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
+  function loadUsage(){req('/admin/api/cleanup').then(function(d){var el=$('clLast');if(!el)return;var l=d.last;if(!l){el.textContent='上次自动清理：还没跑过（每天 04:00 自动执行一次）';return}var t=new Date(new Date(l.at).getTime()+28800000).toISOString().replace('T',' ').slice(0,16);var del=l.deleted||{};var n=0;Object.keys(del).forEach(function(k){if(del[k]>0)n+=del[k]});el.textContent='上次自动清理 '+t+'（北京时间），共删除 '+n+' 条';}).catch(function(){});req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
   $('usRefresh').addEventListener('click',loadUsage);$('aiUsageRefresh').addEventListener('click',loadUsage);
   $('usClean').addEventListener('click',function(){if(!confirm('清理过期数据？请求探针/审计日志/免费额度计数留 7 天，AI 用量明细留 30 天，过期会话立即清。账号、配置快照、卡密、兑换记录不受影响。'))return;req('/admin/api/cleanup',{method:'POST'}).then(function(d){var n=0;var del=d.deleted||{};Object.keys(del).forEach(function(k){if(del[k]>0)n+=del[k]});toast('已清理 '+n+' 条过期数据');loadUsage()}).catch(function(e){toast(e.message,true)})});
 
@@ -3713,11 +3714,21 @@ async function routeAdmin(env, request, path) {
     return json({ ok: true, cutoff });
   }
   // 手动跑一次定时清理（cron 里每天也会跑，这里是为了不用等到凌晨就能验证）。
-  if (path === "/admin/api/cleanup" && (method === "POST" || method === "GET")) {
-    let body = null;
-    if (method === "POST") {
-      try { body = await readJson(request); } catch { body = null; }
+  // GET 看上次自动清理的结果（cron 没有日志可翻，靠这条确认它真在跑）；
+  // POST 立刻再跑一次，不用等到凌晨。
+  if (path === "/admin/api/cleanup" && method === "GET") {
+    let last = null;
+    try {
+      const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = ?").bind(CLEANUP_LAST_KEY).first();
+      last = row && row.value ? JSON.parse(row.value) : null;
+    } catch {
+      last = null;
     }
+    return json({ last, config: await cleanupSettings(env) });
+  }
+  if (path === "/admin/api/cleanup" && method === "POST") {
+    let body = null;
+    try { body = await readJson(request); } catch { body = null; }
     return json(await runCleanup(env, body || void 0));
   }
   if (path === "/admin/api/users" && method === "GET") return adminUsers(env);
@@ -5213,6 +5224,8 @@ async function gwModelOne(env, request, id) {
 // 保留天数可在 harness_pro_config 的 cleanup 键里覆盖：
 //   {"logDays": 7, "aiUsageDays": 30}
 var CLEANUP_CONFIG_KEY = "cleanup";
+// 上一次清理的结果留在配置里，后台 GET /admin/api/cleanup 能翻到。
+var CLEANUP_LAST_KEY = "cleanup_last";
 var CLEANUP_DEFAULTS = { logDays: 7, aiUsageDays: 30 };
 // 一条 DELETE 命中太多行容易把 D1 拖到超时，按主键分批删。
 var CLEANUP_BATCH = 400;
@@ -5305,6 +5318,13 @@ async function runCleanup(env, options) {
     }
   }
   report.ms = Date.now() - started;
+  try {
+    await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)")
+      .bind(CLEANUP_LAST_KEY, JSON.stringify(report), now).run();
+    _configCache.delete(CLEANUP_LAST_KEY);
+  } catch {
+    // 记不上不影响清理本身。
+  }
   return report;
 }
 
