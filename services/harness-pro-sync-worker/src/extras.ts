@@ -216,6 +216,7 @@ function billingFromConfig(cfg) {
     pricePerMinute: num(c.pricePerMinute, 0),
     tokenUnit: Math.max(1, Math.round(num(c.tokenUnit, 1000))),
     timeUnitSec: Math.max(1, Math.round(num(c.timeUnitSec, 60))),
+    dailyFree: Math.max(0, Math.round(num(c.dailyFree, 0))),
   };
 }
 
@@ -324,6 +325,13 @@ export async function handlePublic(env, request, path, method, ctx) {
     try { live = ctx && typeof ctx.liveModels === 'function' ? await ctx.liveModels() : []; } catch {}
     if (!Array.isArray(live)) live = [];
     const models = await readConfiguredModels(env, live);
+    // 公开页展示的价格必须是后台真实配置：原来这里传的是默认值 null，
+    // 导致 /api/relay/info 永远显示 per_request 1 点，与实际计费不符。
+    let liveBilling = billingFromConfig(null);
+    try {
+      const cfgRaw = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first();
+      if (cfgRaw && cfgRaw.value) liveBilling = billingFromConfig(JSON.parse(cfgRaw.value));
+    } catch {}
     const origin = url.origin;
     return ctx.json(
       {
@@ -334,7 +342,7 @@ export async function handlePublic(env, request, path, method, ctx) {
         models: (models.length ? models : live).slice(0, 200),
         promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
         freeNow: !!aiPromo,
-        pricing: await publicPricing(env, billingFromConfig(null)).catch(() => null),
+        pricing: await publicPricing(env, liveBilling).catch(() => null),
       },
       200,
       { 'cache-control': 'no-store' },
