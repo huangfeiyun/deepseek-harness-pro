@@ -12,7 +12,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'forum_paths.dart';
+
 const secondBase = 'https://forum-second.example';
+
+/// The path [path] takes on whichever of the two bases [url] points at.
+String pathOn(Uri url, String path) =>
+    forumPath(path, base: url.host == Uri.parse(secondBase).host ? secondBase : forumDefaultBaseUrl);
 String credentials(String key) => jsonEncode({'key': key, 'client': 'diagnostic-client'});
 http.Response user(String name) => http.Response(
   jsonEncode({
@@ -55,21 +61,21 @@ void main() {
           final entered = Completer<void>(), response = Completer<http.Response>();
           var notifications = 0;
           final client = MockClient((request) async {
-            if (request.url.path == '/session/current.json') {
+            if (request.url.path == pathOn(request.url, '/session/current.json')) {
               if (request.url.host == Uri.parse(secondBase).host) return user('second-user');
               authEntered.complete();
               return authResponse.future;
             }
             if (request.url.host == Uri.parse(secondBase).host) {
-              expect(request.url.path, '/notifications.json');
+              expect(request.url.path, pathOn(request.url, '/notifications.json'));
               return page(9);
             }
-            if (request.url.path == '/notifications/mark-read.json') {
+            if (request.url.path == pathOn(request.url, '/notifications/mark-read.json')) {
               expect(request.method, 'PUT');
               entered.complete();
               return response.future;
             }
-            expect(request.url.path, '/notifications.json');
+            expect(request.url.path, pathOn(request.url, '/notifications.json'));
             if (++notifications > 1) {
               entered.complete();
               return response.future;

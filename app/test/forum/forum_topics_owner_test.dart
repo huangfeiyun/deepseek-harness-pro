@@ -12,7 +12,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'forum_paths.dart';
+
 const secondBase = 'https://forum-second.example';
+
+/// The path [path] takes on whichever of the two bases [url] points at.
+String pathOn(Uri url, String path) =>
+    forumPath(path, base: url.host == Uri.parse(secondBase).host ? secondBase : forumDefaultBaseUrl);
+
 const feed = ForumFeed.latest();
 String credentials(String key) => jsonEncode({'key': key, 'client': 'diagnostic-client'});
 http.Response page(int id, {bool more = false}) => http.Response(
@@ -54,7 +61,7 @@ void main() {
           final release = Completer<http.Response>();
           var hold = false;
           final client = MockClient((request) async {
-            if (request.url.path == '/session/current.json') {
+            if (request.url.path == pathOn(request.url, '/session/current.json')) {
               return http.Response(
                 jsonEncode({
                   'current_user': {
@@ -65,8 +72,8 @@ void main() {
                 200,
               );
             }
-            if (request.url.path == '/user-api-key/revoke') return http.Response('{}', 200);
-            expect(request.url.path, '/latest.json');
+            if (request.url.path == pathOn(request.url, '/user-api-key/revoke')) return http.Response('{}', 200);
+            expect(request.url.path, pathOn(request.url, '/latest.json'));
             if (request.url.host == Uri.parse(secondBase).host) return page(9);
             if (!request.headers.containsKey('User-Api-Key')) return page(8);
             if (hold) {

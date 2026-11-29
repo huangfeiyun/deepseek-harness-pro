@@ -11,7 +11,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'forum_paths.dart';
+
 const secondBase = 'https://forum-second.example';
+
+/// The path [path] takes on whichever of the two bases [url] points at.
+String pathOn(Uri url, String path) =>
+    forumPath(path, base: url.host == Uri.parse(secondBase).host ? secondBase : forumDefaultBaseUrl);
 String credentials(String key) => jsonEncode({'key': key, 'client': 'diagnostic-client'});
 http.Response user(String name) => http.Response(
   jsonEncode({
@@ -59,7 +65,7 @@ void main() {
       final release = Completer<http.Response>();
       var hold = false;
       final client = MockClient((request) async {
-        expect(request.url.path, '/session/current.json');
+        expect(request.url.path, pathOn(request.url, '/session/current.json'));
         if (request.url.host == Uri.parse(secondBase).host) return user('second-user');
         if (hold) {
           entered.complete();

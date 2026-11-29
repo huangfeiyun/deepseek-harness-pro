@@ -12,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'forum_paths.dart';
+
 Map<String, Object> post(int id, String revision) => {
   'id': id,
   'topic_id': 7,
@@ -41,11 +43,11 @@ void main() {
         final entered = Completer<void>(), response = Completer<http.Response>();
         var topicReads = 0;
         final client = MockClient((request) async {
-          if (request.url.path == '/session/current.json') {
+          if (request.url.path == forumPath('/session/current.json')) {
             authEntered.complete();
             return authResponse.future;
           }
-          if (request.url.path == '/t/7.json') {
+          if (request.url.path == forumPath('/t/7.json')) {
             final fresh = ++topicReads > 1;
             // Initial first page has 20/21 posts. After post 1 is deleted,
             // the next topic reload contains 2..21, including a new revision of 21.
@@ -65,7 +67,7 @@ void main() {
               200,
             );
           }
-          expect(request.url.path, '/t/7/posts.json');
+          expect(request.url.path, forumPath('/t/7/posts.json'));
           expect(request.url.queryParametersAll['post_ids[]'], ['21']);
           expect(request.method, 'GET');
           entered.complete();

@@ -12,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'forum_paths.dart';
+
 Future<void> authReady(ProviderContainer c, bool Function(ForumAuthState) matches) async {
   final ready = Completer<void>();
   final sub = c.listen(forumAuthProvider, (_, next) {
@@ -34,11 +36,11 @@ void main() {
         final entered = Completer<void>(), response = Completer<http.Response>();
         var topicReads = 0;
         final client = MockClient((request) async {
-          if (request.url.path == '/session/current.json') {
+          if (request.url.path == forumPath('/session/current.json')) {
             authEntered.complete();
             return authResponse.future;
           }
-          if (request.url.path == '/t/7.json') {
+          if (request.url.path == forumPath('/t/7.json')) {
             final fresh = ++topicReads > 1;
             return http.Response(
               jsonEncode({
@@ -78,7 +80,7 @@ void main() {
             'remove-bookmark' => '/bookmarks/8.json',
             _ => '/bookmarks.json',
           };
-          expect(request.url.path, expectedPath);
+          expect(request.url.path, forumPath(expectedPath));
           expect(request.method, ['unlike', 'remove-bookmark'].contains(operation) ? 'DELETE' : 'POST');
           entered.complete();
           return response.future;
