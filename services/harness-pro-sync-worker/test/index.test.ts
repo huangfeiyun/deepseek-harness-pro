@@ -31,11 +31,17 @@ describe('service metadata', () => {
     expect(body.service).toBe('harness-pro-sync');
   });
 
-  it('describes itself at the root', async () => {
-    const response = await call('/');
+  it('describes itself at /api', async () => {
+    const response = await call('/api');
     const body = (await response.json()) as Record<string, unknown>;
     expect(body.storage).toBe('plaintext');
     expect(body.endpoints).toContain('/admin');
+  });
+
+  it('serves the landing page at the root', async () => {
+    const response = await call('/');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/html');
   });
 
   it('404s unknown paths', async () => {
@@ -122,7 +128,7 @@ describe('admin console', () => {
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ password: 'wrong' }),
+        body: JSON.stringify({ username: 'admin', password: 'wrong' }),
       },
       { ADMIN_PASSWORD: 'correct-horse' },
     );
@@ -135,7 +141,7 @@ describe('admin console', () => {
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ password: 'correct-horse' }),
+        body: JSON.stringify({ username: 'admin', password: 'correct-horse' }),
       },
       { ADMIN_PASSWORD: 'correct-horse' },
     );

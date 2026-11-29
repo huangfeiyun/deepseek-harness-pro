@@ -1,0 +1,43 @@
+// 「部署线上真实代码」用的配置：main 指向 dist/index.js。
+//
+// 为什么需要这个文件：
+//   线上跑的 harness-pro-sync 功能比 src/index.ts 多得多（src 只有 1185 行、
+//   41 条路由，dist 有 5200+ 行、99 条路由：AI 中继、存储、gists、统计、
+//   卡密、后台还几个配置页……）。src 是早期版本的残留，从未跟上线上。
+//   直接 `wrangler deploy`（用 wrangler.jsonc 的 main: src/index.ts）会把这些
+//   功能全部冲掉，只剩账号与配置同步。
+//
+//   所以日常部署请用：
+//       npm run deploy:dist        # wrangler deploy --config wrangler.dist.jsonc
+//   它把 dist/index.js 原样发布，与线上现状一致。
+//
+//   等 src 补齐（或重新成为 dist 的真实来源）之后，再用 wrangler.jsonc 部署，
+//   届时这个文件可以删掉。
+//
+// 除 main 外，其余字段必须与 wrangler.jsonc 保持一致，否则同一个 Worker 会被
+// 反复改动绑定（D1 / KV / 兼容日期）。
+//
+// 注意：这里故意没有写 vars（TOKEN_TTL_SECONDS / MAX_SNAPSHOT_BYTES）和
+// observability。线上现状就是没有这两个明文变量、observability 也未开启，
+// 代码里 ttlSeconds() / maxSnapshotBytes() 的默认值（2592000 / 524288）
+// 与它们完全相同。不写 = 部署时不动这两项，把「发布」收敛成纯粹的换代码。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "harness-pro-sync",
+  "account_id": "34486d6f04f7f4e712b9eaf60139aee8",
+  "main": "dist/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fhysyd-db",
+      "database_id": "7f3974c0-9ab8-4560-9916-b1392c5ae566",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "APK_KV", "id": "e599ae61bf84437c86c0aeb7d0bba234" }
+  ]
+}

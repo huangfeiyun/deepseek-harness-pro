@@ -9,8 +9,10 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "deploy:dist": "wrangler deploy --config wrangler.dist.jsonc",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "d1:migrate:remote": "wrangler d1 execute fhysyd-db --remote --file=migrations/0004_redeem.sql"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261008.1",

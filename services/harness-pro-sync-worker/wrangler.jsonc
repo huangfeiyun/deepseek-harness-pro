@@ -16,6 +16,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "harness-pro-sync",
   "account_id": "34486d6f04f7f4e712b9eaf60139aee8",
+  // ⚠️ 注意：src/index.ts 落后于线上！线上跑的是 dist/index.js（99 条路由，
+  // 含 AI 中继 / 存储 / gists / 统计 / 卡密 / 完整后台），src 只有 41 条。
+  // 直接 `wrangler deploy` 会用 src 覆盖线上，把上面这些功能全部冲掉。
+  // 部署线上现状请用 `npm run deploy:dist`（见 wrangler.dist.jsonc）。
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,

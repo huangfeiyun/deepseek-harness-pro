@@ -26,6 +26,30 @@
 // Data is stored in plaintext by explicit product decision: the administrator
 // console can read and edit every stored field.
 
+// 卡密（兑换码）：逻辑全在 ./redeem.ts，那边自包含、不反向依赖本文件。
+import {
+  adminRedeemDelete,
+  adminRedeemExport,
+  adminRedeemGenerate,
+  adminRedeemList,
+  adminRedeemPatch,
+  adminRedeemSettings,
+  redeemApply,
+  redeemInfo,
+} from './redeem';
+
+// 公告 / 限时活动 / 中转站落地页 / API 密钥。与 dist/extras.js 是同一份实现。
+import {
+  activeNotices,
+  handleAdmin,
+  handlePublic,
+  injectAdmin,
+  injectLanding,
+  relayInfo,
+  relayPageHtml,
+  userFromApiKey,
+} from './extras';
+
 export interface Env {
   DB: D1Database;
   /** Password for the administrator console (wrangler secret put ADMIN_PASSWORD). */
@@ -185,6 +209,24 @@ async function issueUserSession(env: Env, userId: string): Promise<{ token: stri
 async function requireUser(env: Env, request: Request): Promise<UserRow | Response> {
   const token = bearerToken(request);
   if (!token) return fail('invalid_token', 'Missing bearer token.', 401);
+  // 第三方客户端用的是 sk-hp- 密钥，和登录 token 走同一套用户与额度。
+  if (token.startsWith('sk-hp-')) {
+    const got = await userFromApiKey(env, token, { fail });
+    if (!got || got.error || !got.user) {
+      return (got && got.error) || fail('invalid_token', '密钥无效或已被吊销。', 401);
+    }
+    // 和登录会话一样要拦住被封禁的账号，否则封了号还能用密钥继续调用。
+    const flagsRow = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'user_flags'").first<{ value: string }>();
+    if (flagsRow && flagsRow.value) {
+      try {
+        const flags = JSON.parse(flagsRow.value);
+        if (Array.isArray(flags.disabled) && flags.disabled.includes(got.user.id)) {
+          return fail('account_disabled', '账号已被禁用。', 403);
+        }
+      } catch { /* 配置坏了就当没有禁用名单 */ }
+    }
+    return got.user as UserRow;
+  }
   const session = await env.DB.prepare(
     'SELECT user_id, expires_at FROM harness_pro_sessions WHERE token = ?',
   )
@@ -853,7 +895,7 @@ const ADMIN_PAGE = `<!doctype html>
 </html>`;
 
 function adminPage(): Response {
-  return new Response(ADMIN_PAGE, {
+  return new Response(injectAdmin(ADMIN_PAGE), {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
@@ -973,7 +1015,21 @@ async function routeAdmin(env: Env, request: Request, path: string): Promise<Res
 
   if (!(await requireAdmin(env, request))) return fail('unauthorized', '请先登录管理后台。', 401);
 
+  if (path.startsWith('/admin/api/notices') || path.startsWith('/admin/api/promos')) {
+    const extra = await handleAdmin(env, request, path, method, { json, fail, readJson, requireAdmin });
+    if (extra) return extra;
+  }
   if (path === '/admin/api/users' && method === 'GET') return adminUsers(env);
+
+  // 卡密后台。注意必须放在下面那段 users 的 /id 匹配与 404 之前，
+  // 否则 /admin/api/redeem 会被当成「用户 id」处理掉。
+  if (path === '/admin/api/redeem' && method === 'GET') return adminRedeemList(env, new URL(request.url));
+  if (path === '/admin/api/redeem/batch' && method === 'POST') return adminRedeemGenerate(env, request);
+  if (path === '/admin/api/redeem/export' && method === 'GET') return adminRedeemExport(env, new URL(request.url));
+  if (path === '/admin/api/redeem/settings' && method === 'PUT') return adminRedeemSettings(env, request);
+  const redeemMatch = /^\/admin\/api\/redeem\/([^/]+)$/.exec(path);
+  if (redeemMatch && method === 'PUT') return adminRedeemPatch(env, decodeURIComponent(redeemMatch[1] ?? ''), request);
+  if (redeemMatch && method === 'DELETE') return adminRedeemDelete(env, decodeURIComponent(redeemMatch[1] ?? ''));
 
   const match = /^\/admin\/api\/users\/([^/]+)(\/snapshot)?$/.exec(path);
   const rawId = match?.[1];
@@ -1081,7 +1137,7 @@ async function communityRoute(path: string, method: string): Promise<Response | 
     return json({ error: 'not_found' }, 404);
   }
 
-  if (path === '/relay' || path.startsWith('/relay/')) return communityEmpty('relayInfo');
+  if (path === '/ai' || path.startsWith('/relay/')) return communityEmpty('relayInfo');
 
   if (path === '/download' || path === '/download/') return communityPageResponse('下载手机版', '请下载最新版 DeepSeek Harness Pro 安装包。');
   if (path === '/beta' || path.startsWith('/beta/')) return communityPageResponse('公测说明', '当前为公开版本，请直接下载使用。');
@@ -1107,13 +1163,46 @@ export default {
     } else if (path === '/admin' || path.startsWith('/admin/')) {
       response = await routeAdmin(env, request, path);
     } else if (path === '/' && method === 'GET') {
-      response = new Response(LANDING_HTML, {
+      const origin = new URL(request.url).origin;
+      const nlist = await activeNotices(env).catch(() => []);
+      let rinfo = { baseUrl: origin + '/v1', anthropicBaseUrl: origin, modelsUrl: origin + '/v1/models', models: [] as string[], promos: [] as unknown[] };
+      try { rinfo = await relayInfo(env, origin) as typeof rinfo; } catch {}
+      response = new Response(injectLanding(LANDING_HTML, nlist, rinfo), {
         status: 200,
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'public, max-age=300'
         }
       });
+    } else if (path === '/relay' && method === 'GET') {
+      const origin = new URL(request.url).origin;
+      const info = await relayInfo(env, origin);
+      const wantsHtml = String(request.headers.get('accept') || '').includes('text/html');
+      if (wantsHtml) {
+        const nlist = await activeNotices(env).catch(() => []);
+        response = new Response(relayPageHtml(info, nlist), {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache, max-age=0' }
+        });
+      } else {
+        response = json({
+          ok: true,
+          relay: true,
+          baseUrl: info.baseUrl,
+          anthropicBaseUrl: info.anthropicBaseUrl,
+          modelsUrl: info.modelsUrl,
+          protocols: info.protocols,
+          models: info.models,
+          freeNow: info.freeNow,
+          promos: info.promos
+        });
+      }
+    } else if (
+      path === '/api/notices' || path === '/api/promo' || path === '/api/relay/info' ||
+      path === '/api/keys' || path.startsWith('/api/keys/')
+    ) {
+      const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson });
+      response = extra || fail('not_found', 'Not found.', 404);
     } else if (path === '/api' && method === 'GET') {
       response = json({
         service: SERVICE,
@@ -1133,6 +1222,10 @@ export default {
       response = json({ ok: true, service: SERVICE, version: SERVICE_VERSION, time: Date.now() });
     } else if ((path === '/download/apk' || path === '/apk') && (method === 'GET' || method === 'HEAD')) {
       response = await serveApk(env, request);
+    } else if (path === '/api/redeem' && method === 'GET') {
+      response = await redeemInfo(env, request);
+    } else if (path === '/api/redeem' && method === 'POST') {
+      response = await redeemApply(env, request);
     } else if (path === '/api/v1/auth/register' && method === 'POST') {
       response = await register(env, request);
     } else if (path === '/api/v1/auth/login' && method === 'POST') {

@@ -1,3 +1,5 @@
+import { chargeCredits, refundCredits, resolveModelBilling, handleAdminPricing, addScopedCredits, scopedBalances } from "./pricing.js";
+import { activeNotices, activePromos, applyPromo, handleAdmin, handlePublic, injectAdmin, injectLanding, relayInfo, relayPageHtml, userFromApiKey } from "./extras.js";
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -561,6 +563,16 @@ __name2(issueUserSession, "issueUserSession");
 async function requireUser(env, request, tokenOverride) {
   const token = tokenOverride || bearerToken(request);
   if (!token) return fail("invalid_token", "Missing bearer token.", 401);
+  // 第三方客户端（Cursor / Cherry Studio / SDK）用的是 sk-hp- 密钥，
+  // 不是登录会话 token；这里统一收口，让它们和平台账号共用同一套鉴权与额度。
+  if (String(token).startsWith("sk-hp-")) {
+    const got = await userFromApiKey(env, token, { fail });
+    if (!got || got.error || !got.user) {
+      return (got && got.error) || fail("invalid_token", "\u5BC6\u94A5\u65E0\u6548\u6216\u5DF2\u88AB\u540A\u9500\u3002", 401);
+    }
+    if (isUserDisabled(await readUserFlags(env), got.user.id)) return fail("account_disabled", "\u8D26\u53F7\u5DF2\u88AB\u7981\u7528\u3002", 403);
+    return got.user;
+  }
   const session = await env.DB.prepare(
     "SELECT user_id, expires_at FROM harness_pro_sessions WHERE token = ?"
   ).bind(token).first();
@@ -1068,6 +1080,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     <nav class="nav" id="nav">
       <button data-page="dash" class="active">总览<small>平台运行状态一览</small></button>
       <button data-page="users">用户配置<small>账号、AI额度、用量、存储，全部在这</small></button>
+      <button data-page="redeem">卡密<small>生成、导出、停用兑换码</small></button>
       <button data-page="software">软件配置<small>启动公告、平台信息（可视化）</small></button>
       <button data-page="ai">AI 与计费<small>上游线路与扣费规则</small></button>
       <button data-page="storage">网络存储<small>WebDAV 全局配置</small></button>
@@ -1124,6 +1137,77 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
             <tbody id="uRows"></tbody></table>
           </div>
           <div class="empty" id="uEmpty" style="display:none">暂无用户。用户在 App 内注册后会出现在这里。</div>
+        </div>
+      </section>
+
+
+      <!-- 卡密 -->
+      <section class="page" data-page="redeem">
+        <div class="page-head"><h2>卡密</h2><p>生成、导出、停用兑换码。三种类型：AI 额度、会员天数、网络存储空间。卡密由 App 内「账号与同步 › 卡密兑换」使用。</p></div>
+        <div class="stats">
+          <div class="stat"><b id="rcTotal">—</b><span>总生成</span></div>
+          <div class="stat"><b id="rcUnused">—</b><span>未使用</span></div>
+          <div class="stat"><b id="rcUsed">—</b><span>已使用</span></div>
+          <div class="stat"><b id="rcDisabled">—</b><span>已停用</span></div>
+        </div>
+
+        <div class="card">
+          <h3>生成卡密</h3>
+          <p class="lead">每张卡密只对应一种类型。生成后会立刻显示可复制的明文，请及时保存——卡密不加密存储，但列表里只展示分组格式。</p>
+          <div class="grid2">
+            <div class="field"><label>类型</label><span class="desc">决定兑换后给用户加什么。</span>
+              <select id="rcKind">
+                <option value="credits">AI 额度（点）</option>
+                <option value="days">会员天数（天）</option>
+                <option value="storage">存储空间（MB）</option>
+              </select>
+            </div>
+            <div class="field"><label>适用范围</label><span class="desc">限定额度只能花在某个分组 / 模型上；会员与存储卡不支持。</span>
+              <select id="rcScope">
+                <option value="all">全站通用</option>
+                <option value="group">指定分组</option>
+                <option value="model">指定模型</option>
+              </select>
+            </div>
+            <div class="field" id="rcScopeWrap" style="display:none"><label>范围值</label><span class="desc">分组从「计费规则」里选，模型名可直接填。</span>
+              <input id="rcScopeVal" list="rcScopeList" placeholder="分组 id 或模型名">
+              <datalist id="rcScopeList"></datalist>
+            </div>
+            <div class="field"><label>每张数量</label><span class="desc">额度填点数；会员填天数；存储填 MB（1024 = 1GB）。</span><input id="rcAmount" value="100" inputmode="numeric"></div>
+            <div class="field"><label>生成张数</label><span class="desc">单次最多 500 张。</span><input id="rcCount" value="10" inputmode="numeric"></div>
+            <div class="field"><label>卡密长度</label><span class="desc">8–32 位，默认 12 位，去掉易混的 I/O/0/1。</span><input id="rcLen" value="12" inputmode="numeric"></div>
+            <div class="field"><label>前缀（可选）</label><span class="desc">例如 VIP，方便按活动区分。</span><input id="rcPrefix" placeholder="VIP"></div>
+            <div class="field"><label>卡密有效期（天）</label><span class="desc">0 表示长期有效。与会员时长无关，只是这张卡本身能不能再兑换。</span><input id="rcExp" value="0" inputmode="numeric"></div>
+          </div>
+          <div class="field"><label>备注</label><span class="desc">只给后台看，例如「双十一活动」。</span><input id="rcNote" placeholder="双十一活动"></div>
+          <div class="actions"><button class="btn" id="rcGen">生成</button><button class="btn ghost" id="rcCopy">复制本次结果</button></div>
+          <div class="field" id="rcOutput" style="display:none"><label>生成结果</label><span class="desc">每行一张，可直接复制发给用户。</span><textarea id="rcOutText" spellcheck="false" style="min-height:150px"></textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>购买链接与兑换开关</h3>
+          <p class="lead">App 兑换页里的「购买卡密」按钮会打开这个链接。留空则 App 不显示购买按钮。关闭兑换开关后，用户提交卡密会直接失败，已发出的卡密仍可保留。</p>
+          <div class="field"><label>购买链接</label><span class="desc">填完整地址，例如 https://shop.example.com/dshp 。</span><input id="rcShop" placeholder="https://"></div>
+          <div class="field"><label>页内说明</label><span class="desc">显示在 App 兑换页购买按钮下面的一行小字。</span><input id="rcShopNote" placeholder="购买后自动发货，卡密可在 1 分钟内使用"></div>
+          <div class="field"><label>兑换开关</label><span class="desc">关闭后 App 仍能看到入口，但提交会提示未开放。</span>
+            <select id="rcEnabled"><option value="1">开放</option><option value="0">关闭</option></select>
+          </div>
+          <div class="actions"><button class="btn" id="rcSave">保存设置</button></div>
+        </div>
+
+        <div class="card">
+          <h3>卡密列表</h3>
+          <div class="toolbar">
+            <select id="rcStatus"><option value="all">全部</option><option value="unused">未使用</option><option value="used">已使用</option><option value="disabled">已停用</option></select>
+            <input class="input" id="rcSearch" placeholder="搜索卡密">
+            <button class="btn ghost sm" id="rcReload">刷新</button>
+            <button class="btn ghost sm" id="rcExport">导出 CSV</button>
+          </div>
+          <div class="tablewrap">
+            <table><thead><tr><th>卡密</th><th>类型</th><th>数量</th><th>批次</th><th>状态</th><th>使用时间</th><th>操作</th></tr></thead>
+            <tbody id="rcRows"></tbody></table>
+          </div>
+          <div class="empty" id="rcEmpty" style="display:none">还没有卡密。在上面生成一批就会出现在这里。</div>
         </div>
       </section>
 
@@ -1320,9 +1404,135 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   $('logout').addEventListener('click',logout);$('logoutTop').addEventListener('click',logout);
 
   /* 导航 */
-  document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-page');document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='users')loadUsers();if(p==='software')loadSoftware();if(p==='ai')loadAi();if(p==='storage')loadStorage();if(p==='app')loadConfig();if(p==='update')loadConfig();if(p==='usage')loadUsage();if(p==='dash')loadDash()})});
+  document.querySelectorAll('#nav button').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-page');document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.page').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='users')loadUsers();if(p==='software')loadSoftware();if(p==='ai')loadAi();if(p==='storage')loadStorage();if(p==='app')loadConfig();if(p==='update')loadConfig();if(p==='redeem')loadRedeem();if(p==='usage')loadUsage();if(p==='dash')loadDash()})});
 
   function loadAll(){loadUsers();loadSoftware();loadDash();req('/admin/api/config').then(loadConfigInto).catch(function(){})}
+
+  /* 卡密 */
+  var rcCodes = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] }) }
+  function loadRedeem() {
+    var st = $('rcStatus').value, q = $('rcSearch').value;
+    req('/admin/api/redeem?status=' + encodeURIComponent(st) + '&q=' + encodeURIComponent(q)).then(function (d) {
+      rcCodes = d.codes || [];
+      var s = d.stats || {};
+      $('rcTotal').textContent = s.total == null ? '—' : s.total;
+      $('rcUnused').textContent = s.unused == null ? '—' : s.unused;
+      $('rcUsed').textContent = s.used == null ? '—' : s.used;
+      $('rcDisabled').textContent = s.disabled == null ? '—' : s.disabled;
+      if (d.settings) {
+        $('rcShop').value = d.settings.shopUrl || '';
+        $('rcEnabled').value = d.settings.enabled ? '1' : '0';
+        $('rcShopNote').value = d.settings.note || '';
+      }
+      renderRedeem();
+    }).catch(function (e) { toast(e.message, true) });
+  }
+  function renderRedeem() {
+    var tb = $('rcRows'); tb.innerHTML = '';
+    if (!rcCodes.length) { $('rcEmpty').style.display = 'block'; return }
+    $('rcEmpty').style.display = 'none';
+    rcCodes.forEach(function (c) {
+      var state = c.usedBy ? '已使用' : (c.disabled ? '已停用' : '未使用');
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td><code>' + esc(c.pretty) + '</code></td>'
+        + '<td>' + esc(c.label) + (c.scopeType && c.scopeType !== 'all' ? '<div style="font-size:11px;color:#ffc454">' + esc(c.scopeType === 'group' ? '限定分组 ' + c.scopeValue : '限定模型 ' + c.scopeValue) + '</div>' : '') + '</td>'
+        + '<td>' + esc(c.amount) + ' ' + esc(c.unit) + '</td>'
+        + '<td>' + esc(c.batch || '—') + '</td>'
+        + '<td>' + state + '</td>'
+        + '<td>' + fmt(c.usedAt) + '</td>'
+        + '<td><button class="btn ghost sm" data-rc-toggle="' + esc(c.code) + '">' + (c.disabled ? '启用' : '停用') + '</button> '
+        + '<button class="btn ghost sm" data-rc-del="' + esc(c.code) + '">删除</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll('[data-rc-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var code = b.getAttribute('data-rc-toggle');
+        var cur = rcCodes.filter(function (x) { return x.code === code })[0];
+        req('/admin/api/redeem/' + encodeURIComponent(code), { method: 'PUT', body: { disabled: !cur.disabled } })
+          .then(function () { toast('已更新'); loadRedeem() }).catch(function (e) { toast(e.message, true) });
+      });
+    });
+    tb.querySelectorAll('[data-rc-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var code = b.getAttribute('data-rc-del');
+        if (!confirm('删除后无法恢复，确定删掉这张卡？')) return;
+        req('/admin/api/redeem/' + encodeURIComponent(code), { method: 'DELETE' })
+          .then(function () { toast('已删除'); loadRedeem() }).catch(function (e) { toast(e.message, true) });
+      });
+    });
+  }
+  function syncScopeUi() {
+    var credits = $('rcKind').value === 'credits';
+    if (!credits) $('rcScope').value = 'all';
+    $('rcScope').disabled = !credits;
+    $('rcScopeWrap').style.display = (!credits || $('rcScope').value === 'all') ? 'none' : '';
+  }
+  if ($('rcKind')) $('rcKind').addEventListener('change', syncScopeUi);
+  if ($('rcScope')) $('rcScope').addEventListener('change', syncScopeUi);
+  function loadScopeOptions() {
+    req('/admin/api/pricing').then(function (d) {
+      var dl = $('rcScopeList'); if (!dl) return;
+      dl.innerHTML = '';
+      (d.rules || []).forEach(function (r) {
+        if (r.kind === 'group') {
+          var o = document.createElement('option');
+          o.value = r.id; o.label = '分组：' + r.name;
+          dl.appendChild(o);
+        }
+      });
+      (d.rules || []).forEach(function (r) {
+        if (r.kind === 'model') {
+          String(r.pattern || '').split(/[\\n,]/).forEach(function (m) {
+            m = m.trim(); if (!m || m.indexOf('*') >= 0) return;
+            var o = document.createElement('option'); o.value = m; o.label = '模型：' + m;
+            dl.appendChild(o);
+          });
+        }
+      });
+    }).catch(function () {});
+  }
+  syncScopeUi(); loadScopeOptions();
+  $('rcGen').addEventListener('click', function () {
+    var body = {
+      kind: $('rcKind').value,
+      amount: Number($('rcAmount').value),
+      count: Number($('rcCount').value),
+      length: Number($('rcLen').value),
+      prefix: $('rcPrefix').value,
+      expiresInDays: Number($('rcExp').value),
+      note: $('rcNote').value,
+      scopeType: $('rcScope').value,
+      scopeValue: $('rcScopeVal').value
+    };
+    if (!(body.amount > 0)) { toast('每张数量要大于 0', true); return }
+    $('rcGen').disabled = true;
+    req('/admin/api/redeem/batch', { method: 'POST', body: body }).then(function (d) {
+      $('rcGen').disabled = false;
+      $('rcOutput').style.display = '';
+      $('rcOutText').value = d.text || '';
+      toast('已生成 ' + (d.codes || []).length + ' 张');
+      loadRedeem();
+    }).catch(function (e) { $('rcGen').disabled = false; toast(e.message, true) });
+  });
+  $('rcCopy').addEventListener('click', function () {
+    var v = $('rcOutText').value;
+    if (!v) { toast('还没有生成结果', true); return }
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast('已复制') }).catch(function () { toast('复制失败，请手动选中', true) });
+    else { $('rcOutText').select(); document.execCommand('copy'); toast('已复制') }
+  });
+  $('rcSave').addEventListener('click', function () {
+    req('/admin/api/redeem/settings', { method: 'PUT', body: { shopUrl: $('rcShop').value, note: $('rcShopNote').value, enabled: $('rcEnabled').value === '1' } })
+      .then(function (d) { toast('已保存，App 下次打开即生效'); if (d.settings) $('rcShopNote').value = d.settings.note || '' })
+      .catch(function (e) { toast(e.message, true) });
+  });
+  $('rcReload').addEventListener('click', loadRedeem);
+  $('rcStatus').addEventListener('change', loadRedeem);
+  $('rcSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadRedeem() });
+  $('rcExport').addEventListener('click', function () {
+    var st = $('rcStatus').value;
+    window.location.href = '/admin/api/redeem/export?status=' + encodeURIComponent(st);
+  });
 
   /* 总览 */
   function loadDash(){req('/admin/api/users').then(function(d){users=d.users||[];$('sUsers').textContent=users.length;$('sSnaps').textContent=users.filter(function(u){return!!u.snapshot}).length}).catch(function(){});req('/admin/api/ai-usage').then(function(d){var rows=d.usage||[];$('sAiCalls').textContent=rows.length;var cost=0;rows.forEach(function(r){cost+=Number(r.cost||0)});$('sAiCost').textContent=cost}).catch(function(){})}
@@ -1706,6 +1916,7 @@ async function aiConfigPublic(env, request) {
     // 所以这里必须把后台启用的线路**全部**返回，不能按名字去重——同名线路
     // 也是两条独立配置，合并会让其中一条在 App 里消失。hidden 仅用于后台
     // 临时隐藏某条渠道（能力仍在，网关照样能路由到它）。
+    redeem: await redeemReadSettings(env),
     routes: list
       .filter((c) => c.hidden !== true)
       .map((c) => ({ id: c.id, name: String(c.name || c.id || "").trim(), protocol: c.protocol }))
@@ -1754,7 +1965,11 @@ async function aiRelay(env, request) {
       const _t = candidates[_i]; candidates[_i] = candidates[_j]; candidates[_j] = _t;
     }
   }
-  const billing = billingConfig(cfg);
+  const globalBilling = billingConfig(cfg);
+  // 每个模型 / 分组可以单独定价；没命中规则就用后台的全局默认。
+  const priced = await resolveModelBilling(env, globalBilling, (candidates[0] && candidates[0].defaultModel) || "").catch(() => ({ billing: globalBilling, scopeKeys: [], rule: null }));
+  const billing = priced.billing;
+  const scopeKeys = priced.scopeKeys || [];
   const upfront = preCharge(billing);
   const bal = await getCredits(env, user.id);
   if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
@@ -1762,7 +1977,8 @@ async function aiRelay(env, request) {
   const body = await readJson(request);
   if (!body) return fail("invalid_request", "invalid body.", 422);
   const isStream = body.stream === true;
-  if (upfront > 0) await addCredits(env, user.id, -upfront);
+  let receipt = null;
+  if (upfront > 0) receipt = await chargeCredits(env, user.id, upfront, scopeKeys);
   let lastErr = null;
   for (const c of candidates) {
     let resp;
@@ -1791,9 +2007,12 @@ async function aiRelay(env, request) {
       const tokIn = typeof tok === "number" ? 0 : (Number(tok.in) || 0);
       const tokOut = typeof tok === "number" ? 0 : (Number(tok.out) || 0);
       const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
-      const safeCost = Number.isFinite(cost) ? cost : 0;
-      const refund = upfront - safeCost;
-      if (refund !== 0) await addCredits(env, user.id, refund);
+      let safeCost = Number.isFinite(cost) ? cost : 0;
+      // 限时免费 / 限时减免：命中活动就按折后价结算，余额里自然体现。
+      try { const pr = await applyPromo(env, safeCost); safeCost = pr.cost; } catch {}
+      const diff = upfront - safeCost;
+      if (diff > 0) await refundCredits(env, user.id, receipt, diff);
+      else if (diff < 0) await chargeCredits(env, user.id, -diff, scopeKeys);
       await env.DB.prepare(
         "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
       ).bind(user.id, tokTotal, c.protocol, c.defaultModel, nowSeconds(), safeCost,
@@ -1813,7 +2032,7 @@ async function aiRelay(env, request) {
     return new Response(text, { status: resp.status, headers });
   }
   // 全部失败：退还预扣
-  if (upfront > 0) await addCredits(env, user.id, upfront);
+  if (upfront > 0) await refundCredits(env, user.id, receipt, upfront);
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -1856,6 +2075,9 @@ async function adminAiConfigPut(env, request) {
   normalized._note = "\u660E\u6587\u5B58\u50A8\uFF0C\u540E\u53F0\u53EF\u6539";
   const text = JSON.stringify(normalized, null, 2);
   await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)").bind(AI_CONFIG_KEY, text, nowSeconds()).run();
+  // 配置有 30 秒进程内缓存，保存后必须立刻失效；否则后台刚改完线路，
+  // 网关还会按旧配置跑半分钟，表现为「保存了但没生效」。
+  _configCache.delete(AI_CONFIG_KEY);
   return json({ ok: true });
 }
 __name(adminAiConfigPut, "adminAiConfigPut");
@@ -1894,6 +2116,409 @@ async function adminCreditsList(env) {
   return json({ credits: rows?.results || [] });
 }
 __name(adminCreditsList, "adminCreditsList");
+
+// ---------- 卡密（兑换码） ----------
+// 一张卡密只对应一种类型：加 AI 额度 / 加会员天数 / 加网络存储空间。
+// 核销用「先抢占再生效」：UPDATE ... WHERE used_by IS NULL，changes 为 0 就说明
+// 这张卡已经被别人用掉，避免同一张卡被并发兑换两次。
+// 卡密本身的有效期（expires_at）与账号会员时长无关，过期卡不能再兑换。
+var REDEEM_SHOP_URL_KEY = "redeem_shop_url";
+var REDEEM_ENABLED_KEY = "redeem_enabled";
+var REDEEM_NOTE_KEY = "redeem_note";
+var REDEEM_KINDS = { credits: "\u989D\u5EA6", days: "\u4F1A\u5458\u5929\u6570", storage: "\u5B58\u50A8\u7A7A\u95F4" };
+var REDEEM_KIND_UNITS = { credits: "\u70B9", days: "\u5929", storage: "MB" };
+// 去掉 I/O/0/1 这些手抄容易看错的字符。
+var REDEEM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var REDEEM_MAX_BATCH = 500;
+var REDEEM_DEFAULT_LEN = 12;
+var REDEEM_MIN_LEN = 8;
+var REDEEM_MAX_LEN = 32;
+
+function redeemNormalize(input) {
+  return String(input == null ? "" : input).toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+// 展示用分组：每 4 位加一个连字符，纯排版，存储永远是紧凑大写。
+function redeemPretty(code) {
+  var s = String(code || "");
+  var out = [];
+  for (var i = 0; i < s.length; i += 4) out.push(s.slice(i, i + 4));
+  return out.join("-");
+}
+function redeemRandom(len) {
+  var buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  var s = "";
+  for (var i = 0; i < len; i++) s += REDEEM_ALPHABET[buf[i] % REDEEM_ALPHABET.length];
+  return s;
+}
+function redeemKindLabel(kind) {
+  return REDEEM_KINDS[kind] || String(kind || "");
+}
+function redeemKindUnit(kind) {
+  return REDEEM_KIND_UNITS[kind] || "";
+}
+async function redeemReadSettings(env) {
+  var shopUrl = await readConfigValue(env, REDEEM_SHOP_URL_KEY, "");
+  var enabledRaw = await readConfigValue(env, REDEEM_ENABLED_KEY, "1");
+  var note = await readConfigValue(env, REDEEM_NOTE_KEY, "");
+  return { enabled: String(enabledRaw) !== "0", shopUrl: String(shopUrl || ""), note: String(note || "") };
+}
+async function getMembership(env, userId) {
+  try {
+    const row = await env.DB.prepare("SELECT until FROM harness_pro_membership WHERE user_id = ?").bind(userId).first();
+    return row?.until ?? 0;
+  } catch {
+    return 0;
+  }
+}
+// 未过期就在原到期时间上顺延，已过期（或从没有过）就从现在起算，
+// 避免用户连买两张反而比单买一张更短。
+async function addMembershipDays(env, userId, days) {
+  const now = nowSeconds();
+  const cur = await getMembership(env, userId);
+  const base = cur > now ? cur : now;
+  const until = base + Math.round(days) * 86400;
+  await env.DB.prepare(
+    "INSERT INTO harness_pro_membership (user_id,until,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET until = excluded.until, updated_at = excluded.updated_at"
+  ).bind(userId, until, now).run();
+  return until;
+}
+async function addStorageQuotaMb(env, user, mb) {
+  const delta = Math.round(mb) * 1048576;
+  await env.DB.prepare(
+    "INSERT INTO harness_pro_storage_quota (user_id,quota_bytes,updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET quota_bytes = quota_bytes + excluded.quota_bytes, updated_at = excluded.updated_at"
+  ).bind(user.id, delta, nowSeconds()).run();
+  return getStorageQuota(env, user);
+}
+function redeemMembershipView(until) {
+  const now = nowSeconds();
+  const active = until > now;
+  return {
+    until,
+    active,
+    daysLeft: active ? Math.ceil((until - now) / 86400) : 0
+  };
+}
+// GET /api/redeem —— App 兑换页打开时读一次：开关、购买链接、我的额度与会员。
+async function redeemInfo(env, request) {
+  const user = await requireUser(env, request);
+  if (user instanceof Response) return user;
+  const settings = await redeemReadSettings(env);
+  const credits = await getCredits(env, user.id);
+  const until = await getMembership(env, user.id);
+  let history = [];
+  try {
+    const rows = await env.DB.prepare(
+      "SELECT code,kind,amount,created_at FROM harness_pro_redeem_log WHERE user_id = ? ORDER BY created_at DESC LIMIT 20"
+    ).bind(user.id).all();
+    history = (rows?.results || []).map((r) => ({
+      code: redeemPretty(r.code),
+      kind: r.kind,
+      label: redeemKindLabel(r.kind),
+      amount: r.amount,
+      unit: redeemKindUnit(r.kind),
+      at: r.created_at
+    }));
+  } catch {
+    history = [];
+  }
+  return json({
+    enabled: settings.enabled,
+    shopUrl: settings.shopUrl,
+    note: settings.note,
+    credits,
+    membership: redeemMembershipView(until),
+    kinds: Object.keys(REDEEM_KINDS).map((k) => ({ kind: k, label: REDEEM_KINDS[k], unit: REDEEM_KIND_UNITS[k] })),
+    scoped: await scopedBalances(env, user.id),
+    history
+  });
+}
+// POST /api/redeem { code } —— 核销。失败原因要具体，用户才知道是打错了还是被别人用了。
+async function redeemApply(env, request) {
+  const user = await requireUser(env, request);
+  if (user instanceof Response) return user;
+  const settings = await redeemReadSettings(env);
+  if (!settings.enabled) return fail("redeem_disabled", "\u5151\u6362\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002", 503);
+  const body = await readJson(request);
+  const code = redeemNormalize(body?.code);
+  if (code.length < REDEEM_MIN_LEN) return fail("invalid_code", "\u5361\u5BC6\u683C\u5F0F\u4E0D\u5BF9\uFF0C\u8BF7\u68C0\u67E5\u540E\u91CD\u8BD5\u3002", 422);
+  // 用 * 读取：新老库都能跑（scope_type / scope_value 是后加的列）。
+  const row = await env.DB.prepare("SELECT * FROM harness_pro_redeem_codes WHERE code = ?").bind(code).first();
+  if (!row) return fail("code_not_found", "\u5361\u5BC6\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9\u662F\u5426\u8F93\u9519\u3002", 404);
+  if (row.disabled) return fail("code_disabled", "\u8FD9\u5F20\u5361\u5BC6\u5DF2\u88AB\u505C\u7528\uFF0C\u8BF7\u8054\u7CFB\u5BA2\u670D\u3002", 410);
+  if (row.used_by) {
+    if (row.used_by === user.id) return fail("code_used_by_me", "\u8FD9\u5F20\u5361\u5BC6\u4F60\u5DF2\u7ECF\u5151\u6362\u8FC7\u4E86\u3002", 409);
+    return fail("code_used", "\u8FD9\u5F20\u5361\u5BC6\u5DF2\u88AB\u4F7F\u7528\u3002", 409);
+  }
+  const now = nowSeconds();
+  if (row.expires_at && row.expires_at <= now) return fail("code_expired", "\u8FD9\u5F20\u5361\u5BC6\u5DF2\u8FC7\u671F\u3002", 410);
+  const kind = redeemKindLabel(row.kind) ? row.kind : null;
+  if (!kind) return fail("code_broken", "\u5361\u5BC6\u7C7B\u578B\u65E0\u6548\uFF0C\u8BF7\u8054\u7CFB\u5BA2\u670D\u3002", 422);
+  // 抢占：只有把 used_by 从 NULL 改成自己的那次才算成功。
+  const claim = await env.DB.prepare(
+    "UPDATE harness_pro_redeem_codes SET used_by = ?, used_at = ? WHERE code = ? AND used_by IS NULL AND disabled = 0"
+  ).bind(user.id, now, code).run();
+  if (!claim?.meta?.changes) return fail("code_used", "\u8FD9\u5F20\u5361\u5BC6\u5DF2\u88AB\u4F7F\u7528\u3002", 409);
+  let credits = await getCredits(env, user.id);
+  let until = await getMembership(env, user.id);
+  let quotaBytes = null;
+  // 限定范围的额度卡：钱只能花在指定模型 / 分组上。
+  const scopeType = String(row.scope_type || "all");
+  const scopeValue = String(row.scope_value || "");
+  const scopeKey = scopeType === "group" && scopeValue ? "group:" + scopeValue
+    : scopeType === "model" && scopeValue ? "model:" + scopeValue : "";
+  try {
+    if (kind === "credits") {
+      if (scopeKey) {
+        await addScopedCredits(env, user.id, Math.round(row.amount), scopeKey);
+        credits = await getCredits(env, user.id);
+      } else {
+        credits = await addCredits(env, user.id, Math.round(row.amount));
+      }
+    } else if (kind === "days") {
+      until = await addMembershipDays(env, user.id, row.amount);
+    } else if (kind === "storage") {
+      quotaBytes = await addStorageQuotaMb(env, user, row.amount);
+    }
+  } catch (e) {
+    // 生效失败就把卡退回未使用，别让用户白丢一张卡。
+    await env.DB.prepare("UPDATE harness_pro_redeem_codes SET used_by = NULL, used_at = NULL WHERE code = ? AND used_by = ?")
+      .bind(code, user.id).run().catch(() => {});
+    return fail("redeem_failed", "\u5151\u6362\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 500, { detail: String(e && e.message || e) });
+  }
+  try {
+    await env.DB.prepare(
+      "INSERT INTO harness_pro_redeem_log (code,user_id,kind,amount,balance_after,created_at) VALUES (?,?,?,?,?,?)"
+    ).bind(code, user.id, kind, Math.round(row.amount), credits, now).run();
+  } catch {}
+  return json({
+    ok: true,
+    kind,
+    label: redeemKindLabel(kind),
+    amount: Math.round(row.amount),
+    unit: redeemKindUnit(kind),
+    credits,
+    membership: redeemMembershipView(until),
+    quotaBytes,
+    scopeType: scopeType,
+    scopeValue: scopeValue
+  });
+}
+// ---- 后台：卡密管理 ----
+async function adminRedeemList(env, url) {
+  const status = String(url.searchParams.get("status") || "all");
+  const batch = String(url.searchParams.get("batch") || "").trim();
+  const q = redeemNormalize(url.searchParams.get("q") || "");
+  const limit = Math.min(2000, Math.max(1, Number(url.searchParams.get("limit")) || 500));
+  let where = "1=1";
+  const args = [];
+  if (status === "unused") where += " AND used_by IS NULL AND disabled = 0";
+  else if (status === "used") where += " AND used_by IS NOT NULL";
+  else if (status === "disabled") where += " AND disabled = 1";
+  if (batch) {
+    where += " AND batch = ?";
+    args.push(batch);
+  }
+  if (q) {
+    where += " AND code LIKE ?";
+    args.push("%" + q + "%");
+  }
+  const rows = await env.DB.prepare(
+    `SELECT * FROM harness_pro_redeem_codes WHERE ${where} ORDER BY created_at DESC, code LIMIT ${limit}`
+  ).bind(...args).all();
+  const stat = await env.DB.prepare(
+    "SELECT COUNT(*) AS total, SUM(CASE WHEN used_by IS NOT NULL THEN 1 ELSE 0 END) AS used, SUM(CASE WHEN used_by IS NULL AND disabled = 0 THEN 1 ELSE 0 END) AS unused, SUM(CASE WHEN disabled = 1 THEN 1 ELSE 0 END) AS disabled FROM harness_pro_redeem_codes"
+  ).first();
+  const batches = await env.DB.prepare(
+    "SELECT batch, COUNT(*) AS total, SUM(CASE WHEN used_by IS NOT NULL THEN 1 ELSE 0 END) AS used, MAX(created_at) AS created_at FROM harness_pro_redeem_codes WHERE batch IS NOT NULL GROUP BY batch ORDER BY MAX(created_at) DESC LIMIT 30"
+  ).all();
+  return json({
+    codes: (rows?.results || []).map((r) => ({
+      code: r.code,
+      pretty: redeemPretty(r.code),
+      kind: r.kind,
+      label: redeemKindLabel(r.kind),
+      unit: redeemKindUnit(r.kind),
+      amount: r.amount,
+      batch: r.batch,
+      note: r.note,
+      createdAt: r.created_at,
+      expiresAt: r.expires_at,
+      usedBy: r.used_by,
+      usedAt: r.used_at,
+      disabled: !!r.disabled,
+      scopeType: r.scope_type || "all",
+      scopeValue: r.scope_value || ""
+    })),
+    stats: {
+      total: stat?.total ?? 0,
+      used: stat?.used ?? 0,
+      unused: stat?.unused ?? 0,
+      disabled: stat?.disabled ?? 0
+    },
+    batches: batches?.results || [],
+    settings: await redeemReadSettings(env)
+  });
+}
+async function adminRedeemGenerate(env, request) {
+  const body = await readJson(request) || {};
+  const kind = String(body.kind || "").trim().toLowerCase();
+  if (!REDEEM_KINDS[kind]) return fail("invalid_request", "\u5361\u5BC6\u7C7B\u578B\u53EA\u80FD\u662F credits / days / storage\u3002", 422);
+  const amount = Math.round(Number(body.amount));
+  if (!Number.isFinite(amount) || amount <= 0) return fail("invalid_request", "\u6570\u91CF\u5FC5\u987B\u662F\u6B63\u6574\u6570\u3002", 422);
+  const count = Math.round(Number(body.count) || 1);
+  if (!Number.isFinite(count) || count < 1 || count > REDEEM_MAX_BATCH) {
+    return fail("invalid_request", `\u5355\u6B21\u751F\u6210\u6570\u91CF\u9700\u5728 1\u2013${REDEEM_MAX_BATCH} \u4E4B\u95F4\u3002`, 422);
+  }
+  let len = Math.round(Number(body.length) || REDEEM_DEFAULT_LEN);
+  if (!Number.isFinite(len) || len < REDEEM_MIN_LEN || len > REDEEM_MAX_LEN) {
+    return fail("invalid_request", `\u5361\u5BC6\u957F\u5EA6\u9700\u5728 ${REDEEM_MIN_LEN}\u2013${REDEEM_MAX_LEN} \u4F4D\u4E4B\u95F4\u3002`, 422);
+  }
+  const prefix = redeemNormalize(body.prefix).slice(0, 8);
+  if (len <= prefix.length) len = prefix.length + REDEEM_MIN_LEN;
+  const note = String(body.note || "").slice(0, 200);
+  // 卡密范围：all=全站通用；group=只能用于某个分组；model=只能用于某个模型。
+  let scopeType = String(body.scopeType || "all").trim().toLowerCase();
+  let scopeValue = String(body.scopeValue || "").trim().slice(0, 120);
+  if (!["all", "group", "model"].includes(scopeType)) {
+    return fail("invalid_scope", "\u5361\u5BC6\u8303\u56F4\u53EA\u80FD\u662F all / group / model\u3002", 422);
+  }
+  if (scopeType === "all") scopeValue = "";
+  if (scopeType !== "all" && kind !== "credits") {
+    return fail("scope_unsupported", "\u53EA\u6709\u989D\u5EA6\u5361\u652F\u6301\u9650\u5B9A\u8303\u56F4\uFF1B\u4F1A\u5458\u5929\u6570\u4E0E\u5B58\u50A8\u7A7A\u95F4\u59CB\u7EC8\u5168\u8D26\u53F7\u751F\u6548\u3002", 422);
+  }
+  if (scopeType !== "all" && !scopeValue) {
+    return fail("invalid_scope", "\u8BF7\u9009\u62E9\u6216\u586B\u5199\u5177\u4F53\u7684\u8303\u56F4\u3002", 422);
+  }
+  if (scopeType === "group") {
+    const g = await env.DB.prepare("SELECT id FROM harness_pro_model_rules WHERE id = ? AND kind = 'group'").bind(scopeValue).first().catch(() => null);
+    if (!g) return fail("scope_not_found", "\u5206\u7EC4\u4E0D\u5B58\u5728\uFF0C\u8BF7\u5148\u5728\u300C\u8BA1\u8D39\u89C4\u5219\u300D\u91CC\u521B\u5EFA\u3002", 422);
+  }
+  let expiresAt = null;
+  const days = Number(body.expiresInDays);
+  if (Number.isFinite(days) && days > 0) expiresAt = nowSeconds() + Math.round(days) * 86400;
+  const now = nowSeconds();
+  const batch = String(body.batch || "").trim().slice(0, 40) || "B" + now.toString(36).toUpperCase() + redeemRandom(4);
+  // 生成时排除已存在的号：先用一条查询拿全量 code 前缀做去重（单批最多 500，足够）。
+  const existing = new Set();
+  try {
+    const rows = await env.DB.prepare("SELECT code FROM harness_pro_redeem_codes").all();
+    for (const r of rows?.results || []) existing.add(r.code);
+  } catch {}
+  const made = [];
+  const stmts = [];
+  let guard = 0;
+  while (made.length < count && guard < count * 40) {
+    guard++;
+    const rest = len - prefix.length;
+    const code = prefix + redeemRandom(rest);
+    if (existing.has(code)) continue;
+    existing.add(code);
+    made.push(code);
+    stmts.push(
+      env.DB.prepare(
+        "INSERT OR IGNORE INTO harness_pro_redeem_codes (code,kind,amount,batch,note,created_at,expires_at,disabled,scope_type,scope_value) VALUES (?,?,?,?,?,?,?,0,?,?)"
+      ).bind(code, kind, amount, batch, note, now, expiresAt, scopeType, scopeValue)
+    );
+  }
+  if (!made.length) return fail("generate_failed", "\u751F\u6210\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002", 500);
+  await env.DB.batch(stmts);
+  return json({
+    ok: true,
+    batch,
+    kind,
+    label: redeemKindLabel(kind),
+    amount,
+    unit: redeemKindUnit(kind),
+    scopeType,
+    scopeValue,
+    expiresAt,
+    codes: made.map((c) => ({ code: c, pretty: redeemPretty(c) })),
+    text: made.map((c) => redeemPretty(c)).join("\n")
+  });
+}
+async function adminRedeemPatch(env, code, request) {
+  const body = await readJson(request) || {};
+  const norm = redeemNormalize(code);
+  const row = await env.DB.prepare("SELECT code FROM harness_pro_redeem_codes WHERE code = ?").bind(norm).first();
+  if (!row) return fail("not_found", "\u5361\u5BC6\u4E0D\u5B58\u5728\u3002", 404);
+  if (body.disabled !== undefined) {
+    const d = body.disabled;
+    let asBool = null;
+    if (typeof d === "boolean") asBool = d;
+    else if (d === 1 || d === 0 || d === "1" || d === "0") asBool = String(d) === "1";
+    if (asBool === null) return fail("invalid_disabled", "disabled 只接受 true/false 或 1/0。", 422);
+    await env.DB.prepare("UPDATE harness_pro_redeem_codes SET disabled = ? WHERE code = ?").bind(asBool ? 1 : 0, norm).run();
+  }
+  if (typeof body.note === "string") {
+    await env.DB.prepare("UPDATE harness_pro_redeem_codes SET note = ? WHERE code = ?").bind(body.note.slice(0, 200), norm).run();
+  }
+  return json({ ok: true, code: norm });
+}
+async function adminRedeemDelete(env, code) {
+  const norm = redeemNormalize(code);
+  const res = await env.DB.prepare("DELETE FROM harness_pro_redeem_codes WHERE code = ?").bind(norm).run();
+  return json({ ok: true, deleted: res?.meta?.changes ?? 0 });
+}
+// 导出 CSV：Excel 直接双击能打开，BOM 保证中文不乱码。
+async function adminRedeemExport(env, url) {
+  const batch = String(url.searchParams.get("batch") || "").trim();
+  const status = String(url.searchParams.get("status") || "all");
+  let where = "1=1";
+  const args = [];
+  if (batch) {
+    where += " AND batch = ?";
+    args.push(batch);
+  }
+  if (status === "unused") where += " AND used_by IS NULL AND disabled = 0";
+  else if (status === "used") where += " AND used_by IS NOT NULL";
+  const rows = await env.DB.prepare(
+    `SELECT * FROM harness_pro_redeem_codes WHERE ${where} ORDER BY created_at DESC, code`
+  ).bind(...args).all();
+  const head = ["卡密", "类型", "范围", "数量", "单位", "批次", "备注", "生成时间", "过期时间", "状态", "使用者", "使用时间"];
+  const tsfmt = (t) => (t ? new Date(t * 1000).toISOString().replace("T", " ").slice(0, 19) : "");
+  const lines = [head.join(",")];
+  for (const r of rows?.results || []) {
+    const st = r.used_by ? "\u5DF2\u4F7F\u7528" : r.disabled ? "\u5DF2\u505C\u7528" : "\u672A\u4F7F\u7528";
+    lines.push([
+      redeemPretty(r.code),
+      redeemKindLabel(r.kind),
+      (r.scope_type === "group" ? "分组 " + (r.scope_value || "") : r.scope_type === "model" ? "模型 " + (r.scope_value || "") : "全站"),
+      r.amount,
+      redeemKindUnit(r.kind),
+      r.batch || "",
+      (r.note || "").replace(/"/g, '""'),
+      tsfmt(r.created_at),
+      tsfmt(r.expires_at),
+      st,
+      r.used_by || "",
+      tsfmt(r.used_at)
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  }
+  return new Response("\uFEFF" + lines.join("\r\n"), {
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="redeem-codes-${Date.now()}.csv"`,
+      "cache-control": "no-store"
+    }
+  });
+}
+
+// 后台：购买链接、兑换开关、说明文案。写在 harness_pro_config 里，
+// 和 App 下发的其它配置同一张表，App 侧通过 /api/redeem 读到。
+async function adminRedeemSettings(env, request) {
+  const body = await readJson(request) || {};
+  const now = nowSeconds();
+  const write = async (key, value) => {
+    await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)").bind(key, value, now).run();
+    try { _configCache.delete(key); } catch {}
+  };
+  if (typeof body.shopUrl === "string") await write(REDEEM_SHOP_URL_KEY, body.shopUrl.trim().slice(0, 500));
+  if (typeof body.note === "string") await write(REDEEM_NOTE_KEY, body.note.slice(0, 500));
+  if (body.enabled !== undefined) await write(REDEEM_ENABLED_KEY, body.enabled ? "1" : "0");
+  return json({ ok: true, settings: await redeemReadSettings(env) });
+}
+
 async function adminCreditSet(env, userId, request) {
   const body = await readJson(request);
   const balance = Number(body?.balance);
@@ -2328,6 +2953,7 @@ async function adminStoragePut(env, request) {
   const cfg = { ...STORAGE_DEFAULT_CFG, ...body };
   cfg.defaultQuota = Math.max(0, Number(cfg.defaultQuota) || 0);
   await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)").bind(STORAGE_CONFIG_KEY, JSON.stringify(cfg, null, 2), Math.floor(Date.now() / 1e3)).run();
+  _configCache.delete(STORAGE_CONFIG_KEY);
   return json({ ok: true, storage: cfg });
 }
 __name(adminStoragePut, "adminStoragePut");
@@ -2462,7 +3088,7 @@ __name(serveSoftwareConfig, "serveSoftwareConfig");
 __name(adminUserAiUsage, "adminUserAiUsage");
 
 function adminPage() {
-  return new Response(ADMIN_PAGE, {
+  return new Response(injectAdmin(ADMIN_PAGE), {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
@@ -2926,6 +3552,14 @@ async function routeAdmin(env, request, path) {
   if (path === "/admin/logout" && method === "POST") return adminLogout(request);
   if (!path.startsWith("/admin/api/")) return fail("not_found", "Not found.", 404);
   if (!await requireAdmin(env, request)) return fail("unauthorized", "\u8BF7\u5148\u767B\u5F55\u7BA1\u7406\u540E\u53F0\u3002", 401);
+  if (path === "/admin/api/pricing" || path.startsWith("/admin/api/pricing/")) {
+    const extra = await handleAdminPricing(env, request, path, method, { json, fail, readJson, requireAdmin });
+    if (extra) return extra;
+  }
+  if (path.startsWith("/admin/api/notices") || path.startsWith("/admin/api/promos")) {
+    const extra = await handleAdmin(env, request, path, method, { json, fail, readJson, requireAdmin });
+    if (extra) return extra;
+  }
   if (path === "/admin/api/software" && method === "GET") return adminSoftwareGet(env);
   if (path === "/admin/api/software" && method === "PUT") return adminSoftwarePut(env, request);
   if (path === "/admin/api/ai-usage" && method === "GET") return adminAiUsage(env);
@@ -2933,6 +3567,13 @@ async function routeAdmin(env, request, path) {
   if (path === "/admin/api/ai-config" && method === "PUT") return adminAiConfigPut(env, request);
   if (path === "/admin/api/ai-discover" && method === "POST") return adminAiDiscover(env, request);
   if (path === "/admin/api/credits" && method === "GET") return adminCreditsList(env);
+  if (path === "/admin/api/redeem" && method === "GET") return adminRedeemList(env, new URL(request.url));
+  if (path === "/admin/api/redeem/batch" && method === "POST") return adminRedeemGenerate(env, request);
+  if (path === "/admin/api/redeem/export" && method === "GET") return adminRedeemExport(env, new URL(request.url));
+  if (path === "/admin/api/redeem/settings" && method === "PUT") return adminRedeemSettings(env, request);
+  const redeemMatch = /^\/admin\/api\/redeem\/([^/]+)$/.exec(path);
+  if (redeemMatch && method === "PUT") return adminRedeemPatch(env, decodeURIComponent(redeemMatch[1]), request);
+  if (redeemMatch && method === "DELETE") return adminRedeemDelete(env, decodeURIComponent(redeemMatch[1]));
   if (path === "/admin/api/ai-usage" && method === "GET") return adminAiUsage(env);
   if (path === "/admin/api/storage" && method === "GET") return adminStorageGet(env);
   if (path === "/admin/api/storage" && method === "PUT") return adminStoragePut(env, request);
@@ -4048,21 +4689,29 @@ async function gwHandle(env, request, target) {
   let model = ir.model;
   if (!model && modelsInfo && modelsInfo.models.length) model = modelsInfo.models[0];
   const candidates = gwCandidates(cfg, allUsable, model, target, modelsInfo);
-  const billing = billingConfig(cfg);
+  const globalBilling = billingConfig(cfg);
+  const priced = await resolveModelBilling(env, globalBilling, model).catch(() => ({ billing: globalBilling, scopeKeys: [], rule: null }));
+  const billing = priced.billing;
+  const scopeKeys = priced.scopeKeys || [];
   const upfront = preCharge(billing);
   const bal = await getCredits(env, user.id);
   if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
   if (upfront === 0 && bal <= CREDIT_FLOOR) return fail("no_credits", "\u989D\u5EA6\u5DF2\u7528\u5B8C\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
-  if (upfront > 0) await addCredits(env, user.id, -upfront);
+  // 预扣按「模型额度 -> 分组额度 -> 全局」的顺序走，回执用于原路退款。
+  let receipt = null;
+  if (upfront > 0) receipt = await chargeCredits(env, user.id, upfront, scopeKeys);
   const record = async (info) => {
     const tok = info?.tokens || {};
     const tokTotal = typeof tok === "number" ? tok : Number(tok.total) || 0;
     const tokIn = typeof tok === "number" ? 0 : Number(tok.in) || 0;
     const tokOut = typeof tok === "number" ? 0 : Number(tok.out) || 0;
     const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
-    const safeCost = Number.isFinite(cost) ? cost : 0;
-    const refund = upfront - safeCost;
-    if (refund !== 0) await addCredits(env, user.id, refund);
+    let safeCost = Number.isFinite(cost) ? cost : 0;
+    // 限时免费 / 限时减免：命中活动就按折后价结算，余额里自然体现。
+    try { const pr = await applyPromo(env, safeCost); safeCost = pr.cost; } catch {}
+    const diff = upfront - safeCost;
+    if (diff > 0) await refundCredits(env, user.id, receipt, diff);
+    else if (diff < 0) await chargeCredits(env, user.id, -diff, scopeKeys);
     await env.DB.prepare(
       "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
     ).bind(user.id, tokTotal, target, info?.model || model, nowSeconds(), safeCost, tokIn, tokOut, info?.durationMs || 0, billing.mode).run();
@@ -4512,6 +5161,10 @@ var index_default = {
     const community = await communityRoute(path, method);
     if (community !== null) {
       response = community;
+    } else if (path === "/api/redeem" && method === "GET") {
+      response = await redeemInfo(env, request);
+    } else if (path === "/api/redeem" && method === "POST") {
+      response = await redeemApply(env, request);
     } else if (path === "/api/ai/config" && method === "GET") {
       response = await aiConfigPublic(env, request);
     } else if (path.startsWith("/api/ai/relay") && method === "POST") {
@@ -4527,8 +5180,45 @@ var index_default = {
       response = u instanceof Response ? u : await apiStorage(env, request, path, u);
     } else if (path === "/admin" || path.startsWith("/admin/")) {
       response = await routeAdmin(env, request, path);
+    } else if (path === "/ai" && method === "GET") {
+      // 同一个地址有两种消费方：浏览器要页面，App / SDK 要 JSON 探测结果。
+      // 用 Accept 协商，比拆成两个路径更省事，也不会破坏 App 里已经写死的
+      // relayServer 地址（BUILTIN_APP_CONFIG.relayServer 就是 /relay）。
+      const origin = url.origin;
+      const info = await relayInfo(env, origin);
+      const wantsHtml = String(request.headers.get("accept") || "").indexOf("text/html") >= 0;
+      if (wantsHtml) {
+        const nlist = await activeNotices(env).catch(() => []);
+        response = new Response(relayPageHtml(info, nlist), {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache, max-age=0" }
+        });
+      } else {
+        response = json({
+          ok: true,
+          relay: true,
+          baseUrl: info.baseUrl,
+          anthropicBaseUrl: info.anthropicBaseUrl,
+          modelsUrl: info.modelsUrl,
+          protocols: info.protocols,
+          models: info.models,
+          freeNow: info.freeNow,
+          promos: info.promos,
+          pricing: info.pricing || null
+        });
+      }
+    } else if (
+      path === "/api/notices" || path === "/api/promo" || path === "/api/relay/info" ||
+      path === "/api/keys" || path.startsWith("/api/keys/")
+    ) {
+      const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson });
+      response = extra || fail("not_found", "Not found.", 404);
     } else if (path === "/" && method === "GET") {
-      response = new Response(LANDING_HTML, {
+      const origin = url.origin;
+      const nlist = await activeNotices(env).catch(() => []);
+      let rinfo = { baseUrl: origin + "/v1", anthropicBaseUrl: origin, modelsUrl: origin + "/v1/models", models: [], promos: [] };
+      try { rinfo = await relayInfo(env, origin); } catch {}
+      response = new Response(injectLanding(LANDING_HTML, nlist, rinfo), {
         status: 200,
         headers: {
           "content-type": "text/html; charset=utf-8",
@@ -4707,6 +5397,7 @@ async function communityRoute(path, method) {
       return new Response(null, { status: 404, headers: { "content-type": "application/octet-stream" } });
     return json({ error: "unavailable" }, 503);
   }
+  if (path === "/relay" || path.startsWith("/relay/")) return communityEmpty("relayInfo");
   if (path === "/forum" || path === "/forum/") return communityPageResponse("\u8BBA\u575B\u6682\u672A\u5F00\u653E", "\u793E\u533A\u8BBA\u575B\u5F53\u524D\u672A\u5F00\u653E\uFF0C\u656C\u8BF7\u671F\u5F85\u3002");
   if (path.startsWith("/forum/")) {
     const sub = path.slice("/forum/".length);
@@ -4721,7 +5412,6 @@ async function communityRoute(path, method) {
     if (method === "DELETE") return new Response(null, { status: 204 });
     return json({ error: "not_found" }, 404);
   }
-  if (path === "/relay" || path.startsWith("/relay/")) return communityEmpty("relayInfo");
   if (path === "/download" || path === "/download/") return communityPageResponse("\u4E0B\u8F7D\u624B\u673A\u7248", "\u8BF7\u4E0B\u8F7D\u6700\u65B0\u7248 DeepSeek Harness Pro \u5B89\u88C5\u5305\u3002");
   if (path === "/beta" || path.startsWith("/beta/")) return communityPageResponse("\u516C\u6D4B\u8BF4\u660E", "\u5F53\u524D\u4E3A\u516C\u5F00\u7248\u672C\uFF0C\u8BF7\u76F4\u63A5\u4E0B\u8F7D\u4F7F\u7528\u3002");
   return null;
