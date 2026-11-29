@@ -22,6 +22,8 @@
   // 部署线上现状请用 `npm run deploy:dist`（见 wrangler.dist.jsonc）。
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  // 与 wrangler.dist.jsonc 保持一致：每天 20:00 UTC（北京 04:00）跑定时清理。
+  "triggers": { "crons": ["0 20 * * *"] },
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },

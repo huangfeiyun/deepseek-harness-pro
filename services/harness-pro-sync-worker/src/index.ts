@@ -1020,6 +1020,18 @@ async function routeAdmin(env: Env, request: Request, path: string): Promise<Res
     if (extra) return extra;
   }
   if (path === '/admin/api/users' && method === 'GET') return adminUsers(env);
+  // 手动跑一次定时清理（cron 每天也会跑，这里是为了不用等到凌晨就能验证）。
+  if (path === '/admin/api/cleanup' && (method === 'POST' || method === 'GET')) {
+    let body: { logDays?: number; aiUsageDays?: number } | null = null;
+    if (method === 'POST') {
+      try {
+        body = (await readJson(request)) as { logDays?: number; aiUsageDays?: number } | null;
+      } catch {
+        body = null;
+      }
+    }
+    return json(await runCleanup(env, body ?? undefined));
+  }
 
   // 卡密后台。注意必须放在下面那段 users 的 /id 匹配与 404 之前，
   // 否则 /admin/api/redeem 会被当成「用户 id」处理掉。
@@ -1146,6 +1158,104 @@ async function communityRoute(path: string, method: string): Promise<Response | 
 }
 
 
+// ===================== 每日清理（Cron Trigger）=====================
+// 只清「只增不改、留着也没人看」的日志/临时数据；账号、快照、卡密、兑换记录、
+// gists、存储配额一律不动。保留天数可在 harness_pro_config 的 cleanup 键覆盖：
+//   {"logDays": 7, "aiUsageDays": 30}
+const CLEANUP_CONFIG_KEY = 'cleanup';
+const CLEANUP_DEFAULTS = { logDays: 7, aiUsageDays: 30 };
+const CLEANUP_BATCH = 400;
+const CLEANUP_MAX_ROUNDS = 50;
+
+export interface CleanupReport {
+  ok: boolean;
+  at: string;
+  logDays: number;
+  aiUsageDays: number;
+  deleted: Record<string, number>;
+  errors?: string[];
+  ms: number;
+}
+
+async function cleanupSettings(env: Env): Promise<typeof CLEANUP_DEFAULTS> {
+  const cfg = { logDays: CLEANUP_DEFAULTS.logDays, aiUsageDays: CLEANUP_DEFAULTS.aiUsageDays };
+  try {
+    const raw = await readConfigValue(env, CLEANUP_CONFIG_KEY, null);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    for (const key of Object.keys(cfg) as Array<keyof typeof cfg>) {
+      const n = Number(parsed?.[key]);
+      if (Number.isFinite(n) && n >= 1 && n <= 365) cfg[key] = Math.floor(n);
+    }
+  } catch {
+    // 配置坏了就用默认值，清理本身不能因此停摆。
+  }
+  return cfg;
+}
+
+/** 按主键分批删，一条 DELETE 命中太多行容易把 D1 拖到超时。 */
+async function purgeRows(
+  env: Env,
+  pk: string,
+  table: string,
+  where: string,
+  binds: unknown[],
+): Promise<number> {
+  const sql = `DELETE FROM ${table} WHERE ${pk} IN (SELECT ${pk} FROM ${table} WHERE ${where} LIMIT ${CLEANUP_BATCH})`;
+  let total = 0;
+  for (let round = 0; round < CLEANUP_MAX_ROUNDS; round += 1) {
+    const res = await env.DB.prepare(sql).bind(...binds).run();
+    const n = Number((res as { meta?: { changes?: number } } | null)?.meta?.changes ?? 0) || 0;
+    total += n;
+    if (n < CLEANUP_BATCH) break;
+  }
+  return total;
+}
+
+export async function runCleanup(
+  env: Env,
+  options?: { logDays?: number; aiUsageDays?: number },
+): Promise<CleanupReport> {
+  const started = Date.now();
+  const now = Math.floor(started / 1000);
+  const cfg = await cleanupSettings(env);
+  const logDays = Math.min(Math.max(Math.floor(Number(options?.logDays) || cfg.logDays), 1), 365);
+  const aiUsageDays = Math.min(Math.max(Math.floor(Number(options?.aiUsageDays) || cfg.aiUsageDays), 1), 365);
+  const logCutoff = now - logDays * 86400;
+  const aiCutoff = now - aiUsageDays * 86400;
+  // 免费额度按东八区自然日分桶，比这更早的桶已经没用。
+  const dailyCutoff = new Date(started + 8 * 3600 * 1000 - logDays * 86400000).toISOString().slice(0, 10);
+
+  const report: CleanupReport = {
+    ok: true,
+    at: new Date(started).toISOString(),
+    logDays,
+    aiUsageDays,
+    deleted: {},
+    ms: 0,
+  };
+  const jobs: Array<[string, () => Promise<number>]> = [
+    ['probe', () => purgeRows(env, 'id', 'harness_pro_probe', 'ts < ?', [logCutoff])],
+    ['usage', () => purgeRows(env, 'id', 'harness_pro_usage', 'created_at < ?', [logCutoff])],
+    ['aiUsage', () => purgeRows(env, 'id', 'harness_pro_ai_usage', 'created_at < ?', [aiCutoff])],
+    ['dailyFree', () => purgeRows(env, 'rowid', 'harness_pro_daily_free', 'day < ?', [dailyCutoff])],
+    ['sessions', () => purgeRows(env, 'token', 'harness_pro_sessions', 'expires_at <= ?', [now])],
+    ['adminSessions', () => purgeRows(env, 'token', 'harness_pro_admin_sessions', 'expires_at <= ?', [now])],
+  ];
+  for (const [name, job] of jobs) {
+    // 一张表出错（比如某个环境还没建）不该拖累其他表。
+    try {
+      report.deleted[name] = await job();
+    } catch (err) {
+      report.deleted[name] = -1;
+      report.ok = false;
+      report.errors ??= [];
+      report.errors.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  report.ms = Date.now() - started;
+  return report;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -1248,5 +1358,22 @@ export default {
       response = new Response(response.body, { status: response.status, headers });
     }
     return response;
+  },
+
+  /** Cron Trigger（wrangler 的 triggers.crons，每天 20:00 UTC / 北京 04:00）。 */
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    const task = runCleanup(env)
+      .then((report) => {
+        console.log(`cleanup.done ${JSON.stringify(report)}`);
+        return report;
+      })
+      .catch((err: unknown) => {
+        console.error(`cleanup.failed ${err instanceof Error ? err.message : String(err)}`);
+      });
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(task);
+      return;
+    }
+    await task;
   },
 };

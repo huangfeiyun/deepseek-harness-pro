@@ -1627,7 +1627,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* 统计 */
   function loadUsage(){req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
   $('usRefresh').addEventListener('click',loadUsage);$('aiUsageRefresh').addEventListener('click',loadUsage);
-  $('usClean').addEventListener('click',function(){if(!confirm('清理 30 天前的过期统计记录？'))return;req('/admin/api/usage',{method:'DELETE'}).then(function(){toast('已清理过期数据');loadUsage()}).catch(function(e){toast(e.message,true)})});
+  $('usClean').addEventListener('click',function(){if(!confirm('清理过期数据？请求探针/审计日志/免费额度计数留 7 天，AI 用量明细留 30 天，过期会话立即清。账号、配置快照、卡密、兑换记录不受影响。'))return;req('/admin/api/cleanup',{method:'POST'}).then(function(d){var n=0;var del=d.deleted||{};Object.keys(del).forEach(function(k){if(del[k]>0)n+=del[k]});toast('已清理 '+n+' 条过期数据');loadUsage()}).catch(function(e){toast(e.message,true)})});
 
   /* 启动：已登录则进入 */
   req('/admin/api/users').then(showApp).catch(showLogin);
@@ -3712,6 +3712,14 @@ async function routeAdmin(env, request, path) {
     await env.DB.prepare("DELETE FROM harness_pro_usage WHERE created_at < ?").bind(cutoff).run();
     return json({ ok: true, cutoff });
   }
+  // 手动跑一次定时清理（cron 里每天也会跑，这里是为了不用等到凌晨就能验证）。
+  if (path === "/admin/api/cleanup" && (method === "POST" || method === "GET")) {
+    let body = null;
+    if (method === "POST") {
+      try { body = await readJson(request); } catch { body = null; }
+    }
+    return json(await runCleanup(env, body || void 0));
+  }
   if (path === "/admin/api/users" && method === "GET") return adminUsers(env);
   const match = /^\/admin\/api\/users\/([^/]+)(\/snapshot|\/disable|\/ai-usage)?$/.exec(path);
   const rawId = match?.[1];
@@ -5192,6 +5200,114 @@ async function gwModelOne(env, request, id) {
   }, 200, { "access-control-allow-origin": "*" });
 }
 
+// ===================== 每日清理（Cron Trigger）=====================
+// 只清「只增不改、留着也没人看」的日志/临时数据：
+//   harness_pro_probe          失败请求探针（排查用，几天前的没人看）
+//   harness_pro_usage          App 上报的审计事件
+//   harness_pro_ai_usage       AI 调用明细（后台对账要看，比日志留得久）
+//   harness_pro_sessions       登录会话（过期即废）
+//   harness_pro_admin_sessions 后台会话（过期即废）
+//   harness_pro_daily_free     每日免费额度计数（跨天就归零，历史行无用）
+//   ai_model_dead 记录         上游标成「坏模型」的 JSON（14 天后自动清）
+// 账号、配置快照、卡密、兑换记录、gists、存储配额一律不动。
+// 保留天数可在 harness_pro_config 的 cleanup 键里覆盖：
+//   {"logDays": 7, "aiUsageDays": 30}
+var CLEANUP_CONFIG_KEY = "cleanup";
+var CLEANUP_DEFAULTS = { logDays: 7, aiUsageDays: 30 };
+// 一条 DELETE 命中太多行容易把 D1 拖到超时，按主键分批删。
+var CLEANUP_BATCH = 400;
+var CLEANUP_MAX_ROUNDS = 50;
+
+async function cleanupSettings(env) {
+  var cfg = { logDays: CLEANUP_DEFAULTS.logDays, aiUsageDays: CLEANUP_DEFAULTS.aiUsageDays };
+  try {
+    const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = ?").bind(CLEANUP_CONFIG_KEY).first();
+    const parsed = row && row.value ? JSON.parse(row.value) : null;
+    for (const key in cfg) {
+      const n = Number(parsed && parsed[key]);
+      if (Number.isFinite(n) && n >= 1 && n <= 365) cfg[key] = Math.floor(n);
+    }
+  } catch {
+  }
+  return cfg;
+}
+
+async function purgeRows(env, pk, table, where, binds) {
+  const sql = "DELETE FROM " + table + " WHERE " + pk + " IN (SELECT " + pk + " FROM " + table + " WHERE " + where + " LIMIT " + CLEANUP_BATCH + ")";
+  let total = 0;
+  for (let round = 0; round < CLEANUP_MAX_ROUNDS; round += 1) {
+    const res = await env.DB.prepare(sql).bind(...binds).run();
+    const n = Number(res && res.meta ? res.meta.changes : 0) || 0;
+    total += n;
+    if (n < CLEANUP_BATCH) break;
+  }
+  return total;
+}
+
+// 「坏模型」记录是个 JSON，平时只在写新坏模型时顺手清；这里按 TTL 的两倍兜底，
+// 保证它不会因为长期没人踩坑而一直留着几百个早就恢复的条目。
+async function pruneModelDead(env, now) {
+  try {
+    const dead = await readModelDead(env);
+    let removed = 0;
+    for (const key of Object.keys(dead)) {
+      const t = dead[key];
+      if (typeof t !== "number" || now - t > MODEL_DEAD_TTL_SEC * 2) {
+        delete dead[key];
+        removed += 1;
+      }
+    }
+    if (removed > 0) {
+      await env.DB.prepare("INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)")
+        .bind(MODEL_DEAD_KEY, JSON.stringify(dead), now).run();
+      _configCache.delete(MODEL_DEAD_KEY);
+    }
+    return removed;
+  } catch {
+    return 0;
+  }
+}
+
+async function runCleanup(env, options) {
+  const started = Date.now();
+  const now = Math.floor(started / 1000);
+  const cfg = await cleanupSettings(env);
+  const opts = options && typeof options === "object" ? options : {};
+  const logDays = Math.min(Math.max(Math.floor(Number(opts.logDays) || cfg.logDays), 1), 365);
+  const aiUsageDays = Math.min(Math.max(Math.floor(Number(opts.aiUsageDays) || cfg.aiUsageDays), 1), 365);
+  const logCutoff = now - logDays * 86400;
+  const aiCutoff = now - aiUsageDays * 86400;
+  // 东八区自然日：免费额度按这一天分桶，比它早的桶已经没用。
+  const shanghai = new Date(started + 8 * 3600 * 1000);
+  const dailyCutoff = new Date(shanghai.getTime() - logDays * 86400000).toISOString().slice(0, 10);
+
+  const report = {
+    ok: true, at: new Date(started).toISOString(), logDays, aiUsageDays, deleted: {}
+  };
+  const jobs = [
+    ["probe", () => purgeRows(env, "id", "harness_pro_probe", "ts < ?", [logCutoff])],
+    ["usage", () => purgeRows(env, "id", "harness_pro_usage", "created_at < ?", [logCutoff])],
+    ["aiUsage", () => purgeRows(env, "id", "harness_pro_ai_usage", "created_at < ?", [aiCutoff])],
+    ["dailyFree", () => purgeRows(env, "rowid", "harness_pro_daily_free", "day < ?", [dailyCutoff])],
+    ["modelDead", () => pruneModelDead(env, now)],
+    ["sessions", () => purgeRows(env, "token", "harness_pro_sessions", "expires_at <= ?", [now])],
+    ["adminSessions", () => purgeRows(env, "token", "harness_pro_admin_sessions", "expires_at <= ?", [now])]
+  ];
+  for (const [name, job] of jobs) {
+    // 一张表出错（比如某个环境还没建）不该拖累其他表。
+    try {
+      report.deleted[name] = await job();
+    } catch (err) {
+      report.deleted[name] = -1;
+      report.ok = false;
+      if (!report.errors) report.errors = [];
+      report.errors.push(name + ": " + String(err && err.message ? err.message : err));
+    }
+  }
+  report.ms = Date.now() - started;
+  return report;
+}
+
 var index_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -5404,6 +5520,21 @@ var index_default = {
       response = new Response(response.body, { status: response.status, headers });
     }
     return response;
+  },
+  // 每天 20:00 UTC（北京时间次日 04:00）由 Cron Trigger 调用，见 wrangler*.jsonc
+  // 的 triggers.crons。清哪些表、留几天，全在 runCleanup 里。
+  async scheduled(event, env, ctx) {
+    const task = runCleanup(env).then((report) => {
+      console.log("cleanup.done " + JSON.stringify(report));
+      return report;
+    }).catch((err) => {
+      console.error("cleanup.failed " + String(err && err.message ? err.message : err));
+    });
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(task);
+      return;
+    }
+    await task;
   }
 };
 var COMMUNITY_PAGE = /* @__PURE__ */ __name((title, desc) => `<!DOCTYPE html>

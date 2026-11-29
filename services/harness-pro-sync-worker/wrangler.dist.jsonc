@@ -27,6 +27,9 @@
   "account_id": "34486d6f04f7f4e712b9eaf60139aee8",
   "main": "dist/index.js",
   "compatibility_date": "2026-10-01",
+  // 每天 20:00 UTC = 北京时间次日 04:00，跑 dist/index.js 里的 scheduled：
+  // 清 7 天前的日志/探针/免费额度计数、30 天前的 AI 用量明细、已过期的会话。
+  "triggers": { "crons": ["0 20 * * *"] },
   "workers_dev": true,
   "preview_urls": false,
   "d1_databases": [
