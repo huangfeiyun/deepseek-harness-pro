@@ -838,9 +838,14 @@ async function adminLogin(env, request) {
 }
 __name(adminLogin, "adminLogin");
 __name2(adminLogin, "adminLogin");
-async function adminLogout(request) {
+async function adminLogout(env, request) {
   const token = cookieValue(request, ADMIN_COOKIE);
   if (token) {
+    // 只清 cookie 不删记录的话，泄露出去的 token 还能一直用到 12 小时过期。
+    try {
+      await env.DB.prepare("DELETE FROM harness_pro_admin_sessions WHERE token = ?").bind(token).run();
+    } catch {
+    }
   }
   return json({ ok: true }, 200, { "set-cookie": adminCookieHeader(null, 0) });
 }
@@ -1557,7 +1562,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     tr.appendChild(td);body.appendChild(tr)});$('uEmpty').style.display=list.length?'none':'block'}
   $('uSearch').addEventListener('input',renderUsers);$('uRefresh').addEventListener('click',loadUsers);
   function openUser(id,focusCredit){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);$('dDisabled').value=d.user.disabled?'1':'0';var snap=d.snapshot;$('dSnap').value=snap?JSON.stringify(snap.data,null,2):'';$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置。填写 JSON 后点「保存配置」即可创建。';$('dUsage').innerHTML='<span class="desc">点上方「AI额度」后可用量/存储按钮查看，或到用户列表点「用量」「存储」。</span>';$('backdrop').style.display='block';$('drawer').classList.add('open');if(focusCredit)setTimeout(function(){$('dCredit').focus();$('dCredit').select()},80)}).catch(function(e){toast(e.message,true)})}
-  function loadUserAiUsage(id){req('/admin/api/users/'+encodeURIComponent(id)+'/ai-usage').then(function(d){var rows=d.usage||[];$('dUsage').innerHTML=rows.length?('<table style="width:100%;font-size:12px"><thead><tr><th>时间</th><th>模型</th><th>Token</th><th>积分</th></tr></thead><tbody>'+rows.slice(0,50).map(function(r){return '<tr><td>'+fmt(r.created_at?r.created_at*1000:0)+'</td><td class="mono">'+(r.model||'—')+'</td><td>'+(r.tokens||0)+'</td><td>'+(r.cost||0)+'</td></tr>'}).join('')+'</tbody></table>'):'<span class="desc">该用户近 30 天暂无 AI 用量。</span>'}).catch(function(e){toast(e.message,true)})}
+  function loadUserAiUsage(id){req('/admin/api/users/'+encodeURIComponent(id)+'/ai-usage').then(function(d){var rows=d.usage||[];$('dUsage').innerHTML=rows.length?('<table style="width:100%;font-size:12px"><thead><tr><th>时间</th><th>模型</th><th>Token</th><th>积分</th></tr></thead><tbody>'+rows.slice(0,50).map(function(r){return '<tr><td>'+fmt(r.created_at?r.created_at*1000:0)+'</td><td class="mono">'+esc(r.model||'—')+'</td><td>'+(r.tokens||0)+'</td><td>'+(r.cost||0)+'</td></tr>'}).join('')+'</tbody></table>'):'<span class="desc">该用户近 30 天暂无 AI 用量。</span>'}).catch(function(e){toast(e.message,true)})}
   function loadUserStorage(id){req('/admin/api/storage/users').then(function(d){var u=(d.users||[]).filter(function(x){return x.id===id})[0];if(!u){$('dUsage').innerHTML='<span class="desc">该用户暂无存储记录。</span>';return}var q=u.quota_bytes||d.defaultQuota||0;$('dUsage').innerHTML='<div class="kvrow"><span class="grow">已用 '+fmtBytes(u.used_bytes)+' / '+(q?fmtBytes(q):'不限')+'（'+(u.file_count||0)+' 个文件）</span></div><div class="field" style="margin-top:8px"><label>容量（MB，0=不限）</label><input id="dQuota" type="number" min="0" value="'+Math.round(q/1048576)+'"></div><div class="actions" style="margin-top:8px"><button class="btn ghost sm" id="dQuotaSave">保存容量</button></div>';$('dQuotaSave').onclick=function(){req('/admin/api/storage/quota/'+encodeURIComponent(id),{method:'PUT',body:{quotaBytes:Math.max(0,Number($('dQuota').value)||0)*1048576}}).then(function(){toast('容量已保存')}).catch(function(e){toast(e.message,true)})}}).catch(function(e){toast(e.message,true)})}
   function closeUser(){$('drawer').classList.remove('open');$('backdrop').style.display='none';currentId=null}
   $('dClose').addEventListener('click',closeUser);$('backdrop').addEventListener('click',closeUser);
@@ -1574,7 +1579,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0)};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
-    '<div class="hd"><b>'+(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
+    '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
       '<div class="grid2">'+
       '<div class="field"><label>名称</label><span class="desc">给线路起个名字，方便辨认，例如「主线路」「备用」。Auto 模式下会按此顺序尝试。</span><input data-f="name" data-i="'+idx+'" value="'+esc(c.name||'')+'"></div>'+
@@ -3605,7 +3610,7 @@ async function routeAdmin(env, request, path) {
   const method = request.method;
   if (path === "/admin" || path === "/admin/") return adminPage();
   if (path === "/admin/login" && method === "POST") return adminLogin(env, request);
-  if (path === "/admin/logout" && method === "POST") return adminLogout(request);
+  if (path === "/admin/logout" && method === "POST") return adminLogout(env, request);
   if (!path.startsWith("/admin/api/")) return fail("not_found", "Not found.", 404);
   if (!await requireAdmin(env, request)) return fail("unauthorized", "\u8BF7\u5148\u767B\u5F55\u7BA1\u7406\u540E\u53F0\u3002", 401);
   if (path === "/admin/api/pricing" || path.startsWith("/admin/api/pricing/")) {

@@ -444,10 +444,16 @@ async function adminLogin(env: Env, request: Request): Promise<Response> {
   );
 }
 
-async function adminLogout(request: Request): Promise<Response> {
+async function adminLogout(env: Env, request: Request): Promise<Response> {
   const token = cookieValue(request, ADMIN_COOKIE);
   if (token) {
-    // Best effort; the caller does not need the env for a stateless clear.
+    // Deleting only the cookie would leave a leaked token usable until its
+    // 12-hour expiry; drop the row as well.
+    try {
+      await env.DB.prepare('DELETE FROM harness_pro_admin_sessions WHERE token = ?').bind(token).run();
+    } catch {
+      // Best effort: the cookie still gets cleared.
+    }
   }
   return json({ ok: true }, 200, { 'set-cookie': adminCookieHeader(null, 0) });
 }
@@ -1010,7 +1016,7 @@ async function routeAdmin(env: Env, request: Request, path: string): Promise<Res
   const method = request.method;
   if (path === '/admin' || path === '/admin/') return adminPage();
   if (path === '/admin/login' && method === 'POST') return adminLogin(env, request);
-  if (path === '/admin/logout' && method === 'POST') return adminLogout(request);
+  if (path === '/admin/logout' && method === 'POST') return adminLogout(env, request);
   if (!path.startsWith('/admin/api/')) return fail('not_found', 'Not found.', 404);
 
   if (!(await requireAdmin(env, request))) return fail('unauthorized', '请先登录管理后台。', 401);
