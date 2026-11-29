@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
+import '../diagnostics/runtime_event_log.dart' show RtLog;
 import '../secrets/secure_storage.dart';
 import '../sync/snapshot.dart';
 import 'app_info.dart';
@@ -449,19 +450,23 @@ class SyncController extends Notifier<SyncState> {
     return true;
   }
 
-  String _message(SyncApiException error) => switch (error.code) {
-    'network' => appL10n.syncErrorNetwork,
-    'email_taken' => appL10n.syncErrorEmailTaken,
-    'invalid_credentials' => appL10n.syncErrorInvalidCredentials,
-    'invalid_token' || 'missing_token' => appL10n.syncErrorExpired,
-    'conflict' => appL10n.syncErrorConflict,
-    'snapshot_too_large' => appL10n.syncErrorTooLarge,
-    'invalid_email' => '邮箱格式不正确，请填完整地址，例如 name@qq.com。',
-    'invalid_password' => '密码长度需为 8–64 位。',
-    'account_disabled' => '该账号已被禁用，请联系管理员。',
-    'not_found' => '服务器上找不到这个接口（HTTP 404），请把服务器地址改成 https://deepseek-harness-pro.huangfeiyun.cn。',
-    _ => error.status != null && error.status! >= 400
-        ? '同步服务器返回 HTTP ${error.status}（${error.code}），请稍后再试。'
-        : appL10n.syncErrorServer,
-  };
+  String _message(SyncApiException error) {
+    // 登录/同步失败是"手机上出问题"的高频原因，先把服务端原始错误落进运行日志。
+    RtLog.w('sync', '${error.code} status=${error.status} ${error.message}');
+    return switch (error.code) {
+      'network' => appL10n.syncErrorNetwork,
+      'email_taken' => appL10n.syncErrorEmailTaken,
+      'invalid_credentials' => appL10n.syncErrorInvalidCredentials,
+      'invalid_token' || 'missing_token' => appL10n.syncErrorExpired,
+      'conflict' => appL10n.syncErrorConflict,
+      'snapshot_too_large' => appL10n.syncErrorTooLarge,
+      'invalid_email' => '邮箱格式不正确，请填完整地址，例如 name@qq.com。',
+      'invalid_password' => '密码长度需为 8–64 位。',
+      'account_disabled' => '该账号已被禁用，请联系管理员。',
+      'not_found' => '服务器上找不到这个接口（HTTP 404），请把服务器地址改成 https://deepseek-harness-pro.huangfeiyun.cn。',
+      _ => error.status != null && error.status! >= 400
+          ? '同步服务器返回 HTTP ${error.status}（${error.code}），请稍后再试。'
+          : appL10n.syncErrorServer,
+    };
+  }
 }

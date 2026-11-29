@@ -9,6 +9,7 @@ import 'app.dart';
 import 'config/remote_config.dart' show AppConfig;
 import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
+import 'diagnostics/runtime_event_log.dart';
 import 'launch/launch_state.dart';
 import 'links/page_links.dart' show registerPageLink, tavernPageLink;
 import 'runtime/local_paths.dart';
@@ -26,6 +27,8 @@ Future<void> _startApp() async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
+  // 运行日志恒开启（无开关）：越早越好，启动阶段的问题也要留下证据。
+  unawaited(RuntimeEventLog.instance.start());
   // The first frame is already in the chosen language (设置 → 语言), and is the launch
   // window's own picture (启动画面, lib/launch/launch_state.dart).
   await Future.wait([
@@ -45,6 +48,8 @@ Future<void> _startApp() async {
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
+  SystemChrome.setSystemUIOverlayStyle(
+      dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
   runApp(const ProviderScope(child: DshApp()));
+  RtLog.i('boot', 'runApp 完成，首帧交给 DshApp');
 }

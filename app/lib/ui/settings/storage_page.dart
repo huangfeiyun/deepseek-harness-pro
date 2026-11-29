@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../state/artifacts.dart' show filesChannelProvider;
 import '../../state/chat_backup_state.dart' show chatBackupControllerProvider;
+import '../../state/log_upload_state.dart' show logUploadControllerProvider;
 import '../../state/platform_storage_state.dart';
 import '../../state/sync_state.dart' show syncControllerProvider;
 import '../shell/page_frame.dart';
@@ -164,6 +165,17 @@ class _StoragePageState extends ConsumerState<StoragePage> {
     }
   }
 
+  /// 主动上传运行日志（与每小时自动上传共用同一逻辑）。
+  Future<void> _uploadLogs() async {
+    final sent = await ref.read(logUploadControllerProvider.notifier).uploadNow();
+    if (!mounted) return;
+    final error = ref.read(logUploadControllerProvider).error;
+    final text = error ??
+        (sent > 0 ? '已上传 ${_fmt(sent)} 运行日志。' : '没有待上传的日志，云端已是最新。');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    await _refresh();
+  }
+
   /// 自动上传间隔选项（小时）：恒开启，无关闭选项；默认 1 小时。
   static const _chatIntervals = <(double, String)>[
     (1, '1 小时'),
@@ -280,6 +292,49 @@ class _StoragePageState extends ConsumerState<StoragePage> {
                     trailing: backup.running
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.chevron_right),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Card(
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final logs = ref.watch(logUploadControllerProvider);
+                  final last = logs.lastUploadAt;
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Row(children: [
+                        Icon(Icons.receipt_long_outlined, color: colors.primary),
+                        const SizedBox(width: 8),
+                        const Expanded(child: Text('运行日志')),
+                        if (logs.running)
+                          const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        else
+                          TextButton(onPressed: _busy ? null : _uploadLogs, child: const Text('立即上传')),
+                      ]),
+                      const SizedBox(height: 4),
+                      Text(
+                        '每小时自动上传 · 不可关闭'
+                        '${logs.pendingBytes > 0 ? ' · 待传 ${_fmt(logs.pendingBytes)}' : ''}'
+                        '${last == null ? ' · 尚未上传' : ' · 上次 ${_fmtTime(last)}'}',
+                        style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                      ),
+                      Text(
+                        '云端目录 ${ref.read(logUploadControllerProvider.notifier).remoteFolder} · 经平台中转写入你的 WebDAV',
+                        style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant.withValues(alpha: 0.75)),
+                      ),
+                      if (logs.error case final error?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(error, style: TextStyle(fontSize: 12, color: colors.error)),
+                        ),
+                    ]),
                   );
                 },
               ),

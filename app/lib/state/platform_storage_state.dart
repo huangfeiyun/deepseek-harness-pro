@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../diagnostics/runtime_event_log.dart' show RtLog;
 import 'sync_state.dart' show syncControllerProvider;
 
 class StorageFile {
@@ -83,6 +84,8 @@ class PlatformStorageApi {
       final m = jsonDecode(utf8.decode(res.bodyBytes));
       if (m is Map && m['message'] is String) msg = m['message'] as String;
     } catch (_) {}
+    // 网络存储的失败几乎都来自平台/DAV 侧，把状态码与原始 message 落进运行日志。
+    RtLog.w('storage', '${res.statusCode} $msg');
     throw StorageException(msg);
   }
 

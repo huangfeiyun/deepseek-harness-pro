@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'companion/companion_initiative_owner.dart' show companionInitiativeProvider;
+import 'companion/companion_initiative_owner.dart'
+    show companionInitiativeProvider;
 import 'l10n/l10n.dart';
 import 'performance/performance_state.dart';
 import 'performance/refresh_rate.dart';
@@ -14,6 +15,7 @@ import 'state/appearance_state.dart';
 import 'state/locale_state.dart';
 import 'state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
 import 'state/chat_backup_state.dart';
+import 'state/log_upload_state.dart' show logUploadControllerProvider;
 import 'state/sync_state.dart';
 import 'state/tile_style_state.dart';
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
@@ -76,6 +78,9 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     ref.read(usageStatsProvider);
     // 公测版: the star prompt counts time in front from launch, in either 界面.
     if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
+    // 运行日志: 日志上传恒开启，provider 必须现在就活起来，
+    // 否则用户不打开「网络存储」页就永远不会自动上传。
+    ref.read(logUploadControllerProvider);
     // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
     ref.read(companionInitiativeProvider);
     // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
@@ -91,6 +96,17 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  /// 系统会在后台冻结 Dart 定时器：回到前台立刻补传一次日志，
+  /// 这样"每小时"在手机上仍然成立（未登录时 uploadNow 自行跳过）。
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref
+          .read(logUploadControllerProvider.notifier)
+          .uploadNow(silent: true));
+    }
+  }
+
   /// 跟随系统: the system language changed while the app was open.
   @override
   void didChangeLocales(List<Locale>? locales) {
@@ -102,7 +118,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void didChangeAccessibilityFeatures() => setState(() {});
 
-  void _themesFor(AppAccent accent, bool english, bool glassBlur, bool instantPages, bool fluid) {
+  void _themesFor(AppAccent accent, bool english, bool glassBlur,
+      bool instantPages, bool fluid) {
     if (accent == _accent &&
         english == _english &&
         glassBlur == _glassBlur &&
@@ -144,7 +161,9 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       final first = _shown == null;
       _shown = locale;
       AppLocale.use(locale);
-      if (!first) WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
+      if (!first) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
+      }
     }
     return locale;
   }
@@ -161,12 +180,13 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     // 刷新率设置改动时告诉原生;setMode 对同一个值不做任何事。
-    unawaited(RefreshRateService.instance.setMode(ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
+    unawaited(RefreshRateService.instance.setMode(
+        ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
     final themeMode = ref.watch(uiThemeModeProvider.select((s) => s.value));
     final appearance = ref.watch(appearanceProvider);
-    final waiting =
-        !appearance.loaded ||
-        (appearance.source == AccentSource.wallpaper && ref.watch(wallpaperAccentProvider).isLoading);
+    final waiting = !appearance.loaded ||
+        (appearance.source == AccentSource.wallpaper &&
+            ref.watch(wallpaperAccentProvider).isLoading);
     final locale = _resolveLocale();
     final performance = ref.watch(performanceDefaultsProvider);
     // Keep the account-sync session and its change listener alive for the whole
@@ -174,11 +194,13 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     ref.watch(syncControllerProvider);
     // Keep the chat auto-upload timer alive for the whole run.
     ref.watch(chatBackupControllerProvider);
-    final reduced =
-        performance.reduceMotion || WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    final reduced = performance.reduceMotion ||
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+            .disableAnimations;
     final fluid = performance.fluidMotion && !reduced;
     FrameClock.instance.enabled = fluid;
-    _themesFor(ref.watch(accentProvider), locale.languageCode == 'en', performance.blur, reduced, fluid);
+    _themesFor(ref.watch(accentProvider), locale.languageCode == 'en',
+        performance.blur, reduced, fluid);
     if (!waiting && !_settled) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _settled = true);
     }
@@ -194,7 +216,10 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       // A reveal from the finger brings the new colours in itself.
       // Never AnimationStyle.noAnimation: MaterialApp then swaps AnimatedTheme for Theme, and
       // everything under builder (the launch screen mid-motion too) is built anew.
-      themeAnimationStyle: _settled && !reduced && !reducedChanged && !ThemeRevealHost.active
+      themeAnimationStyle: _settled &&
+              !reduced &&
+              !reducedChanged &&
+              !ThemeRevealHost.active
           ? AnimationStyle(duration: AppMotion.standard, curve: AppMotion.std)
           : AnimationStyle(duration: Duration.zero),
       // zh_CN, not bare zh: otherwise CJK falls back to Japanese glyph shapes
@@ -202,14 +227,19 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       // the theme's text locale (_themesFor).
       locale: locale,
       supportedLocales: AppLocale.supported,
-      localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
+      localizationsDelegates: const [
+        L10n.delegate,
+        ...GlobalMaterialLocalizations.delegates
+      ],
       // A phone on its side: the cutout's inset on both sides (side_insets). Over everything,
       // the launch screen of a cold start (启动画面).
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
           key: _layers,
-          data: media.copyWith(disableAnimations: media.disableAnimations || performance.reduceMotion),
+          data: media.copyWith(
+              disableAnimations:
+                  media.disableAnimations || performance.reduceMotion),
           child: AppMotionScope(
             fluid: fluid,
             child: ThemeRevealHost(
@@ -218,7 +248,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
                 children: [
                   LaunchUnder(
                     child: Platform.operatingSystem == 'ohos'
-                        ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
+                        ? EasedKeyboardInset(
+                            child: MirroredSideInsets(child: child!))
                         : MirroredSideInsets(child: child!),
                   ),
                   const LaunchLayer(),

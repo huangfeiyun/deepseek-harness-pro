@@ -16,6 +16,7 @@ import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import 'settings_widgets.dart';
 import 'platform_ai_page.dart' show PlatformAiPage;
+import 'redeem_page.dart' show RedeemPage;
 import 'storage_page.dart' show StoragePage;
 
 class SyncPage extends ConsumerStatefulWidget {
@@ -211,6 +212,13 @@ class _SyncPageState extends ConsumerState<SyncPage> {
                 subtitle: '云端空间 · 用户与 AI 均可操作文件',
                 onTap: busy ? null : () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const StoragePage())),
+              ),
+              SettingsTile(
+                icon: Icons.confirmation_number_outlined,
+                title: '卡密兑换',
+                subtitle: '有兑换码就在这里换额度、会员或存储空间',
+                onTap: busy ? null : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const RedeemPage())),
               ),
               SettingsTile(
                 icon: AppIcons.fetchModels,

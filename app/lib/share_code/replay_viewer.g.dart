@@ -11,10 +11,10 @@ const replayViewerPage = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H8W/4vPX5blLxKA5K6VidytZvsyYiHvjhnOOE7Lqh5Y='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j/CXtS8wq5zJ6ZyWwDheffie5hVB5jfTB2el/5fHLIc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>__DSHP_TITLE__</title>
-<style>/* Harness Pro conversation viewer (viewer.js). Shared by the landing page and the
+<style>/* dshp conversation viewer (viewer.js). Shared by the landing page and the
    self-contained page the app exports (app/tool/make_replay_viewer.py inlines
    it). Colours follow the app's default theme (雾蓝), light and dark. */
 
@@ -244,10 +244,10 @@ const replayViewerPage = r'''<!doctype html>
 <body class="dv-page">
 <div id="dv-root"></div>
 <script type="application/json" id="dshp-data">__DSHP_DATA__</script>
-<script>// Harness Pro conversation viewer (docs/design/share-codes.md). One source,
+<script>// dshp conversation viewer (docs/design/share-codes.md). One source,
 // three ways a conversation arrives ([boot]):
 //
-//   - a `.Harness Pro` file picked or dropped on the landing page (site/share/);
+//   - a `.dshp` file picked or dropped on the landing page (site/share/);
 //   - the app's 「导出为网页」: this script inlined into one self-contained
 //     page with the file in it (app/tool/make_replay_viewer.py →
 //     app/lib/share_code/replay_viewer.g.dart);
@@ -274,8 +274,8 @@ const replayViewerPage = r'''<!doctype html>
       "allText": "全文",
       "progress": "回放进度",
       "speed": "倍速",
-      "openApp": "用 Harness Pro 打开",
-      "download": "下载 Harness Pro",
+      "openApp": "用 dshp 打开",
+      "download": "下载 dshp",
       "saveChat": "存为对话文件",
       "pause": "暂停",
       "replay": "重新播放",
@@ -304,11 +304,11 @@ const replayViewerPage = r'''<!doctype html>
       "achieved": "已达成",
       "pickFile": "选择文件",
       "viewChat": "查看对话",
-      "pickHint": "选择或拖入 .Harness Pro 文件",
+      "pickHint": "选择或拖入 .dshp 文件",
       "fileTooLarge": "文件太大",
       "drop": "松手打开",
       "opening": "正在打开…",
-      "errorNewer": "需要更新 Harness Pro 才能打开",
+      "errorNewer": "需要更新 dshp 才能打开",
       "errorBrowser": "这个浏览器打不开，换个新版浏览器试试",
       "errorKind": "这不是对话文件",
       "errorGone": "链接已过期或被删除",
@@ -326,7 +326,7 @@ const replayViewerPage = r'''<!doctype html>
       "messages": "{n} 条消息",
       "thoughts": "{n} 段思考",
       "tokenCount": "{count} tokens",
-      "viewerTitle": "查看对话 · Harness Pro"
+      "viewerTitle": "查看对话 · dshp"
     },
     "en": {
       "chat": "Chat",
@@ -335,8 +335,8 @@ const replayViewerPage = r'''<!doctype html>
       "allText": "Full text",
       "progress": "Replay progress",
       "speed": "Speed",
-      "openApp": "Open in Harness Pro",
-      "download": "Download Harness Pro",
+      "openApp": "Open in dshp",
+      "download": "Download dshp",
       "saveChat": "Save chat file",
       "pause": "Pause",
       "replay": "Replay",
@@ -365,11 +365,11 @@ const replayViewerPage = r'''<!doctype html>
       "achieved": "Achieved",
       "pickFile": "Choose file",
       "viewChat": "View chat",
-      "pickHint": "Choose or drop a .Harness Pro file",
+      "pickHint": "Choose or drop a .dshp file",
       "fileTooLarge": "File is too large",
       "drop": "Drop to open",
       "opening": "Opening…",
-      "errorNewer": "Update Harness Pro to open this",
+      "errorNewer": "Update dshp to open this",
       "errorBrowser": "Can’t open this in your browser. Try a newer one.",
       "errorKind": "This isn’t a chat file",
       "errorGone": "This link has expired or was deleted",
@@ -402,7 +402,7 @@ const replayViewerPage = r'''<!doctype html>
         "one": "{count} token",
         "other": "{count} tokens"
       },
-      "viewerTitle": "View chat · Harness Pro"
+      "viewerTitle": "View chat · dshp"
     }
   };
 
@@ -492,13 +492,13 @@ const replayViewerPage = r'''<!doctype html>
     return json;
   }
 
-  /** A `.Harness Pro` file's text (or a bare code): {code, kind, name, assets}. */
+  /** A `.dshp` file's text (or a bare code): {code, kind, name, assets}. */
   function readEnvelope(text) {
     var t = String(text).trim();
     if (t.charAt(0) !== '{') return { code: t, assets: null };
     var json;
     try { json = JSON.parse(t); } catch (e) { throw new Error('format'); }
-    if (!json || typeof json.Harness Pro !== 'number' || typeof json.code !== 'string') throw new Error('format');
+    if (!json || typeof json.dshp !== 'number' || typeof json.code !== 'string') throw new Error('format');
     return {
       code: json.code,
       kind: typeof json.kind === 'string' ? json.kind : null,
@@ -615,7 +615,7 @@ const replayViewerPage = r'''<!doctype html>
     return out;
   }
 
-  /** A conversation from a `.Harness Pro` file's text (or a bare code). */
+  /** A conversation from a `.dshp` file's text (or a bare code). */
   async function openFile(text, opts) {
     var env = readEnvelope(text);
     var json = await decodeCode(env.code, opts);
@@ -628,7 +628,7 @@ const replayViewerPage = r'''<!doctype html>
 
   var MAGIC = [0x44, 0x53, 0x47, 0x31]; // "DSG1"
 
-  /** The `.Harness Pro` text inside a hosted blob: `DSG1` + 12-byte IV + AES-GCM
+  /** The `.dshp` text inside a hosted blob: `DSG1` + 12-byte IV + AES-GCM
    *  ciphertext (tag included) of the gzipped file. */
   async function decryptHosted(buffer, keyText) {
     var bytes = new Uint8Array(buffer);
@@ -1227,7 +1227,7 @@ const replayViewerPage = r'''<!doctype html>
       var save = el('button', 'dv-btn dv-secondary', tr('saveChat'));
       save.type = 'button';
       save.addEventListener('click', function () {
-        var url = URL.createObjectURL(new Blob([opts.fileText], { type: 'application/vnd.Harness Pro+json' }));
+        var url = URL.createObjectURL(new Blob([opts.fileText], { type: 'application/vnd.dshp+json' }));
         var a = el('a');
         a.href = url;
         a.download = fileName(conv.title);
@@ -1747,7 +1747,7 @@ const replayViewerPage = r'''<!doctype html>
 
   function fileName(title) {
     var base = textPrefix(String(title || tr('chat')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim(), 40) || tr('chat');
-    return base + '.Harness Pro';
+    return base + '.dshp';
   }
 
   function card(host, heading, text, button) {
@@ -1762,12 +1762,12 @@ const replayViewerPage = r'''<!doctype html>
     return c;
   }
 
-  /** 「查看对话」: pick a `.Harness Pro` file or drop one anywhere on the page. */
+  /** 「查看对话」: pick a `.dshp` file or drop one anywhere on the page. */
   function opener(host, opts) {
     opts = opts || {};
     var input = el('input');
     input.type = 'file';
-    input.accept = '.Harness Pro,application/vnd.Harness Pro+json,application/json';
+    input.accept = '.dshp,application/vnd.dshp+json,application/json';
     input.hidden = true;
     var pick = el('button', 'dv-btn dv-primary', tr('pickFile'));
     pick.type = 'button';
@@ -1784,7 +1784,7 @@ const replayViewerPage = r'''<!doctype html>
         var text = await file.text();
         var opened = await openFile(text);
         mount(host, opened.conversation, { assets: opened.assets, fileText: text, download: opts.download });
-        document.title = opened.conversation.title + ' · Harness Pro';
+        document.title = opened.conversation.title + ' · dshp';
         detachDrop();
       } catch (e) {
         error.textContent = errorText(e);
@@ -1836,12 +1836,12 @@ const replayViewerPage = r'''<!doctype html>
         if (!key) throw new Error('key');
         card(host, tr('opening'), null, null);
         var hosted = await openHosted(path[1], key);
-        document.title = hosted.conversation.title + ' · Harness Pro';
+        document.title = hosted.conversation.title + ' · dshp';
         mount(host, hosted.conversation, {
           assets: hosted.assets,
           fileText: hosted.fileText,
           // The app opens the same link (the key stays in the fragment).
-          appLink: 'Harness Pro://' + location.host + location.pathname + location.hash
+          appLink: 'dshp://' + location.host + location.pathname + location.hash
         });
         return;
       }
@@ -1891,4 +1891,4 @@ dshpViewer.boot();
 ''';
 
 /// What the page was built from (test/share_code/replay_viewer_sync_test.dart).
-const replayViewerSourceHash = '3b1673bae50dcf04924fde54218a5492be256c603974814d6cbf748de555d267';
+const replayViewerSourceHash = 'f9663b252465bf1d6ab351cac579aa16640fc2bc70681ffeccdf694927e5034a';
