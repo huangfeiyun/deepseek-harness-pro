@@ -3311,7 +3311,9 @@ async function serveGiteeApk(request) {
   // 既保证"点一下就下到完整文件"，也避免让客户端直连 GitHub 造成"代理不代理"。
   // 分块请求（App 断点续传）仍走实时合并，每块很小，不会触发限制。
   var rawRange = request.headers.get("range");
-  if (!rawRange && request.method !== "HEAD") {
+  // 1.2.14 起 Gitee 分卷尚未上传：分卷合并只能拼出旧版本的字节，
+  // 高位 Range 会返回 206 但空体。统一改走代理通道（保留 Range，可续传）。
+  if (request.method !== "HEAD") {
     return new Response(null, {
       status: 302,
       headers: {
