@@ -15,7 +15,7 @@
 import { json } from './api';
 import type { Env } from './env';
 import type { Ctx } from './files';
-import { GITHUB_REPO } from './routes';
+import { GITHUB_SOURCE_REPO } from './routes';
 
 export const STARS_FRESH_MS = 10 * 60_000;
 export const STARS_RETRY_MS = 60_000;
@@ -38,7 +38,7 @@ async function ask(env: Env): Promise<number | null> {
   };
   if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
   try {
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, { headers, signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_SOURCE_REPO}`, { headers, signal: AbortSignal.timeout(5000) });
     if (!res.ok) {
       void res.body?.cancel().catch(() => {});
       console.error('github stars', res.status);

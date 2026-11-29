@@ -10,7 +10,7 @@
 #            --no-dl to leave it out
 #   China    <version>/ in the Hong Kong bucket, with ossutil or coscli; on when
 #            CN_BASE_URL (wrangler.jsonc) is set, --no-cn to leave it out
-#   GitHub   a release v<version> on huangfeiyun/deepseek-harness-pro, with update.json, notes from
+#   GitHub   a release v<version> on huangfeiyun/deepseek-harness-pro-releases, with update.json, notes from
 #            docs/changelog.md; only with --github. Made as a draft, published at the end
 #
 # Then every file is downloaded back from every route (the channel token for R2,
@@ -105,7 +105,7 @@ wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
 
 ORIGIN=${BETA_ORIGIN:-https://deepseek-harness-pro.huangfeiyun.cn}
 BUCKET=dshp-share
-REPO=huangfeiyun/deepseek-harness-pro
+REPO=huangfeiyun/deepseek-harness-pro-releases
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
 TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshp-beta-channel.token}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}

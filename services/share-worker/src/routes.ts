@@ -24,8 +24,26 @@ export interface Route {
   url: string;
 }
 
-/** The public repository the GitHub route points at (docs/release.md). */
-export const GITHUB_REPO = 'huangfeiyun/deepseek-harness-pro';
+/**
+ * 发布仓：APK 与 update.json 所在的地方，必须公开（docs/release.md）。
+ *
+ * 注意这里是 `-releases`，不是源码仓 `deepseek-harness-pro`。源码仓已经
+ * 改成私有，匿名请求一律 404，而下载和更新检查都必须免登录可用；App 端
+ * 的 `app/lib/update/update_config.dart` 也是按 `-releases` 拼 URL 的。
+ * 两处必须一致，否则「App 去 A 找、脚本往 B 发」，更新检查会一直失败。
+ */
+export const GITHUB_RELEASE_REPO = 'huangfeiyun/deepseek-harness-pro-releases';
+
+/**
+ * 源码仓：首页 Star 数、issue 链接用的那个。
+ *
+ * 与发布仓分开，是因为两者仍然可能是不同的仓库（源码仓私有、发布仓公开）。
+ * 源码仓私有期间 `/api/github/stars` 会拿不到数，前端按「没有数字」降级显示。
+ */
+export const GITHUB_SOURCE_REPO = 'huangfeiyun/deepseek-harness-pro';
+
+/** @deprecated 用 {@link GITHUB_RELEASE_REPO} 或 {@link GITHUB_SOURCE_REPO}。 */
+export const GITHUB_REPO = GITHUB_RELEASE_REPO;
 
 /** `<base>/` of a bucket's public URL, or null when it isn't configured (or isn't https). */
 function baseUrl(value: string | undefined): string | null {
@@ -56,7 +74,7 @@ export function parseRoutes(value: unknown): RouteId[] {
 const path = (version: string, name: string) => `${encodeURIComponent(version)}/${encodeURIComponent(name)}`;
 
 export function githubUrl(version: string, name: string): string {
-  return `https://github.com/${GITHUB_REPO}/releases/download/v${path(version, name)}`;
+  return `https://github.com/${GITHUB_RELEASE_REPO}/releases/download/v${path(version, name)}`;
 }
 
 /** The file on the public download bucket, when the release went up there and DL_BASE_URL is set. */
