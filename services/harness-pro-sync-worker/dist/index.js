@@ -3943,6 +3943,17 @@ async function gatewayModels(env, force) {
   return out;
 }
 
+/// 对外公布的模型名必须是真能请求的 id：/ai 页、/api/relay/info、首页
+/// 都用这份上游实时汇总，避免把后台的短名（丢 @cf/ 前缀）暴露给第三方。
+async function gwLiveModelIds(env) {
+  try {
+    const gm = await gatewayModels(env, false);
+    return gm && Array.isArray(gm.models) ? gm.models : [];
+  } catch (e) {
+    return [];
+  }
+}
+
 // ---------- 请求体 → 统一中间结构 ----------
 function gwMergeToolResults(msgs) {
   const out = [];
@@ -5187,7 +5198,7 @@ var index_default = {
       // 用 Accept 协商，比拆成两个路径更省事，也不会破坏 App 里已经写死的
       // relayServer 地址（BUILTIN_APP_CONFIG.relayServer 就是 /relay）。
       const origin = url.origin;
-      const info = await relayInfo(env, origin);
+      const info = await relayInfo(env, origin, await gwLiveModelIds(env));
       const wantsHtml = String(request.headers.get("accept") || "").indexOf("text/html") >= 0;
       if (wantsHtml) {
         const nlist = await activeNotices(env).catch(() => []);
@@ -5213,13 +5224,13 @@ var index_default = {
       path === "/api/notices" || path === "/api/promo" || path === "/api/relay/info" ||
       path === "/api/keys" || path.startsWith("/api/keys/")
     ) {
-      const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson });
+      const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson, liveModels: () => gwLiveModelIds(env) });
       response = extra || fail("not_found", "Not found.", 404);
     } else if (path === "/" && method === "GET") {
       const origin = url.origin;
       const nlist = await activeNotices(env).catch(() => []);
       let rinfo = { baseUrl: origin + "/v1", anthropicBaseUrl: origin, modelsUrl: origin + "/v1/models", models: [], promos: [] };
-      try { rinfo = await relayInfo(env, origin); } catch {}
+      try { rinfo = await relayInfo(env, origin, await gwLiveModelIds(env)); } catch {}
       response = new Response(injectLanding(LANDING_HTML, nlist, rinfo), {
         status: 200,
         headers: {

@@ -204,7 +204,38 @@ function billingFromConfig(cfg) {
   };
 }
 
-async function readConfiguredModels(env) {
+/**
+ * 把后台清单里的条目解析回「上游真正认得的模型 id」。
+ *
+ * 后台的 models 条目可能是 `{id,name}`，也可能只是字符串；管理员还常把
+ * 显示名写成 `『日常够用』granite-4.0-h-micro`，而真实 id 是
+ * `@cf/ibm-granite/granite-4.0-h-micro`。对外公布的清单必须是能直接请求的
+ * id，否则第三方照抄会拿到上游的 `Invalid model id`。
+ *
+ * 按「完整 id 命中 → 末段命中」两级匹配，取最短命中项（短 id 通常是专用线路）。
+ * 匹配不到就原样返回：管理员可能是有意写别名，不能静默丢弃。
+ */
+function matchLiveModelId(label, liveIds) {
+  if (!label || !Array.isArray(liveIds) || !liveIds.length) return '';
+  const text = String(label).toLowerCase();
+  const hits = [];
+  for (const id of liveIds) {
+    if (!id) continue;
+    const low = String(id).toLowerCase();
+    if (text === low) return id;
+    if (text.includes(low)) {
+      hits.push({ id, rank: 0 });
+      continue;
+    }
+    const seg = low.split('/').filter(Boolean).pop();
+    if (seg && text.includes(seg)) hits.push({ id, rank: 1 });
+  }
+  if (!hits.length) return '';
+  hits.sort((a, b) => a.rank - b.rank || a.id.length - b.id.length);
+  return hits[0].id;
+}
+
+async function readConfiguredModels(env, liveIds) {
   const models = [];
   try {
     const cfgRaw = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first();
@@ -213,8 +244,11 @@ async function readConfiguredModels(env) {
       for (const c of cfg.configs || []) {
         if (c.enabled === false) continue;
         for (const m of c.models || []) {
-          const name = typeof m === 'string' ? m : m && m.name;
-          if (name && !models.includes(name)) models.push(name);
+          if (m && typeof m === 'object' && m._off === true) continue;
+          const raw = typeof m === 'string' ? m : m && (m.id || m.name);
+          if (!raw) continue;
+          const name = matchLiveModelId(raw, liveIds) || raw;
+          if (!models.includes(name)) models.push(name);
         }
       }
     }
@@ -223,10 +257,11 @@ async function readConfiguredModels(env) {
 }
 
 /** 中转站对外信息（模型、地址、活动），首页与 /ai 页共用。 */
-export async function relayInfo(env, origin) {
+export async function relayInfo(env, origin, liveIds) {
   const rows = await activePromos(env).catch(() => []);
   const aiPromo = rows.find((r) => r.kind === 'free' && (r.scope === 'ai' || r.scope === 'all')) || null;
-  const models = await readConfiguredModels(env);
+  const models = await readConfiguredModels(env, liveIds);
+  const live = Array.isArray(liveIds) ? liveIds : [];
   let fallbackBilling = billingFromConfig(null);
   try {
     const cfgRaw = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first();
@@ -238,12 +273,13 @@ export async function relayInfo(env, origin) {
     anthropicBaseUrl: origin,
     modelsUrl: origin + '/v1/models',
     protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
-    models: models.slice(0, 200),
+    models: (models.length ? models : live).slice(0, 200),
     promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
     freeNow: !!aiPromo,
     pricing,
   };
 }
+
 
 // ------------------------------------------------------------- 公开接口
 
@@ -270,7 +306,10 @@ export async function handlePublic(env, request, path, method, ctx) {
   if (path === '/api/relay/info' && method === 'GET') {
     const rows = await activePromos(env);
     const aiPromo = rows.find((r) => r.kind === 'free' && (r.scope === 'ai' || r.scope === 'all')) || null;
-    const models = await readConfiguredModels(env);
+    let live = [];
+    try { live = ctx && typeof ctx.liveModels === 'function' ? await ctx.liveModels() : []; } catch {}
+    if (!Array.isArray(live)) live = [];
+    const models = await readConfiguredModels(env, live);
     const origin = url.origin;
     return ctx.json(
       {
@@ -278,7 +317,7 @@ export async function handlePublic(env, request, path, method, ctx) {
         anthropicBaseUrl: origin,
         modelsUrl: origin + '/v1/models',
         protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
-        models: models.slice(0, 200),
+        models: (models.length ? models : live).slice(0, 200),
         promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
         freeNow: !!aiPromo,
         pricing: await publicPricing(env, billingFromConfig(null)).catch(() => null),
