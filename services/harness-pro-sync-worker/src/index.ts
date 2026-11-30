@@ -140,6 +140,34 @@ function newToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function clientIp(request: Request): string {
+  return String(
+    request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown',
+  ).slice(0, 64);
+}
+
+/** 简单滑动窗口限流（D1 单写者，靠 upsert 计数）。出错放行，不当故障点。 */
+async function throttle(env: Env, key: string, limit: number, windowSec: number): Promise<boolean> {
+  try {
+    const now = nowSeconds();
+    const since = now - windowSec;
+    await env.DB.prepare(
+      `INSERT INTO harness_pro_throttle (key, window_start, count) VALUES (?, ?, 1)
+       ON CONFLICT(key) DO UPDATE SET
+         count = CASE WHEN window_start <= ? THEN 1 ELSE count + 1 END,
+         window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END`,
+    )
+      .bind(key, now, since, since, now)
+      .run();
+    const row = await env.DB.prepare('SELECT count FROM harness_pro_throttle WHERE key = ?')
+      .bind(key)
+      .first<{ count: number }>();
+    return (Number(row?.count) || 0) <= limit;
+  } catch {
+    return true;
+  }
+}
+
 function normalizeEmail(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const email = value.trim().toLowerCase();
@@ -162,6 +190,8 @@ function toUserView(row: UserRow): UserView {
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
   try {
+    const declared = request.headers.get('content-length');
+    if (declared !== null && Number(declared) > 1048576) return null;
     const value = await request.json();
     return value && typeof value === 'object' && !Array.isArray(value)
       ? (value as Record<string, unknown>)
@@ -243,6 +273,12 @@ async function requireUser(env: Env, request: Request): Promise<UserRow | Respon
 }
 
 async function register(env: Env, request: Request): Promise<Response> {
+  if (!(await throttle(env, `reg:${clientIp(request)}`, 5, 3600))) {
+    return fail('rate_limited', '注册过于频繁，请稍后再试。', 429);
+  }
+  if (!(await throttle(env, 'g:reg', 60, 60))) {
+    return fail('rate_limited', '服务繁忙，请稍后再试。', 429);
+  }
   const body = await readJson(request);
   const email = normalizeEmail(body?.email);
   const password = body?.password;
@@ -279,6 +315,12 @@ async function register(env: Env, request: Request): Promise<Response> {
 }
 
 async function login(env: Env, request: Request): Promise<Response> {
+  if (!(await throttle(env, `login:${clientIp(request)}`, 10, 300))) {
+    return fail('rate_limited', '尝试次数过多，请 5 分钟后再试。', 429);
+  }
+  if (!(await throttle(env, 'g:login', 600, 300))) {
+    return fail('rate_limited', '服务繁忙，请稍后再试。', 429);
+  }
   const body = await readJson(request);
   const email = normalizeEmail(body?.email);
   const password = body?.password;

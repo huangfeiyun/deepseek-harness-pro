@@ -491,6 +491,29 @@ function newToken() {
 }
 __name(newToken, "newToken");
 __name2(newToken, "newToken");
+function clientIp(request) {
+  return String(request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "unknown").slice(0, 64);
+}
+__name(clientIp, "clientIp");
+// 简单滑动窗口限流：D1 单写者，脚本化 upsert 计数，超出 limit 返回 false。
+// 出错一律放行（fail open）：限流是防滥用的闸，不能变成可用性故障点。
+async function throttle(env, key, limit, windowSec) {
+  try {
+    const now = nowSeconds();
+    const since = now - windowSec;
+    await env.DB.prepare(
+      `INSERT INTO harness_pro_throttle (key, window_start, count) VALUES (?, ?, 1)
+       ON CONFLICT(key) DO UPDATE SET
+         count = CASE WHEN window_start <= ? THEN 1 ELSE count + 1 END,
+         window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END`
+    ).bind(key, now, since, since, now).run();
+    const row = await env.DB.prepare("SELECT count FROM harness_pro_throttle WHERE key = ?").bind(key).first();
+    return (Number(row?.count) || 0) <= limit;
+  } catch {
+    return true;
+  }
+}
+__name(throttle, "throttle");
 function normalizeEmail(value) {
   if (typeof value !== "string") return null;
   const email = value.trim().toLowerCase();
@@ -512,6 +535,8 @@ __name(toUserView, "toUserView");
 __name2(toUserView, "toUserView");
 async function readJson(request) {
   try {
+    const declared = request.headers.get("content-length");
+    if (declared !== null && Number(declared) > 1048576) return null;
     const value = await request.json();
     return value && typeof value === "object" && !Array.isArray(value) ? value : null;
   } catch {
@@ -587,6 +612,11 @@ async function requireUser(env, request, tokenOverride) {
 __name(requireUser, "requireUser");
 __name2(requireUser, "requireUser");
 async function register(env, request) {
+  if (!await throttle(env, "reg:" + clientIp(request), 5, 3600)) {
+    return fail("rate_limited", "注册过于频繁，请稍后再试。", 429);
+  }
+  // 代理池可以让 IP 每次都不同，再加一道全局闸：整站每分钟最多 60 个新账号。
+  if (!await throttle(env, "g:reg", 60, 60)) return fail("rate_limited", "服务繁忙，请稍后再试。", 429);
   const body = await readJson(request);
   const email = normalizeEmail(body?.email);
   const password = body?.password;
@@ -626,6 +656,10 @@ async function register(env, request) {
 __name(register, "register");
 __name2(register, "register");
 async function login(env, request) {
+  if (!await throttle(env, "login:" + clientIp(request), 10, 300)) {
+    return fail("rate_limited", "尝试次数过多，请 5 分钟后再试。", 429);
+  }
+  if (!await throttle(env, "g:login", 600, 300)) return fail("rate_limited", "服务繁忙，请稍后再试。", 429);
   const body = await readJson(request);
   const email = normalizeEmail(body?.email);
   const password = body?.password;
@@ -669,6 +703,9 @@ __name2(me, "me");
 async function deviceRegister(env, request) {
   const user = await requireUser(env, request);
   if (user instanceof Response) return user;
+  if (!await throttle(env, "device:" + user.id, 20, 3600)) {
+    return fail("rate_limited", "设备注册过于频繁。", 429);
+  }
   const body = await readJson(request);
   const dev = body?.device;
   if (!dev || typeof dev !== "object") return fail("invalid_device", "device is required.", 422);
@@ -2296,6 +2333,9 @@ async function redeemInfo(env, request) {
 async function redeemApply(env, request) {
   const user = await requireUser(env, request);
   if (user instanceof Response) return user;
+  if (!await throttle(env, "redeem:" + user.id, 10, 3600)) {
+    return fail("rate_limited", "兑换次数过多，请稍后再试。", 429);
+  }
   const settings = await redeemReadSettings(env);
   if (!settings.enabled) return fail("redeem_disabled", "\u5151\u6362\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002", 503);
   const body = await readJson(request);
@@ -3228,6 +3268,8 @@ async function serveUpdateManifest(env, request) {
 __name(serveUpdateManifest, "serveUpdateManifest");
 __name2(serveUpdateManifest, "serveUpdateManifest");
 async function recordUsage(env, request) {
+  if (!await throttle(env, "usage:" + clientIp(request), 120, 60)) return fail("rate_limited", "上报过于频繁。", 429);
+  if (!await throttle(env, "g:usage", 600, 60)) return fail("rate_limited", "服务繁忙。", 429);
   const body = await readJson(request);
   if (!body || typeof body !== "object") return fail("invalid_request", "JSON object required.", 422);
   const now = Math.floor(Date.now() / 1e3);
@@ -3250,12 +3292,17 @@ async function recordUsage(env, request) {
 __name(recordUsage, "recordUsage");
 __name2(recordUsage, "recordUsage");
 async function createGist(env, request) {
+  if (!await throttle(env, "gist:" + clientIp(request), 30, 3600)) {
+    return fail("rate_limited", "创建过于频繁，请稍后再试。", 429);
+  }
+  if (!await throttle(env, "g:gist", 100, 60)) return fail("rate_limited", "服务繁忙，请稍后再试。", 429);
   const body = await readJson(request);
   if (!body || typeof body.files !== "object" || !body.files) return fail("invalid_request", "files required.", 422);
   const first = Object.keys(body.files)[0];
   const file = body.files[first];
   const content = file?.content ?? "";
   if (typeof content !== "string" || !first) return fail("invalid_request", "invalid file.", 422);
+  if (content.length > 512 * 1024) return fail("too_large", "内容超过 512KB。", 413);
   const auth = request.headers.get("authorization") || "";
   const token = auth.replace(/^Bearer\s+/i, "").trim().slice(0, 500);
   const id = newToken().slice(0, 20);
