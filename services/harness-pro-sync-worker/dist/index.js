@@ -5634,8 +5634,11 @@ var index_default = {
       response = u instanceof Response ? u : await apiStorage(env, request, path, u);
     } else if (path === "/admin" || path.startsWith("/admin/")) {
       response = await routeAdmin(env, request, path);
-    } else if (path === "/ai" && method === "GET") {
+    } else if ((path === "/ai" || path === "/relay" || path === "/relay/") && method === "GET") {
       // 同一个地址有两种消费方：浏览器要页面，App / SDK 要 JSON 探测结果。
+      // /relay 是 1.2.13 之前写进 BUILTIN_APP_CONFIG.relayServer 的旧地址，
+      // 之前落到 communityRoute 会被判成 relay:false（"中转站不可用"），
+      // 导致旧客户端认为中转站不存在。这里与 /ai 走同一套逻辑，保持兼容。
       // 用 Accept 协商，比拆成两个路径更省事，也不会破坏 App 里已经写死的
       // relayServer 地址（BUILTIN_APP_CONFIG.relayServer 就是 /relay）。
       const origin = url.origin;
