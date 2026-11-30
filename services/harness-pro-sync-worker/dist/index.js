@@ -1324,6 +1324,17 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           </div>
           <div class="divider"></div>
           <div class="field"><label>完全免费的模型</label><span class="desc">一行一个模型名（也可用逗号分隔）。名单内的模型不扣积分、不占上面的每日免费额度，余额为 0 的用户也能调用；其余模型照常计费。留空表示没有免费模型。</span><textarea id="aiFreeModels" rows="3" placeholder="glm-4.7-flash" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;resize:vertical"></textarea></div>
+          <div class="divider"></div>
+          <div class="field">
+            <label>限时免费模型</label>
+            <span class="desc">给暂时免费的模型设定到期时间（按北京时间）。到期后由每天凌晨的清理任务自动移除，无需手动处理；留空到期时间表示长期有效。</span>
+            <div id="aiFreeTempList" style="margin:10px 0 8px;display:flex;flex-direction:column;gap:6px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input id="aiFreeTempModel" placeholder="模型名，如 spark-x2.6-4b" style="flex:1;min-width:180px;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit">
+              <input id="aiFreeTempTime" type="datetime-local" style="box-sizing:border-box;font-size:13px;padding:7px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit">
+              <button type="button" class="btn ghost" id="aiFreeTempAdd" style="padding:8px 16px">添加</button>
+            </div>
+          </div>
           <div class="note" id="freeNote" style="display:none">免费模式：所有用户调用平台 AI 均不扣积分，适合推广期。</div>
           <div class="actions"><button class="btn" id="aiSaveMode">保存模式与计费</button></div>
         </div>
@@ -1806,8 +1817,44 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* AI 模式与计费 */
   function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
   window.toggleBilling=toggleBilling;
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\n');toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
-  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean)};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  var aiFreeTemp=[];
+  function fmtTempTime(ms){if(!ms)return '长期有效';var d=new Date(Number(ms));if(isNaN(d.getTime()))return '长期有效';function p(n){return n<10?'0'+n:''+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+  function renderFreeTemp(){
+    var box=$('aiFreeTempList');if(!box)return;box.textContent='';
+    if(!aiFreeTemp.length){var empty=document.createElement('div');empty.style.cssText='font-size:12px;color:#98a3b3';empty.textContent='暂无限时免费模型';box.appendChild(empty);return;}
+    aiFreeTemp.forEach(function(item,idx){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(127,127,127,.25);border-radius:8px;font-size:13px';
+      var name=document.createElement('span');
+      name.style.cssText='flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere';
+      name.textContent=item.model;
+      var exp=document.createElement('span');
+      exp.style.cssText='color:#8a94a6;font-size:12px;white-space:nowrap';
+      exp.textContent=fmtTempTime(item.expireAt);
+      var del=document.createElement('button');
+      del.type='button';del.className='btn ghost';
+      del.style.cssText='padding:3px 10px;font-size:12px';
+      del.textContent='删除';
+      del.addEventListener('click',function(){aiFreeTemp.splice(idx,1);renderFreeTemp();});
+      row.appendChild(name);row.appendChild(exp);row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\n');aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  (function(){var add=$('aiFreeTempAdd');if(!add)return;add.addEventListener('click',function(){
+    var m=($('aiFreeTempModel').value||'').trim();
+    if(!m){toast('请填写模型名',true);return;}
+    var tv=$('aiFreeTempTime').value;
+    var exp=tv?new Date(tv).getTime():0;
+    if(exp&&isNaN(exp)){toast('到期时间格式不对',true);return;}
+    if(exp&&exp<=Date.now()){toast('到期时间必须晚于现在',true);return;}
+    var dup=false;for(var i=0;i<aiFreeTemp.length;i++){if(String(aiFreeTemp[i].model).toLowerCase()===m.toLowerCase()){dup=true;break;}}
+    if(dup){toast('该模型已在限时免费列表中',true);return;}
+    aiFreeTemp.push({model:m,expireAt:exp||0});
+    $('aiFreeTempModel').value='';$('aiFreeTempTime').value='';
+    renderFreeTemp();
+  });})();
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
@@ -1838,7 +1885,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
-  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean)},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
   function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
@@ -1860,7 +1907,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   $('cfgUpdateSave').addEventListener('click',function(){var p;try{p=JSON.parse($('cfgUpdate').value)}catch(e){toast('JSON 错误：'+e.message,true);return}req('/admin/api/config/update',{method:'PUT',body:p}).then(function(){toast('更新清单已保存');loadConfig()}).catch(function(e){toast(e.message,true)})});
 
   /* 统计 */
-  function loadUsage(){req('/admin/api/cleanup').then(function(d){var el=$('clLast');if(!el)return;var l=d.last;if(!l){el.textContent='上次自动清理：还没跑过（每天 04:00 自动执行一次）';return}var t=new Date(new Date(l.at).getTime()+28800000).toISOString().replace('T',' ').slice(0,16);var del=l.deleted||{};var n=0;Object.keys(del).forEach(function(k){if(del[k]>0)n+=del[k]});el.textContent='上次自动清理 '+t+'（北京时间），共删除 '+n+' 条';}).catch(function(){});req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
+  function loadUsage(){req('/admin/api/cleanup').then(function(d){var el=$('clLast');if(!el)return;var l=d.last;if(!l){el.textContent='上次自动清理：还没跑过（每天 04:00 自动执行一次）';return}var t=new Date(new Date(l.at).getTime()+28800000).toISOString().replace('T',' ').slice(0,16);var del=l.deleted||{};var n=0;Object.keys(del).forEach(function(k){if(k!=='freeExpired'&&del[k]>0)n+=del[k]});var fr=del.freeExpired>0?('，下架到期免费模型 '+del.freeExpired+' 个'):'';el.textContent='上次自动清理 '+t+'（北京时间），共删除 '+n+' 条'+fr;}).catch(function(){});req('/admin/api/usage?limit=500').then(function(d){$('usCount').textContent=d.count||0;var rows=$('usRows');rows.innerHTML='';(d.events||[]).forEach(function(ev){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(ev.created_at*1000));c(ev.event,true);c(ev.client_ip||'—',true);var detail=ev.payload||'';try{detail=JSON.stringify(JSON.parse(detail))}catch(e){}c(detail.slice(0,400),true);rows.appendChild(tr)});if(!(d.events||[]).length)rows.innerHTML='<tr><td colspan="4" class="empty">暂无记录</td></tr>'}).catch(function(e){toast(e.message,true)});req('/admin/api/ai-usage').then(function(d){var rows=$('aiUsageRows');rows.innerHTML='';(d.usage||[]).forEach(function(r){var tr=document.createElement('tr');function c(t,m){var td=document.createElement('td');if(m)td.className='mono';td.textContent=t==null?'—':t;tr.appendChild(td)}c(fmt(r.created_at?r.created_at*1000:0));c(r.email||r.user_id||'—',true);c(r.model||'—',true);c(r.mode||'—',true);c((r.tokens||0).toLocaleString(),true);c(((r.duration_ms||0)/1000).toFixed(1)+'s',true);c(r.cost||0,true);rows.appendChild(tr)});if(!(d.usage||[]).length)rows.innerHTML='<tr><td colspan="7" class="empty">暂无 AI 用量</td></tr>'}).catch(function(){})}
   $('usRefresh').addEventListener('click',loadUsage);$('aiUsageRefresh').addEventListener('click',loadUsage);
   $('usClean').addEventListener('click',function(){if(!confirm('清理过期数据？请求探针/审计日志/免费额度计数留 7 天，AI 用量明细留 30 天，过期会话立即清。账号、配置快照、卡密、兑换记录不受影响。'))return;req('/admin/api/cleanup',{method:'POST'}).then(function(d){var n=0;var del=d.deleted||{};Object.keys(del).forEach(function(k){if(del[k]>0)n+=del[k]});toast('已清理 '+n+' 条过期数据');loadUsage()}).catch(function(e){toast(e.message,true)})});
 
@@ -1928,7 +1975,9 @@ function normalizeAiConfig(cfg) {
       dailyFree: Number(cfg?.credits?.dailyFree ?? 0) || 0,
       // 完全免费的模型白名单：不扣积分、不占每日免费额度、零余额也能调。
       // 存在配置里而不是写死代码，换型号时后台改一下即可，不用重新部署。
-      freeModels: freeModelList(cfg?.credits?.freeModels)
+      freeModels: freeModelList(cfg?.credits?.freeModels),
+      // 限时免费：带到期时间，过期由清理任务自动摘除。
+      freeTemp: freeTempList(cfg?.credits?.freeTemp)
     },
     configs
   };
@@ -1979,6 +2028,86 @@ function freeModelList(raw) {
   return out;
 }
 __name(freeModelList, "freeModelList");
+// 限时免费名单：[{ model, expireAt }]，expireAt 为毫秒时间戳，0/空表示长期。
+// 到期后由每日清理任务自动移除，避免上游停止免费后用户突然大面积失败。
+function freeTempList(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  const out = [];
+  const seen = {};
+  for (const it of arr) {
+    if (!it) continue;
+    const model = String(it.model || "").trim();
+    if (!model) continue;
+    const key = model.toLowerCase();
+    if (seen[key]) continue;
+    seen[key] = 1;
+    const expireAt = Number(it.expireAt) || 0;
+    out.push({ model, expireAt: expireAt > 0 ? expireAt : 0 });
+    if (out.length >= 50) break;
+  }
+  return out;
+}
+__name(freeTempList, "freeTempList");
+// 判断是否命中「限时免费」且尚未到期（无到期时间视为长期有效）。
+function freeTempHit(model, list, now) {
+  const name = String(model || "").trim().toLowerCase();
+  if (!name) return false;
+  const t = Number(now) || Date.now();
+  const arr = Array.isArray(list) ? list : [];
+  for (const it of arr) {
+    if (!it || !it.model) continue;
+    const k = String(it.model).trim().toLowerCase();
+    if (!k) continue;
+    if (name === k || name.endsWith("/" + k)) {
+      const exp = Number(it.expireAt) || 0;
+      if (!exp || exp > t) return true;
+    }
+  }
+  return false;
+}
+__name(freeTempHit, "freeTempHit");
+// 清理任务用：把已过期的限时免费模型从配置里摘掉，返回移除条数（-1 表示出错）。
+async function pruneExpiredFreeModels(env) {
+  try {
+    const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first();
+    if (!row || !row.value) return 0;
+    const cfg = JSON.parse(row.value);
+    const list = Array.isArray(cfg?.credits?.freeTemp) ? cfg.credits.freeTemp : [];
+    if (!list.length) return 0;
+    const now = Date.now();
+    const keep = [];
+    const removed = [];
+    for (const it of list) {
+      if (!it || !it.model) continue;
+      const exp = Number(it.expireAt) || 0;
+      if (exp && exp <= now) removed.push(String(it.model).trim().toLowerCase());
+      else keep.push(it);
+    }
+    if (!removed.length) return 0;
+    cfg.credits = cfg.credits || {};
+    cfg.credits.freeTemp = keep;
+    // 光把模型从免费名单摘掉还不够：/ai 页和 App 的模型清单来自线路配置，
+    // 到期模型会继续挂在列表里，用户点了才发现上游已停免费。这里一并摘掉，
+    // 线路被摘空就顺手禁用，避免把死线路留在候选里反复重试。
+    const hit = (id) => removed.some((r) => id === r || id.endsWith("/" + r) || r.endsWith("/" + id));
+    if (Array.isArray(cfg.configs)) {
+      for (const c of cfg.configs) {
+        if (!c || !Array.isArray(c.models) || !c.models.length) continue;
+        const before = c.models.length;
+        c.models = c.models.filter((m) => {
+          const id = String((m && m.id) || m || "").trim().toLowerCase();
+          return !hit(id);
+        });
+        if (c.models.length !== before && !c.models.length && c.enabled !== false) c.enabled = false;
+      }
+    }
+    await env.DB.prepare("UPDATE harness_pro_config SET value = ? WHERE key = 'ai_config'").bind(JSON.stringify(cfg)).run();
+    return removed.length;
+  } catch (e) {
+    return -1;
+  }
+}
+__name(pruneExpiredFreeModels, "pruneExpiredFreeModels");
 // 命中免费白名单即视为完全免费。比较时忽略大小写，并兼容 "openai/xxx" 这类带前缀的写法。
 function isFreeModel(model, list) {
   const name = String(model || "").trim().toLowerCase();
@@ -2002,7 +2131,8 @@ function billingConfig(cfg) {
     tokenUnit: Math.max(1, Number(c.tokenUnit ?? 1000) || 1000),
     timeUnitSec: Math.max(1, Number(c.timeUnitSec ?? 60) || 60),
     dailyFree: Math.max(0, Number(c.dailyFree ?? 0) || 0),
-    freeModels: freeModelList(c.freeModels)
+    freeModels: freeModelList(c.freeModels),
+    freeTemp: freeTempList(c.freeTemp)
   };
 }
 // 请求前预扣：按次模式直接扣全额；token/time 模式先扣 1 作为门槛，响应后多退少补
@@ -2277,7 +2407,7 @@ async function aiRelay(env, request) {
   const scopeKeys = priced.scopeKeys || [];
   // 完全免费的模型：不扣积分、不占每日免费额度、零余额也放行。
   // 白名单放在全局 credits 里，因为模型级定价规则只覆盖价格，不带名单。
-  const freeHit = isFreeModel(requestedModel, globalBilling.freeModels);
+  const freeHit = isFreeModel(requestedModel, globalBilling.freeModels) || freeTempHit(requestedModel, globalBilling.freeTemp, Date.now());
   // 免费模型只打「确实拥有它」的线路，避免多线路时白跑一次不支持的线路。
   if (freeHit && candidates.length > 1) {
     const own = candidates.filter((c) => manualModelIds(c.models).indexOf(requestedModel) >= 0);
@@ -2306,13 +2436,18 @@ async function aiRelay(env, request) {
       if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
       else relayBody.stream_options = { include_usage: true };
     }
-    // 免费模型最容易撞上游限速（429）或抖动（5xx）：短退避后补一次，
+    // 免费模型最容易撞上游限速（429）或抖动（5xx）：免费额度不计费，多试几次没有成本，
     // 比直接告诉用户"失败"体验好得多。付费线路维持单次请求，避免重复计费。
+    // 重试受总时长约束（12s），避免上游持续慢响应把 Worker 拖过执行时限。
     const send = () => fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
     try {
       resp = await send();
-      if (freeHit && !resp.ok && (resp.status === 429 || resp.status >= 500)) {
-        await new Promise((r) => setTimeout(r, 700));
+      const retryDelays = freeHit ? [400, 1200] : [];
+      const freeDeadline = Date.now() + 12000;
+      for (const delay of retryDelays) {
+        if (resp.ok || Date.now() > freeDeadline) break;
+        if (!(resp.status === 429 || resp.status >= 500)) break;
+        await new Promise((r) => setTimeout(r, delay));
         resp = await send();
       }
     } catch (e) {
@@ -2403,7 +2538,7 @@ async function aiDiscover(env, request) {
 __name(aiDiscover, "aiDiscover");
 async function adminAiConfigGet(env) {
   const cfg = await readAiConfig(env);
-  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0, freeModels: [] }, configs: [] });
+  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0, freeModels: [], freeTemp: [] }, configs: [] });
 }
 __name(adminAiConfigGet, "adminAiConfigGet");
 async function adminAiConfigPut(env, request) {
@@ -5074,7 +5209,7 @@ async function gwHandle(env, request, target) {
   const billing = priced.billing;
   const scopeKeys = priced.scopeKeys || [];
   // 与 /api/ai/relay 一致：免费白名单里的模型不扣积分、不占每日额度、零余额可调。
-  const freeHit = isFreeModel(model, globalBilling.freeModels);
+  const freeHit = isFreeModel(model, globalBilling.freeModels) || freeTempHit(model, globalBilling.freeTemp, Date.now());
   const upfront = freeHit ? 0 : preCharge(billing);
   const bal = await getCredits(env, user.id);
   const dailyFree = freeHit ? 0 : Math.max(0, Math.round(Number(billing.dailyFree) || 0));
@@ -5170,8 +5305,13 @@ async function gwHandle(env, request, target) {
       };
       let recovered = false;
       if (resp.status === 429 || resp.status >= 500) {
-        await new Promise((r) => setTimeout(r, 600));
-        recovered = await retryOnce();
+        // 免费模型共享池限速更频繁，给两档退避；付费线路仍只补一次，避免重复请求。
+        const delays = freeHit ? [400, 1200] : [600];
+        for (const d of delays) {
+          if (recovered) break;
+          await new Promise((r) => setTimeout(r, d));
+          recovered = await retryOnce();
+        }
       }
       if (!recovered && looksLikeNoModel(detail)) {
         recovered = await retryOnce();
@@ -5606,6 +5746,8 @@ async function runCleanup(env, options) {
     ["aiUsage", () => purgeRows(env, "id", "harness_pro_ai_usage", "created_at < ?", [aiCutoff])],
     ["dailyFree", () => purgeRows(env, "rowid", "harness_pro_daily_free", "day < ?", [dailyCutoff])],
     ["modelDead", () => pruneModelDead(env, now)],
+    // 限时免费的模型到期后自动摘除，防止上游停免后用户集体失败。
+    ["freeExpired", () => pruneExpiredFreeModels(env)],
     ["sessions", () => purgeRows(env, "token", "harness_pro_sessions", "expires_at <= ?", [now])],
     ["adminSessions", () => purgeRows(env, "token", "harness_pro_admin_sessions", "expires_at <= ?", [now])]
   ];
@@ -5933,7 +6075,9 @@ async function communityRoute(path, method) {
       return new Response(null, { status: 404, headers: { "content-type": "application/octet-stream" } });
     return json({ error: "unavailable" }, 503);
   }
-  if (path === "/relay" || path.startsWith("/relay/")) return communityEmpty("relayInfo");
+  // /relay 精确路径交给前面的 AI 中转分支处理（旧客户端 relayServer 指向这里）；
+  // 只在它后面的子路径继续返回"不可用"，避免误伤真实的 /relay 探测。
+  if (path.startsWith("/relay/") && path !== "/relay/") return communityEmpty("relayInfo");
   if (path === "/forum" || path === "/forum/") return communityPageResponse("\u8BBA\u575B\u6682\u672A\u5F00\u653E", "\u793E\u533A\u8BBA\u575B\u5F53\u524D\u672A\u5F00\u653E\uFF0C\u656C\u8BF7\u671F\u5F85\u3002");
   if (path.startsWith("/forum/")) {
     const sub = path.slice("/forum/".length);
