@@ -1420,7 +1420,21 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   <div class="divider"></div>
   <div class="field"><label>AI 用量 / 网络存储</label><span class="desc">在用户列表点「用量」「存储」按钮查看；也可点下方刷新。</span><div class="actions" style="margin:0 0 8px"><button class="btn ghost sm" id="dUsageBtn">刷新用量</button><button class="btn ghost sm" id="dStoreBtn">刷新存储</button></div><div id="dUsage"></div></div>
   <div class="divider"></div>
-  <div class="field"><label>云端配置快照（JSON 明文）</label><span class="desc">该用户同步到云端的配置，可直接编辑。格式须为 JSON 对象。</span><textarea id="dSnap" spellcheck="false" style="min-height:220px"></textarea><span class="desc" id="dMeta"></span></div>
+  <div class="field"><label>云端配置</label><span class="desc">同一份数据两种编辑方式：可视化适合改 API Key 与线路，JSON 明文适合整体粘贴。切换标签不会丢改动。</span>
+    <div class="actions" style="margin:8px 0 10px"><button class="btn sm" id="snapTabViz" type="button">可视化</button><button class="btn ghost sm" id="snapTabJson" type="button">JSON 明文</button></div>
+    <div id="snapViz">
+      <div style="font-size:12px;color:var(--muted);margin:2px 0 6px">AI 密钥（keys）</div>
+      <div id="snapKeys"></div>
+      <div class="actions" style="margin:6px 0 12px"><button class="btn ghost sm" id="snapKeyAdd" type="button">+ 添加密钥</button></div>
+      <div class="field"><label>平台 DeepSeek Key</label><span class="desc">快照里的 deepseekApiKey，留空表示不下发。</span><input id="snapDeepseek" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."></div>
+      <div style="font-size:12px;color:var(--muted);margin:10px 0 6px">提供方线路（providers）</div>
+      <div id="snapProviders"></div>
+      <div class="actions" style="margin:6px 0 12px"><button class="btn ghost sm" id="snapProvAdd" type="button">+ 添加线路</button></div>
+      <div class="field"><label>其它字段（只读）</label><span class="desc">schema、savedAt、settings 等原样保留；要改请切到 JSON 明文。</span><pre id="snapRest" style="max-height:120px;overflow:auto;font-size:11px;white-space:pre-wrap;margin:0"></pre></div>
+    </div>
+    <div id="snapJson" style="display:none"><textarea id="dSnap" spellcheck="false" style="min-height:220px"></textarea></div>
+    <span class="desc" id="dMeta"></span>
+  </div>
   <div class="actions">
     <button class="btn" id="dSaveUser">保存账号</button>
     <button class="btn ghost" id="dSaveSnap">保存配置</button>
@@ -1598,7 +1612,184 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     btn('编辑',function(){openUser(u.id)});
     tr.appendChild(td);body.appendChild(tr)});$('uEmpty').style.display=list.length?'none':'block'}
   $('uSearch').addEventListener('input',renderUsers);$('uRefresh').addEventListener('click',loadUsers);
-  function openUser(id,focusCredit){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);$('dDisabled').value=d.user.disabled?'1':'0';var snap=d.snapshot;$('dSnap').value=snap?JSON.stringify(snap.data,null,2):'';$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置。填写 JSON 后点「保存配置」即可创建。';$('dUsage').innerHTML='<span class="desc">点上方「AI额度」后可用量/存储按钮查看，或到用户列表点「用量」「存储」。</span>';$('backdrop').style.display='block';$('drawer').classList.add('open');if(focusCredit)setTimeout(function(){$('dCredit').focus();$('dCredit').select()},80)}).catch(function(e){toast(e.message,true)})}
+  /* 云端配置：可视化 / JSON 双视图 */
+  var snapObj=null, snapTab='viz';
+  function snapNormalize(o){
+    if(!o||typeof o!=='object'||Array.isArray(o))o={};
+    if(!o.keys||typeof o.keys!=='object'||Array.isArray(o.keys))o.keys={};
+    if(!Array.isArray(o.providers))o.providers=[];
+    return o;
+  }
+  function snapModelId(m){return typeof m==='string'?m:((m&&typeof m==='object'&&m.id)||'')}
+  function snapShowTab(name){
+    snaptab_apply(name);
+  }
+  function snaptab_apply(name){
+    snapTab=name;
+    var viz=name==='viz';
+    $('snapViz').style.display=viz?'':'none';
+    $('snapJson').style.display=viz?'none':'';
+    $('snapTabViz').className='btn sm'+(viz?'':' ghost');
+    $('snapTabJson').className='btn sm'+(viz?' ghost':'');
+    if(viz)snapRender();
+  }
+  function snapRender(){
+    if(!snapObj)snapObj=snapNormalize(null);
+    var keys=Object.keys(snapObj.keys||{});
+    var box=$('snapKeys');
+    box.innerHTML='';
+    if(!keys.length){
+      var empty=document.createElement('div');
+      empty.className='desc';
+      empty.style.padding='4px 0';
+      empty.textContent='还没有保存任何密钥。';
+      box.appendChild(empty);
+    }
+    keys.forEach(function(id){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap';
+      var name=document.createElement('input');
+      name.value=id;
+      name.placeholder='线路 id';
+      name.style.width='152px';
+      name.style.fontSize='12px';
+      name.title='对应 providers 里的 route，也是密钥库的 id';
+      name.spellcheck=false;
+      name.onchange=function(){
+        var nv=name.value.trim();
+        if(!nv||nv===id){name.value=id;return}
+        if(Object.prototype.hasOwnProperty.call(snapObj.keys,nv)){toast('该 id 已存在',true);name.value=id;return}
+        var v=snapObj.keys[id];
+        delete snapObj.keys[id];
+        snapObj.keys[nv]=v;
+        snapRender();
+      };
+      var val=document.createElement('input');
+      val.type='password';
+      val.value=snapObj.keys[id]||'';
+      val.placeholder='API Key';
+      val.autocomplete='off';
+      val.spellcheck=false;
+      val.style.flex='1';
+      val.style.minWidth='120px';
+      val.oninput=function(){snapObj.keys[id]=val.value};
+      var eye=document.createElement('button');
+      eye.type='button';
+      eye.className='btn ghost sm';
+      eye.textContent='显示';
+      eye.onclick=function(){
+        if(val.type==='password'){val.type='text';eye.textContent='隐藏'}
+        else{val.type='password';eye.textContent='显示'}
+      };
+      var del=document.createElement('button');
+      del.type='button';
+      del.className='btn danger sm';
+      del.textContent='删除';
+      del.onclick=function(){delete snapObj.keys[id];snapRender()};
+      row.appendChild(name);row.appendChild(val);row.appendChild(eye);row.appendChild(del);
+      box.appendChild(row);
+    });
+    $('snapDeepseek').value=snapObj.deepseekApiKey||'';
+    var pbox=$('snapProviders');
+    pbox.innerHTML='';
+    if(!snapObj.providers.length){
+      var pe=document.createElement('div');
+      pe.className='desc';pe.style.padding='4px 0';
+      pe.textContent='还没有同步过线路。';
+      pbox.appendChild(pe);
+    }
+    snapObj.providers.forEach(function(p,idx){
+      var card=document.createElement('div');
+      card.style.cssText='border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0';
+      var head=document.createElement('div');
+      head.style.cssText='display:flex;align-items:center;gap:6px;margin-bottom:6px';
+      var tagEl=document.createElement('b');
+      tagEl.className='mono';
+      tagEl.style.fontSize='12px';
+      tagEl.textContent=p.route||('线路 '+(idx+1));
+      var sp=document.createElement('div');
+      sp.style.flex='1';
+      var delP=document.createElement('button');
+      delP.type='button';delP.className='btn danger sm';delP.textContent='删除';
+      delP.onclick=function(){snapObj.providers.splice(idx,1);snapRender()};
+      head.appendChild(tagEl);head.appendChild(sp);head.appendChild(delP);
+      card.appendChild(head);
+      var mkField=function(label,value,onInput,placeholder){
+        var f=document.createElement('div');
+        f.className='field';
+        var l=document.createElement('label');
+        l.textContent=label;
+        var inp=document.createElement('input');
+        inp.value=value||'';
+        inp.spellcheck=false;
+        if(placeholder)inp.placeholder=placeholder;
+        inp.oninput=function(){onInput(inp.value)};
+        f.appendChild(l);f.appendChild(inp);
+        card.appendChild(f);
+      };
+      mkField('显示名',p.displayName,function(v){if(v)p.displayName=v;else delete p.displayName});
+      mkField('协议 api',p.api,function(v){if(v)p.api=v;else delete p.api},'openai-completions');
+      mkField('Base URL',p.baseURL,function(v){if(v)p.baseURL=v;else delete p.baseURL},'https://api.example.com/v1');
+      var mf=document.createElement('div');
+      mf.className='field';
+      var ml=document.createElement('label');
+      ml.textContent='模型（每行一个）';
+      var ta=document.createElement('textarea');
+      ta.style.minHeight='64px';
+      ta.spellcheck=false;
+      ta.value=(p.models||[]).map(snapModelId).filter(Boolean).join(String.fromCharCode(10));
+      ta.oninput=function(){
+        var prev={};
+        (p.models||[]).forEach(function(m){prev[snapModelId(m)]=m});
+        var out=[];
+        ta.value.split(String.fromCharCode(10)).forEach(function(line){
+          var id=line.trim().replace(/,$/,'');
+          if(!id)return;
+          out.push(prev[id]||{id:id});
+        });
+        p.models=out;
+      };
+      mf.appendChild(ml);mf.appendChild(ta);
+      card.appendChild(mf);
+      pbox.appendChild(card);
+    });
+    var rest={};
+    Object.keys(snapObj).forEach(function(k){
+      if(k!=='keys'&&k!=='providers'&&k!=='deepseekApiKey')rest[k]=snapObj[k];
+    });
+    $('snapRest').textContent=JSON.stringify(rest,null,2);
+  }
+  $('snapKeyAdd').addEventListener('click',function(){
+    if(!snapObj)snapObj=snapNormalize(null);
+    var n=1,id='provider';
+    while(Object.prototype.hasOwnProperty.call(snapObj.keys,id)){n++;id='provider'+n}
+    snapObj.keys[id]='';
+    snapRender();
+  });
+  $('snapProvAdd').addEventListener('click',function(){
+    if(!snapObj)snapObj=snapNormalize(null);
+    snapObj.providers.push({route:'custom-'+Date.now().toString(36),api:'openai-completions',baseURL:'',models:[]});
+    snapRender();
+  });
+  $('snapDeepseek').addEventListener('input',function(){
+    if(!snapObj)snapObj=snapNormalize(null);
+    if(this.value)snapObj.deepseekApiKey=this.value;else delete snapObj.deepseekApiKey;
+  });
+  $('snapTabJson').addEventListener('click',function(){
+    if(snapTab==='viz')$('dSnap').value=JSON.stringify(snapObj||{},null,2);
+    snapShowTab('json');
+  });
+  $('snapTabViz').addEventListener('click',function(){
+    if(snapTab==='json'){
+      var t=$('dSnap').value.trim();
+      if(t){
+        try{snapObj=snapNormalize(JSON.parse(t))}
+        catch(e){toast('JSON 格式错误：'+e.message,true);return}
+      }
+    }
+    snapShowTab('viz');
+  });
+  function openUser(id,focusCredit,keepTab){req('/admin/api/users/'+encodeURIComponent(id)).then(function(d){currentId=id;$('dId').value=d.user.id||'';$('dEmail').value=d.user.email||'';$('dPass').value=d.user.password||'';$('dCredit').value=(d.user.balance!=null?d.user.balance:0);$('dDisabled').value=d.user.disabled?'1':'0';var snap=d.snapshot;snapObj=snapNormalize(snap?snap.data:null);$('dSnap').value=JSON.stringify(snapObj,null,2);$('dMeta').textContent=snap?('版本 '+snap.version+' · 更新于 '+fmt(snap.updatedAt)):'该用户尚未保存配置，在下面加好密钥后点「保存配置」即可创建。';snapShowTab(keepTab?snapTab:'viz');$('dUsage').innerHTML='<span class="desc">点上方「AI额度」后可用量/存储按钮查看，或到用户列表点「用量」「存储」。</span>';$('backdrop').style.display='block';$('drawer').classList.add('open');if(focusCredit)setTimeout(function(){$('dCredit').focus();$('dCredit').select()},80)}).catch(function(e){toast(e.message,true)})}
   function loadUserAiUsage(id){req('/admin/api/users/'+encodeURIComponent(id)+'/ai-usage').then(function(d){var rows=d.usage||[];$('dUsage').innerHTML=rows.length?('<table style="width:100%;font-size:12px"><thead><tr><th>时间</th><th>模型</th><th>Token</th><th>积分</th></tr></thead><tbody>'+rows.slice(0,50).map(function(r){return '<tr><td>'+fmt(r.created_at?r.created_at*1000:0)+'</td><td class="mono">'+esc(r.model||'—')+'</td><td>'+(r.tokens||0)+'</td><td>'+(r.cost||0)+'</td></tr>'}).join('')+'</tbody></table>'):'<span class="desc">该用户近 30 天暂无 AI 用量。</span>'}).catch(function(e){toast(e.message,true)})}
   function loadUserStorage(id){req('/admin/api/storage/users').then(function(d){var u=(d.users||[]).filter(function(x){return x.id===id})[0];if(!u){$('dUsage').innerHTML='<span class="desc">该用户暂无存储记录。</span>';return}var q=u.quota_bytes||d.defaultQuota||0;$('dUsage').innerHTML='<div class="kvrow"><span class="grow">已用 '+fmtBytes(u.used_bytes)+' / '+(q?fmtBytes(q):'不限')+'（'+(u.file_count||0)+' 个文件）</span></div><div class="field" style="margin-top:8px"><label>容量（MB，0=不限）</label><input id="dQuota" type="number" min="0" value="'+Math.round(q/1048576)+'"></div><div class="actions" style="margin-top:8px"><button class="btn ghost sm" id="dQuotaSave">保存容量</button></div>';$('dQuotaSave').onclick=function(){req('/admin/api/storage/quota/'+encodeURIComponent(id),{method:'PUT',body:{quotaBytes:Math.max(0,Number($('dQuota').value)||0)*1048576}}).then(function(){toast('容量已保存')}).catch(function(e){toast(e.message,true)})}}).catch(function(e){toast(e.message,true)})}
   function closeUser(){$('drawer').classList.remove('open');$('backdrop').style.display='none';currentId=null}
@@ -1606,7 +1797,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   $('dUsageBtn').addEventListener('click',function(){if(currentId)loadUserAiUsage(currentId)});
   $('dStoreBtn').addEventListener('click',function(){if(currentId)loadUserStorage(currentId)});
   $('dSaveUser').addEventListener('click',function(){if(!currentId)return;var uid=currentId;req('/admin/api/users/'+encodeURIComponent(uid),{method:'PUT',body:{email:$('dEmail').value,password:$('dPass').value}}).then(function(){return req('/admin/api/users/'+encodeURIComponent(uid)+'/disable',{method:'PUT',body:{disabled:$('dDisabled').value==='1'}})}).then(function(){toast('账号已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
-  $('dSaveSnap').addEventListener('click',function(){if(!currentId)return;var text=$('dSnap').value.trim(),parsed;try{parsed=text?JSON.parse(text):null}catch(e){toast('JSON 格式错误：'+e.message,true);return}if(parsed!==null&&(typeof parsed!=='object'||Array.isArray(parsed))){toast('配置必须是 JSON 对象',true);return}req('/admin/api/users/'+encodeURIComponent(currentId)+'/snapshot',{method:'PUT',body:{snapshot:parsed||{}}}).then(function(){toast('配置已保存');loadUsers();openUser(currentId)}).catch(function(e){toast(e.message,true)})});
+  $('dSaveSnap').addEventListener('click',function(){if(!currentId)return;var parsed;if(snapTab==='json'){var text=$('dSnap').value.trim();try{parsed=text?JSON.parse(text):null}catch(e){toast('JSON 格式错误：'+e.message,true);return}if(parsed!==null&&(typeof parsed!=='object'||Array.isArray(parsed))){toast('配置必须是 JSON 对象',true);return}}else{parsed=snapObj}var sent=snapNormalize(parsed);var uid=currentId;req('/admin/api/users/'+encodeURIComponent(uid)+'/snapshot',{method:'PUT',body:{snapshot:sent}}).then(function(){toast('配置已保存');snapObj=sent;$('dSnap').value=JSON.stringify(sent,null,2);loadUsers();openUser(uid,false,true)}).catch(function(e){toast(e.message,true)})});
   $('dSaveCredit').addEventListener('click',function(){if(!currentId)return;var uid=currentId;req('/admin/api/credits/'+encodeURIComponent(uid),{method:'PUT',body:{balance:Number($('dCredit').value)||0}}).then(function(){toast('积分已保存');loadUsers()}).catch(function(e){toast(e.message,true)})});
   $('dDelete').addEventListener('click',function(){if(!currentId)return;if(!confirm('确定删除该用户及其配置？此操作不可恢复。'))return;req('/admin/api/users/'+encodeURIComponent(currentId),{method:'DELETE'}).then(function(){toast('用户已删除');closeUser();loadUsers()}).catch(function(e){toast(e.message,true)})});
 
