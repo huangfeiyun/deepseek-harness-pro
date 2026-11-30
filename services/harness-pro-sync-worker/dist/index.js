@@ -1613,7 +1613,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* AI 模式与计费 */
   function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
   window.toggleBilling=toggleBilling;
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0)};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
@@ -1621,10 +1621,9 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       '<div class="grid2">'+
       '<div class="field"><label>名称</label><span class="desc">给线路起个名字，方便辨认，例如「主线路」「备用」。Auto 模式下会按此顺序尝试。</span><input data-f="name" data-i="'+idx+'" value="'+esc(c.name||'')+'"></div>'+
       '<div class="field"><label>启用</label><span class="desc">停用的线路不会被 Auto 尝试，也不会下发给 App。</span><select data-f="enabled" data-i="'+idx+'"><option value="1"'+(c.enabled?' selected':'')+'>启用</option><option value="0"'+(!c.enabled?' selected':'')+'>停用</option></select></div>'+
-      '<div class="field"><label>接入方式</label><span class="desc">服务中转：密钥留在服务器、App 通过平台调用（更安全）；APK 直连：手机直接请求上游。若上游限制了来源 IP，请改用服务中转。</span><select data-f="relayEnabled" data-i="'+idx+'"><option value="1"'+(c.relayEnabled!==false?' selected':'')+'>服务中转（推荐）</option><option value="0"'+(c.relayEnabled===false?' selected':'')+'>APK 直连</option></select></div>'+
       '<div class="field"><label>协议</label><span class="desc">上游兼容的接口格式。选错会导致请求失败。不确定时先试 openai-completions。</span><select data-f="protocol" data-i="'+idx+'">'+prot.map(function(p){return '<option value="'+p+'"'+(c.protocol===p?' selected':'')+'>'+p+'</option>'}).join('')+'</select></div>'+
-      '<div class="field"><label>Base URL</label><span class="desc">上游接口根地址，例如 https://api.example.com/v1。服务中转模式下可留空。</span><input data-f="baseUrl" data-i="'+idx+'" value="'+esc(c.baseUrl||'')+'"></div>'+
-      '<div class="field"><label>API Key</label><span class="desc">上游密钥。服务中转模式下保存在服务器；APK 直连模式下会下发到手机。</span><input data-f="apiKey" data-i="'+idx+'" value="'+esc(c.apiKey||'')+'"></div>'+
+      '<div class="field"><label>Base URL</label><span class="desc">上游接口根地址，例如 https://api.example.com/v1。留空则按协议推断。</span><input data-f="baseUrl" data-i="'+idx+'" value="'+esc(c.baseUrl||'')+'"></div>'+
+      '<div class="field"><label>API Key</label><span class="desc">上游密钥，只保存在服务器，不会下发给任何客户端。</span><input data-f="apiKey" data-i="'+idx+'" value="'+esc(c.apiKey||'')+'"></div>'+
       '<div class="field"><label>参数（JSON）</label><span class="desc">附加到请求 body 的额外参数，一般留空即可，须为合法 JSON 对象。</span><textarea data-f="params" data-i="'+idx+'" style="min-height:80px">'+esc(JSON.stringify(c.params||{}))+'</textarea></div>'+
       '</div>'+
       '<div class="field"><label>模型来源</label><span class="desc">自动：每次向本线路上游实时拉 /models；手动：只用下面的清单（上游没有模型接口、或拉取总失败时选它）。</span><select data-f="modelMode" data-i="'+idx+'"><option value="auto"'+(c.modelMode!=='manual'?' selected':'')+'>自动拉取</option><option value="manual"'+(c.modelMode==='manual'?' selected':'')+'>手动清单</option></select></div>'+
@@ -1635,7 +1634,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       '<div class="actions"><button class="btn danger sm" data-act="del" data-i="'+idx+'">删除线路</button></div>'+
     '</div></div>'}).join('');
     host.querySelectorAll('.cfg>.hd').forEach(function(hd){hd.addEventListener('click',function(){hd.parentNode.classList.toggle('open')})});
-    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled'||f==='relayEnabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}if(f==='modelList'){aiCfgs[i].models=parseModelLines(v,aiCfgs[i].models);host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);return}aiCfgs[i][f]=v})});
+    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}if(f==='modelList'){aiCfgs[i].models=parseModelLines(v,aiCfgs[i].models);host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);return}aiCfgs[i][f]=v})});
     host.querySelectorAll('[data-act="del"]').forEach(function(b){b.addEventListener('click',function(){aiCfgs.splice(Number(b.getAttribute('data-i')),1);renderCfgs()})});
     host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);var ta=host.querySelector('textarea[data-f="modelList"][data-i="'+i+'"]');if(ta)ta.value=modelLines(aiCfgs[i])}).catch(function(e){box.textContent=e.message})})});
     bindModels(null);
@@ -1645,7 +1644,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<span style="display:inline-block;margin:3px 14px 3px 0;font-size:12px;white-space:nowrap"><label><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label><input data-mname="'+idx+'" data-midx="'+mi+'" value="'+esc(m.name||'')+'" placeholder="显示名" style="width:88px;margin-left:4px;font-size:12px;padding:2px 4px"></span>'}).join('')}
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,relayEnabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
+  $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
   $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0)},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
@@ -1698,7 +1697,6 @@ function normalizeAiConfig(cfg) {
       id: "default",
       name: "\u9ED8\u8BA4\u914D\u7F6E",
       enabled: cfg.enabled === true,
-      relayEnabled: cfg.relayEnabled !== false,
       protocol: cfg.protocol || "openai-completions",
       baseUrl: cfg.baseUrl || "",
       apiKey: cfg.apiKey || "",
@@ -1712,7 +1710,6 @@ function normalizeAiConfig(cfg) {
     id: c.id || "cfg" + (i + 1),
     name: c.name || "\u914D\u7F6E " + (i + 1),
     enabled: c.enabled === true,
-    relayEnabled: c.relayEnabled !== false,
     protocol: c.protocol || "openai-completions",
     baseUrl: c.baseUrl || "",
     apiKey: c.apiKey || "",
@@ -1742,18 +1739,18 @@ function normalizeAiConfig(cfg) {
 }
 __name(normalizeAiConfig, "normalizeAiConfig");
 function publicConfig(c, relayBase) {
-  const relay = c.relayEnabled !== false;
+  // 只保留服务中转：上游密钥永远不出服务器。
+  // relayEnabled 字段仍然返回 true，仅用于兼容旧版 App 的判断分支。
   return {
     id: c.id,
     name: c.name,
     enabled: !!c.enabled,
-    relayEnabled: relay,
+    relayEnabled: true,
     protocol: c.protocol,
     // 路径式带上线路 id：引擎拼 /chat/completions 时不会丢 query，
     // 客户端直接使用该地址即可正确路由到指定线路。
-    baseUrl: relay ? relayBase + "/api/ai/relay/" + encodeURIComponent(c.id) : c.baseUrl || "",
-    // key only leaves the server in direct mode, and never in Auto listing
-    apiKey: relay ? "" : c.apiKey || "",
+    baseUrl: relayBase + "/api/ai/relay/" + encodeURIComponent(c.id),
+    apiKey: "",
     models: c.models,
     defaultModel: c.defaultModel,
     params: c.params
