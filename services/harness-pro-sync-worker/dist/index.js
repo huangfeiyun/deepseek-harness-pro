@@ -2306,11 +2306,23 @@ async function aiRelay(env, request) {
       if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
       else relayBody.stream_options = { include_usage: true };
     }
+    // 免费模型最容易撞上游限速（429）或抖动（5xx）：短退避后补一次，
+    // 比直接告诉用户"失败"体验好得多。付费线路维持单次请求，避免重复计费。
+    const send = () => fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
     try {
-      resp = await fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
+      resp = await send();
+      if (freeHit && !resp.ok && (resp.status === 429 || resp.status >= 500)) {
+        await new Promise((r) => setTimeout(r, 700));
+        resp = await send();
+      }
     } catch (e) {
-      lastErr = e;
-      continue;
+      if (freeHit) {
+        try { await new Promise((r) => setTimeout(r, 700)); resp = await send(); }
+        catch (e2) { lastErr = e2; continue; }
+      } else {
+        lastErr = e;
+        continue;
+      }
     }
     if (!resp.ok) { lastErr = "upstream " + resp.status; continue; }
     const headers = { "content-type": resp.headers.get("content-type") || "application/json", "access-control-allow-origin": "*" };
@@ -2356,6 +2368,10 @@ async function aiRelay(env, request) {
   }
   // 全部失败：退还预扣
   if (upfront > 0) await refundCredits(env, user.id, receipt, upfront);
+  // 免费模型全部重试仍失败：限速/超时/5xx 才说"人多"，模型配错等硬错误照旧抛出，
+  // 免得把配置问题伪装成"稍后再试"。
+  const busyLike = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String((lastErr && lastErr.message) || lastErr));
+  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 15 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "15" });
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -5238,8 +5254,14 @@ async function gwHandle(env, request, target) {
       removed: true
     }, 404);
   }
+  // 免费模型：上游限速/抖动都不把技术错误抛给用户，统一提示稍后再试；
+  // 其它硬错误（模型不存在、鉴权失败）仍按原样暴露，便于排查配置。
+  const freeBusy = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String(lastErr));
+  if (freeHit && freeBusy) {
+    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 15 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "15" });
+  }
   if (/upstream 429/.test(String(lastErr || ""))) {
-    return fail("rate_limited", "\u514D\u8D39\u6A21\u578B\u5F53\u524D\u6392\u961F\u4E2D\uFF08\u5E73\u53F0\u9650\u6D41\uFF09\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
+    return fail("rate_limited", "\u4E0A\u6E38\u5F53\u524D\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
   }
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr || "unknown"), 502);
 }
