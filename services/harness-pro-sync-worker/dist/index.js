@@ -1322,6 +1322,8 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           <div class="grid2">
             <div class="field"><label>每人每天免费额度</label><span class="desc">按自然日（东八区）计算：先用这份额度抵扣，用满后才扣余额；填 0 关闭。对所有计费方式生效。</span><input id="aiDailyFree" type="number" min="0" value="0"></div>
           </div>
+          <div class="divider"></div>
+          <div class="field"><label>完全免费的模型</label><span class="desc">一行一个模型名（也可用逗号分隔）。名单内的模型不扣积分、不占上面的每日免费额度，余额为 0 的用户也能调用；其余模型照常计费。留空表示没有免费模型。</span><textarea id="aiFreeModels" rows="3" placeholder="glm-4.7-flash" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;resize:vertical"></textarea></div>
           <div class="note" id="freeNote" style="display:none">免费模式：所有用户调用平台 AI 均不扣积分，适合推广期。</div>
           <div class="actions"><button class="btn" id="aiSaveMode">保存模式与计费</button></div>
         </div>
@@ -1804,8 +1806,8 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   /* AI 模式与计费 */
   function toggleBilling(){var mode=$('aiMode').value;document.querySelectorAll('#billBox [data-bill]').forEach(function(el){el.style.display=el.getAttribute('data-bill')===mode?'':'none'});$('freeNote').style.display=mode==='free'?'':'none'}
   window.toggleBilling=toggleBilling;
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
-  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0)};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\n');toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean)};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
@@ -1836,7 +1838,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
-  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0)},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean)},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
   function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
@@ -1923,7 +1925,10 @@ function normalizeAiConfig(cfg) {
       pricePerMinute: Number(cfg?.credits?.pricePerMinute ?? 1) || 0,
       tokenUnit: Math.max(1, Number(cfg?.credits?.tokenUnit ?? 1000) || 1000),
       timeUnitSec: Math.max(1, Number(cfg?.credits?.timeUnitSec ?? 60) || 60),
-      dailyFree: Number(cfg?.credits?.dailyFree ?? 0) || 0
+      dailyFree: Number(cfg?.credits?.dailyFree ?? 0) || 0,
+      // 完全免费的模型白名单：不扣积分、不占每日免费额度、零余额也能调。
+      // 存在配置里而不是写死代码，换型号时后台改一下即可，不用重新部署。
+      freeModels: freeModelList(cfg?.credits?.freeModels)
     },
     configs
   };
@@ -1962,6 +1967,31 @@ async function addCredits(env, userId, delta) {
 }
 __name(addCredits, "addCredits");
 // ---- Billing helpers: support per-request / per-token / per-time / free ----
+// 免费模型名单：统一小写、去空白、去重，最多 50 条。
+function freeModelList(raw) {
+  const arr = Array.isArray(raw) ? raw : (typeof raw === "string" ? raw.split(/[\n,]+/) : []);
+  const out = [];
+  for (const v of arr) {
+    const k = String(v || "").trim();
+    if (k && out.indexOf(k) === -1) out.push(k);
+    if (out.length >= 50) break;
+  }
+  return out;
+}
+__name(freeModelList, "freeModelList");
+// 命中免费白名单即视为完全免费。比较时忽略大小写，并兼容 "openai/xxx" 这类带前缀的写法。
+function isFreeModel(model, list) {
+  const name = String(model || "").trim().toLowerCase();
+  if (!name) return false;
+  const arr = Array.isArray(list) ? list : [];
+  for (const v of arr) {
+    const k = String(v || "").trim().toLowerCase();
+    if (!k) continue;
+    if (name === k || name.endsWith("/" + k)) return true;
+  }
+  return false;
+}
+__name(isFreeModel, "isFreeModel");
 function billingConfig(cfg) {
   const c = cfg?.credits || {};
   return {
@@ -1971,7 +2001,8 @@ function billingConfig(cfg) {
     pricePerMinute: Number(c.pricePerMinute ?? 1) || 0,
     tokenUnit: Math.max(1, Number(c.tokenUnit ?? 1000) || 1000),
     timeUnitSec: Math.max(1, Number(c.timeUnitSec ?? 60) || 60),
-    dailyFree: Math.max(0, Number(c.dailyFree ?? 0) || 0)
+    dailyFree: Math.max(0, Number(c.dailyFree ?? 0) || 0),
+    freeModels: freeModelList(c.freeModels)
   };
 }
 // 请求前预扣：按次模式直接扣全额；token/time 模式先扣 1 作为门槛，响应后多退少补
@@ -2244,11 +2275,19 @@ async function aiRelay(env, request) {
   const priced = await resolveModelBilling(env, globalBilling, requestedModel).catch(() => ({ billing: globalBilling, scopeKeys: [], rule: null }));
   const billing = priced.billing;
   const scopeKeys = priced.scopeKeys || [];
-  const upfront = preCharge(billing);
+  // 完全免费的模型：不扣积分、不占每日免费额度、零余额也放行。
+  // 白名单放在全局 credits 里，因为模型级定价规则只覆盖价格，不带名单。
+  const freeHit = isFreeModel(requestedModel, globalBilling.freeModels);
+  // 免费模型只打「确实拥有它」的线路，避免多线路时白跑一次不支持的线路。
+  if (freeHit && candidates.length > 1) {
+    const own = candidates.filter((c) => manualModelIds(c.models).indexOf(requestedModel) >= 0);
+    if (own.length) candidates = own;
+  }
+  const upfront = freeHit ? 0 : preCharge(billing);
   const bal = await getCredits(env, user.id);
-  const dailyFree = Math.max(0, Math.round(Number(billing.dailyFree) || 0));
-  if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
-  if (upfront === 0 && bal <= 0) {
+  const dailyFree = freeHit ? 0 : Math.max(0, Math.round(Number(billing.dailyFree) || 0));
+  if (!freeHit && upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (!freeHit && upfront === 0 && bal <= 0) {
     // 余额见底时，当天免费额度还有剩余就放行，否则拒绝（不再允许扣成负数）。
     const leftFree = await dailyFreeLeft(env, user.id, dailyFree);
     if (leftFree <= 0) return fail("no_credits", "\u989D\u5EA6\u5DF2\u7528\u5B8C\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
@@ -2283,7 +2322,7 @@ async function aiRelay(env, request) {
       const tokTotal = typeof tok === "number" ? tok : (Number(tok.total) || 0);
       const tokIn = typeof tok === "number" ? 0 : (Number(tok.in) || 0);
       const tokOut = typeof tok === "number" ? 0 : (Number(tok.out) || 0);
-      const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
+      const cost = freeHit ? 0 : (Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 }));
       let safeCost = Number.isFinite(cost) ? cost : 0;
       // 限时免费 / 限时减免：命中活动就按折后价结算，余额里自然体现。
       try { const pr = await applyPromo(env, safeCost); safeCost = pr.cost; } catch {}
@@ -2298,7 +2337,7 @@ async function aiRelay(env, request) {
       await env.DB.prepare(
         "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
       ).bind(user.id, tokTotal, c.protocol, String((body && body.model) || c.defaultModel || ""), nowSeconds(), safeCost,
-        tokIn, tokOut, info?.durationMs || 0, freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode).run();
+        tokIn, tokOut, info?.durationMs || 0, freeHit ? "free" : (freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode)).run();
     };
     if (isStream && resp.body) {
       const stream = billingStream(env, user.id, billing, startedAt, c.defaultModel, c.protocol, record);
@@ -2348,7 +2387,7 @@ async function aiDiscover(env, request) {
 __name(aiDiscover, "aiDiscover");
 async function adminAiConfigGet(env) {
   const cfg = await readAiConfig(env);
-  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0 }, configs: [] });
+  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0, freeModels: [] }, configs: [] });
 }
 __name(adminAiConfigGet, "adminAiConfigGet");
 async function adminAiConfigPut(env, request) {
@@ -5018,11 +5057,13 @@ async function gwHandle(env, request, target) {
   const priced = await resolveModelBilling(env, globalBilling, model).catch(() => ({ billing: globalBilling, scopeKeys: [], rule: null }));
   const billing = priced.billing;
   const scopeKeys = priced.scopeKeys || [];
-  const upfront = preCharge(billing);
+  // 与 /api/ai/relay 一致：免费白名单里的模型不扣积分、不占每日额度、零余额可调。
+  const freeHit = isFreeModel(model, globalBilling.freeModels);
+  const upfront = freeHit ? 0 : preCharge(billing);
   const bal = await getCredits(env, user.id);
-  const dailyFree = Math.max(0, Math.round(Number(billing.dailyFree) || 0));
-  if (upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
-  if (upfront === 0 && bal <= 0) {
+  const dailyFree = freeHit ? 0 : Math.max(0, Math.round(Number(billing.dailyFree) || 0));
+  if (!freeHit && upfront > 0 && bal < upfront) return fail("no_credits", "\u989D\u5EA6\u4E0D\u8DB3\uFF0C\u8BF7\u5148\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
+  if (!freeHit && upfront === 0 && bal <= 0) {
     // 余额见底时，当天免费额度还有剩余就放行，否则拒绝（不再允许扣成负数）。
     const leftFree = await dailyFreeLeft(env, user.id, dailyFree);
     if (leftFree <= 0) return fail("no_credits", "\u989D\u5EA6\u5DF2\u7528\u5B8C\uFF0C\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5145\u503C\u3002", 402);
@@ -5035,7 +5076,7 @@ async function gwHandle(env, request, target) {
     const tokTotal = typeof tok === "number" ? tok : Number(tok.total) || 0;
     const tokIn = typeof tok === "number" ? 0 : Number(tok.in) || 0;
     const tokOut = typeof tok === "number" ? 0 : Number(tok.out) || 0;
-    const cost = Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 });
+    const cost = freeHit ? 0 : (Number.isFinite(info?.cost) ? info.cost : calcCost(billing, { tokens: tokTotal, durationMs: info?.durationMs || 0 }));
     let safeCost = Number.isFinite(cost) ? cost : 0;
     // 限时免费 / 限时减免：命中活动就按折后价结算，余额里自然体现。
     try { const pr = await applyPromo(env, safeCost); safeCost = pr.cost; } catch {}
@@ -5049,7 +5090,7 @@ async function gwHandle(env, request, target) {
     else if (diff < 0) await chargeCredits(env, user.id, -diff, scopeKeys);
     await env.DB.prepare(
       "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
-    ).bind(user.id, tokTotal, target, info?.model || model, nowSeconds(), safeCost, tokIn, tokOut, info?.durationMs || 0, freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode).run();
+    ).bind(user.id, tokTotal, target, info?.model || model, nowSeconds(), safeCost, tokIn, tokOut, info?.durationMs || 0, freeHit ? "free" : (freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode)).run();
   };
   let lastErr = null;
   for (const c of candidates) {
@@ -5659,6 +5700,7 @@ var index_default = {
           modelsUrl: info.modelsUrl,
           protocols: info.protocols,
           models: info.models,
+          freeModels: info.freeModels || [],
           freeNow: info.freeNow,
           promos: info.promos,
           pricing: info.pricing || null

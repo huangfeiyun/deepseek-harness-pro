@@ -202,6 +202,10 @@ function billingFromConfig(cfg) {
     tokenUnit: Math.max(1, Math.round(num(c.tokenUnit, 1000))),
     timeUnitSec: Math.max(1, Math.round(num(c.timeUnitSec, 60))),
     dailyFree: Math.max(0, Math.round(num(c.dailyFree, 0))),
+    // 完全免费的模型名单：与 worker 计费侧同名同义，供 /ai 页与 App 展示「免费」标记。
+    freeModels: Array.isArray(c.freeModels)
+      ? c.freeModels.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 50)
+      : [],
   };
 }
 
@@ -275,6 +279,7 @@ export async function relayInfo(env, origin, liveIds) {
     modelsUrl: origin + '/v1/models',
     protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
     models: (models.length ? models : live).slice(0, 200),
+    freeModels: (fallbackBilling && fallbackBilling.freeModels) || [],
     promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
     freeNow: !!aiPromo,
     pricing,
@@ -326,6 +331,7 @@ export async function handlePublic(env, request, path, method, ctx) {
         modelsUrl: origin + '/v1/models',
         protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
         models: (models.length ? models : live).slice(0, 200),
+        freeModels: (liveBilling && liveBilling.freeModels) || [],
         promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
         freeNow: !!aiPromo,
         pricing: await publicPricing(env, liveBilling).catch(() => null),
@@ -660,8 +666,12 @@ function promoBanner(promos) {
 
 function relaySectionHtml(info) {
   const models = (info.models || []).slice(0, 12);
+  const freeSet = new Set((info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean));
   const modelTags = models.length
-    ? `<div class="relay-models">${models.map((m) => `<span>${esc(m)}</span>`).join('')}</div>`
+    ? `<div class="relay-models">${models.map((m) => {
+        const free = freeSet.has(String(m || '').trim().toLowerCase());
+        return `<span>${esc(m)}${free ? ' <b style="color:#18a058;font-weight:600">免费</b>' : ''}</span>`;
+      }).join('')}</div>`
     : '';
   return `<section id="relay">
   <div class="wrap">
@@ -739,8 +749,12 @@ export function injectLanding(html, notices, relayInfo) {
 // ------------------------------------------------------- 中转站独立落地页
 
 export function relayPageHtml(info, notices) {
+  const freeSet = new Set((info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean));
   const modelList = (info.models || [])
-    .map((m) => `<span>${esc(m)}</span>`)
+    .map((m) => {
+      const free = freeSet.has(String(m || '').trim().toLowerCase());
+      return `<span>${esc(m)}${free ? ' <b style="color:#18a058;font-weight:600">免费</b>' : ''}</span>`;
+    })
     .join('');
   return `<!DOCTYPE html>
 <html lang="zh-CN">
