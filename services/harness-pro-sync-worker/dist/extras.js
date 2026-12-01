@@ -275,6 +275,30 @@ async function readConfiguredModels(env, liveIds) {
   return models;
 }
 
+/**
+ * 后台给模型填的显示名：模型 id（小写）→ 名称。
+ * 只用于页面展示，调用和计费仍然用 id；id 与名称相同的不记，避免多一次无用查询结果。
+ */
+async function readModelNames(env) {
+  const map = {};
+  try {
+    const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first();
+    if (row && row.value) {
+      const cfg = JSON.parse(row.value);
+      for (const c of cfg.configs || []) {
+        if (c.enabled === false) continue;
+        for (const m of c.models || []) {
+          if (!m || typeof m !== 'object' || m._off === true) continue;
+          const id = String(m.id || '').trim().toLowerCase();
+          const name = String(m.name || '').trim();
+          if (id && name && name.toLowerCase() !== id) map[id] = name;
+        }
+      }
+    }
+  } catch {}
+  return map;
+}
+
 /** 中转站对外信息（模型、地址、活动），首页与 /ai 页共用。 */
 export async function relayInfo(env, origin, liveIds) {
   const rows = await activePromos(env).catch(() => []);
@@ -293,6 +317,7 @@ export async function relayInfo(env, origin, liveIds) {
     modelsUrl: origin + '/v1/models',
     protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
     models: (models.length ? models : live).slice(0, 200),
+    modelNames: await readModelNames(env),
     freeModels: (fallbackBilling && fallbackBilling.freeModels) || [],
     promos: rows.map((r) => ({ name: r.name, kind: r.kind, value: r.value, endsAt: r.endsAt, note: r.note })),
     freeNow: !!aiPromo,
@@ -735,11 +760,13 @@ function promoBanner(promos) {
 
 function relaySectionHtml(info) {
   const models = (info.models || []).slice(0, 12);
+  const nameMap = info.modelNames || {};
+  const dispName = (m) => nameMap[String(m || '').trim().toLowerCase()] || m;
   const freeSet = new Set((info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean));
   const modelTags = models.length
     ? `<div class="relay-models">${models.map((m) => {
         const free = freeSet.has(String(m || '').trim().toLowerCase());
-        return `<span>${esc(m)}${free ? ' <b style="color:#18a058;font-weight:600">免费</b>' : ''}</span>`;
+        return `<span>${esc(dispName(m))}${free ? ' <b style="color:#18a058;font-weight:600">免费</b>' : ''}</span>`;
       }).join('')}</div>`
     : '';
   return `<section id="relay">
@@ -844,6 +871,8 @@ export function relayPageHtml(info, notices) {
     (info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean),
   );
   const isFree = (m) => freeSet.has(String(m || '').trim().toLowerCase());
+  const nameMap = info.modelNames || {};
+  const dispName = (m) => nameMap[String(m || '').trim().toLowerCase()] || m;
   const freeCount = models.filter(isFree).length;
   const pricing = info.pricing || {};
   const def = pricing.default || { mode: 'per_request', perRequest: 1 };
@@ -866,8 +895,10 @@ export function relayPageHtml(info, notices) {
     ? models
         .map((m) => {
           const free = isFree(m);
-          return `<div class="mrow" data-name="${esc(String(m).toLowerCase())}" data-free="${free ? '1' : '0'}">
-        <span class="mname">${esc(m)}</span>
+          const disp = dispName(m);
+          const key = String(disp === m ? m : `${m} ${disp}`).toLowerCase();
+          return `<div class="mrow" data-name="${esc(key)}" data-free="${free ? '1' : '0'}">
+        <span class="mname">${esc(disp)}</span>
         <span class="tag ${free ? 'free' : 'paid'}">${free ? '免费' : '按量'}</span>
         <button class="copy" data-copy="${esc(m)}" type="button">复制</button>
       </div>`;
@@ -875,7 +906,7 @@ export function relayPageHtml(info, notices) {
         .join('')
     : '<div class="mrow"><span class="mname" style="color:#8f9cba">暂未配置模型线路，请稍后再来。</span></div>';
 
-  const modelChips = models.slice(0, 18).map((m) => `<span class="pill">${esc(m)}</span>`).join('');
+  const modelChips = models.slice(0, 18).map((m) => `<span class="pill">${esc(dispName(m))}</span>`).join('');
 
   const noticeHtml = (notices || [])
     .slice(0, 2)
