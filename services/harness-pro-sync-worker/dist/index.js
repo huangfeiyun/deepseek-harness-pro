@@ -438,6 +438,8 @@ var ADMIN_SESSION_TTL_SECONDS = 12 * 60 * 60;
 var ADMIN_COOKIE = "hps_admin";
 var ADMIN_CRED_KEY = "admin_credentials";
 var AI_CONFIG_KEY = "ai_config";
+// 「1 点折合多少元」：仅用于页面展示（用户中心余额、价目表），不参与扣费。
+var POINT_VALUE_KEY = "point_value_cny";
 var MIN_PASSWORD_LENGTH = 8;
 var MAX_PASSWORD_LENGTH = 128;
 function json(data, status = 200, extra = {}) {
@@ -1321,6 +1323,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           <div class="divider"></div>
           <div class="grid2">
             <div class="field"><label>每人每天免费额度</label><span class="desc">按自然日（东八区）计算：先用这份额度抵扣，用满后才扣余额；填 0 关闭。对所有计费方式生效。</span><input id="aiDailyFree" type="number" min="0" value="0"></div>
+            <div class="field"><label>1 点折合多少元</label><span class="desc">只影响用户中心和价目表上的「≈¥」显示，不影响真实扣费。留空则按当前计价自动推导（1 点 = 计费单位的市场价，约 ¥10 / 百万 token）。</span><input id="aiPointValue" type="number" min="0" step="0.0001" placeholder="自动"></div>
           </div>
           <div class="divider"></div>
           <div class="field"><label>完全免费的模型</label><span class="desc">一行一个模型名（也可用逗号分隔）。名单内的模型不扣积分、不占上面的每日免费额度，余额为 0 的用户也能调用；其余模型照常计费。留空表示没有免费模型。</span><textarea id="aiFreeModels" rows="3" placeholder="glm-4.7-flash" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;resize:vertical"></textarea></div>
@@ -1881,7 +1884,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       box.appendChild(row);
     });
   }
-  function loadAi(){loadDead();try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');$('aiFreeQueueSec').value=Math.round((cr.freeQueueMs==null?30000:cr.freeQueueMs)/1000);aiConc=(cr.modelConcurrency||[]).map(function(x){return {model:String(x.model||''),max:Math.max(1,Number(x.max)||1)}});renderConc();aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){loadDead();try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiPointValue').value=d.pointValue||'';$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');$('aiFreeQueueSec').value=Math.round((cr.freeQueueMs==null?30000:cr.freeQueueMs)/1000);aiConc=(cr.modelConcurrency||[]).map(function(x){return {model:String(x.model||''),max:Math.max(1,Number(x.max)||1)}});renderConc();aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   (function(){var add=$('aiFreeTempAdd');if(!add)return;add.addEventListener('click',function(){
     var m=($('aiFreeTempModel').value||'').trim();
     if(!m){toast('请填写模型名',true);return;}
@@ -1906,7 +1909,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     $('aiConcModel').value='';
     renderConc();
   });})();
-  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,modelConcurrency:aiConc,freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,modelConcurrency:aiConc,freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs,pointValue:$('aiPointValue').value}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
@@ -1945,7 +1948,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
-  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,modelConcurrency:aiConc,freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,modelConcurrency:aiConc,freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000},configs:configs,pointValue:$('aiPointValue').value}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
   function loadDead(){req('/admin/api/ai-model-dead').then(function(d){var box=$('aiDeadBox');if(!box)return;var rows=d.rows||[];if(!rows.length){box.innerHTML='<span class="desc">暂无。上游正常返回时这里是空的。</span>';return}var now=Date.now();box.innerHTML=rows.map(function(r){var days=Math.max(0,Math.ceil((r.expireAt*1000-now)/86400000));return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(127,127,127,.12)"><span class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px">'+esc(r.route)+' | '+esc(r.model)+'</span><span class="desc" style="flex:none">'+days+' 天后自动重试</span><button class="btn ghost sm" data-dead-route="'+esc(r.route)+'" data-dead-model="'+esc(r.model)+'">恢复</button></div>'}).join('');box.querySelectorAll('[data-dead-model]').forEach(function(b){b.onclick=function(){req('/admin/api/ai-model-dead',{method:'DELETE',body:{route:b.getAttribute('data-dead-route'),model:b.getAttribute('data-dead-model')}}).then(function(){toast('已恢复');loadDead()}).catch(function(e){toast(e.message,true)})}})})}
   $('aiDeadClear').addEventListener('click',function(){if(!confirm('确定恢复全部被标记的模型？'))return;req('/admin/api/ai-model-dead',{method:'DELETE',body:{}}).then(function(d){toast('已恢复 '+(d.removed||0)+' 个模型');loadDead()}).catch(function(e){toast(e.message,true)})});
 
@@ -3058,7 +3061,16 @@ async function aiDiscover(env, request) {
 __name(aiDiscover, "aiDiscover");
 async function adminAiConfigGet(env) {
   const cfg = await readAiConfig(env);
-  return json(cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0, freeModels: [], freeTemp: [] }, configs: [] });
+  // 换算率单独存在另一个 key 里：它跟计费规则是两回事，混进 ai_config 会被
+  // normalizeAiConfig 裁掉，所以读的时候单独取、单独附带在返回体上。
+  let pointValue = 0;
+  try {
+    const raw = await readConfigValue(env, POINT_VALUE_KEY, "");
+    const n = Number(raw);
+    if (Number.isFinite(n) && n > 0) pointValue = n;
+  } catch {}
+  const base = cfg || { autoMode: false, credits: { mode: "per_request", perRequest: 1, pricePerKToken: 1, pricePerMinute: 1, tokenUnit: 1000, timeUnitSec: 60, dailyFree: 0, freeModels: [], freeTemp: [] }, configs: [] };
+  return json(Object.assign({}, base, { pointValue }));
 }
 __name(adminAiConfigGet, "adminAiConfigGet");
 async function adminAiConfigPut(env, request) {
@@ -3072,6 +3084,16 @@ async function adminAiConfigPut(env, request) {
   // 配置有 30 秒进程内缓存，保存后必须立刻失效；否则后台刚改完线路，
   // 网关还会按旧配置跑半分钟，表现为「保存了但没生效」。
   _configCache.delete(AI_CONFIG_KEY);
+  // 换算率允许留空（清掉配置，回到自动推导），填了就必须是正数。
+  if (body.pointValue !== undefined) {
+    if (body.pointValue === null || body.pointValue === "") {
+      try { await env.DB.prepare("DELETE FROM harness_pro_config WHERE key = ?").bind(POINT_VALUE_KEY).run(); } catch {}
+      _configCache.delete(POINT_VALUE_KEY);
+    } else {
+      const pv = Number(body.pointValue);
+      if (Number.isFinite(pv) && pv > 0 && pv < 1000) await gwConfigWrite(env, POINT_VALUE_KEY, String(pv));
+    }
+  }
   return json({ ok: true });
 }
 __name(adminAiConfigPut, "adminAiConfigPut");

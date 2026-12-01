@@ -398,7 +398,7 @@ export async function handlePublic(env, request, path, method, ctx) {
     const safe = (p, d) => Promise.resolve(p).catch(() => d);
     const [
       cred, keysRes, agg30, aggToday, aggMonth, aggTotal,
-      serRes, modRes, logRes, cfgRaw, dfRow, memRow, scopeList, redRes,
+      serRes, modRes, logRes, cfgRaw, rateRow, dfRow, memRow, scopeList, redRes,
     ] = await Promise.all([
       safe(env.DB.prepare('SELECT balance FROM harness_pro_credits WHERE user_id = ?').bind(u.id).first(), null),
       safe(env.DB.prepare(
@@ -442,6 +442,8 @@ export async function handlePublic(env, request, path, method, ctx) {
            FROM harness_pro_ai_usage WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 20`,
       ).bind(u.id).all(), null),
       safe(env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first(), null),
+      // 「1 点折合多少人民币」的换算率，后台可改；只影响展示，不影响真实扣费。
+      safe(env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'point_value_cny'").first(), null),
       // 今日赠送额度的已用量：与网关扣费读的是同一张表同一行，口径不会漂。
       safe(env.DB.prepare('SELECT used FROM harness_pro_daily_free WHERE user_id = ? AND day = ?').bind(u.id, dayKey).first(), null),
       safe(env.DB.prepare('SELECT until FROM harness_pro_membership WHERE user_id = ?').bind(u.id).first(), null),
@@ -508,6 +510,11 @@ export async function handlePublic(env, request, path, method, ctx) {
           resetAt: dayStart + 86400,
         },
         membership,
+        // 点 -> 人民币的折算率。页面上的「≈¥」全部由它算出，扣费仍按点走，两者互不影响。
+        fx: {
+          pointValue: pointValueCny(rateRow && rateRow.value, billing),
+          updatedAt: now,
+        },
         billing: {
           mode: billing.mode,
           perRequest: billing.perRequest,
@@ -2114,6 +2121,11 @@ input:focus{border-color:var(--brand)}
 .bal-num b{font-size:42px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .bal-num em{font-style:normal;font-size:13px;color:var(--muted)}
 .bal-hint{font-size:12.5px;color:#b7c6e4;min-height:20px}
+/* 点数下面那行人民币估算：比点数小一号，避免和主数字抢注意力。 */
+.bal-cny{font-size:15px;font-weight:600;color:#9fd2ff;letter-spacing:.01em;margin:-1px 0 6px;font-variant-numeric:tabular-nums}
+.bal-cny s{color:var(--muted);font-weight:500;text-decoration:none;font-size:12px;margin-left:5px}
+/* 卡片里跟在点数后面的小额折算。 */
+.cny{font-style:normal;font-size:11px;font-weight:500;color:var(--muted);margin-left:5px;white-space:nowrap}
 .bal-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .bal-side{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
 .mini{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;min-width:0}
@@ -2244,6 +2256,7 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
       <div class="bal-main">
         <div class="bal-label">可用余额</div>
         <div class="bal-num"><b id="stBal">—</b><em>点</em></div>
+        <p class="bal-cny" id="stBalCny">≈ —</p>
         <p class="bal-hint" id="balHint">正在读取…</p>
         <div class="bal-acts">
           <button class="btn sm" id="goRedeem">兑换卡密</button>
@@ -2354,6 +2367,27 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
   var MODE = 'login';
   var DATA = null;
   var METRIC = 'cost';
+  // 1 点折合多少元，来自后端 fx.pointValue；拿不到时按 1 点 = 1 分钱兜底。
+  var FX = 0.01;
+
+  /** 元金额 -> 「¥12.34」。不足一分钱时写「<¥0.01」，否则 ¥0.00 看着像免费。 */
+  function cnyText(cny) {
+    var v = Number(cny) || 0;
+    if (!v) return '¥0.00';
+    var abs = Math.abs(v);
+    if (abs < 0.01) return v > 0 ? '<¥0.01' : '>-¥0.01';
+    // 上千加千分位：6809.31 和 6,809.31 读起来差很多。
+    var body = abs >= 1000
+      ? abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : abs.toFixed(2);
+    return (v < 0 ? '-¥' : '¥') + body;
+  }
+
+  /** 点 -> 「¥12.34」。unit 是 1 点折合多少元。 */
+  function pointsToCny(points, unit) {
+    var r = Number(unit) > 0 ? Number(unit) : 0.01;
+    return cnyText((Number(points) || 0) * r);
+  }
   var LOG_OFFSET = 0;
   var $ = function(id){ return document.getElementById(id); };
   function h(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2420,6 +2454,8 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     $('stBal').textContent = fmtP(bal);
     // 余额见底时用警示色：这是用户进页面最需要立刻知道的一件事。
     $('stBal').style.color = bal <= 0 ? '#ff9b94' : '';
+    // 点数下面补一行人民币估算：用户对「点」没有价格直觉，对钱有。
+    $('stBalCny').innerHTML = '≈ ' + pointsToCny(bal, FX) + '<s>按 1 点 ≈ ' + pointsToCny(1, FX) + ' 折算</s>';
     $('stFreeLeft').style.color = (num(d.dailyFree && d.dailyFree.cap) && num(d.dailyFree.left) <= 0) ? '#ffce8a' : '';
     var hint = [];
     var perCall = d.usage.calls ? d.usage.cost / d.usage.calls : 1;
@@ -2439,8 +2475,8 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     var cap = num(df.cap), left = num(df.left), used = num(df.used);
     $('stFreeLeft').textContent = cap ? (fmtP(left) + ' / ' + fmtP(cap) + ' 点') : '未开启';
     $('freeBar').style.width = cap ? Math.max(0, Math.min(100, Math.round(left / cap * 100))) + '%' : '0';
-    $('stTodayCost').textContent = fmtP(d.today.cost) + ' 点';
-    $('stMonthCost').textContent = fmtP(d.month.cost) + ' 点';
+    $('stTodayCost').innerHTML = fmtP(d.today.cost) + ' 点<i class="cny">≈' + pointsToCny(d.today.cost, FX) + '</i>';
+    $('stMonthCost').innerHTML = fmtP(d.month.cost) + ' 点<i class="cny">≈' + pointsToCny(d.month.cost, FX) + '</i>';
     $('stTodayCalls').textContent = fmtN(d.today.calls) + ' 次';
 
     $('stCalls').textContent = fmtN(d.usage.calls);
@@ -2448,9 +2484,15 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     $('stTokens').textContent = fmtTok(d.usage.tokens);
     $('stTokensSub').textContent = '输入 ' + fmtTok(d.usage.tin) + ' · 输出 ' + fmtTok(d.usage.tout);
     $('stCost').textContent = fmtP(d.usage.cost);
-    $('stCostSub').textContent = d.usage.calls ? ('平均 ' + fmtP(d.usage.cost / d.usage.calls) + ' 点 / 次') : '暂无数据';
+    // 这里是「每次」的平均价，别把总额折成钱挂上来，会算出「平均 1742 点/次 ≈¥1951」这种离谱数。
+    var avgCost = d.usage.calls ? d.usage.cost / d.usage.calls : 0;
+    $('stCostSub').textContent = d.usage.calls
+      ? ('平均 ' + fmtP(avgCost) + ' 点 / 次 · ≈' + pointsToCny(avgCost, FX) + ' / 次')
+      : '暂无数据';
     $('stTotal').textContent = fmtP(d.total.cost);
-    $('stTotalSub').textContent = d.total.calls ? (fmtN(d.total.calls) + ' 次 · ' + fmtTok(d.total.tokens) + ' Token') : '暂无数据';
+    $('stTotalSub').textContent = d.total.calls
+      ? (fmtN(d.total.calls) + ' 次 · ' + fmtTok(d.total.tokens) + ' Token · ≈' + pointsToCny(d.total.cost, FX))
+      : '暂无数据';
   }
 
   function seriesValue(it){
@@ -2582,13 +2624,15 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     var m = d.membership || {};
     rows.push(['会员有效期', m.active ? (dateOf(m.until) + '（剩 ' + m.daysLeft + ' 天）') : '未开通']);
     var cap = num(d.dailyFree && d.dailyFree.cap);
-    rows.push(['每日赠送额度', cap ? (fmtP(cap) + ' 点 / 天，每日 0 点重置') : '未开启，全部按量计费']);
+    rows.push(['每日赠送额度', cap
+      ? (fmtP(cap) + ' 点 / 天<i class="cny">≈' + pointsToCny(cap, FX) + '</i>，每日 0 点重置')
+      : '未开启，全部按量计费']);
     rows.push(['计费模式', d.billing.mode === 'free' ? '全站免费' : (d.billing.mode === 'per_token' ? ('按量计费（' + fmtP(d.billing.pricePerKToken) + ' 点 / ' + fmtN(d.billing.tokenUnit) + ' tokens）') : ('按次计费（' + fmtP(d.billing.perRequest) + ' 点 / 次）'))]);
     if (d.scoped && d.scoped.length) {
       var sc = d.scoped.map(function(s){
         var sc2 = String(s.scope || '');
         var tag = sc2.indexOf('group:') === 0 ? '分组 ' : '模型 ';
-        return tag + h(sc2.replace(/^(model|group):/, '')) + ' · ' + fmtP(s.balance) + ' 点';
+        return tag + h(sc2.replace(/^(model|group):/, '')) + ' · ' + fmtP(s.balance) + ' 点<i class="cny">≈' + pointsToCny(s.balance, FX) + '</i>';
       }).join('<br>');
       rows.push(['限定用途额度', sc]);
     }
@@ -2602,7 +2646,9 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     var hist = (d.redeem && d.redeem.history) || [];
     if (!hist.length) { $('redeemHist').innerHTML = '<p class="hint" style="margin-top:8px">还没有兑换记录。</p>'; return; }
     $('redeemHist').innerHTML = hist.map(function(r){
-      return '<div class="hist"><span>' + h(dt(r.at)) + ' · ' + h(r.label) + '</span><div>' + h(r.code) + ' +' + fmtP(r.amount) + '</div></div>';
+      // 只有额度类卡密能折算成钱，天数/存储跟着换算会算出离谱的数字。
+      var extra = r.kind === 'credits' ? '<i class="cny">≈' + pointsToCny(r.amount, FX) + '</i>' : '';
+      return '<div class="hist"><span>' + h(dt(r.at)) + ' · ' + h(r.label) + '</span><div>' + h(r.code) + ' +' + fmtP(r.amount) + extra + '</div></div>';
     }).join('');
   }
 
@@ -2616,7 +2662,16 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
       else if (m.mode === 'per_time') { mode = '按时长'; price = fmtP(m.pricePerKToken) + ' 点 / 单位'; }
       else { mode = '按量'; price = fmtP(m.pricePerKToken) + ' 点 / ' + fmtN(m.tokenUnit) + ' tokens'; }
       var tag = m.mode === 'free' ? '<span class="pill free">免费</span>' : '<span class="pill">' + mode + '</span>';
-      return '<tr><td title="' + h(m.id) + '">' + h(m.name) + '</td><td>' + tag + '</td><td class="r">' + h(price) + '</td></tr>';
+      // 价格列补一行「≈¥」，点数和钱对照着看，才判断得出贵不贵。
+      var cny = '';
+      if (m.mode === 'per_request') cny = '≈' + pointsToCny(num(m.perRequest), FX) + ' / 次';
+      else if (m.mode === 'per_time') cny = '≈' + pointsToCny(num(m.pricePerKToken), FX) + ' / 单位';
+      else if (m.mode !== 'free') {
+        var per1k = num(m.pricePerKToken) * 1000 / Math.max(1, num(m.tokenUnit));
+        cny = '≈' + pointsToCny(per1k, FX) + ' / 千 tokens';
+      }
+      var priceCell = h(price) + (cny ? '<i class="cny">' + h(cny) + '</i>' : '');
+      return '<tr><td title="' + h(m.id) + '">' + h(m.name) + '</td><td>' + tag + '</td><td class="r">' + priceCell + '</td></tr>';
     }).join('');
     $('priceSub').textContent = '共 ' + cat.length + ' 个模型，先扣每日赠送额度，用满后扣余额';
   }
@@ -2627,6 +2682,7 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     LOG_OFFSET = 0;
     api('/api/account/summary').then(function(d){
       DATA = d;
+      if (d.fx && num(d.fx.pointValue) > 0) FX = num(d.fx.pointValue);
       $('meEmail').textContent = d.account;
       renderBalance(d);
       setMetric(pickMetric(d));
@@ -2787,6 +2843,31 @@ function redeemMask(code) {
   const s = String(code || '');
   if (s.length <= 10) return s;
   return s.slice(0, 4) + '····' + s.slice(-4);
+}
+
+/**
+ * 1 点折合多少人民币。
+ *
+ * 站内所有计费都以「点」为单位，用户看不出点值多少钱。展示侧统一按这个率折算，
+ * 只影响页面上的「≈¥」，真实扣费仍然按点走。
+ *
+ * 优先读后台配的 point_value_cny；没配就按当前计价推导：市场同类 API 综合价约
+ * ¥10 / 百万 tokens，那么 1 点（= tokenUnit 个 token）就值 tokenUnit/1e6*10 元。
+ * 按次计费没有 token 锚点，退回「一次调用约一分钱」。
+ */
+const POINT_MARKET_CNY_PER_MILLION = 10;
+
+function pointValueCny(raw, billing) {
+  const n = Number(raw);
+  if (Number.isFinite(n) && n > 0) return n;
+  const b = billing || {};
+  if (String(b.mode) === 'per_token') {
+    const unit = Math.max(1, Math.round(Number(b.tokenUnit) || 1000));
+    // 取到分位：1050 token 锚出来是 0.0105，直接展示会和旁边那句
+    // 「1 点 ≈ ¥0.01」对不上，用户按一分钱心算总差一点。
+    return Math.max(0.01, Math.round((unit / 1e6) * POINT_MARKET_CNY_PER_MILLION * 100) / 100);
+  }
+  return 0.01;
 }
 
 /** 网关内部记的协议短名 -> 页面显示名。 */
