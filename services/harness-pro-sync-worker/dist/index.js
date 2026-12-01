@@ -3868,102 +3868,78 @@ async function chatlogFileText(cfg, f, dirUrl, budget) {
 __name(chatlogFileText, "chatlogFileText");
 __name2(chatlogFileText, "chatlogFileText");
 
-async function apiChatlog(env, request, path, user) {
-  const cfg = await readStorageConfig(env);
-  if (!cfg.enabled) return fail("storage_disabled", "网络存储未启用。", 503);
-  // 只是拼路径，不再先 MKCOL（这一步以前每个请求白等 2~4 秒）。
-  const root = storageRoot(cfg, user);
-  const url = new URL(request.url);
-  const base = root + "/chat-backups";
-  const asked = (url.searchParams.get("folder") || "").trim();
-  const validName = (n) => /^[A-Za-z0-9._-]+$/.test(n);
+// 整批打包文件名：App 备份时会额外写一份，读到它就不用逐个下会话。
+const BUNDLE_NAME = "_all.txt";
 
+/**
+ * 定位要读的批次与文件列表。
+ * 带 ?folder= 就跳过「列出有哪些批次」这一趟（省 5 秒），AI 拿到的链接多半带。
+ */
+async function chatlogResolve(cfg, user, asked) {
+  const base = storageRoot(cfg, user) + "/chat-backups";
+  const ok = (n) => /^[A-Za-z0-9._-]+$/.test(n);
   let batches = null;
   let wanted = null;
-  let files = null;
-
-  if (asked && validName(asked)) {
+  if (asked && ok(asked)) {
     wanted = asked;
-  } else if (!asked) {
-    // App 复制出来的链接是不带 folder 的。原来要两趟：先列批次（~5 秒），
-    // 再列最新批次目录（~5 秒）。这里一次 depth=infinity 把整棵树拿回来，
-    // 一趟搞定。网盘不支持或超时就退回两步法，行为不变。
-    const deep = await davRequest(cfg, base + "/", "PROPFIND", { headers: { depth: "infinity" }, timeout: 25000 });
-    if (deep.ok && deep.resp) {
-      try {
-        const entries = parseDavList(await deep.resp.text(), base);
-        const dirs = entries.filter((e) => e.isDir && e.path.indexOf("/") === -1 && validName(e.path)).map((e) => e.path).sort();
-        if (dirs.length) {
-          const latest = dirs[dirs.length - 1];
-          const fs = entries
-            .filter((e) => !e.isDir && e.path === latest + "/" + e.name && /\.txt$/i.test(e.name) && !/^index\.txt$/i.test(e.name))
-            .map((e) => ({ name: e.name, size: e.size, modified: e.modified }))
-            .sort((a, b) => a.name.localeCompare(b.name));
-          if (fs.length) {
-            batches = dirs;
-            wanted = latest;
-            files = fs;
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  if (!wanted) {
+  } else {
     const res = await davRequest(cfg, base + "/", "PROPFIND", { headers: { depth: "1" } });
-    if (res.status === 404) {
-      return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : emptyChatlog();
-    }
-    if (!res.ok || !res.resp) return fail("dav_error", "读取聊天备份失败：" + res.status, 502);
+    if (res.status === 404) return { base, batches: [], wanted: null, files: [] };
+    if (!res.ok || !res.resp) return { base, error: "读取聊天备份失败：" + res.status };
     batches = parseDavList(await res.resp.text(), base)
       .filter((x) => x.isDir)
       .map((x) => x.name)
-      .filter(validName)
+      .filter(ok)
       .sort();
-    if (!batches.length) {
-      return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : emptyChatlog();
-    }
+    if (!batches.length) return { base, batches: [], wanted: null, files: [] };
     wanted = batches[batches.length - 1];
   }
-
   const dirUrl = base + "/" + encodeURIComponent(wanted) + "/";
-  if (!files) {
-    const fres = await davRequest(cfg, dirUrl, "PROPFIND", { headers: { depth: "1" } });
-    if (fres.status === 404) {
-      return path === "/api/chatlog/index" ? json({ batches: batches || [], folder: null, files: [] }) : new Response("# 未找到该备份批次\n", { status: 200, headers: PLAIN_HEADERS });
-    }
-    if (!fres.ok || !fres.resp) return fail("dav_error", "读取备份目录失败：" + fres.status, 502);
-    files = parseDavList(await fres.resp.text(), dirUrl.replace(/\/+$/, ""))
-      .filter((f) => !f.isDir && /\.txt$/i.test(f.name) && !/^index\.txt$/i.test(f.name))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  // 打包文件优先：新版 App 会把整批会话合成一个 _all.txt 一起上传，
-  // 读取就只要 1 次 GET，既不受 50 个子请求上限约束，也不用等几十个往返。
+  const fres = await davRequest(cfg, dirUrl, "PROPFIND", { headers: { depth: "1" } });
+  if (fres.status === 404) return { base, batches: batches || [], wanted, dirUrl, files: [], missing: true };
+  if (!fres.ok || !fres.resp) return { base, error: "读取备份目录失败：" + fres.status };
+  let files = parseDavList(await fres.resp.text(), dirUrl.replace(/\/+$/, ""))
+    .filter((f) => !f.isDir && /\.txt$/i.test(f.name) && !/^index\.txt$/i.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const bundle = files.find((f) => f.name === BUNDLE_NAME) || null;
   if (bundle) files = files.filter((f) => f.name !== BUNDLE_NAME);
+  return { base, batches, wanted, dirUrl, files, bundle };
+}
+__name(chatlogResolve, "chatlogResolve");
+__name2(chatlogResolve, "chatlogResolve");
 
+async function apiChatlog(env, request, path, user) {
+  const cfg = await readStorageConfig(env);
+  if (!cfg.enabled) return fail("storage_disabled", "网络存储未启用。", 503);
+  const url = new URL(request.url);
+  const asked = (url.searchParams.get("folder") || "").trim();
+
+  // 索引接口要一份完整 JSON，没法流式，只能等两趟 PROPFIND 走完。
   if (path === "/api/chatlog/index") {
-    return json({ folder: wanted, batches: batches || [wanted], bundled: !!bundle, files: files.map((f) => ({ name: f.name, size: f.size, modified: f.modified })) });
+    const r = await chatlogResolve(cfg, user, asked);
+    if (r.error) return fail("dav_error", r.error, 502);
+    return json({
+      folder: r.wanted,
+      batches: r.batches || [],
+      bundled: !!r.bundle,
+      files: (r.files || []).map((f) => ({ name: f.name, size: f.size, modified: f.modified }))
+    });
   }
+
   const cap = Math.max(65536, Math.min(Number(url.searchParams.get("max")) || 4194304, 8388608));
   if (url.searchParams.get("debug") === "1") {
+    const r = await chatlogResolve(cfg, user, asked);
+    if (r.error) return fail("dav_error", r.error, 502);
     const diag = [];
-    for (const f of files) {
-      const text = await davGetText(cfg, dirUrl + encodeURIComponent(f.name), 1);
+    for (const f of (r.files || [])) {
+      const text = await davGetText(cfg, r.dirUrl + encodeURIComponent(f.name), 1);
       diag.push({ name: f.name, ok: text != null, rawLen: text ? text.length : 0, cleanLen: text ? cleanTranscript(text).length : 0 });
     }
-    return json({ folder: wanted, diag });
+    return json({ folder: r.wanted, diag });
   }
-  const header = "# DeepSeek Harness Pro · 全部聊天记录\n\n"
-    + "备份批次：" + wanted + "\n"
-    + "会话数：" + files.length + "\n"
-    + "生成时间：" + new Date().toISOString() + "\n"
-    + "说明：每个会话以「===== 会话 N：标题 =====」分隔，内容为 Markdown 明文，可直接阅读。\n";
 
-  // 服务端全程不留一份副本：没有 D1、没有 Cache API、没有 KV。
-  // 加速只靠三件不占存储的事——流式输出（首字节不等全量）、有限并发、
-  // 以及滑动窗口让慢文件不堵住后面的会话。
+  // 正文走流式，且第一行不等任何网络请求就先写出去：
+  // 网盘列一次目录要四五秒，等它回来才吐字节，用户盯着的就是白屏。
   const enc = new TextEncoder();
   const stream = new TransformStream();
   const writer = stream.writable.getWriter();
@@ -3971,7 +3947,7 @@ async function apiChatlog(env, request, path, user) {
     let used = 0, failed = 0, sent = 0, nextOut = 0, cursor = 0, truncated = false;
     const ready = new Map();
     let draining = false;
-    const drain = async () => {
+    const drain = async (files) => {
       if (draining) return;
       draining = true;
       try {
@@ -3988,7 +3964,7 @@ async function apiChatlog(env, request, path, user) {
           const block = "\n\n===== 会话 " + sent + "：" + titleLine.trim() + " =====\n（" + f.name + "）\n\n" + text.trim() + "\n";
           if (used + block.length > cap) {
             truncated = true;
-            await writer.write(enc.encode("\n\n[已达单次输出上限 " + cap + " 字符，其余会话请用 ?folder=" + encodeURIComponent(wanted) + "&max= 分批读取]\n"));
+            await writer.write(enc.encode("\n\n[已达单次输出上限 " + cap + " 字符，其余会话请用 ?folder= 批次名&max= 分批读取]\n"));
             used = cap;
             continue;
           }
@@ -4000,10 +3976,30 @@ async function apiChatlog(env, request, path, user) {
       }
     };
     try {
-      await writer.write(enc.encode(header));
-      if (bundle) {
+      await writer.write(enc.encode("# DeepSeek Harness Pro · 全部聊天记录\n\n"));
+      const r = await chatlogResolve(cfg, user, asked);
+      if (r.error) {
+        await writer.write(enc.encode("[读取失败：" + r.error + "]\n"));
+        await writer.close();
+        return;
+      }
+      const files = r.files || [];
+      if (!files.length) {
+        await writer.write(enc.encode(r.missing ? "# 未找到该备份批次\n" : "# 尚无聊天备份\n"));
+        await writer.close();
+        return;
+      }
+      const wanted = r.wanted;
+      const dirUrl = r.dirUrl;
+      await writer.write(enc.encode(
+        "备份批次：" + wanted + "\n"
+        + "会话数：" + files.length + "\n"
+        + "生成时间：" + new Date().toISOString() + "\n"
+        + "说明：每个会话以「===== 会话 N：标题 =====」分隔，内容为 Markdown 明文，可直接阅读。\n"
+      ));
+      if (r.bundle) {
         // 整批已打包：一次 GET 拿到全部正文，直接透传。
-        const packed = await chatlogFileText(cfg, bundle, dirUrl, { left: 3, retry: 1 });
+        const packed = await chatlogFileText(cfg, r.bundle, dirUrl, { left: 3, retry: 1 });
         if (packed != null) {
           const body = packed.length > cap ? packed.slice(0, cap) : packed;
           await writer.write(enc.encode("\n\n" + body.trim() + "\n"));
@@ -4014,30 +4010,28 @@ async function apiChatlog(env, request, path, user) {
           return;
         }
       }
-      // 并发控制：123 网盘对同时起的 GET 很敏感，6 路几乎全被 403 挡回，
-      // 2~3 路最稳。
-      const CONCURRENCY = 3;
-      // 整批预算：超过就先跳过没读到的，让流正常收尾，别把一个坏文件拖成一分多钟。
+      // 并发控制：123 网盘对同时起的 GET 敏感，6 路以上不再变快（实测 8 路和
+      // 6 路一样，每个请求反而拖长），6 路是当前最优。
+      const CONCURRENCY = 6;
       const deadline = Date.now() + 45000;
-      // 子请求预算：50 是硬上限（免费版），前面已用掉 1~3 次 PROPFIND，
-      // 这里给正文 40 次、重试 4 次，留足余量。
-      const budget = { left: 40, retry: 4 };
+      // 子请求预算：50 是硬上限（免费版），前面已用掉 1~2 次 PROPFIND。
+      // 正文 44 次、重试 3 次，最坏 47 + 2 = 49，留 1 次余量。
+      const budget = { left: 44, retry: 3 };
       const runner = async () => {
         while (true) {
           if (truncated) return;
           const idx = cursor++;
           if (idx >= files.length) return;
-          if (Date.now() > deadline) { ready.set(idx, null); await drain(); continue; }
+          if (Date.now() > deadline) { ready.set(idx, null); await drain(files); continue; }
           const raw = await chatlogFileText(cfg, files[idx], dirUrl, budget);
           ready.set(idx, raw);
-          await drain();
+          await drain(files);
         }
       };
-      const n = Math.min(CONCURRENCY, files.length);
       const runners = [];
-      for (let k = 0; k < n; k++) runners.push(runner());
+      for (let k = 0; k < Math.min(CONCURRENCY, files.length); k++) runners.push(runner());
       await Promise.all(runners);
-      await drain();
+      await drain(files);
       if (failed) await writer.write(enc.encode("\n\n[有 " + failed + " 个会话未能读取（网盘暂时不可用，或超出单次读取上限），可稍后重试或用 ?folder= 分批读取]\n"));
       await writer.close();
     } catch (e) {
@@ -4056,14 +4050,6 @@ async function apiChatlog(env, request, path, user) {
     }
   });
 }
-// 整批打包文件名：由 App 备份时一并上传到同一批次目录。
-const BUNDLE_NAME = "_all.txt";
-const PLAIN_HEADERS = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" };
-function emptyChatlog() {
-  return new Response("# 尚无聊天备份\n", { status: 200, headers: PLAIN_HEADERS });
-}
-__name(emptyChatlog, "emptyChatlog");
-__name2(emptyChatlog, "emptyChatlog");
 __name(apiChatlog, "apiChatlog");
 __name2(apiChatlog, "apiChatlog");
 async function apiStorage(env, request, path, user) {
