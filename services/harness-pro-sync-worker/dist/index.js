@@ -1840,7 +1840,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       box.appendChild(row);
     });
   }
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\n');aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   (function(){var add=$('aiFreeTempAdd');if(!add)return;add.addEventListener('click',function(){
     var m=($('aiFreeTempModel').value||'').trim();
     if(!m){toast('请填写模型名',true);return;}
@@ -1854,7 +1854,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     $('aiFreeTempModel').value='';$('aiFreeTempTime').value='';
     renderFreeTemp();
   });})();
-  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
@@ -1885,7 +1885,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
-  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
   function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
@@ -2222,22 +2222,94 @@ function calcCost(billing, info) {
 // 流式响应：透传字节给客户端，同时缓冲内容用于解析 token；流结束后结算差额
 function billingStream(env, userId, billing, startedAt, model, protocol, onDone) {
   const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
   let received = "";
-  const self = this;
+  // 推理模型流式兜底：边转发边记录「正文」和「推理」。若整条流一个字正文都没有
+  // （预算全被 thinking 吃掉），在收尾处补发一条 delta.content，客户端就不会
+  // 拿到一个空白回答。只对 OpenAI chat 格式的 SSE 做，别的协议有自己的事件类型。
+  const isChatSse = protocol !== "anthropic-messages" && protocol !== "openai-responses";
+  let textOut = "";
+  let thinkOut = "";
+  let meta = null;
+  let held = "";
+  let lineBuf = "";
+  const scan = (chunkText) => {
+    const parts = (lineBuf + chunkText).split("\n");
+    // 最后一段可能被 chunk 边界切断，留到下一次拼。
+    lineBuf = parts.pop() || "";
+    const lines = parts;
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t.startsWith("data:")) continue;
+      const payload = t.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      let j = null;
+      try { j = JSON.parse(payload); } catch (e) { continue; }
+      if (!meta && j && (j.id || j.model)) meta = { id: j.id, created: j.created, model: j.model };
+      const ch = (j.choices || [])[0];
+      const d = ch && (ch.delta || ch.message);
+      if (!d) continue;
+      textOut += gwTxt(d.content) || "";
+      const r = d.reasoning_content !== void 0 ? d.reasoning_content : d.reasoning !== void 0 ? d.reasoning : d.thinking;
+      if (typeof r === "string") thinkOut += r;
+      else if (r) thinkOut += reasoningOf(r);
+    }
+  };
   return new TransformStream({
     transform(chunk, controller) {
-      controller.enqueue(chunk);
-      if (received.length < 2 * 1024 * 1024) received += decoder.decode(chunk, { stream: true });
-    },
-    async flush() {
-      try {
-        const tokens = extractTokens(received, protocol);
-        const durationMs = Date.now() - startedAt;
-        const cost = calcCost(billing, { tokens: tokens.total, durationMs });
-        await onDone({ tokens, durationMs, cost });
-      } catch (e) {
-        // 结算失败不影响已送达的响应
+      const s = decoder.decode(chunk, { stream: true });
+      if (received.length < 2 * 1024 * 1024) received += s;
+      if (isChatSse && s.indexOf("[DONE]") >= 0) {
+        // [DONE] 之后客户端就停了，补偿必须赶在它前面：DONE 之前的部分照转，
+        // 从 [DONE] 起扣住，flush 时若正文为空先补一条再放行。
+        const idx = s.indexOf("[DONE]");
+        // 回退到该行行首，别把 "data: " 前缀留在外面（否则 DONE 会变成裸文本）。
+        const nl = s.lastIndexOf("\n", idx);
+        const cut = nl >= 0 ? nl + 1 : 0;
+        const before = s.slice(0, cut);
+        if (before) {
+          controller.enqueue(encoder.encode(before));
+          scan(before);
+        }
+        held += s.slice(cut);
+        return;
       }
+      controller.enqueue(chunk);
+      if (isChatSse) scan(s);
+    },
+    flush(controller) {
+      try {
+        if (isChatSse && !textOut.trim()) {
+          const tail = reasoningTail(thinkOut, 1200);
+          if (tail) {
+            const chunk = {
+              id: (meta && meta.id) || "chatcmpl-" + Date.now().toString(36),
+              object: "chat.completion.chunk",
+              created: (meta && meta.created) || Math.floor(Date.now() / 1000),
+              model: (meta && meta.model) || model || "",
+              choices: [{ index: 0, delta: { role: "assistant", content: tail }, finish_reason: null }]
+            };
+            controller.enqueue(encoder.encode("data: " + JSON.stringify(chunk) + "\n\n"));
+          }
+        }
+        if (held) {
+          controller.enqueue(encoder.encode(held));
+          held = "";
+        }
+      } catch (e) {
+        // 客户端已断开时 enqueue 会抛错，忽略即可。
+      }
+      const finish = async () => {
+        try {
+          const tokens = extractTokens(received, protocol);
+          const durationMs = Date.now() - startedAt;
+          const cost = calcCost(billing, { tokens: tokens.total, durationMs });
+          await onDone({ tokens, durationMs, cost });
+        } catch (e) {
+          // 结算失败不影响已送达的响应
+        }
+      };
+      return finish();
     }
   });
 }
@@ -2318,9 +2390,134 @@ function aiBody(c, body) {
     delete out.presence_penalty;
     delete out.top_p;
   }
+  // 推理模型：客户端默认的小 max_tokens 会让正文被思考吃光，这里补到 4096。
+  var _fam = proto === "anthropic-messages" ? "anthropic" : proto === "openai-responses" ? "responses" : "chat";
+  applyReasoningBudget(out, out.model || c.defaultModel || "", _fam);
   return out;
 }
 __name(aiBody, "aiBody");
+// ---------- 推理模型：输出预算下限 + 空正文兜底 ----------
+// 推理模型（R1 / QwQ / o1 系 / GLM-Z1 / GLM-4.7 等）会先把 completion 预算花在
+// reasoning 上。客户端默认的 max_tokens 常常只有 512~1024，上游把这些 token
+// 全用在思考上，正文一个字都不剩，finish_reason=length。
+// 线上实测：glm-4.7-flash 用 max_tokens=800 时 5 道题全部空正文。
+var REASONING_MODEL_RE = /(^|[\/_\-. ])(r1|qwq|o1|o3|o4|reasoner|reasoning|thinking)([\/_\-. 0-9]|$)|deepseek-r1|glm-z1|glm-4\.7|glm-4\.5/i;
+var REASONING_MIN_TOKENS = 4096;
+function isReasoningModel(model) {
+  var m = String(model || "");
+  return !!m && REASONING_MODEL_RE.test(m);
+}
+__name(isReasoningModel, "isReasoningModel");
+// 只抬不压：客户端自己要长回答（≥4096）就尊重；缺省或过小时补到 4096。
+// family 决定字段名——Anthropic 只认 max_tokens，Responses 只认 max_output_tokens，
+// 传错字段会被上游当未知参数拒绝。
+function applyReasoningBudget(payload, model, family) {
+  if (!payload || typeof payload !== "object" || !isReasoningModel(model)) return payload;
+  var fam = family || "chat";
+  var key = fam === "responses" ? "max_output_tokens" : "max_tokens";
+  var cur = payload[key];
+  var n = cur === void 0 || cur === null || cur === "" ? NaN : Number(cur);
+  if (Number.isFinite(n) && n >= REASONING_MIN_TOKENS) return payload;
+  // OpenAI 系允许两个字段并存，取较大的那个避免被另一字段压回去。
+  if (fam === "chat" && payload.max_output_tokens !== void 0) {
+    var alt = Number(payload.max_output_tokens);
+    if (Number.isFinite(alt) && alt >= REASONING_MIN_TOKENS) return payload;
+  }
+  payload[key] = REASONING_MIN_TOKENS;
+  return payload;
+}
+__name(applyReasoningBudget, "applyReasoningBudget");
+function reasoningTail(s, maxChars) {
+  var t = String(s || "").trim();
+  if (!t) return "";
+  var n = maxChars || 1500;
+  if (t.length <= n) return t;
+  return "…" + t.slice(t.length - n);
+}
+__name(reasoningTail, "reasoningTail");
+// 各家放推理内容的位置都不一样：reasoning_content（DeepSeek/vLLM）、
+// reasoning（OpenRouter）、thinking（部分国产网关）、reasoning_details（数组）。
+function reasoningOf(v) {
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) {
+    var parts = [];
+    for (var i = 0; i < v.length; i++) {
+      var p = v[i];
+      if (typeof p === "string") parts.push(p);
+      else if (p && typeof p === "object") parts.push(gwStr(p.text || p.thinking || p.content || p.summary || ""));
+    }
+    return parts.join("");
+  }
+  if (typeof v === "object") return gwStr(v.text || v.thinking || v.content || v.summary || "");
+  return "";
+}
+__name(reasoningOf, "reasoningOf");
+function reasoningOfMessage(m) {
+  if (!m || typeof m !== "object") return "";
+  var keys = ["reasoning_content", "reasoning", "reasoning_text", "thinking", "reasoning_details"];
+  for (var i = 0; i < keys.length; i++) {
+    var t = reasoningOf(m[keys[i]]);
+    if (String(t || "").trim()) return t;
+  }
+  return "";
+}
+__name(reasoningOfMessage, "reasoningOfMessage");
+// 非流式响应的兜底：正文为空、只有推理时，把推理尾部当作正文回给客户端，
+// 否则用户看到的就是一个空回复。带工具调用的响应不动（空正文是正常的）。
+function patchReasoningText(text, protocol) {
+  if (!text || typeof text !== "string") return text;
+  var j = null;
+  try { j = JSON.parse(text); } catch (e) { return text; }
+  if (!j || typeof j !== "object") return text;
+  var tail = "";
+  if (protocol === "anthropic-messages") {
+    var blocks = Array.isArray(j.content) ? j.content : [];
+    if (blocks.some(function (b) { return b && b.type === "tool_use"; })) return text;
+    if (blocks.some(function (b) { return b && b.type === "text" && String(b.text || "").trim(); })) return text;
+    var think = "";
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (b && (b.type === "thinking" || b.type === "redacted_thinking")) think += gwStr(b.thinking || b.data || "");
+    }
+    tail = reasoningTail(think, 1500);
+    if (!tail) return text;
+    j.content = blocks.concat([{ type: "text", text: tail }]);
+  } else if (protocol === "openai-responses" || j.object === "response") {
+    var output = Array.isArray(j.output) ? j.output : [];
+    if (output.some(function (it) { return it && it.type === "function_call"; })) return text;
+    var hasMsg = output.some(function (it) {
+      if (!it || it.type !== "message") return false;
+      if (Array.isArray(it.content)) return it.content.some(function (c) { return String(c && c.text || "").trim(); });
+      return String(it.content || "").trim().length > 0;
+    });
+    if (hasMsg || String(j.output_text || "").trim()) return text;
+    var rt = "";
+    for (var k = 0; k < output.length; k++) {
+      var it = output[k];
+      if (it && it.type === "reasoning") rt += reasoningOf(it.summary) + reasoningOf(it.content);
+    }
+    tail = reasoningTail(rt, 1500);
+    if (!tail) return text;
+    output.push({ type: "message", id: gwId("msg_"), status: "completed", role: "assistant", content: [{ type: "output_text", text: tail, annotations: [] }] });
+    j.output = output;
+    j.output_text = String(j.output_text || "") + tail;
+    if (j.status === "incomplete" || !j.status) j.status = "completed";
+  } else {
+    var ch = (j.choices || [])[0];
+    var msg = ch && ch.message;
+    if (!msg || typeof msg !== "object") return text;
+    if (Array.isArray(msg.tool_calls) && msg.tool_calls.length) return text;
+    if (String(gwTxt(msg.content) || "").trim()) return text;
+    // 有些实现把正文放在 choices[0].text（completion 形状）里，非空就不动。
+    if (String(ch.text || "").trim()) return text;
+    tail = reasoningTail(reasoningOfMessage(msg), 1500);
+    if (!tail) return text;
+    msg.content = tail;
+  }
+  try { return JSON.stringify(j); } catch (e) { return text; }
+}
+__name(patchReasoningText, "patchReasoningText");
 async function aiConfigPublic(env, request) {
   const user = await requireUser(env, request);
   if (user instanceof Response) return user;
@@ -2493,6 +2690,8 @@ async function aiRelay(env, request) {
     // 非流式：读完再结算
     let text = "";
     try { text = await resp.text(); } catch { text = ""; }
+    // 推理模型把预算全花在思考上时上游会回空正文，这里把推理尾部兜底成正文。
+    text = patchReasoningText(text, c.protocol);
     const tokens = extractTokens(text, c.protocol);
     const info = { tokens, durationMs: Date.now() - startedAt };
     // 结算/落库失败（如 D1 超限）不能把一个已经生成的回答变成 500。
@@ -4785,6 +4984,12 @@ function gwIrFromJson(proto, j) {
       if (b.type === "text") blocks.push({ type: "text", text: gwStr(b.text || "") });
       else if (b.type === "tool_use") blocks.push({ type: "tool_use", id: gwStr(b.id || gwId("call_")), name: gwStr(b.name || ""), input: gwObj(b.input) });
     }
+    if (!blocks.length) {
+      // 只有 thinking 块、没有 text：把推理尾部当正文，避免下游拿到空消息。
+      const think = (j.content || []).filter((b) => b && (b.type === "thinking" || b.type === "redacted_thinking")).map((b) => gwStr(b.thinking || b.data || "")).join("");
+      const r = reasoningTail(think, 1500);
+      if (r) blocks.push({ type: "text", text: r });
+    }
     finish = j.stop_reason || "stop";
     usage = { in: Number(j.usage?.input_tokens) || 0, out: Number(j.usage?.output_tokens) || 0 };
   } else if (proto === "responses") {
@@ -4799,13 +5004,27 @@ function gwIrFromJson(proto, j) {
     // 有工具调用就必须报 tool_calls：否则 Anthropic 客户端会当成 end_turn，
     // 不再回传 tool_result，工具回路就此中断。
     else if (blocks.some((b) => b.type === "tool_use")) finish = "tool_calls";
+    if (!blocks.length) {
+      // 推理模型把预算烧在 reasoning item 上时，正文为空——取推理尾部兜底。
+      let rt = "";
+      for (const it of j.output || []) if (it && it.type === "reasoning") rt += reasoningOf(it.summary) + reasoningOf(it.content);
+      const r = reasoningTail(rt, 1500);
+      if (r) blocks.push({ type: "text", text: r });
+    }
     usage = { in: Number(j.usage?.input_tokens) || 0, out: Number(j.usage?.output_tokens) || 0 };
   } else {
     const ch = (j.choices || [])[0] || {};
     const m = ch.message || {};
     const t = gwTxt(m.content);
+    const toolCalls = m.tool_calls || [];
     if (t) blocks.push({ type: "text", text: t });
-    for (const tc of m.tool_calls || []) blocks.push({ type: "tool_use", id: gwStr(tc.id || ""), name: gwStr(tc.function?.name || ""), input: gwObj(tc.function?.arguments) });
+    else if (!toolCalls.length && !m.function_call) {
+      // 推理模型常见：content 空、推理在 reasoning_content 里。转成 text 块，
+      // 换协议给 Anthropic / Responses 客户端时才有话可说。
+      const r = reasoningTail(reasoningOfMessage(m), 1500);
+      if (r) blocks.push({ type: "text", text: r });
+    }
+    for (const tc of toolCalls) blocks.push({ type: "tool_use", id: gwStr(tc.id || ""), name: gwStr(tc.function?.name || ""), input: gwObj(tc.function?.arguments) });
     finish = m.function_call ? "tool_calls" : ch.finish_reason || "stop";
     usage = { in: Number(j.usage?.prompt_tokens) || 0, out: Number(j.usage?.completion_tokens) || 0 };
   }
@@ -5262,6 +5481,8 @@ async function gwHandle(env, request, target) {
     for (const k of Object.keys(extraParams)) {
       if (payload[k] === undefined && extraParams[k] !== null && extraParams[k] !== "") payload[k] = extraParams[k];
     }
+    // 推理模型（R1 / GLM-4.7 / o1 系）统一把输出预算抬到 4096，避免正文被思考吃光。
+    applyReasoningBudget(payload, useModel, upFamily);
     if (isStream && upFamily === "chat" && !same) {
       payload.stream_options = Object.assign({}, payload.stream_options, { include_usage: true });
     }
@@ -5369,6 +5590,8 @@ async function gwHandle(env, request, target) {
       finish = upstreamIr.finish;
       outText = JSON.stringify(gwToJson(target, upstreamIr, useModel));
     } else {
+      // 同协议直通：正文为空、只有推理时兜底成正文（否则客户端收到空回复）。
+      outText = patchReasoningText(outText, fromProto);
       const t = extractTokens(text, fromProto);
       usage = { in: t.in, out: t.out, total: t.total };
     }
