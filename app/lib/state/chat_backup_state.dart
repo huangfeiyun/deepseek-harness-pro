@@ -157,14 +157,6 @@ class ChatBackupController extends Notifier<ChatBackupState> {
       } catch (_) {}
       final exporter = ref.read(sessionLogExporterProvider);
       final index = <String>[];
-      // 同时攒一份整批打包文件 _all.txt。逐个会话上传对备份是好的（能单独看），
-      // 但读取端要一个个取，几十个会话就是几十次往返；有打包文件时服务端一次
-      // 就能拿全，快很多，也不受单次请求的取数上限约束。
-      final bundle = StringBuffer()
-        ..write('DeepSeek Harness Pro · 全部聊天记录\n\n')
-        ..write('备份批次：$stamp\n')
-        ..write('生成时间：${_fmtTime(now)}\n')
-        ..write('说明：每个会话以「===== 会话 N：标题 =====」分隔，内容为 Markdown 明文，可直接阅读。\n');
       var done = 0;
       var skipped = 0;
       for (final s in sessions) {
@@ -175,9 +167,6 @@ class ChatBackupController extends Notifier<ChatBackupState> {
           final bytes = await exporter.exportTxtBytes(id);
           await api.upload('$id.txt', bytes, path: folder);
           done++;
-          final title = s.title?.trim().isNotEmpty == true ? s.title!.trim() : id;
-          final text = _cleanTranscript(utf8.decode(bytes, allowMalformed: true));
-          bundle.write('\n\n===== 会话 $done：$title =====\n（$id.txt）\n\n${text.trim()}\n');
           index.add(
             '${done.toString().padLeft(2, '0')}. ${s.title?.trim().isNotEmpty == true ? s.title!.trim() : id}\n'
             '    ID: $id\n'
@@ -198,10 +187,6 @@ class ChatBackupController extends Notifier<ChatBackupState> {
         try {
           await api.upload('index.txt', body, path: folder);
         } catch (_) {}
-        // 打包文件放最后传：中途失败也不会留下一个「看起来完整、其实缺会话」的包。
-        try {
-          await api.upload('_all.txt', utf8.encode(bundle.toString()), path: folder);
-        } catch (_) {}
       }
       final at = DateTime.now();
       try {
@@ -217,18 +202,6 @@ class ChatBackupController extends Notifier<ChatBackupState> {
     } finally {
       _inFlight = false;
     }
-  }
-
-  /// 去掉引擎导出开头的 "Session file: ```/root/.dsh/sessions/...```"。
-  /// 那是运行环境的内部路径，既不属于对话内容，也不该出现在给 AI 读的文本里。
-  static String _cleanTranscript(String text) {
-    return text
-        .replaceAll(RegExp(r'Session file:\s*\n+```[a-zA-Z]*\n[\s\S]*?```\n*'), '')
-        .split('\n')
-        .where((l) => !l.contains('/root/.dsh/') && !l.contains('.dsh/sessions'))
-        .join('\n')
-        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-        .trim();
   }
 
   static String _fmtTime(DateTime t) {
