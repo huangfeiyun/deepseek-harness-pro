@@ -2180,10 +2180,10 @@ function freeGateSlot(key, now) {
 }
 
 // 抢一个并发位；抢不到就排队，最长等 waitMs。返回 { ok, waited, ahead, release }。
-async function freeGateAcquire(key, max, waitMs, queueLimit) {
+async function freeGateAcquire(key, max, waitMs, queueLimit, signal) {
   const started = Date.now();
   const slot = freeGateSlot(key, started);
-  const HOLD = 180000; // 单次占位最长 3 分钟，超过视为泄漏自动回收
+  const HOLD = 150000; // 单次占位最长 2.5 分钟，超过视为泄漏自动回收
   let released = false;
   const take = () => {
     freeGateSeq += 1;
@@ -2206,27 +2206,37 @@ async function freeGateAcquire(key, max, waitMs, queueLimit) {
   const ticket = {};
   slot.queue.push(ticket);
   const ahead = slot.queue.length - 1;
+  const dropTicket = () => {
+    const i = slot.queue.indexOf(ticket);
+    if (i >= 0) slot.queue.splice(i, 1);
+  };
   while (Date.now() < started + waitMs) {
     await new Promise((r) => setTimeout(r, 150));
+    // 客户端已经走了就别继续占着队伍：排队是为了让人拿到回答，
+    // 没人等的时候继续排只会拖慢后来的人。
+    if (signal && signal.aborted) {
+      dropTicket();
+      return { ok: false, aborted: true, waited: Date.now() - started, ahead: 0, release: () => {} };
+    }
     freeGateSlot(key, Date.now());
     if (slot.queue[0] === ticket && slot.holders.size < max) {
       slot.queue.shift();
       return { ok: true, waited: Date.now() - started, ahead, release: take() };
     }
   }
-  const i = slot.queue.indexOf(ticket);
-  if (i >= 0) slot.queue.splice(i, 1);
+  dropTicket();
   return { ok: false, waited: Date.now() - started, ahead: slot.queue.length + 1, release: () => {} };
 }
 
+const FREE_BUSY_HINT = "这是全站共享的免费模型，高峰期会排队；可以稍后重试，或在模型列表里换用其它模型。";
 function freeBusyBody(waitedMs, ahead, full) {
   const n = Math.max(0, Number(ahead) || 0);
   if (full) {
-    return { error: "free_busy", message: "免费通道排队的已有 " + n + " 人，暂时排不上了，请过 20 秒再试一次。", queue: { ahead: n, full: true } };
+    return { error: "free_busy", message: "免费通道排队的已有 " + n + " 人，暂时排不上了，请过 20 秒再试一次。", hint: FREE_BUSY_HINT, queue: { ahead: n, full: true } };
   }
   const sec = Math.max(1, Math.round((Number(waitedMs) || 0) / 1000));
   const tail = n > 0 ? "（前面还有 " + n + " 个人）" : "";
-  return { error: "free_busy", message: "免费通道排队较长，已等 " + sec + " 秒" + tail + "，请过 20 秒再试一次。", queue: { ahead: n, full: false } };
+  return { error: "free_busy", message: "免费通道排队较长，已等 " + sec + " 秒" + tail + "，请过 20 秒再试一次。", hint: FREE_BUSY_HINT, queue: { ahead: n, full: false } };
 }
 function billingConfig(cfg) {
   const c = cfg?.credits || {};
@@ -2734,8 +2744,9 @@ async function aiRelay(env, request) {
   const gateCfg = freeGateCfg(cfg);
   let gateRelease = () => {};
   if (freeHit) {
-    const g = await freeGateAcquire("relay:" + String(requestedModel || "").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit);
+    const g = await freeGateAcquire("relay:" + String(requestedModel || "").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit, request.signal);
     if (!g.ok) {
+      if (g.aborted) return new Response(null, { status: 499 });
       return json(freeBusyBody(g.waited, g.ahead, g.full), 503, {
         "retry-after": "20",
         "x-dsh-queue-wait": String(Math.round(g.waited / 1000))
@@ -2836,7 +2847,7 @@ async function aiRelay(env, request) {
   // 免费模型全部重试仍失败：限速/超时/5xx 才说"人多"，模型配错等硬错误照旧抛出，
   // 免得把配置问题伪装成"稍后再试"。
   const busyLike = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String((lastErr && lastErr.message) || lastErr));
-  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "20" });
+  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -5597,8 +5608,9 @@ async function gwHandle(env, request, target) {
   const gateCfg = freeGateCfg(cfg);
   let gateRelease = () => {};
   if (freeHit) {
-    const g = await freeGateAcquire("gw:" + String(model || "default").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit);
+    const g = await freeGateAcquire("gw:" + String(model || "default").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit, request.signal);
     if (!g.ok) {
+      if (g.aborted) return new Response(null, { status: 499 });
       return json(freeBusyBody(g.waited, g.ahead, g.full), 503, {
         "retry-after": "20",
         "x-dsh-queue-wait": String(Math.round(g.waited / 1000))
@@ -5776,7 +5788,7 @@ async function gwHandle(env, request, target) {
   // 其它硬错误（模型不存在、鉴权失败）仍按原样暴露，便于排查配置。
   const freeBusy = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String(lastErr));
   if (freeHit && freeBusy) {
-    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "20" });
+    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
   }
   if (/upstream 429/.test(String(lastErr || ""))) {
     return fail("rate_limited", "\u4E0A\u6E38\u5F53\u524D\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
