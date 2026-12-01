@@ -1,5 +1,5 @@
 import { chargeCredits, refundCredits, resolveModelBilling, handleAdminPricing, addScopedCredits, scopedBalances } from "./pricing.js";
-import { activeNotices, activePromos, applyPromo, handleAdmin, handlePublic, injectAdmin, injectLanding, relayInfo, relayPageHtml, userFromApiKey } from "./extras.js";
+import { activeNotices, activePromos, applyPromo, handleAdmin, handlePublic, injectAdmin, injectLanding, relayInfo, relayPageHtml, userFromApiKey, accountPageHtml } from "./extras.js";
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -6062,6 +6062,17 @@ var index_default = {
       response = u instanceof Response ? u : await apiStorage(env, request, path, u);
     } else if (path === "/admin" || path.startsWith("/admin/")) {
       response = await routeAdmin(env, request, path);
+    } else if ((path === "/account" || path === "/me") && method === "GET") {
+      // 普通用户的控制台：登录/注册、余额、密钥、用量。管理员后台是 /admin，
+      // 之前 /ai 页面的「登录 / 注册」错误地指向 /admin，用户会看到管理员登录框。
+      response = new Response(accountPageHtml(url.origin), {
+        status: 200,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-cache, max-age=0",
+          "content-security-policy": HTML_CSP
+        }
+      });
     } else if ((path === "/ai" || path === "/relay" || path === "/relay/") && method === "GET") {
       // 同一个地址有两种消费方：浏览器要页面，App / SDK 要 JSON 探测结果。
       // /relay 是 1.2.13 之前写进 BUILTIN_APP_CONFIG.relayServer 的旧地址，
@@ -6095,6 +6106,7 @@ var index_default = {
       }
     } else if (
       path === "/api/notices" || path === "/api/promo" || path === "/api/relay/info" ||
+      path === "/api/account/summary" ||
       path === "/api/keys" || path.startsWith("/api/keys/")
     ) {
       const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson, liveModels: () => gwLiveModelIds(env) });

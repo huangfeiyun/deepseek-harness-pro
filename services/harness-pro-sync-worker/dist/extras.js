@@ -355,6 +355,61 @@ export async function handlePublic(env, request, path, method, ctx) {
     );
   }
 
+  // ---- 用户中心概览（必须登录）----
+  // 页面一次拿齐余额、用量、密钥、中转站地址，避免前端串四次请求。
+  if (path === '/api/account/summary' && method === 'GET') {
+    const u = await ctx.requireUser(env, request);
+    if (u instanceof Response) return u;
+    const now = Math.floor(Date.now() / 1000);
+    const since = now - 30 * 86400;
+    const [cred, keysRes, useRes, cfgRaw] = await Promise.all([
+      env.DB.prepare('SELECT balance FROM harness_pro_credits WHERE user_id = ?').bind(u.id).first(),
+      env.DB.prepare(
+        'SELECT id,name,key_prefix,created_at,last_used_at,revoked FROM harness_pro_api_keys WHERE user_id = ? ORDER BY created_at DESC LIMIT 20',
+      )
+        .bind(u.id)
+        .all(),
+      env.DB.prepare(
+        "SELECT count(*) AS calls, coalesce(sum(tokens),0) AS tokens, coalesce(sum(cost),0) AS cost, coalesce(sum(case when mode = 'free' then 1 else 0 end),0) AS freeCalls FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?",
+      )
+        .bind(u.id, since)
+        .all(),
+      env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first(),
+    ]);
+    let billing = billingFromConfig(null);
+    try {
+      if (cfgRaw && cfgRaw.value) billing = billingFromConfig(JSON.parse(cfgRaw.value));
+    } catch {}
+    const agg = (useRes && useRes.results && useRes.results[0]) || {};
+    const origin = new URL(request.url).origin;
+    return ctx.json(
+      {
+        account: u.email,
+        balance: Number(cred && cred.balance) || 0,
+        usage: {
+          days: 30,
+          calls: Number(agg.calls) || 0,
+          tokens: Number(agg.tokens) || 0,
+          cost: Number(agg.cost) || 0,
+          freeCalls: Number(agg.freeCalls) || 0,
+        },
+        keys: ((keysRes && keysRes.results) || []).map((r) => ({
+          id: r.id,
+          name: r.name,
+          prefix: r.key_prefix,
+          createdAt: r.created_at,
+          lastUsedAt: r.last_used_at,
+          revoked: !!r.revoked,
+        })),
+        relay: { baseUrl: origin + '/v1', modelsUrl: origin + '/v1/models', anthropicBaseUrl: origin },
+        freeModels: billing.freeModels || [],
+        billing: { mode: billing.mode, perRequest: billing.perRequest, dailyFree: billing.dailyFree },
+      },
+      200,
+      { 'cache-control': 'no-store' },
+    );
+  }
+
   // ---- API 密钥（必须登录）----
   if (path === '/api/keys' && (method === 'GET' || method === 'POST')) {
     const u = await ctx.requireUser(env, request);
@@ -715,7 +770,7 @@ function relaySectionHtml(info) {
     ${modelTags}
     <div class="relay-cta">
       <a class="btn btn-primary" href="/ai">查看接入方式</a>
-      <a class="btn btn-ghost" href="/admin">登录后台管理线路</a>
+      <a class="btn btn-ghost" href="/account">登录 / 注册</a>
     </div>
   </div>
 </section>`;
@@ -754,6 +809,11 @@ export function injectLanding(html, notices, relayInfo) {
   out = out.replace(
     '<a href="#faq">',
     '<a href="#relay">中转站</a><a href="#faq">',
+  );
+  // 首屏按钮区加「AI 中转站」入口：首页最显眼的位置就能进独立页
+  out = out.replace(
+    '<a href="#guide" class="btn btn-ghost">查看使用教程</a>',
+    '<a href="/ai" class="btn btn-ghost">AI 中转站</a><a href="#guide" class="btn btn-ghost">查看使用教程</a>',
   );
   // 中转站区块放在下载区之前
   out = out.replace('<section id="download">', relaySectionHtml(relayInfo) + '<section id="download">');
@@ -814,7 +874,7 @@ footer{padding:40px 0;color:#6f7d99;font-size:12.5px;text-align:center}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/">DeepSeek Harness Pro</a><div class="links"><a href="/">首页</a><a href="/admin">后台</a></div></div></nav>
+<nav><div class="wrap"><a class="brand" href="/">DeepSeek Harness Pro</a><div class="links"><a href="/">首页</a><a href="/account">用户中心</a></div></div></nav>
 <div class="wrap">
   ${(notices || []).map((n) => `<div class="notice"><b>${esc(n.title)}</b>${n.body ? ' · ' + esc(n.body) : ''}</div>`).join('')}
   <header>
@@ -830,7 +890,7 @@ footer{padding:40px 0;color:#6f7d99;font-size:12.5px;text-align:center}
   </div>
 
   <h2>怎么用</h2>
-  <pre># 1. 登录后在「AI 中转站」页生成一把密钥（sk-hp- 开头）
+  <pre># 1. 在「用户中心」生成一把密钥（sk-hp- 开头）
 # 2. 填进任意 OpenAI 兼容客户端
 
 export OPENAI_BASE_URL="${esc(info.baseUrl)}"
@@ -850,7 +910,7 @@ curl "$OPENAI_BASE_URL/chat/completions" \\
   <h2>开始使用</h2>
   <p class="lead">还没有账号？先注册，注册即送初始额度。</p>
   <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
-    <a class="btn btn-primary" href="/admin">登录 / 注册</a>
+    <a class="btn btn-primary" href="/account">登录 / 注册</a>
     <a class="btn btn-ghost" href="/">返回首页</a>
   </div>
 </div>
@@ -1150,4 +1210,251 @@ export function injectPricingAdmin(html) {
   out = out.replace('      <!-- 网站公告 -->', PRICING_PAGE + '\n      <!-- 网站公告 -->');
   out = out.replace('</body>', PRICING_JS + '</body>');
   return out;
+}
+
+// ------------------------------------------------------------- 用户中心
+
+/** 用户中心：登录/注册、余额、用量、API 密钥、中转站接入信息。 */
+export function accountPageHtml(origin) {
+  const base = esc(origin || '');
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>用户中心 · DeepSeek Harness Pro</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#070b16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.10);--txt:#e8edf7;--muted:#9aa7c2;--brand:#4da3ff;--ok:#18a058;--bad:#e5534b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 12% -5%,rgba(77,163,255,.18),transparent 60%),radial-gradient(760px 560px at 92% 8%,rgba(124,107,255,.16),transparent 60%),linear-gradient(180deg,#070b16,#0a1120)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+nav{padding:18px 0;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center}
+nav a{color:var(--txt);text-decoration:none;font-size:14px}
+nav .brand{font-weight:700}
+nav .links{display:flex;gap:18px}
+nav .links a{color:var(--muted)}
+nav .links a.on{color:var(--txt)}
+h1{font-size:24px;margin:28px 0 4px}
+h2{font-size:16px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:22px;line-height:1.3}
+.stat span{color:var(--muted);font-size:12.5px}
+.auth{max-width:400px;margin:10vh auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);padding:9px;border-radius:10px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 0}
+input{width:100%;margin-top:5px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none}
+input:focus{border-color:var(--brand)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4da3ff,#7c6bff)}
+.btn.sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt)}
+.btn.danger{background:rgba(229,83,75,.16);border:1px solid rgba(229,83,75,.4);color:#ffb4ae}
+.btn[disabled]{opacity:.55;cursor:default}
+.wide{width:100%;margin-top:16px}
+.err{color:#ff9b94;font-size:13px;min-height:20px;margin-top:8px}
+.hint{color:var(--muted);font-size:13px}
+.keyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+.keyrow:first-child{border-top:0}
+.keyrow b{font-size:14px;display:block}
+.keyrow span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fe0ff}
+.keyrow em{display:block;font-size:12px;color:var(--muted);font-style:normal}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+code{display:block;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fe0ff;word-break:break-all}
+pre{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;color:#c9d5ea;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.tags span{font-size:12px;color:#c9d5ea;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(12px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad)}
+footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
+@media(max-width:560px){nav .links{gap:12px;font-size:13px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="/">DeepSeek Harness Pro</a><div class="links"><a href="/">首页</a><a href="/ai">AI 中转站</a><a href="/account" class="on">用户中心</a></div></div></nav>
+<div class="wrap">
+
+  <section id="authView" hidden>
+    <div class="card auth">
+      <div class="tabs"><button id="tabLogin" class="on">登录</button><button id="tabReg">注册</button></div>
+      <p class="hint" id="authHint">用平台账号登录。中转站和 App 共用同一个账号与额度。</p>
+      <label>邮箱<input id="email" type="email" autocomplete="username" placeholder="you@example.com"></label>
+      <label>密码<input id="pass" type="password" autocomplete="current-password" placeholder="至少 8 位"></label>
+      <button class="btn wide" id="doAuth">登录</button>
+      <div class="err" id="authErr"></div>
+    </div>
+  </section>
+
+  <section id="appView" hidden>
+    <div class="card-head" style="margin-top:26px;align-items:center">
+      <div><h1 style="margin:0">用户中心</h1><p class="sub" id="meEmail">—</p></div>
+      <button class="btn ghost sm" id="logout">退出登录</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stBal">—</b><span>剩余额度（点）</span></div>
+      <div class="stat"><b id="stCalls">—</b><span>近 30 天调用</span></div>
+      <div class="stat"><b id="stTokens">—</b><span>消耗 Token</span></div>
+      <div class="stat"><b id="stCost">—</b><span>消耗积分</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h2>我的 API 密钥</h2><p class="sub">每把密钥都能调用中转站，明文只在创建时显示一次。</p></div>
+        <button class="btn sm" id="newKey">新建密钥</button>
+      </div>
+      <div id="newKeyBox" hidden style="margin-bottom:14px">
+        <p class="sub" style="margin-bottom:6px">新密钥（只显示这一次，请立刻复制保存）：</p>
+        <code id="newKeyVal"></code>
+        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn sm" id="copyKey">复制</button><button class="btn ghost sm" id="closeKey">我已保存</button></div>
+      </div>
+      <div id="keyList"><div class="empty">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>接入中转站</h2><p class="sub">把 Base URL 填进任意 OpenAI / Anthropic 兼容客户端，密钥填上面生成的 sk-hp- 开头那一串。</p></div></div>
+      <p class="sub" style="margin-bottom:6px">OpenAI 兼容</p><code id="baseUrl">—</code>
+      <p class="sub" style="margin:12px 0 6px">模型列表</p><code id="modelsUrl">—</code>
+      <p class="sub" style="margin:14px 0 6px">调用示例</p>
+      <pre id="curlDemo">curl ${base}/v1/chat/completions \\
+  -H "Authorization: Bearer sk-hp-你的密钥" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"glm-4.7-flash","messages":[{"role":"user","content":"你好"}]}'</pre>
+      <div class="tags" id="freeTags"></div>
+    </div>
+
+    <p class="hint">额度与 App 共用：余额不足时 App 和中转站会同时停止，充值或兑换卡密后立刻恢复。</p>
+  </section>
+</div>
+<footer>DeepSeek Harness Pro · 荒废云工作室</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var T = localStorage.getItem('dshp_token') || '';
+  var MODE = 'login';
+  var $ = function(id){ return document.getElementById(id); };
+  function h(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ n = Number(n) || 0; if (n >= 1000000) return (n/1000000).toFixed(1) + 'M'; if (n >= 1000) return (n/1000).toFixed(1) + 'k'; return String(n); }
+  function dateOf(sec){ if (!sec) return ''; var d = new Date(sec * 1000); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function toast(msg, bad){ var t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' err' : ''); setTimeout(function(){ t.className = 'toast' + (bad ? ' err' : ''); }, 2600); }
+  function msgOf(e){
+    var code = e && e.code;
+    if (code === 'invalid_credentials') return '邮箱或密码不正确';
+    if (code === 'email_taken') return '这个邮箱已经注册过了，直接登录即可';
+    if (code === 'invalid_email') return '邮箱格式不正确';
+    if (code === 'invalid_password') return '密码长度不符合要求（8–72 位）';
+    if (code === 'rate_limited') return '操作太频繁，请稍后再试';
+    if (code === 'account_disabled') return '账号已被禁用，请联系管理员';
+    if (code === 'invalid_token') return '登录已过期，请重新登录';
+    return (e && e.message) || '网络错误，请稍后再试';
+  }
+  function api(path, opt){
+    opt = opt || {};
+    opt.headers = Object.assign({ 'accept': 'application/json' }, opt.headers || {});
+    if (opt.body && typeof opt.body !== 'string') { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(opt.body); }
+    if (T) opt.headers['authorization'] = 'Bearer ' + T;
+    return fetch(path, opt).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok) { var e = new Error(d.message || ('HTTP ' + r.status)); e.code = d.error; throw e; }
+        return d;
+      });
+    });
+  }
+  function showAuth(){ $('authView').hidden = false; $('appView').hidden = true; }
+  function showApp(){ $('authView').hidden = true; $('appView').hidden = false; }
+
+  $('tabLogin').onclick = function(){ MODE = 'login'; $('tabLogin').className = 'on'; $('tabReg').className = ''; $('doAuth').textContent = '登录'; $('authHint').textContent = '用平台账号登录。中转站和 App 共用同一个账号与额度。'; $('authErr').textContent = ''; };
+  $('tabReg').onclick = function(){ MODE = 'reg'; $('tabReg').className = 'on'; $('tabLogin').className = ''; $('doAuth').textContent = '注册并登录'; $('authHint').textContent = '注册即送初始额度，注册后自动登录。'; $('authErr').textContent = ''; };
+
+  function submitAuth(){
+    var email = $('email').value.trim(), pass = $('pass').value;
+    if (!email || !pass) { $('authErr').textContent = '请填写邮箱和密码'; return; }
+    var btn = $('doAuth'); btn.disabled = true; $('authErr').textContent = '';
+    api(MODE === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register', { method: 'POST', body: { email: email, password: pass } })
+      .then(function(d){ T = d.token; localStorage.setItem('dshp_token', T); $('pass').value = ''; boot(); })
+      .catch(function(e){ $('authErr').textContent = msgOf(e); })
+      .then(function(){ btn.disabled = false; });
+  }
+  $('doAuth').onclick = submitAuth;
+  $('pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitAuth(); });
+
+  $('logout').onclick = function(){ T = ''; localStorage.removeItem('dshp_token'); showAuth(); toast('已退出登录'); };
+
+  function renderKeys(keys){
+    var box = $('keyList');
+    if (!keys || !keys.length) { box.innerHTML = '<div class="empty">还没有密钥，点右上角「新建密钥」生成一把。</div>'; return; }
+    box.innerHTML = keys.map(function(k){
+      var state = k.revoked ? '已吊销' : (k.lastUsedAt ? '最近使用 ' + dateOf(k.lastUsedAt) : '未使用');
+      return '<div class="keyrow"><div><b>' + h(k.name || '默认密钥') + '</b><span>' + h(k.prefix) + '</span>'
+        + '<em>' + state + ' · 创建于 ' + dateOf(k.createdAt) + '</em></div>'
+        + (k.revoked ? '' : '<button class="btn danger sm" data-del="' + h(k.id) + '">吊销</button>') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function(b){
+      b.onclick = function(){
+        if (!confirm('吊销后使用这把密钥的程序会立刻失效，确定吗？')) return;
+        api('/api/keys/' + encodeURIComponent(b.getAttribute('data-del')), { method: 'DELETE' })
+          .then(function(){ toast('已吊销'); boot(); })
+          .catch(function(e){ toast(msgOf(e), true); });
+      };
+    });
+  }
+
+  $('newKey').onclick = function(){
+    var name = prompt('给这把密钥起个名字，例如「Cursor」', '');
+    if (name === null) return;
+    api('/api/keys', { method: 'POST', body: { name: (name || '').trim().slice(0, 40) || '默认密钥' } })
+      .then(function(d){
+        $('newKeyVal').textContent = d.key;
+        $('newKeyBox').hidden = false;
+        toast('已生成，明文只显示这一次');
+        boot();
+      })
+      .catch(function(e){ toast(msgOf(e), true); });
+  };
+  $('copyKey').onclick = function(){
+    var v = $('newKeyVal').textContent || '';
+    function done(){ toast('已复制'); }
+    function fail(){ toast('复制失败，请手动选中', true); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(fail);
+    else fail();
+  };
+  $('closeKey').onclick = function(){ $('newKeyBox').hidden = true; $('newKeyVal').textContent = ''; };
+
+  function boot(){
+    if (!T) { showAuth(); return; }
+    api('/api/account/summary').then(function(d){
+      $('meEmail').textContent = d.account;
+      $('stBal').textContent = Number(d.balance) || 0;
+      $('stCalls').textContent = d.usage.calls;
+      $('stTokens').textContent = fmt(d.usage.tokens);
+      $('stCost').textContent = d.usage.cost;
+      renderKeys(d.keys);
+      $('baseUrl').textContent = d.relay.baseUrl;
+      $('modelsUrl').textContent = d.relay.modelsUrl;
+      var fs = d.freeModels || [];
+      $('freeTags').innerHTML = fs.length
+        ? fs.map(function(m){ return '<span>' + h(m) + ' <b style="color:#18a058">免费</b></span>'; }).join('')
+        : '<span>当前没有免费模型</span>';
+      showApp();
+    }).catch(function(e){
+      if (e && e.code === 'invalid_token') { T = ''; localStorage.removeItem('dshp_token'); }
+      showAuth();
+      $('authErr').textContent = e && e.code === 'invalid_token' ? '登录已过期，请重新登录' : msgOf(e);
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>`;
 }
