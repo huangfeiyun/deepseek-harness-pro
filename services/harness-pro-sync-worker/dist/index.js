@@ -2276,6 +2276,10 @@ async function freeGateAcquire(key, max, waitMs, queueLimit, signal) {
   if (slot.holders.size < max && slot.queue.length === 0) {
     return { ok: true, waited: 0, ahead: 0, release: take() };
   }
+  // 排队窗口为 0：不排队，满了就直接告诉用户稍后再试。
+  if (!(waitMs > 0)) {
+    return { ok: false, full: false, waited: 0, ahead: Math.max(1, slot.holders.size + slot.queue.length + 1), release: () => {} };
+  }
   const limit = Math.max(1, Number(queueLimit) || max * 3);
   if (slot.queue.length >= limit) {
     // 队伍已经排满：立刻告诉用户人多，比让他等 30 秒再失败更友好。
@@ -2306,7 +2310,7 @@ async function freeGateAcquire(key, max, waitMs, queueLimit, signal) {
   return { ok: false, waited: Date.now() - started, ahead: slot.queue.length + 1, release: () => {} };
 }
 
-const FREE_BUSY_HINT = "这是全站共享的免费模型，高峰期会排队；可以稍后重试，或在模型列表里换用其它模型。";
+const FREE_BUSY_HINT = "这是全站共享的免费模型，同一时间只放行少量请求；可以稍后重试，或在模型列表里换用其它模型。";
 // ---- 全局并发闸（D1）----
 // Worker 是多实例的，内存闸只能管住自己这个实例；要把「某模型最多 N 个并发」真正落到全局，
 // 必须有一个共享计数器。这里用 D1 的一行做原子加减：抢到 changes>=1 才算占位成功。
@@ -2377,6 +2381,11 @@ async function acquireGate(env, key, max, waitMs, signal, queueLimit) {
 __name(acquireGate, "acquireGate");
 function freeBusyBody(waitedMs, ahead, full) {
   const n = Math.max(0, Number(ahead) || 0);
+  // 未开启排队（等待窗口 0）：直接说忙，不出现「已等 0 秒」这种奇怪文案。
+  if (!full && !(Number(waitedMs) >= 1000)) {
+    const busyAhead = Math.max(1, n);
+    return { error: "free_busy", message: "免费通道正忙（前面还有 " + busyAhead + " 个请求），请过 20 秒再试一次。", hint: FREE_BUSY_HINT, queue: { ahead: busyAhead, full: false } };
+  }
   if (full) {
     return { error: "free_busy", message: "免费通道排队的已有 " + n + " 人，暂时排不上了，请过 20 秒再试一次。", hint: FREE_BUSY_HINT, queue: { ahead: n, full: true } };
   }
