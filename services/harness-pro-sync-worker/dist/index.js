@@ -2353,7 +2353,7 @@ async function dbGateAcquire(env, key, max, waitMs, signal) {
         ok: true,
         waited: Date.now() - started,
         ahead: 0,
-        release: () => { if (done) return; done = true; dbGateRelease(env, key); }
+        release: async () => { if (done) return; done = true; await dbGateRelease(env, key); }
       };
     }
     if (signal && signal.aborted) return { ok: false, aborted: true, waited: Date.now() - started, ahead: 0, release: () => {} };
@@ -2970,7 +2970,7 @@ async function aiRelay(env, request) {
     };
     if (isStream && resp.body) {
       const stream = billingStream(env, user.id, billing, startedAt, c.defaultModel, c.protocol, async (info) => {
-        try { await record(info); } finally { gateRelease(); }
+        try { await record(info); } finally { await gateRelease(); }
       });
       return new Response(resp.body.pipeThrough(stream), { status: resp.status, headers });
     }
@@ -2985,12 +2985,12 @@ async function aiRelay(env, request) {
     try { await record(info); } catch (e) {
       console.error("[billing] relay record failed", e && (e.stack || e.message) || e);
     }
-    gateRelease();
+    await gateRelease();
     return new Response(text, { status: resp.status, headers });
   }
   // 全部失败：退还预扣
   if (upfront > 0) await refundCredits(env, user.id, receipt, upfront);
-  gateRelease();
+  await gateRelease();
   // 免费模型全部重试仍失败：限速/超时/5xx 才说"人多"，模型配错等硬错误照旧抛出，
   // 免得把配置问题伪装成"稍后再试"。
   const busyLike = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String((lastErr && lastErr.message) || lastErr));
@@ -5869,7 +5869,7 @@ async function gwHandle(env, request, target) {
             billingStream(env, user.id, billing, startedAt, useModel, fromProto, async (info) => {
               try {
                 await record({ tokens: { in: info.tokens.in, out: info.tokens.out, total: info.tokens.total }, durationMs: info.durationMs, cost: info.cost, model: useModel });
-              } finally { gateRelease(); }
+              } finally { await gateRelease(); }
             })
           )
         : resp.body.pipeThrough(
@@ -5914,14 +5914,14 @@ async function gwHandle(env, request, target) {
     } catch (e) {
       console.error("[billing] gw record failed", e && (e.stack || e.message) || e);
     }
-    gateRelease();
+    await gateRelease();
     return new Response(outText, {
       status: 200,
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
     });
   }
   if (upfront > 0) await addCredits(env, user.id, upfront);
-  gateRelease();
+  await gateRelease();
   // 模型名在全部线路上都不存在时，回 404 比笼统的 502 更好排查。
   // 这类条目已经被 markModelDead 记下，下一次 /v1/models 就不会再出现。
   if (typeof lastErr === "string" && looksLikeNoModel(lastErr)) {
