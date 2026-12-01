@@ -4068,7 +4068,7 @@ __name2(adminPage, "adminPage");
 // HTML 页面安全策略：只允许同源与内联脚本。
 // Cloudflare Zaraz 会把 51.la 等第三方统计/推广脚本注入到页面里，
 // 甚至在页面浮层弹第三方广告。这里从响应层面直接拦掉外部脚本。
-var HTML_CSP = "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'";
+var HTML_CSP = "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://sdk.51.la https://js.51.la; connect-src 'self' https:; object-src 'none'; base-uri 'self'";
 var APP_CONFIG_KEY = "app_config";
 var UPDATE_MANIFEST_KEY = "update_manifest";
 var USAGE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
