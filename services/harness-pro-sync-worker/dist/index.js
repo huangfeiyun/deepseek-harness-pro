@@ -1358,6 +1358,13 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           <div class="actions"><button class="btn ghost" id="aiAdd">+ 添加线路</button><button class="btn" id="aiSaveCfgs">保存全部线路</button></div>
         </div>
 
+        <div class="card">
+          <h3>被自动下架的模型</h3>
+          <p class="lead">上游返回 404 的模型会被临时记下来，7 天内不再下发给用户。上游修好后可以在这里提前恢复，不用等过期。</p>
+          <div id="aiDeadBox" style="font-size:13px"></div>
+          <div class="actions"><button class="btn ghost" id="aiDeadClear">全部恢复</button></div>
+        </div>
+
         <div class="note">用户充值 / 积分额度已统一移到「用户配置」页面，在对应行点「AI 额度」即可操作。</div>
       </section>
 
@@ -1874,7 +1881,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       box.appendChild(row);
     });
   }
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');$('aiFreeQueueSec').value=Math.round((cr.freeQueueMs==null?30000:cr.freeQueueMs)/1000);aiConc=(cr.modelConcurrency||[]).map(function(x){return {model:String(x.model||''),max:Math.max(1,Number(x.max)||1)}});renderConc();aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){loadDead();try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');$('aiFreeQueueSec').value=Math.round((cr.freeQueueMs==null?30000:cr.freeQueueMs)/1000);aiConc=(cr.modelConcurrency||[]).map(function(x){return {model:String(x.model||''),max:Math.max(1,Number(x.max)||1)}});renderConc();aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   (function(){var add=$('aiFreeTempAdd');if(!add)return;add.addEventListener('click',function(){
     var m=($('aiFreeTempModel').value||'').trim();
     if(!m){toast('请填写模型名',true);return;}
@@ -1914,23 +1921,33 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       '<div class="field"><label>模型来源</label><span class="desc">自动：每次向本线路上游实时拉 /models；手动：只用下面的清单（上游没有模型接口、或拉取总失败时选它）。</span><select data-f="modelMode" data-i="'+idx+'"><option value="auto"'+(c.modelMode!=='manual'?' selected':'')+'>自动拉取</option><option value="manual"'+(c.modelMode==='manual'?' selected':'')+'>手动清单</option></select></div>'+
       '<div class="field"><label>模型清单地址（可选）</label><span class="desc">留空按协议自动推断；Cloudflare Workers AI 会自动改用 /ai/models/search。</span><input data-f="modelsPath" data-i="'+idx+'" value="'+esc(c.modelsPath||'')+'" placeholder="留空按协议推断"></div>'+
       '<div class="field"><label>模型清单</label><span class="desc">每行一个模型 id，可写「id|显示名」。填了就按它下发；点「拉取模型」会用上游结果覆盖这份清单。</span><textarea data-f="modelList" data-i="'+idx+'" style="min-height:110px" placeholder="@cf/meta/llama-3.1-8b-instruct">'+esc(modelLines(c))+'</textarea></div>'+
-      '<div class="actions"><button class="btn ghost sm" data-act="discover" data-i="'+idx+'">拉取模型</button><span data-disc="'+idx+'" style="margin-left:10px;font-size:12px;color:var(--muted)">'+(c.modelMode==='manual'?'手动清单模式':'')+'</span></div>'+
+      '<div class="grid2">'+
+        '<div class="field"><label>默认模型（可选）</label><span class="desc">请求里没带 model 时用这个，「测试线路」也默认用它。留空则取模型清单第一个。</span><input data-f="defaultModel" data-i="'+idx+'" value="'+esc(c.defaultModel||'')+'" placeholder="例如 claude-opus-5"></div>'+
+        '<div class="field"><label>System 前缀（可选）</label><span class="desc">客户端 system 里没有「Claude Code」标识时，先拼上这段再发给上游；已经带了就不重复。只对 anthropic 协议的线路生效。</span><textarea data-f="sysPrefix" data-i="'+idx+'" style="min-height:64px" placeholder="留空表示不加。例：You are Claude Code, Anthropic&#39;s official CLI for Claude.">'+esc(c.sysPrefix||'')+'</textarea></div>'+
+      '</div>'+
+      '<div class="field"><label>请求头（JSON，可选）</label><span class="desc">额外加进上游请求的 header，用来过只认特定客户端的网关，例如 {"User-Agent":"claude-cli/2.0.31 (external, cli)"}。留空表示不加。</span><textarea data-f="headers" data-i="'+idx+'" style="min-height:64px" placeholder="留空表示不加">'+esc(c.headers||'')+'</textarea></div>'+
+      '<div class="actions"><button class="btn ghost sm" data-act="discover" data-i="'+idx+'">拉取模型</button><button class="btn ghost sm" data-act="test" data-i="'+idx+'">测试线路</button><button class="btn ghost sm" data-act="up" data-i="'+idx+'"'+(idx===0?' disabled style="opacity:.4"':'')+'>↑ 上移</button><button class="btn ghost sm" data-act="down" data-i="'+idx+'"'+(idx===aiCfgs.length-1?' disabled style="opacity:.4"':'')+'>↓ 下移</button><span data-disc="'+idx+'" style="margin-left:10px;font-size:12px;color:var(--muted)">'+(c.modelMode==='manual'?'手动清单模式':'')+'</span></div>'+
+      '<div data-testout="'+idx+'" style="font-size:12px;line-height:1.7;color:var(--muted);word-break:break-all"></div>'+
       '<div data-mods="'+idx+'" style="margin-top:8px">'+renderModels(c,idx)+'</div>'+
       '<div class="actions"><button class="btn danger sm" data-act="del" data-i="'+idx+'">删除线路</button></div>'+
     '</div></div>'}).join('');
     host.querySelectorAll('.cfg>.hd').forEach(function(hd){hd.addEventListener('click',function(){hd.parentNode.classList.toggle('open')})});
-    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}if(f==='modelList'){aiCfgs[i].models=parseModelLines(v,aiCfgs[i].models);host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);return}aiCfgs[i][f]=v})});
+    host.querySelectorAll('[data-f]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.getAttribute('data-i')),f=el.getAttribute('data-f'),v=el.value;if(f==='enabled')v=v==='1';if(f==='params'){try{v=JSON.parse(v||'{}')}catch(e){toast('参数 JSON 错误',true);return}}if(f==='headers'){var _t=String(v||'').trim();if(_t){try{var _h=JSON.parse(_t);if(!_h||typeof _h!=='object'||Array.isArray(_h))throw new Error('必须是对象')}catch(e){toast('请求头必须是 JSON 对象：'+e.message,true);return}}}if(f==='modelList'){aiCfgs[i].models=parseModelLines(v,aiCfgs[i].models);host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);return}aiCfgs[i][f]=v})});
     host.querySelectorAll('[data-act="del"]').forEach(function(b){b.addEventListener('click',function(){aiCfgs.splice(Number(b.getAttribute('data-i')),1);renderCfgs()})});
     host.querySelectorAll('[data-act="discover"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),box=host.querySelector('[data-disc="'+i+'"]');box.textContent='拉取中…';req('/admin/api/ai-discover',{method:'POST',body:{configId:aiCfgs[i].id}}).then(function(d){if(d.error||!d.models||!d.models.length){box.textContent=d.error||'未拉到模型，请检查线路配置';return}aiCfgs[i].models=d.models.map(function(m){return typeof m==='string'?{id:m}:m});box.innerHTML='<span class="badge on">拉到 '+d.models.length+' 个模型（已全选）</span>';host.querySelector('[data-mods="'+i+'"]').innerHTML=renderModels(aiCfgs[i],i);bindModels(i);var ta=host.querySelector('textarea[data-f="modelList"][data-i="'+i+'"]');if(ta)ta.value=modelLines(aiCfgs[i])}).catch(function(e){box.textContent=e.message})})});
-    bindModels(null);
+     host.querySelectorAll('[data-act="test"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),out=host.querySelector('[data-testout="'+i+'"]'),c=aiCfgs[i];var first=(c.models||[])[0];var mid=(c.defaultModel||'').trim()||(first?(typeof first==='string'?first:(first.id||'')):'');out.textContent='测试中…（最长 60 秒）';req('/admin/api/ai-test',{method:'POST',body:{configId:c.id,model:mid}}).then(function(d){if(d.error){out.innerHTML='<span style="color:#d03050">✗ '+esc(d.error)+'</span>';return}var head=d.ok?'<span style="color:#18a058">✓ '+esc(d.status)+'</span>':'<span style="color:#d03050">✗ '+esc(d.status)+'</span>';out.innerHTML=head+' · '+esc(d.model||'')+' · '+(d.ms||0)+' ms<br>'+esc(String(d.sample||'').slice(0,300))}).catch(function(e){out.innerHTML='<span style="color:#d03050">✗ '+esc(e.message)+'</span>'})})});
+     host.querySelectorAll('[data-act="up"],[data-act="down"]').forEach(function(b){b.addEventListener('click',function(){var i=Number(b.getAttribute('data-i')),j=i+(b.getAttribute('data-act')==='up'?-1:1);if(j<0||j>=aiCfgs.length)return;var t=aiCfgs[i];aiCfgs[i]=aiCfgs[j];aiCfgs[j]=t;renderCfgs()})});
+     bindModels(null);
   }
   function modelLines(c){return (c.models||[]).map(function(m){var id=typeof m==='string'?m:(m&&m.id)||'';var nm=(m&&typeof m==='object'&&m.name)||'';return id?(nm?id+'|'+nm:id):''}).filter(Boolean).join('\\n')}
   function parseModelLines(text,prev){var out=[];String(text||'').split(/[\\n,;]+/).forEach(function(line){line=line.trim();if(!line)return;var p=line.split('|');var id=(p[0]||'').trim();if(!id)return;var a=out.filter(function(x){return x.id===id});if(a.length)return;var o={id:id};var nm=(p[1]||'').trim();if(nm)o.name=nm;var old0=(prev||[]).filter(function(m){return (typeof m==='string'?m:(m&&m.id))===id})[0];if(old0&&typeof old0==='object'&&old0._off)o._off=true;out.push(o)});return out}
-  function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<span style="display:inline-block;margin:3px 14px 3px 0;font-size:12px;white-space:nowrap"><label><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label><input data-mname="'+idx+'" data-midx="'+mi+'" value="'+esc(m.name||'')+'" placeholder="显示名" style="width:88px;margin-left:4px;font-size:12px;padding:2px 4px"></span>'}).join('')}
+  function renderModels(c,idx){var list=(c.models||[]).map(function(m){return typeof m==='string'?{id:m}:m});if(!list.length)return '<span class="desc">暂无模型，点「拉取模型」或填写默认模型。</span>';return list.map(function(m,mi){return '<span style="display:inline-block;margin:3px 14px 3px 0;font-size:12px;white-space:nowrap"><label><input type="checkbox" data-mcfg="'+idx+'" data-midx="'+mi+'"'+(m._off?'':' checked')+'> '+esc(m.id||m)+'</label><input data-mname="'+idx+'" data-midx="'+mi+'" value="'+esc(m.name||'')+'" placeholder="显示名" style="width:118px;margin-left:4px;font-size:12px;padding:2px 4px"></span>'}).join('')}
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
   $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,modelConcurrency:aiConc,freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  function loadDead(){req('/admin/api/ai-model-dead').then(function(d){var box=$('aiDeadBox');if(!box)return;var rows=d.rows||[];if(!rows.length){box.innerHTML='<span class="desc">暂无。上游正常返回时这里是空的。</span>';return}var now=Date.now();box.innerHTML=rows.map(function(r){var days=Math.max(0,Math.ceil((r.expireAt*1000-now)/86400000));return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(127,127,127,.12)"><span class="mono" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px">'+esc(r.route)+' | '+esc(r.model)+'</span><span class="desc" style="flex:none">'+days+' 天后自动重试</span><button class="btn ghost sm" data-dead-route="'+esc(r.route)+'" data-dead-model="'+esc(r.model)+'">恢复</button></div>'}).join('');box.querySelectorAll('[data-dead-model]').forEach(function(b){b.onclick=function(){req('/admin/api/ai-model-dead',{method:'DELETE',body:{route:b.getAttribute('data-dead-route'),model:b.getAttribute('data-dead-model')}}).then(function(){toast('已恢复');loadDead()}).catch(function(e){toast(e.message,true)})}})})}
+  $('aiDeadClear').addEventListener('click',function(){if(!confirm('确定恢复全部被标记的模型？'))return;req('/admin/api/ai-model-dead',{method:'DELETE',body:{}}).then(function(d){toast('已恢复 '+(d.removed||0)+' 个模型');loadDead()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
   function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
@@ -3086,6 +3103,67 @@ async function adminAiDiscover(env, request) {
   return json({ models: ids });
 }
 __name(adminAiDiscover, "adminAiDiscover");
+// 后台「测试线路」：拿这条线路的真实配置打一次最小请求，把状态码 / 耗时 / 首段响应带回来。
+// 不经过计费、不写用量表——这是管理员排查用，不是业务请求。
+async function adminAiTest(env, request) {
+  const body = await readJson(request) || {};
+  const cfg = await readAiConfig(env);
+  if (!cfg) return json({ error: "还没有 AI 配置。" }, 400);
+  const c = cfg.configs.find((x) => x.id === body.configId);
+  if (!c) return json({ error: "线路不存在，先保存一次配置再测。" }, 404);
+  if (!c.apiKey || !c.baseUrl) return json({ error: "请先填写 Base URL 和 API Key。" }, 400);
+  const model = String(body.model || c.defaultModel || "").trim();
+  if (!model) return json({ error: "这条线路还没有默认模型，先在模型清单里选一个。" }, 400);
+  const payload = aiBody(c, { model, messages: [{ role: "user", content: "只回复：OK" }], max_tokens: 64 });
+  gwApplySysPrefix(c, payload, gwFamily(c.protocol));
+  const startedAt = Date.now();
+  let resp;
+  try {
+    resp = await fetch(aiEndpoint(c), {
+      method: "POST",
+      headers: aiHeaders(c),
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(60000)
+    });
+  } catch (e) {
+    return json({ ok: false, model, ms: Date.now() - startedAt, error: "请求失败：" + ((e && e.message) || String(e)) });
+  }
+  let sample = "";
+  try { sample = (await resp.text()).slice(0, 400); } catch (e) {}
+  return json({ ok: resp.ok, status: resp.status, model, ms: Date.now() - startedAt, sample });
+}
+__name(adminAiTest, "adminAiTest");
+// 后台「被自动下架的模型」：上游 404 时 modelMarkDead 记下 (线路|模型)，7 天内不再下发。
+// 这里给管理员一个入口，提前恢复或清空，不用干等过期。
+async function adminModelDead(env, request, method) {
+  const KEY = "ai_model_dead";
+  // 后台要「改完立刻看到」，所以直接查库，不走 readConfigValue 的 30 秒实例缓存。
+  let raw = "";
+  try {
+    const row = await env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = ?").bind(KEY).first();
+    raw = (row && row.value) || "";
+  } catch (e) {}
+  let obj = {};
+  try { obj = raw ? JSON.parse(raw) : {}; } catch { obj = {}; }
+  if (method === "GET") {
+    const now = nowSeconds();
+    const rows = Object.keys(obj).map((k) => {
+      const i = k.indexOf("|");
+      const at = Number(obj[k]) || 0;
+      return { route: i >= 0 ? k.slice(0, i) : "", model: i >= 0 ? k.slice(i + 1) : k, at, expireAt: at + MODEL_DEAD_TTL_SEC };
+    }).filter((r) => r.expireAt > now).sort((a, b) => b.at - a.at);
+    return json({ rows });
+  }
+  const body = await readJson(request) || {};
+  if (body.model) {
+    delete obj[String(body.route || "") + "|" + String(body.model)];
+    await gwConfigWrite(env, KEY, JSON.stringify(obj));
+    return json({ ok: true, removed: 1 });
+  }
+  await gwConfigWrite(env, KEY, "{}");
+  return json({ ok: true, removed: Object.keys(obj).length });
+}
+__name(adminModelDead, "adminModelDead");
 async function adminCreditsList(env) {
   const rows = await env.DB.prepare(
     "SELECT c.user_id, c.balance, u.email FROM harness_pro_credits c JOIN harness_pro_users u ON u.id = c.user_id ORDER BY c.updated_at DESC"
@@ -4555,6 +4633,8 @@ async function routeAdmin(env, request, path) {
   if (path === "/admin/api/ai-config" && method === "GET") return adminAiConfigGet(env);
   if (path === "/admin/api/ai-config" && method === "PUT") return adminAiConfigPut(env, request);
   if (path === "/admin/api/ai-discover" && method === "POST") return adminAiDiscover(env, request);
+  if (path === "/admin/api/ai-test" && method === "POST") return adminAiTest(env, request);
+  if (path === "/admin/api/ai-model-dead") return adminModelDead(env, request, method);
   if (path === "/admin/api/credits" && method === "GET") return adminCreditsList(env);
   if (path === "/admin/api/redeem" && method === "GET") return adminRedeemList(env, new URL(request.url));
   if (path === "/admin/api/redeem/batch" && method === "POST") return adminRedeemGenerate(env, request);
@@ -4820,6 +4900,9 @@ async function gwConfigWrite(env, key, value) {
   await env.DB.prepare(
     "INSERT OR REPLACE INTO harness_pro_config (key,value,updated_at) VALUES (?,?,?)"
   ).bind(key, value, nowSeconds()).run();
+  // 写后立刻让本实例的读缓存失效：否则后台改完要等 30 秒（CONFIG_CACHE_TTL_MS）
+  // 才生效，点「保存」后马上刷新还看到旧值。
+  try { _configCache.delete(key); } catch (e) {}
 }
 
 // ---------- 线路级 system 前缀 ----------
