@@ -1168,7 +1168,7 @@ curl <span class="s">"$BASE/chat/completions"</span> \\
 
   <div class="stats">
     <div><b>${fmtInt(models.length)}</b><span>在线模型</span></div>
-    <div><b>${fmtInt(freeCount)}</b><span>永久免费模型</span></div>
+    <div><b>${freeCount ? fmtInt(freeCount) : '全部'}</b><span>${freeCount ? '永久免费模型' : '模型按量计费'}</span></div>
     <div><b>3</b><span>兼容协议</span></div>
     <div><b>${dailyFree ? fmtInt(dailyFree) + ' 点' : '不限'}</b><span>${dailyFree ? '每日赠送额度' : '按量计费'}</span></div>
     <div><b class="sm">${esc(priceLine(def))}</b><span>默认计费标准</span></div>
@@ -1221,17 +1221,17 @@ curl <span class="s">"$BASE/chat/completions"</span> \\
     <div class="sec-head">
       <div class="eyebrow2">Models</div>
       <h2>模型广场</h2>
-      <p>清单由网关向上游线路实时汇总，随时可能增减。标「免费」的模型不扣额度，其余按下面的标准计费。</p>
+      <p>${freeCount ? '清单由网关向上游线路实时汇总，随时可能增减。标「免费」的模型不扣额度，其余按下面的标准计费。' : '清单由网关向上游线路实时汇总，随时可能增减。全部模型统一按量计费：先扣每人每日赠送额度，用满后扣余额。'}</p>
     </div>
     <div class="modelbox">
       <div class="model-tools">
         <input class="search" id="mSearch" type="search" placeholder="搜索模型名，例如 deepseek / glm / qwen" autocomplete="off">
         <div class="chips">
           <button class="chip on" data-filter="all" type="button">全部</button>
-          <button class="chip" data-filter="free" type="button">仅免费</button>
+          ${freeCount ? '<button class="chip" data-filter="free" type="button">仅免费</button>' : ''}
         </div>
       </div>
-      <div class="mcount" id="mCount">共 ${fmtInt(models.length)} 个模型 · 免费 ${fmtInt(freeCount)} 个</div>
+      <div class="mcount" id="mCount">共 ${fmtInt(models.length)} 个模型 · ${freeCount ? '免费 ' + fmtInt(freeCount) + ' 个' : '全部按量计费'}</div>
       <div id="mList">${modelRows}</div>
       <div class="mnote">模型接口：<span class="mono">GET ${esc(modelsUrl)}</span>（需带密钥）。请求时 model 一律填这里的完整名字。</div>
     </div>
@@ -1246,7 +1246,7 @@ curl <span class="s">"$BASE/chat/completions"</span> \\
     <div class="steps">
       <div class="step"><b>1</b><h3>注册并生成密钥</h3><p>打开用户中心注册，进入「API 密钥」新建一把 <span class="mono">sk-hp-</span> 开头的密钥。明文只显示一次，记得立刻复制。</p></div>
       <div class="step"><b>2</b><h3>替换 Base URL</h3><p>OpenAI 兼容客户端填带 <span class="mono">/v1</span> 的地址；Anthropic 兼容客户端填根地址，不要带 <span class="mono">/v1</span>。两个地址都在下方可一键复制。</p></div>
-      <div class="step"><b>3</b><h3>发第一个请求</h3><p>把密钥填进 Authorization 头即可。先用免费模型验证连通，再切到要用的模型。</p></div>
+      <div class="step"><b>3</b><h3>发第一个请求</h3><p>把密钥填进 Authorization 头即可。先用便宜的模型验证连通，再切到正式要用的模型。</p></div>
     </div>
 
     <div class="epbar"><span>OpenAI Base URL</span><code class="mono">${esc(base)}</code><button class="copy" data-copy="${esc(base)}" type="button">复制</button></div>
@@ -1378,7 +1378,7 @@ claude</pre>
         <div class="sub">${dailyFree ? '每日 ' + fmtInt(dailyFree) + ' 点额度自动到账' : '按量计费，无月费'}</div>
         <ul>
           ${dailyFree && dailyEq ? `<li>每日 ${fmtInt(dailyFree)} 点 ≈ ${esc(dailyEq)}</li>` : '<li>注册即可调用全部模型</li>'}
-          <li>${fmtInt(freeCount)} 个免费模型不扣额度</li>
+          <li>${freeCount ? fmtInt(freeCount) + ' 个免费模型不扣额度' : '每日额度用满后按量扣余额'}</li>
           <li>三种协议、流式输出全开</li>
           <li>失败请求不计费</li>
         </ul>
@@ -1422,14 +1422,14 @@ claude</pre>
     <details><summary>中转站和 App 的额度是分开的吗？</summary><p>不是。两边消耗同一个余额，App 里看到的余额就是中转站可用的余额。余额不足时两边会同时停下，兑换或充值后立刻恢复。</p></details>
     <details><summary>支持流式输出和工具调用吗？</summary><p>流式（SSE）原生支持。请求参数会透传给上游，tools / tool_choice 这类能力取决于所选模型本身支持到什么程度，具体以模型实际返回为准。</p></details>
     <details><summary>请求失败了会扣钱吗？</summary><p>不会。上游报错、超时、空回复都不扣额度也不写流水。只有正常返回结果的请求才计费。</p></details>
-    <details><summary>免费模型为什么偶尔要排队？</summary><p>免费模型的并发是有上限的，高峰期需要短暂排队（一般几十秒内）。付费模型不受这个限制。如果任务比较急，换一个按量计费的模型即可。</p></details>
+    ${freeCount ? '<details><summary>免费模型为什么偶尔要排队？</summary><p>免费模型的并发是有上限的，高峰期需要短暂排队（一般几十秒内）。付费模型不受这个限制。如果任务比较急，换一个按量计费的模型即可。</p></details>' : `<details><summary>每日额度怎么计算？</summary><p>按东八区自然日统计，每天 0 点重置，每个账号 ${fmtInt(dailyFree)} 点。调用时先扣这份额度，用满后自动转为扣余额，不会中断服务。</p></details>`}
     <details><summary>有并发限制吗？</summary><p>按模型配置。个别成本较高的模型会限制同时进行的请求数，超出时会排队等待或提示换模型，不会直接报错扣费。</p></details>
   </section>
 
   <div class="cta">
     <div>
       <h2>现在注册，五分钟接上第一个模型</h2>
-      <p>注册即得每日额度，免费模型不扣费。跑通了再考虑充值。</p>
+      <p>注册即得每日 ${fmtInt(dailyFree)} 点额度，全部模型都能用；额度用完自动转扣余额。</p>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <a class="btn btn-primary" href="/account">免费注册</a>
