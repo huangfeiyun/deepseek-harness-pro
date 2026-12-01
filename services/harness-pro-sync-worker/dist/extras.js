@@ -203,9 +203,23 @@ function billingFromConfig(cfg) {
     timeUnitSec: Math.max(1, Math.round(num(c.timeUnitSec, 60))),
     dailyFree: Math.max(0, Math.round(num(c.dailyFree, 0))),
     // 完全免费的模型名单：与 worker 计费侧同名同义，供 /ai 页与 App 展示「免费」标记。
-    freeModels: Array.isArray(c.freeModels)
-      ? c.freeModels.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 50)
-      : [],
+    // 限时免费的模型只要还没到期，也一并算作免费，页面与 App 都能看到标记。
+    freeModels: (function () {
+      const out = Array.isArray(c.freeModels)
+        ? c.freeModels.map((v) => String(v || '').trim()).filter(Boolean).slice(0, 50)
+        : [];
+      const now = Date.now();
+      const temps = Array.isArray(c.freeTemp) ? c.freeTemp : [];
+      for (const it of temps) {
+        if (!it || !it.model) continue;
+        const exp = Number(it.expireAt) || 0;
+        if (exp && exp <= now) continue;
+        const m = String(it.model).trim();
+        if (m && out.indexOf(m) === -1) out.push(m);
+        if (out.length >= 50) break;
+      }
+      return out;
+    })(),
   };
 }
 
