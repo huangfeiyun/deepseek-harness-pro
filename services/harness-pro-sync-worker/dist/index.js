@@ -2006,7 +2006,10 @@ function normalizeAiConfig(cfg) {
     modelsPath: typeof c.modelsPath === "string" ? c.modelsPath : "",
     defaultModel: c.defaultModel || "",
     params: c.params && typeof c.params === "object" ? c.params : {},
-    headers: c.headers || ""
+    headers: c.headers || "",
+    // 线路级 system 前缀：有些上游（星驰 Claude 分组）要求 system 里带客户端标识，
+    // 缺了直接 403。这里必须放行，否则 normalize 会把它丢掉（见 gwApplySysPrefix）。
+    sysPrefix: typeof c.sysPrefix === "string" ? c.sysPrefix : ""
   }));
   return {
     autoMode: cfg.autoMode === true,
@@ -2919,6 +2922,7 @@ async function aiRelay(env, request) {
     // 每个候选线路单独构造请求体：不同协议的字段要求不同，
     // 复用第一个线路转换过的 body 会把 top_p/max_tokens 等改坏。
     const relayBody = aiBody(c, body);
+    gwApplySysPrefix(c, relayBody, gwFamily(c.protocol || "openai-completions"));
     if (isStream && billing.mode === "per_token") {
       if (relayBody.stream_options && typeof relayBody.stream_options === "object") relayBody.stream_options.include_usage = true;
       else relayBody.stream_options = { include_usage: true };
@@ -4818,6 +4822,23 @@ async function gwConfigWrite(env, key, value) {
   ).bind(key, value, nowSeconds()).run();
 }
 
+// ---------- 线路级 system 前缀 ----------
+// 少数上游（例如星驰的 Claude 分组）在服务端校验 system 里有没有 Claude Code 的
+// 标识，缺了直接 403 client_not_allowed。纯配置改不动 system，所以给线路留一个
+// sysPrefix 字段：命中时把这段文字拼在客户端 system 的最前面，客户端自己的内容
+// 原样保留。只对 anthropic 协议的线路生效（判断依据就写在 system 里）。
+function gwApplySysPrefix(c, payload, family) {
+  if (!c || !c.sysPrefix || family !== "anthropic" || !payload || typeof payload !== "object") return payload;
+  const pre = String(c.sysPrefix);
+  const s = payload.system;
+  const flat = typeof s === "string" ? s : Array.isArray(s) ? s.map((b) => (b && (b.text || b.content)) || "").join("\n") : "";
+  if (flat.indexOf("Claude Code") >= 0) return payload;
+  if (s === void 0 || s === null) payload.system = [{ type: "text", text: pre }];
+  else if (typeof s === "string") payload.system = [{ type: "text", text: pre + "\n\n" + s }];
+  else if (Array.isArray(s)) payload.system = [{ type: "text", text: pre }].concat(s);
+  return payload;
+}
+__name(gwApplySysPrefix, "gwApplySysPrefix");
 // ---------- 模型发现：后台不存模型，每次向上游实时获取 ----------
 function gwChatModel(id) {
   return !/(^|[-_/.])(embed|embedding|embeddig|rerank|whisper|tts|asr|speech|audio|moderation|image|video)([-_/.]|$)/i.test(id);
@@ -5792,6 +5813,8 @@ async function gwHandle(env, request, target) {
       // 关键：请求体要按「上游线路」的协议构造，而不是客户端的协议。
       payload = upFamily === "anthropic" ? gwBuildAnthropic(ir, useModel, isStream) : upFamily === "responses" ? gwBuildResponses(ir, useModel, isStream) : gwBuildChat(ir, useModel, isStream);
     }
+    // 部分上游要求 system 里带客户端标识（见 gwApplySysPrefix），在这里统一补。
+    gwApplySysPrefix(c, payload, upFamily);
     // 线路里的附加参数只在客户端未指定时作为默认值补上，避免覆盖用户/程序自己的设置
     const extraParams = c.params && typeof c.params === "object" ? c.params : {};
     for (const k of Object.keys(extraParams)) {
