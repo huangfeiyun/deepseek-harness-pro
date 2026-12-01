@@ -1325,6 +1325,11 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
           <div class="divider"></div>
           <div class="field"><label>完全免费的模型</label><span class="desc">一行一个模型名（也可用逗号分隔）。名单内的模型不扣积分、不占上面的每日免费额度，余额为 0 的用户也能调用；其余模型照常计费。留空表示没有免费模型。</span><textarea id="aiFreeModels" rows="3" placeholder="glm-4.7-flash" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;resize:vertical"></textarea></div>
           <div class="divider"></div>
+          <div class="grid2">
+            <div class="field"><label>免费模型并发上限</label><span class="desc">同一时间最多放几个免费模型请求去打上游。上游给的并发很小，压满会大面积 429；调小更稳，调大吞吐更高。改完立即生效。</span><input id="aiFreeConc" type="number" min="1" max="16" value="2"></div>
+            <div class="field"><label>排队最长等待（秒）</label><span class="desc">超过并发上限的请求在平台内排队等位（上限为并发的 3 倍，排满即提示人多）。拿到并发位后，上游 429/5xx 还会在请求内自动重试 20 秒。填 0 表示不排队、直接提示稍后再试。排队期间不产生 Token、不扣积分。</span><input id="aiFreeQueueSec" type="number" min="0" max="90" value="30"></div>
+          </div>
+          <div class="divider"></div>
           <div class="field">
             <label>限时免费模型</label>
             <span class="desc">给暂时免费的模型设定到期时间（按北京时间）。到期后由每天凌晨的清理任务自动移除，无需手动处理；留空到期时间表示长期有效。</span>
@@ -1840,7 +1845,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
       box.appendChild(row);
     });
   }
-  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
+  function loadAi(){try{$('gwBase').value=location.origin+'/v1';$('gwBaseA').value=location.origin;$('gwModels').value=location.origin+'/v1/models'}catch(e){}req('/admin/api/ai-config').then(function(d){$('aiAuto').value=d.autoMode?'1':'0';var cr=d.credits||{};$('aiMode').value=cr.mode||'per_request';$('aiPerReq').value=cr.perRequest||1;$('aiTokUnit').value=cr.tokenUnit||1000;$('aiTokPrice').value=cr.pricePerKToken||1;$('aiTimeUnit').value=cr.timeUnitSec||60;$('aiTimePrice').value=cr.pricePerMinute||1;$('aiDailyFree').value=cr.dailyFree||0;$('aiFreeModels').value=(cr.freeModels||[]).join('\\n');$('aiFreeConc').value=cr.freeConcurrency||2;$('aiFreeQueueSec').value=Math.round((cr.freeQueueMs==null?30000:cr.freeQueueMs)/1000);aiFreeTemp=(cr.freeTemp||[]).map(function(x){return {model:x.model,expireAt:Number(x.expireAt)||0}});renderFreeTemp();toggleBilling();aiCfgs=(d.configs||[]).map(function(c){return Object.assign({id:c.id||('cfg'+Math.random().toString(36).slice(2,8))},c)});if(!aiCfgs.length)aiCfgs.push({id:'cfg1',name:'主线路',enabled:false,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],modelMode:'auto',modelsPath:'',defaultModel:'',params:{},headers:''});renderCfgs()}).catch(function(e){toast(e.message,true)});}
   (function(){var add=$('aiFreeTempAdd');if(!add)return;add.addEventListener('click',function(){
     var m=($('aiFreeTempModel').value||'').trim();
     if(!m){toast('请填写模型名',true);return;}
@@ -1854,7 +1859,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
     $('aiFreeTempModel').value='';$('aiFreeTempTime').value='';
     renderFreeTemp();
   });})();
-  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveMode').addEventListener('click',function(){var credits={mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,freeConcurrency:Math.max(1,Number($('aiFreeConc').value)||2),freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000};req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:credits,configs:aiCfgs}}).then(function(){toast('模式与计费已保存')}).catch(function(e){toast(e.message,true)})});
   function renderCfgs(){var host=$('aiCfgs');host.innerHTML=aiCfgs.map(function(c,idx){var prot=['openai-completions','openai-responses','anthropic-messages','cloudflare-ai'];return '<div class="cfg" data-cfg="'+idx+'">'+
     '<div class="hd"><b>'+esc(c.name||('线路 '+(idx+1)))+'</b><span class="tag">'+esc(c.protocol||'openai-completions')+'</span><span class="badge '+(c.enabled?'on':'off')+'">'+(c.enabled?'启用':'停用')+'</span><div class="spacer"></div><span style="font-size:12px;color:var(--muted)">点击展开</span></div>'+
     '<div class="bd">'+
@@ -1885,7 +1890,7 @@ td .mono,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size
   function bindModels(i){var host=$('aiCfgs');host.querySelectorAll('[data-mcfg]').forEach(function(cb){if(i!=null&&Number(cb.getAttribute('data-mcfg'))!==i)return;cb.onchange=function(){var ci=Number(cb.getAttribute('data-mcfg')),mi=Number(cb.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;if(cb.checked)delete m._off;else m._off=true}});host.querySelectorAll('[data-mname]').forEach(function(inp){if(i!=null&&Number(inp.getAttribute('data-mname'))!==i)return;inp.onchange=function(){var ci=Number(inp.getAttribute('data-mname')),mi=Number(inp.getAttribute('data-midx')),m=aiCfgs[ci].models[mi];if(typeof m==='string'){m={id:m};aiCfgs[ci].models[mi]=m}if(!m)return;var v=inp.value.trim();if(v&&v!==(m.id||''))m.name=v;else delete m.name}})}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   $('aiAdd').addEventListener('click',function(){aiCfgs.push({id:'cfg'+Math.random().toString(36).slice(2,8),name:'',enabled:true,protocol:'openai-completions',baseUrl:'',apiKey:'',models:[],defaultModel:'',params:{},headers:''});renderCfgs()});
-  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
+  $('aiSaveCfgs').addEventListener('click',function(){var configs=aiCfgs.map(function(c){var out=Object.assign({},c);if(Array.isArray(out.models))out.models=out.models.filter(function(m){return !m._off});return out});req('/admin/api/ai-config',{method:'PUT',body:{autoMode:$('aiAuto').value==='1',credits:{mode:$('aiMode').value,perRequest:Math.max(0,Number($('aiPerReq').value)||0),tokenUnit:Math.max(1,Number($('aiTokUnit').value)||1000),pricePerKToken:Math.max(0,Number($('aiTokPrice').value)||0),timeUnitSec:Math.max(1,Number($('aiTimeUnit').value)||60),pricePerMinute:Math.max(0,Number($('aiTimePrice').value)||0),dailyFree:Math.max(0,Number($('aiDailyFree').value)||0),freeModels:$('aiFreeModels').value.split(/[\\n,]+/).map(function(s){return s.trim()}).filter(Boolean),freeTemp:aiFreeTemp,freeConcurrency:Math.max(1,Number($('aiFreeConc').value)||2),freeQueueMs:Math.max(0,Number($('aiFreeQueueSec').value)||0)*1000},configs:configs}}).then(function(){toast('线路已保存');loadAi()}).catch(function(e){toast(e.message,true)})});
 
   /* 软件配置 */
   function loadSoftware(){req('/admin/api/software').then(function(d){var c=d.software||{};var a=c.announcement||{},p=c.platform||{};$('swEnable').value=a.enabled?'1':'0';$('swVersion').value=a.version||'1';$('swTitle').value=a.title||'';$('swBody').value=a.body||'';$('swConfirm').value=a.confirmText||'';$('swOnce').value=a.oncePerVersion===false?'0':'1';$('swPlatName').value=p.name||'DeepSeek Harness Pro';$('swSupport').value=p.supportUrl||'';$('swPlatNote').value=p.note||''}).catch(function(e){toast(e.message,true)})}
@@ -1977,7 +1982,11 @@ function normalizeAiConfig(cfg) {
       // 存在配置里而不是写死代码，换型号时后台改一下即可，不用重新部署。
       freeModels: freeModelList(cfg?.credits?.freeModels),
       // 限时免费：带到期时间，过期由清理任务自动摘除。
-      freeTemp: freeTempList(cfg?.credits?.freeTemp)
+      freeTemp: freeTempList(cfg?.credits?.freeTemp),
+      // 免费模型排队：单实例并发上限 + 排队最长等待（毫秒）。
+      // 上游只给很小并发，压满会大面积 429；排队比直接失败体验好。
+      freeConcurrency: Math.min(16, Math.max(1, Math.round(Number(cfg?.credits?.freeConcurrency ?? 2)) || 2)),
+      freeQueueMs: Math.min(90000, Math.max(0, Math.round(Number(cfg?.credits?.freeQueueMs ?? 30000))))
     },
     configs
   };
@@ -2121,6 +2130,104 @@ function isFreeModel(model, list) {
   return false;
 }
 __name(isFreeModel, "isFreeModel");
+
+// ---- 免费模型排队 ----
+// 免费模型（glm-4.7-flash、讯飞限时免费那几个）上游只给很小的并发，直接全量放过去
+// 会有一大半被 429 打回，用户看到的就是"失败"。这里在 Worker 实例内对同一模型设并发上限，
+// 超出的请求排队等位：排队期间不产生 token、不产生计费，等到了就正常请求。
+// 注意 Worker 多实例之间不共享内存，这里只能平滑单实例突发；跨实例的收敛靠
+// 上游 429/5xx 后的排队重试（freeRetryDelays）——两者叠加，压测下成功率明显高于直接失败。
+const FREE_GATE = new Map();
+let freeGateSeq = 0;
+
+function freeGateCfg(cfg) {
+  const c = (cfg && cfg.credits) || {};
+  const maxRaw = Math.round(Number(c.freeConcurrency ?? 2));
+  const max = Math.min(16, Math.max(1, Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : 2));
+  const waitRaw = Math.round(Number(c.freeQueueMs ?? 30000));
+  // 排队窗口：等位最多等这么久。它和「上游重试窗口」是两笔独立预算，
+  // 否则排到队时重试预算已经烧光，等于白排。
+  const waitMs = Math.min(90000, Math.max(0, Number.isFinite(waitRaw) && waitRaw >= 0 ? waitRaw : 30000));
+  // 队列上限：超过就直接回「人多」，不让用户白等到超时。
+  const queueLimit = Math.max(1, max * 3);
+  return { max, waitMs, queueLimit, retryMs: 20000 };
+}
+
+// 上游限速后的重试节奏：免费池是全站共享的，空出来的窗口很短（往往几百毫秒），
+// 长退避容易正好错过。这里用「短间隔、逐步拉长」的节奏，20 秒内能抢十几次机会；
+// 免费额度不计费，多试几次没有成本。
+function freeRetryDelays() {
+  const out = [];
+  let d = 500;
+  for (let i = 0; i < 14; i++) {
+    out.push(d);
+    d = Math.min(2500, Math.round(d * 1.25));
+  }
+  return out;
+}
+
+function freeGateSlot(key, now) {
+  let s = FREE_GATE.get(key);
+  if (!s) {
+    s = { holders: new Map(), queue: [] };
+    FREE_GATE.set(key, s);
+  }
+  // 清理过期占位：流式响应被客户端提前掐断时 release 不一定会执行，靠过期兜底。
+  for (const [token, exp] of s.holders) {
+    if (exp <= now) s.holders.delete(token);
+  }
+  return s;
+}
+
+// 抢一个并发位；抢不到就排队，最长等 waitMs。返回 { ok, waited, ahead, release }。
+async function freeGateAcquire(key, max, waitMs, queueLimit) {
+  const started = Date.now();
+  const slot = freeGateSlot(key, started);
+  const HOLD = 180000; // 单次占位最长 3 分钟，超过视为泄漏自动回收
+  let released = false;
+  const take = () => {
+    freeGateSeq += 1;
+    const token = freeGateSeq;
+    slot.holders.set(token, Date.now() + HOLD);
+    return () => {
+      if (released) return;
+      released = true;
+      slot.holders.delete(token);
+    };
+  };
+  if (slot.holders.size < max && slot.queue.length === 0) {
+    return { ok: true, waited: 0, ahead: 0, release: take() };
+  }
+  const limit = Math.max(1, Number(queueLimit) || max * 3);
+  if (slot.queue.length >= limit) {
+    // 队伍已经排满：立刻告诉用户人多，比让他等 30 秒再失败更友好。
+    return { ok: false, full: true, waited: 0, ahead: slot.queue.length + 1, release: () => {} };
+  }
+  const ticket = {};
+  slot.queue.push(ticket);
+  const ahead = slot.queue.length - 1;
+  while (Date.now() < started + waitMs) {
+    await new Promise((r) => setTimeout(r, 150));
+    freeGateSlot(key, Date.now());
+    if (slot.queue[0] === ticket && slot.holders.size < max) {
+      slot.queue.shift();
+      return { ok: true, waited: Date.now() - started, ahead, release: take() };
+    }
+  }
+  const i = slot.queue.indexOf(ticket);
+  if (i >= 0) slot.queue.splice(i, 1);
+  return { ok: false, waited: Date.now() - started, ahead: slot.queue.length + 1, release: () => {} };
+}
+
+function freeBusyBody(waitedMs, ahead, full) {
+  const n = Math.max(0, Number(ahead) || 0);
+  if (full) {
+    return { error: "free_busy", message: "免费通道排队的已有 " + n + " 人，暂时排不上了，请过 20 秒再试一次。", queue: { ahead: n, full: true } };
+  }
+  const sec = Math.max(1, Math.round((Number(waitedMs) || 0) / 1000));
+  const tail = n > 0 ? "（前面还有 " + n + " 个人）" : "";
+  return { error: "free_busy", message: "免费通道排队较长，已等 " + sec + " 秒" + tail + "，请过 20 秒再试一次。", queue: { ahead: n, full: false } };
+}
 function billingConfig(cfg) {
   const c = cfg?.credits || {};
   return {
@@ -2622,6 +2729,20 @@ async function aiRelay(env, request) {
   const isStream = body.stream === true;
   let receipt = null;
   if (upfront > 0) receipt = await chargeCredits(env, user.id, upfront, scopeKeys);
+  // 免费模型排队：拿到并发位才发请求；排队期间不产生 token、不产生计费。
+  // 拿不到位（等待超时）就直接回一句"人有点多"，比让用户干等更清楚。
+  const gateCfg = freeGateCfg(cfg);
+  let gateRelease = () => {};
+  if (freeHit) {
+    const g = await freeGateAcquire("relay:" + String(requestedModel || "").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit);
+    if (!g.ok) {
+      return json(freeBusyBody(g.waited, g.ahead, g.full), 503, {
+        "retry-after": "20",
+        "x-dsh-queue-wait": String(Math.round(g.waited / 1000))
+      });
+    }
+    gateRelease = g.release;
+  }
   let lastErr = null;
   for (const c of candidates) {
     let resp;
@@ -2639,17 +2760,23 @@ async function aiRelay(env, request) {
     const send = () => fetch(aiEndpoint(c), { method: "POST", headers: aiHeaders(c), body: JSON.stringify(relayBody) });
     try {
       resp = await send();
-      const retryDelays = freeHit ? [400, 1200] : [];
-      const freeDeadline = Date.now() + 12000;
-      for (const delay of retryDelays) {
-        if (resp.ok || Date.now() > freeDeadline) break;
-        if (!(resp.status === 429 || resp.status >= 500)) break;
-        await new Promise((r) => setTimeout(r, delay));
-        resp = await send();
+      if (freeHit) {
+        // 上游 429 / 5xx：留在请求里排队重试，而不是把错误甩给客户端。
+        // 这笔预算是「拿到并发位之后」才开始的，与前面的排队等待相互独立。
+        const deadline = Date.now() + gateCfg.retryMs;
+        for (const base of freeRetryDelays()) {
+          if (resp.ok || Date.now() >= deadline) break;
+          if (!(resp.status === 429 || resp.status >= 500)) break;
+          try { if (resp.body) await resp.body.cancel(); } catch (e) {}
+          const jitter = 0.8 + Math.random() * 0.4;
+          const wait = Math.max(0, Math.min(Math.round(base * jitter), deadline - Date.now()));
+          await new Promise((r) => setTimeout(r, wait));
+          resp = await send();
+        }
       }
     } catch (e) {
       if (freeHit) {
-        try { await new Promise((r) => setTimeout(r, 700)); resp = await send(); }
+        try { await new Promise((r) => setTimeout(r, 900)); resp = await send(); }
         catch (e2) { lastErr = e2; continue; }
       } else {
         lastErr = e;
@@ -2684,7 +2811,9 @@ async function aiRelay(env, request) {
         tokIn, tokOut, info?.durationMs || 0, freeHit ? "free" : (freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode)).run();
     };
     if (isStream && resp.body) {
-      const stream = billingStream(env, user.id, billing, startedAt, c.defaultModel, c.protocol, record);
+      const stream = billingStream(env, user.id, billing, startedAt, c.defaultModel, c.protocol, async (info) => {
+        try { await record(info); } finally { gateRelease(); }
+      });
       return new Response(resp.body.pipeThrough(stream), { status: resp.status, headers });
     }
     // 非流式：读完再结算
@@ -2698,14 +2827,16 @@ async function aiRelay(env, request) {
     try { await record(info); } catch (e) {
       console.error("[billing] relay record failed", e && (e.stack || e.message) || e);
     }
+    gateRelease();
     return new Response(text, { status: resp.status, headers });
   }
   // 全部失败：退还预扣
   if (upfront > 0) await refundCredits(env, user.id, receipt, upfront);
+  gateRelease();
   // 免费模型全部重试仍失败：限速/超时/5xx 才说"人多"，模型配错等硬错误照旧抛出，
   // 免得把配置问题伪装成"稍后再试"。
   const busyLike = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String((lastErr && lastErr.message) || lastErr));
-  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 15 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "15" });
+  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "20" });
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -5462,6 +5593,19 @@ async function gwHandle(env, request, target) {
       "INSERT INTO harness_pro_ai_usage (user_id,tokens,protocol,model,created_at,cost,tokens_in,tokens_out,duration_ms,mode) VALUES (?,?,?,?,?,?,?,?,?,?)"
     ).bind(user.id, tokTotal, target, info?.model || model, nowSeconds(), safeCost, tokIn, tokOut, info?.durationMs || 0, freeHit ? "free" : (freeUsed > 0 ? (safeCost > 0 ? billing.mode + "+daily" : "daily_free") : billing.mode)).run();
   };
+  // 免费模型排队：与 /api/ai/relay 同一套闸，Key 加前缀避免两条入口互相挤占。
+  const gateCfg = freeGateCfg(cfg);
+  let gateRelease = () => {};
+  if (freeHit) {
+    const g = await freeGateAcquire("gw:" + String(model || "default").toLowerCase(), gateCfg.max, gateCfg.waitMs, gateCfg.queueLimit);
+    if (!g.ok) {
+      return json(freeBusyBody(g.waited, g.ahead, g.full), 503, {
+        "retry-after": "20",
+        "x-dsh-queue-wait": String(Math.round(g.waited / 1000))
+      });
+    }
+    gateRelease = g.release;
+  }
   let lastErr = null;
   for (const c of candidates) {
     const fromProto = c.protocol || "openai-completions";
@@ -5507,13 +5651,13 @@ async function gwHandle(env, request, target) {
       try { detail = (await resp.text()).slice(0, 300); } catch (e) {}
       // 同一个 key 打同一个模型，第一次 429/Invalid model id、第二次就正常 ——
       // 免费模型共享池和边缘节点未同步都会这样。先重试一次再判死。
-      const retryOnce = async () => {
+      const retryOnce = async (timeoutMs) => {
         try {
           const r2 = await fetch(aiEndpoint(c), {
             method: "POST",
             headers: aiHeaders(c),
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(180000)
+            signal: AbortSignal.timeout(timeoutMs || 180000)
           });
           if (r2.ok) {
             resp = r2;
@@ -5526,12 +5670,19 @@ async function gwHandle(env, request, target) {
       };
       let recovered = false;
       if (resp.status === 429 || resp.status >= 500) {
-        // 免费模型共享池限速更频繁，给两档退避；付费线路仍只补一次，避免重复请求。
-        const delays = freeHit ? [400, 1200] : [600];
-        for (const d of delays) {
+        // 免费模型：留在请求里排队重试，而不是把 429 直接甩给客户端。
+        // 付费线路仍只补一次，避免重复请求造成重复计费。
+        const delays = freeHit ? freeRetryDelays() : [600];
+        const deadline = Date.now() + (freeHit ? gateCfg.retryMs : 0);
+        for (const base of delays) {
           if (recovered) break;
-          await new Promise((r) => setTimeout(r, d));
-          recovered = await retryOnce();
+          if (freeHit && Date.now() >= deadline) break;
+          const jitter = 0.8 + Math.random() * 0.4;
+          const wait = freeHit
+            ? Math.max(0, Math.min(Math.round(base * jitter), deadline - Date.now()))
+            : base;
+          await new Promise((r) => setTimeout(r, wait));
+          recovered = await retryOnce(freeHit ? 60000 : 180000);
         }
       }
       if (!recovered && looksLikeNoModel(detail)) {
@@ -5555,7 +5706,9 @@ async function gwHandle(env, request, target) {
       const stream = same
         ? resp.body.pipeThrough(
             billingStream(env, user.id, billing, startedAt, useModel, fromProto, async (info) => {
-              await record({ tokens: { in: info.tokens.in, out: info.tokens.out, total: info.tokens.total }, durationMs: info.durationMs, cost: info.cost, model: useModel });
+              try {
+                await record({ tokens: { in: info.tokens.in, out: info.tokens.out, total: info.tokens.total }, durationMs: info.durationMs, cost: info.cost, model: useModel });
+              } finally { gateRelease(); }
             })
           )
         : resp.body.pipeThrough(
@@ -5563,7 +5716,7 @@ async function gwHandle(env, request, target) {
               const tokens = { in: usage.in, out: usage.out, total: usage.in + usage.out };
               const durationMs = Date.now() - startedAt;
               const cost = calcCost(billing, { tokens: tokens.total, durationMs });
-              record({ tokens, durationMs, cost, model: useModel }).catch(() => {});
+              record({ tokens, durationMs, cost, model: useModel }).catch(() => {}).then(() => gateRelease());
             })
           );
       return new Response(stream, {
@@ -5600,12 +5753,14 @@ async function gwHandle(env, request, target) {
     } catch (e) {
       console.error("[billing] gw record failed", e && (e.stack || e.message) || e);
     }
+    gateRelease();
     return new Response(outText, {
       status: 200,
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" }
     });
   }
   if (upfront > 0) await addCredits(env, user.id, upfront);
+  gateRelease();
   // 模型名在全部线路上都不存在时，回 404 比笼统的 502 更好排查。
   // 这类条目已经被 markModelDead 记下，下一次 /v1/models 就不会再出现。
   if (typeof lastErr === "string" && looksLikeNoModel(lastErr)) {
@@ -5621,7 +5776,7 @@ async function gwHandle(env, request, target) {
   // 其它硬错误（模型不存在、鉴权失败）仍按原样暴露，便于排查配置。
   const freeBusy = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String(lastErr));
   if (freeHit && freeBusy) {
-    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 15 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "15" });
+    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002" }, 503, { "retry-after": "20" });
   }
   if (/upstream 429/.test(String(lastErr || ""))) {
     return fail("rate_limited", "\u4E0A\u6E38\u5F53\u524D\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
