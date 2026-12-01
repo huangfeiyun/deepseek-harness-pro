@@ -785,136 +785,734 @@ function billingText(b) {
   return `${b.perRequest} 点 / 次`;
 }
 
+/** 数字加千分位，页面上的价格/额度都用它。 */
+function fmtInt(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '0';
+  return v.toLocaleString('en-US');
+}
+
+/** 「100 点」够用多少：按当前计费方式折算成人能理解的数量。 */
+function quotaText(def, points) {
+  const p = Number(points) || 0;
+  if (!p || !def) return '';
+  if (def.mode === 'per_token') {
+    const per = Number(def.pricePerKToken) || 0;
+    const unit = Math.max(1, Number(def.tokenUnit) || 1000);
+    if (per <= 0) return '';
+    const tokens = Math.round((p / per) * unit);
+    if (tokens >= 10000) return (tokens / 10000).toFixed(1).replace(/\.0$/, '') + ' 万 tokens';
+    return fmtInt(tokens) + ' tokens';
+  }
+  if (def.mode === 'per_request') return fmtInt(Math.round(p / (Number(def.perRequest) || 1))) + ' 次调用';
+  if (def.mode === 'per_time') return fmtInt(Math.round(p / (Number(def.pricePerMinute) || 1))) + ' 分钟';
+  return '';
+}
+
+/** 表格里的一行价格：点和单位都说清楚。 */
+function priceLine(b) {
+  if (!b) return '默认';
+  if (b.mode === 'free') return '免费';
+  if (b.mode === 'per_token') {
+    return `${fmtInt(b.pricePerKToken)} 点 / ${fmtInt(Math.max(1, b.tokenUnit || 1000))} tokens`;
+  }
+  if (b.mode === 'per_time') return `${fmtInt(b.pricePerMinute)} 点 / ${Math.max(1, b.timeUnitSec || 60)} 秒`;
+  return `${fmtInt(b.perRequest)} 点 / 次`;
+}
+
 /** 中转站页面的「计费标准」表。 */
 function pricingTableHtml(pricing) {
   if (!pricing || !pricing.rules || !pricing.rules.length) {
-    return `<div class="note">当前按统一标准计费：${esc(billingText(pricing && pricing.default))}。管理员可在后台按模型或分组单独定价。</div>`;
+    return `<div class="note">当前按统一标准计费：<b>${esc(priceLine(pricing && pricing.default))}</b>。管理员可在后台按模型或分组单独定价。</div>`;
   }
   const rows = pricing.rules
-    .map((r) => `<tr><td>${esc(r.name)}</td><td><code>${esc(r.pattern)}</code></td><td>${esc(r.kind === 'group' ? '分组' : '单模型')}</td><td>${esc(billingText(r))}</td></tr>`)
+    .map(
+      (r) => `<tr><td>${esc(r.name)}</td><td class="mono">${esc(r.pattern)}</td><td>${esc(r.kind === 'group' ? '分组' : '单模型')}</td><td>${esc(priceLine(r))}</td></tr>`,
+    )
     .join('');
-  return `<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
-    <thead><tr style="color:#9aa7c2;text-align:left"><th style="padding:8px 10px">规则</th><th style="padding:8px 10px">匹配</th><th style="padding:8px 10px">类型</th><th style="padding:8px 10px">价格</th></tr></thead>
+  return `<div class="tablewrap"><table class="ptable">
+    <thead><tr><th>规则</th><th>匹配模型</th><th>类型</th><th>价格</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
-    <div class="note">未命中任何规则的模型按默认标准计费：${esc(billingText(pricing.default))}。多条规则命中时，单模型规则优先于分组规则。</div>`;
-}
-
-/** 往首页 HTML 里插：公告条 + 导航项 + 中转站区块。 */
-export function injectLanding(html, notices, relayInfo) {
-  let out = html;
-  out = out.replace('</head>', LANDING_CSS + '</head>');
-  // 公告条放在 hero 之前、导航之后
-  out = out.replace('<header class="hero"', noticeBarHtml(notices) + '<header class="hero"');
-  // 导航加「中转站」
-  out = out.replace(
-    '<a href="#faq">',
-    '<a href="#relay">中转站</a><a href="#faq">',
-  );
-  // 首屏按钮区加「AI 中转站」入口：首页最显眼的位置就能进独立页
-  out = out.replace(
-    '<a href="#guide" class="btn btn-ghost">查看使用教程</a>',
-    '<a href="/ai" class="btn btn-ghost">AI 中转站</a><a href="#guide" class="btn btn-ghost">查看使用教程</a>',
-  );
-  // 中转站区块放在下载区之前
-  out = out.replace('<section id="download">', relaySectionHtml(relayInfo) + '<section id="download">');
-  return out;
+    <div class="note">未命中任何规则的模型按默认标准计费：<b>${esc(priceLine(pricing.default))}</b>。多条规则同时命中时，单模型规则优先于分组规则。</div>`;
 }
 
 // ------------------------------------------------------- 中转站独立落地页
 
 export function relayPageHtml(info, notices) {
-  const freeSet = new Set((info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean));
-  const modelList = (info.models || [])
-    .map((m) => {
-      const free = freeSet.has(String(m || '').trim().toLowerCase());
-      return `<span>${esc(m)}${free ? ' <b style="color:#18a058;font-weight:600">免费</b>' : ''}</span>`;
-    })
+  const models = (info.models || []).slice(0, 200);
+  const freeSet = new Set(
+    (info.freeModels || []).map((v) => String(v || '').trim().toLowerCase()).filter(Boolean),
+  );
+  const isFree = (m) => freeSet.has(String(m || '').trim().toLowerCase());
+  const freeCount = models.filter(isFree).length;
+  const pricing = info.pricing || {};
+  const def = pricing.default || { mode: 'per_request', perRequest: 1 };
+  const dailyFree = Math.max(0, Number(def.dailyFree) || 0);
+  const dailyEq = quotaText(def, dailyFree);
+  const defPrice = priceLine(def);
+
+  // 示例模型：优先挑一个不在免费名单里、名字又不带上游路径前缀的，复制出去最像「正常模型名」。
+  const example =
+    models.find((m) => /deepseek/i.test(String(m)) && String(m).indexOf('/') < 0) ||
+    models.find((m) => String(m).indexOf('/') < 0) ||
+    models[0] ||
+    'deepseek-chat';
+
+  const base = info.baseUrl || '';
+  const root = info.anthropicBaseUrl || '';
+  const modelsUrl = info.modelsUrl || '';
+
+  const modelRows = models.length
+    ? models
+        .map((m) => {
+          const free = isFree(m);
+          return `<div class="mrow" data-name="${esc(String(m).toLowerCase())}" data-free="${free ? '1' : '0'}">
+        <span class="mname">${esc(m)}</span>
+        <span class="tag ${free ? 'free' : 'paid'}">${free ? '免费' : '按量'}</span>
+        <button class="copy" data-copy="${esc(m)}" type="button">复制</button>
+      </div>`;
+        })
+        .join('')
+    : '<div class="mrow"><span class="mname" style="color:#8f9cba">暂未配置模型线路，请稍后再来。</span></div>';
+
+  const modelChips = models.slice(0, 18).map((m) => `<span class="pill">${esc(m)}</span>`).join('');
+
+  const noticeHtml = (notices || [])
+    .slice(0, 2)
+    .map((n) => `<div class="topbar-note"><b>${esc(n.title)}</b>${n.body ? ' · ' + esc(n.body) : ''}</div>`)
     .join('');
+
+  const promoHtml = (function () {
+    const list = info.promos || [];
+    const free = list.find((p) => p.kind === 'free');
+    if (free) return `<div class="promo">限时免费进行中：<b>${esc(free.name)}</b>${free.endsAt ? ' · ' + esc(fmtTime(free.endsAt)) + ' 结束' : ''}</div>`;
+    const d = list.find((p) => p.kind === 'discount');
+    if (d) return `<div class="promo">限时 ${(d.value / 10).toFixed(1).replace(/\.0$/, '')} 折：<b>${esc(d.name)}</b>${d.endsAt ? ' · ' + esc(fmtTime(d.endsAt)) + ' 结束' : ''}</div>`;
+    return '';
+  })();
+
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
-<title>AI 中转站 · DeepSeek Harness Pro</title>
+<meta name="theme-color" content="#060911">
+<title>AI 中转站 · 一个 Key 接入全部大模型 · DeepSeek Harness Pro</title>
+<meta name="description" content="OpenAI / Anthropic 双协议 AI 中转站：一个 Base URL、一个密钥即可调用 DeepSeek、Qwen、GLM、Gemma 等模型，与 App 共用额度，失败不计费。">
 <link rel="icon" href="/favicon.ico">
 <style>
-:root{--bg:#070b16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.10);--txt:#e8edf7;--muted:#9aa7c2;--brand:#4da3ff}
+:root{--bg:#060911;--panel:rgba(255,255,255,.038);--line:rgba(255,255,255,.09);--txt:#e9eefb;--muted:#8f9cba;--dim:#6b7894;--brand:#5aa9ff;--brand2:#8b7bff;--mint:#3ddc97;--gold:#ffc45c;--radius:18px;--max:1120px}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 12% -5%,rgba(77,163,255,.18),transparent 60%),radial-gradient(760px 560px at 92% 8%,rgba(124,107,255,.16),transparent 60%),linear-gradient(180deg,#070b16,#0a1120)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-nav{padding:18px 0;border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;justify-content:space-between;align-items:center}
-nav a{color:var(--txt);text-decoration:none;font-size:14px}
-nav .brand{font-weight:700}
-nav .links{display:flex;gap:18px}
-nav .links a{color:var(--muted)}
-header{padding:56px 0 26px}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin-bottom:14px}
-h1 span{background:linear-gradient(90deg,#4da3ff,#7c6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--muted);font-size:15.5px;max-width:720px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:28px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.card h3{margin:0 0 8px;font-size:15px}
-.card p{color:var(--muted);font-size:13.5px;margin:0 0 12px}
-code,.ep{display:block;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fe0ff;word-break:break-all}
-pre{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;color:#c9d5ea;line-height:1.6}
-h2{font-size:19px;margin:34px 0 12px}
-.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
-.tags span{font-size:12px;color:#c9d5ea;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px}
-.btn{display:inline-block;padding:11px 20px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
-.btn-primary{background:linear-gradient(135deg,#4da3ff,#7c6bff);color:#fff}
-.btn-ghost{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line)}
-.note{background:rgba(255,196,84,.10);border:1px solid rgba(255,196,84,.30);color:#ffe0a3;border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0}
-.notice{background:rgba(77,163,255,.10);border:1px solid rgba(77,163,255,.28);border-radius:12px;padding:12px 14px;font-size:13px;margin:10px 0;color:#dbe6fb}
-tbody tr:nth-child(odd){background:rgba(255,255,255,.03)}
-td{border-top:1px solid rgba(255,255,255,.07)}
-footer{padding:40px 0;color:#6f7d99;font-size:12.5px;text-align:center}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(880px 560px at 8% -6%,rgba(90,169,255,.20),transparent 62%),radial-gradient(760px 520px at 96% 2%,rgba(139,123,255,.18),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(61,220,151,.07),transparent 60%),linear-gradient(180deg,#060911,#080d18 55%,#060911)}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* 顶部导航 */
+.top{position:sticky;top:0;z-index:60;background:rgba(6,9,17,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.brand i{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 0 14px rgba(90,169,255,.9)}
+.navlinks{display:flex;gap:24px;font-size:13.5px}
+.navlinks a{color:var(--muted);text-decoration:none;transition:color .16s}
+.navlinks a:hover{color:#fff}
+.navcta{display:flex;gap:10px;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 19px;border-radius:11px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .16s,box-shadow .16s,background .16s,border-color .16s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#5aa9ff,#8b7bff);color:#fff;box-shadow:0 14px 30px -16px rgba(90,169,255,.95)}
+.btn-primary:hover{box-shadow:0 18px 36px -14px rgba(90,169,255,1)}
+.btn-ghost{background:rgba(255,255,255,.055);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{border-color:rgba(120,170,255,.42);background:rgba(255,255,255,.08)}
+.btn-sm{padding:8px 13px;font-size:12.5px;border-radius:9px;white-space:nowrap}
+
+/* 首屏 */
+.hero{display:grid;grid-template-columns:1.06fr .94fr;gap:46px;align-items:center;padding:64px 0 30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:#a8ccff;background:rgba(90,169,255,.10);border:1px solid rgba(90,169,255,.26);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+h1{font-size:clamp(30px,4.2vw,50px);line-height:1.13;letter-spacing:-.022em;font-weight:800;margin-bottom:16px}
+h1 em{font-style:normal;background:linear-gradient(96deg,#6fb6ff,#a99bff 58%,#ff9ad5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:15.5px;line-height:1.78;max-width:580px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
+.hero-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+.hero-meta span:before{content:"✓";color:var(--mint);margin-right:6px}
+.promo{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;color:#ffe0a3;background:linear-gradient(135deg,rgba(255,196,84,.14),rgba(255,122,198,.12));border:1px solid rgba(255,196,84,.34);border-radius:999px;padding:6px 13px}
+
+/* 终端卡片 */
+.term{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.026));border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.05)}
+.term-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.26)}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.term-bar i:nth-child(2){background:#febc2e}
+.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px;font-size:11.5px;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.term pre{margin:0;padding:16px 16px 18px;font-size:12.2px;line-height:1.8;color:#c7d4ec;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.term pre .k{color:#7fd3ff}
+.term pre .s{color:#a5e6a5}
+.term pre .c{color:#5f6f8c}
+.term-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+.copy{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;color:var(--muted);font-size:11.5px;padding:5px 10px;cursor:pointer;font-family:inherit;transition:color .16s,border-color .16s}
+.copy:hover{color:#fff;border-color:rgba(120,170,255,.45)}
+.copy.ok{color:var(--mint);border-color:rgba(61,220,151,.45)}
+
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:38px}
+.stats div{padding:20px 18px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:23px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.stats b.sm{font-size:19px;line-height:1.35}
+.stats span{font-size:12px;color:var(--dim)}
+
+/* 通用区块 */
+.sec{padding:64px 0 10px;scroll-margin-top:78px}
+.sec-head{max-width:700px;margin-bottom:26px}
+.sec-head h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.016em;margin:10px 0 10px;font-weight:750}
+.sec-head p{color:var(--muted);font-size:14px;line-height:1.78}
+.eyebrow2{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#7fa8dd}
+.cards{display:grid;gap:14px}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:border-color .18s,transform .18s,background .18s}
+.card:hover{border-color:rgba(120,170,255,.34);transform:translateY(-2px);background:rgba(255,255,255,.05)}
+.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(90,169,255,.12);border:1px solid rgba(90,169,255,.22);margin-bottom:13px;color:#8dc4ff}
+.card h3{font-size:14.5px;font-weight:650;margin-bottom:7px}
+.card p{font-size:13px;color:var(--muted);line-height:1.72}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.pill{font-size:11.5px;color:#c9d5ea;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:5px 11px}
+
+/* 模型广场 */
+.modelbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.model-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.16)}
+.search{flex:1;min-width:190px;background:rgba(0,0,0,.34);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;transition:border-color .16s}
+.search:focus{border-color:rgba(120,170,255,.5)}
+.search::placeholder{color:#5f6f8c}
+.chips{display:flex;gap:6px}
+.chip{font-size:12px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit;transition:all .16s}
+.chip.on{background:rgba(90,169,255,.16);border-color:rgba(90,169,255,.42);color:#cfe4ff}
+.mcount{font-size:12px;color:var(--dim);padding:9px 15px;border-bottom:1px solid rgba(255,255,255,.055)}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 15px;border-top:1px solid rgba(255,255,255,.05)}
+.mrow:first-child{border-top:0}
+.mrow .mname{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#cfdcf5;word-break:break-all}
+.tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.tag.free{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.32);color:#7ff0bd}
+.tag.paid{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--dim)}
+.mnote{padding:12px 15px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;color:var(--dim);line-height:1.7}
+
+/* 三步 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.step b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#5aa9ff,#8b7bff);color:#fff;font-size:13px;margin-bottom:11px}
+.step h3{font-size:14px;margin-bottom:6px}
+.step p{font-size:12.8px;color:var(--muted);line-height:1.72}
+.step p .mono{display:inline;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;font-size:12px;color:#a8ccff}
+.epbar{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.epbar span{flex:none;font-size:12px;color:var(--dim);width:150px}
+.epbar code{flex:1;font-size:12.5px;color:#9fe0ff;overflow-wrap:anywhere}
+
+/* 接入代码 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font-size:12.5px;padding:8px 13px;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--dim);cursor:pointer;font-family:inherit;transition:all .16s}
+.tab:hover{color:#cfdcf5}
+.tab.on{background:rgba(255,255,255,.06);border-color:var(--line);color:#fff}
+.pane{display:none}
+.pane.on{display:block}
+pre.code{margin:0;background:rgba(0,0,0,.36);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:12.2px;line-height:1.78;color:#c7d4ec;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+.codehead{display:flex;justify-content:flex-end;margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.7}
+.hint code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12px;color:#a8ccff}
+
+/* 价格 */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.plan.hot{border-color:rgba(120,170,255,.46);background:linear-gradient(180deg,rgba(90,169,255,.11),rgba(139,123,255,.045));box-shadow:0 30px 70px -46px rgba(90,169,255,.95)}
+.plan .badge{position:absolute;top:-10px;left:20px;font-size:11px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#5aa9ff,#8b7bff);color:#fff;letter-spacing:.02em}
+.plan h3{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px}
+.plan .amount{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.plan .amount small{font-size:12.5px;font-weight:500;color:var(--dim);margin-left:5px}
+.plan .sub{font-size:12px;color:var(--dim);margin-top:4px;min-height:18px}
+.plan ul{list-style:none;margin:15px 0 0;display:flex;flex-direction:column;gap:8px;font-size:12.8px;color:var(--muted)}
+.plan li:before{content:"✓";color:var(--mint);margin-right:8px}
+
+/* 表格 */
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.14)}
+.ptable{width:100%;border-collapse:collapse;font-size:12.8px;min-width:520px}
+.ptable th{text-align:left;padding:11px 14px;color:var(--dim);font-weight:500;font-size:12px;border-bottom:1px solid var(--line)}
+.ptable td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.05);color:#cfdcf5}
+.ptable tr:last-child td{border-bottom:0}
+.note{background:rgba(255,196,84,.09);border:1px solid rgba(255,196,84,.26);color:#ffe0a3;border-radius:12px;padding:12px 14px;font-size:12.8px;line-height:1.7;margin-top:14px}
+.note b{color:#fff}
+
+/* FAQ */
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-size:14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--dim);font-size:17px;line-height:1}
+details[open] summary:after{content:"−"}
+details p{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.78}
+
+/* 底部 CTA + 页脚 */
+.cta{margin:70px 0 0;padding:38px 34px;border-radius:24px;border:1px solid rgba(120,170,255,.30);background:linear-gradient(135deg,rgba(90,169,255,.16),rgba(139,123,255,.12) 55%,rgba(255,122,198,.10));display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta h2{font-size:clamp(20px,2.4vw,27px);letter-spacing:-.015em;margin-bottom:7px}
+.cta p{color:#b9c6e0;font-size:13.5px}
+footer{padding:34px 0 44px;color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:34px}
+footer a{color:var(--dim);text-decoration:none;margin-left:16px}
+footer a:hover{color:#fff}
+.topbar-note{font-size:12.5px;color:#cfe0ff;background:rgba(90,169,255,.10);border:1px solid rgba(90,169,255,.24);border-radius:10px;padding:9px 13px;margin-top:12px}
+
+@media(max-width:940px){
+  .hero{grid-template-columns:1fr;gap:32px;padding-top:42px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div{border-right:0;border-bottom:1px solid var(--line)}
+  .stats div:nth-child(2n){border-right:0}
+  .c3,.c2,.steps,.price-grid{grid-template-columns:1fr}
+  .hero-meta{gap:10px 16px}
+}
+@media(max-width:760px){
+  .navlinks{display:none}
+}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  .navcta .btn-ghost{display:none}
+  .opt{display:none}
+  .stats div:last-child{grid-column:1/-1;border-bottom:0}
+  .top .wrap{height:58px;gap:10px}
+  .brand{font-size:13.5px}
+  .hero-actions .btn{flex:1}
+  .cta{padding:26px 20px}
+  .cta .btn{flex:1}
+  .mcount{display:none}
+}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/">DeepSeek Harness Pro</a><div class="links"><a href="/">首页</a><a href="/account">用户中心</a></div></div></nav>
-<div class="wrap">
-  ${(notices || []).map((n) => `<div class="notice"><b>${esc(n.title)}</b>${n.body ? ' · ' + esc(n.body) : ''}</div>`).join('')}
-  <header>
-    <h1>平台 <span>AI 中转站</span></h1>
-    <p class="lead">一个 Base URL，三种协议。用你现有的平台账号就能调用，消耗的是平台 AI 额度，不需要另外注册、另外充值。</p>
-    <div class="tags"><span>OpenAI Chat Completions</span><span>OpenAI Responses</span><span>Anthropic Messages</span><span>流式输出</span><span>按次 / 按量 / 按时计费</span></div>
-  </header>
 
-  <div class="grid">
-    <div class="card"><h3>OpenAI 兼容</h3><p>把 base_url 换成这个，SDK 里其它代码不用改。</p><code>${esc(info.baseUrl)}</code></div>
-    <div class="card"><h3>Anthropic 兼容</h3><p>Claude SDK 的 base_url 填根地址，路径自动拼 /v1/messages。</p><code>${esc(info.anthropicBaseUrl)}</code></div>
-    <div class="card"><h3>模型列表</h3><p>模型由网关向上游实时汇总，随时可能变。</p><code>${esc(info.modelsUrl)}</code></div>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="/"><i></i>DeepSeek Harness Pro</a>
+  <div class="navlinks">
+    <a href="#why">为什么用它</a>
+    <a href="#models">模型广场</a>
+    <a href="#start">接入方式</a>
+    <a href="#price">计费</a>
+    <a href="#faq">常见问题</a>
+  </div>
+  <div class="navcta">
+    <a class="btn btn-ghost btn-sm" href="/account">用户中心</a>
+    <a class="btn btn-primary btn-sm" href="/account">免费开始</a>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  ${noticeHtml}
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><b></b>OpenAI · Anthropic 双协议 · 国内直连</div>
+      <h1>一个 Key，<br>接入<em>全部主流大模型</em></h1>
+      <p class="lead">不用自建网关、不用海外信用卡。把 Base URL 换成这里，Cursor、Cherry Studio、Claude Code 或你自己的应用立刻就能用上 DeepSeek、Qwen、GLM、Gemma 等模型。额度与 App 共用同一份余额，失败不计费。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/account">免费注册<span class="opt">，领每日额度</span></a>
+        <a class="btn btn-ghost" href="#start">查看接入代码</a>
+      </div>
+      <div class="hero-meta"><span>注册即用</span><span>无需绑卡</span><span>失败不计费</span><span>三协议兼容</span></div>
+      ${promoHtml}
+    </div>
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>terminal · 第一条请求</span></div>
+      <pre id="heroCode"><span class="c"># 1. 在用户中心生成密钥（sk-hp- 开头）</span>
+<span class="c"># 2. 把 $BASE 换成你的 Base URL（见下方）</span>
+
+curl <span class="s">"$BASE/chat/completions"</span> \\
+  -H <span class="s">"Authorization: Bearer $API_KEY"</span> \\
+  -H <span class="s">"Content-Type: application/json"</span> \\
+  -d <span class="s">'{"model":"${esc(example)}",</span>
+<span class="s">       "messages":[{"role":"user","content":"你好"}]}'</span></pre>
+      <div class="term-foot">
+        <span>base_url = <span class="mono">${esc(base)}</span></span>
+        <button class="copy" data-copy-target="heroCode" data-base="${esc(base)}" type="button">复制命令</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div><b>${fmtInt(models.length)}</b><span>在线模型</span></div>
+    <div><b>${fmtInt(freeCount)}</b><span>永久免费模型</span></div>
+    <div><b>3</b><span>兼容协议</span></div>
+    <div><b>${dailyFree ? fmtInt(dailyFree) + ' 点' : '不限'}</b><span>${dailyFree ? '每日赠送额度' : '按量计费'}</span></div>
+    <div><b class="sm">${esc(priceLine(def))}</b><span>默认计费标准</span></div>
   </div>
 
-  <h2>怎么用</h2>
-  <pre># 1. 在「用户中心」生成一把密钥（sk-hp- 开头）
-# 2. 填进任意 OpenAI 兼容客户端
+  <section class="sec" id="why">
+    <div class="sec-head">
+      <div class="eyebrow2">Why us</div>
+      <h2>该有的都有，不该操心的都不用管</h2>
+      <p>自建网关要维护多路上游、密钥轮换、失败重试和计费对账，上线一次要一周。这里把这些都做完，你只拿到一个地址和一个密钥。</p>
+    </div>
+    <div class="cards c3">
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7V4M15 7V4"/><rect x="5" y="7" width="14" height="10" rx="3"/><path d="M9 12h6"/></svg></div>
+        <h3>零改造接入</h3>
+        <p>只换 base_url，OpenAI / Anthropic 官方 SDK 原样可用，Spring、LangChain、LobeChat 这类框架同样只要改一个地址。</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/></svg></div>
+        <h3>三种协议同一个 Key</h3>
+        <p>Chat Completions、Responses、Anthropic Messages 都支持，聊天、Agent、代码补全可以共用一套凭证，不用按客户端分别申请。</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div>
+        <h3>原生流式输出</h3>
+        <p>SSE 逐字返回，首字延迟低。对话框和代码补全的体验与直连官方一致，不会等整段生成完才一起吐出来。</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></div>
+        <h3>额度与 App 互通</h3>
+        <p>中转站不单独记账：消耗的就是平台 AI 额度。App 里能实时看到余额变化，一份余额两处使用，不必维护两套账单。</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 7.9 8 9 4.6-1.1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>失败不计费</h3>
+        <p>上游报错、超时、空回复一律不扣额也不写流水。只有真正拿到结果才算钱，跑批时不会因为一次抖动白烧预算。</p>
+      </div>
+      <div class="card">
+        <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8h18M12 8v12M8 8c0-2.2 1.2-4 4-4s4 1.8 4 4"/></svg></div>
+        <h3>${freeCount ? fmtInt(freeCount) + ' 个模型长期免费' : '按量计费不设门槛'}</h3>
+        <p>${freeCount ? '免费模型不扣额度、不占每日额度，适合试跑、批处理和轻量任务。想省钱可以先从它们开始。' : '用多少扣多少，余额不过期。注册即送每日额度，跑通再决定要不要充。'}</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">Cursor</span><span class="pill">Claude Code</span><span class="pill">Cherry Studio</span><span class="pill">LobeChat</span><span class="pill">OpenAI SDK</span><span class="pill">Anthropic SDK</span><span class="pill">LangChain</span><span class="pill">Dify</span><span class="pill">自研后端</span>
+    </div>
+  </section>
 
-export OPENAI_BASE_URL="${esc(info.baseUrl)}"
+  <section class="sec" id="models">
+    <div class="sec-head">
+      <div class="eyebrow2">Models</div>
+      <h2>模型广场</h2>
+      <p>清单由网关向上游线路实时汇总，随时可能增减。标「免费」的模型不扣额度，其余按下面的标准计费。</p>
+    </div>
+    <div class="modelbox">
+      <div class="model-tools">
+        <input class="search" id="mSearch" type="search" placeholder="搜索模型名，例如 deepseek / glm / qwen" autocomplete="off">
+        <div class="chips">
+          <button class="chip on" data-filter="all" type="button">全部</button>
+          <button class="chip" data-filter="free" type="button">仅免费</button>
+        </div>
+      </div>
+      <div class="mcount" id="mCount">共 ${fmtInt(models.length)} 个模型 · 免费 ${fmtInt(freeCount)} 个</div>
+      <div id="mList">${modelRows}</div>
+      <div class="mnote">模型接口：<span class="mono">GET ${esc(modelsUrl)}</span>（需带密钥）。请求时 model 一律填这里的完整名字。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="start">
+    <div class="sec-head">
+      <div class="eyebrow2">Get started</div>
+      <h2>三步接入，五分钟跑通</h2>
+      <p>不需要备案、不需要企业资质，注册完就能拿到密钥。</p>
+    </div>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>注册并生成密钥</h3><p>打开用户中心注册，进入「API 密钥」新建一把 <span class="mono">sk-hp-</span> 开头的密钥。明文只显示一次，记得立刻复制。</p></div>
+      <div class="step"><b>2</b><h3>替换 Base URL</h3><p>OpenAI 兼容客户端填带 <span class="mono">/v1</span> 的地址；Anthropic 兼容客户端填根地址，不要带 <span class="mono">/v1</span>。两个地址都在下方可一键复制。</p></div>
+      <div class="step"><b>3</b><h3>发第一个请求</h3><p>把密钥填进 Authorization 头即可。先用免费模型验证连通，再切到要用的模型。</p></div>
+    </div>
+
+    <div class="epbar"><span>OpenAI Base URL</span><code class="mono">${esc(base)}</code><button class="copy" data-copy="${esc(base)}" type="button">复制</button></div>
+    <div class="epbar"><span>Anthropic Base URL</span><code class="mono">${esc(root)}</code><button class="copy" data-copy="${esc(root)}" type="button">复制</button></div>
+
+    <div style="margin-top:22px">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="curl" type="button">cURL</button>
+        <button class="tab" data-tab="py" type="button">Python</button>
+        <button class="tab" data-tab="node" type="button">Node.js</button>
+        <button class="tab" data-tab="anthropic" type="button">Anthropic SDK</button>
+        <button class="tab" data-tab="claude" type="button">Claude Code</button>
+        <button class="tab" data-tab="cursor" type="button">Cursor</button>
+        <button class="tab" data-tab="cherry" type="button">Cherry Studio</button>
+      </div>
+
+      <div class="pane on" id="pane-curl">
+        <div class="codehead"><button class="copy" data-copy-target="code-curl" type="button">复制</button></div>
+        <pre class="code" id="code-curl">export OPENAI_BASE_URL="${esc(base)}"
 export OPENAI_API_KEY="sk-hp-你的密钥"
 
 curl "$OPENAI_BASE_URL/chat/completions" \\
   -H "Authorization: Bearer $OPENAI_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"deepseek-chat","messages":[{"role":"user","content":"hi"}]}'</pre>
-  <div class="tags">${modelList || '<span>暂未配置模型线路</span>'}</div>
+  -d '{
+    "model": "${esc(example)}",
+    "messages": [{"role": "user", "content": "用三句话介绍你自己"}],
+    "stream": true
+  }'</pre>
+      </div>
 
-  <h2>计费标准</h2>
-  ${pricingTableHtml(info.pricing)}
+      <div class="pane" id="pane-py">
+        <div class="codehead"><button class="copy" data-copy-target="code-py" type="button">复制</button></div>
+        <pre class="code" id="code-py"># pip install openai
+from openai import OpenAI
 
-  <div class="note">额度是共享的：中转站和 App 消耗同一个余额。余额不足时两边都会停下，充值或兑换卡密后立刻恢复。</div>
+client = OpenAI(
+    base_url="${esc(base)}",
+    api_key="sk-hp-你的密钥",
+)
 
-  <h2>开始使用</h2>
-  <p class="lead">还没有账号？先注册，注册即送初始额度。</p>
-  <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
-    <a class="btn btn-primary" href="/account">登录 / 注册</a>
-    <a class="btn btn-ghost" href="/">返回首页</a>
+stream = client.chat.completions.create(
+    model="${esc(example)}",
+    messages=[{"role": "user", "content": "用三句话介绍你自己"}],
+    stream=True,
+)
+
+for chunk in stream:
+    print(chunk.choices[0].delta.content or "", end="", flush=True)</pre>
+      </div>
+
+      <div class="pane" id="pane-node">
+        <div class="codehead"><button class="copy" data-copy-target="code-node" type="button">复制</button></div>
+        <pre class="code" id="code-node">// npm i openai
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "${esc(base)}",
+  apiKey: "sk-hp-你的密钥",
+});
+
+const stream = await client.chat.completions.create({
+  model: "${esc(example)}",
+  messages: [{ role: "user", content: "用三句话介绍你自己" }],
+  stream: true,
+});
+
+for await (const part of stream) {
+  process.stdout.write(part.choices[0]?.delta?.content || "");
+}</pre>
+      </div>
+
+      <div class="pane" id="pane-anthropic">
+        <div class="codehead"><button class="copy" data-copy-target="code-anthropic" type="button">复制</button></div>
+        <pre class="code" id="code-anthropic"># pip install anthropic
+from anthropic import Anthropic
+
+client = Anthropic(
+    base_url="${esc(root)}",
+    api_key="sk-hp-你的密钥",
+)
+
+msg = client.messages.create(
+    model="${esc(example)}",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "用三句话介绍你自己"}],
+)
+print(msg.content[0].text)</pre>
+      </div>
+
+      <div class="pane" id="pane-claude">
+        <div class="codehead"><button class="copy" data-copy-target="code-claude" type="button">复制</button></div>
+        <pre class="code" id="code-claude"># 在终端里设置两个环境变量，再照常运行 claude
+export ANTHROPIC_BASE_URL="${esc(root)}"
+export ANTHROPIC_AUTH_TOKEN="sk-hp-你的密钥"
+
+claude</pre>
+        <div class="hint">Claude Code 走 Anthropic 协议，base 填根地址，不要带 <code>/v1</code>。</div>
+      </div>
+
+      <div class="pane" id="pane-cursor">
+        <pre class="code">1. 打开 Cursor → Settings → Models
+2. 在 OpenAI API Key 里填入：sk-hp-你的密钥
+3. 打开 Override OpenAI Base URL，填：${esc(base)}
+4. 点 Add model，手动输入模型名（例如 ${esc(example)}），保存后即出现在模型列表</pre>
+        <div class="hint">Cursor 的 Base URL 需要带 <code>/v1</code>；自定义模型必须先在下面的模型广场里确认存在。</div>
+      </div>
+
+      <div class="pane" id="pane-cherry">
+        <pre class="code">1. 设置 → 模型服务 → 添加提供商 → 类型选 OpenAI
+2. API 地址填：${esc(root)}      （根地址，系统会自动补 /v1）
+3. API 密钥填：sk-hp-你的密钥
+4. 点「获取模型列表」或手动添加模型，然后设为默认助手模型</pre>
+        <div class="hint">Cherry Studio 填根地址，和 Cursor 的填法不同，别把 <code>/v1</code> 重复写进去。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="price">
+    <div class="sec-head">
+      <div class="eyebrow2">Pricing</div>
+      <h2>计费透明，先免费用再决定</h2>
+      <p>所有价格以「点」为单位，1 点 = 平台额度。新用户注册即送每日额度，按东八区自然日重置，用满后自动转为扣余额。</p>
+    </div>
+    <div class="price-grid">
+      <div class="plan">
+        <h3>免费体验</h3>
+        <div class="amount">¥0<small>/ 永久</small></div>
+        <div class="sub">${dailyFree ? '每日 ' + fmtInt(dailyFree) + ' 点额度自动到账' : '按量计费，无月费'}</div>
+        <ul>
+          ${dailyFree && dailyEq ? `<li>每日 ${fmtInt(dailyFree)} 点 ≈ ${esc(dailyEq)}</li>` : '<li>注册即可调用全部模型</li>'}
+          <li>${fmtInt(freeCount)} 个免费模型不扣额度</li>
+          <li>三种协议、流式输出全开</li>
+          <li>失败请求不计费</li>
+        </ul>
+      </div>
+      <div class="plan hot">
+        <div class="badge">推荐</div>
+        <h3>按量计费</h3>
+        <div class="amount">${esc(priceLine(def))}</div>
+        <div class="sub">用多少扣多少，余额长期有效</div>
+        <ul>
+          <li>与 App 共用同一份余额</li>
+          <li>卡密充值，随兑随用</li>
+          <li>每日额度先抵扣，超出才扣余额</li>
+          <li>后台可查每一笔调用流水</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h3>卡密充值</h3>
+        <div class="amount">即兑即用</div>
+        <div class="sub">额度、会员、存储都能兑</div>
+        <ul>
+          <li>App「设置 → 卡密兑换」输入兑换码</li>
+          <li>兑换后额度立刻到账</li>
+          <li>不绑卡、不订阅、不自动续费</li>
+          <li>余额不足时 App 与中转站同步暂停</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;margin:30px 0 12px">计费规则</h3>
+    ${pricingTableHtml(pricing)}
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="sec-head">
+      <div class="eyebrow2">FAQ</div>
+      <h2>常见问题</h2>
+    </div>
+    <details open><summary>需要海外信用卡或者翻墙吗？</summary><p>都不需要。Base URL 在国内可直连，注册和充值都在站内完成，付费走卡密，不绑卡。</p></details>
+    <details><summary>密钥在哪里生成？丢了怎么办？</summary><p>登录后进入「用户中心 → API 密钥」新建，明文只显示一次。丢了无法找回，吊销后重新生成一把即可，旧密钥立刻失效。</p></details>
+    <details><summary>中转站和 App 的额度是分开的吗？</summary><p>不是。两边消耗同一个余额，App 里看到的余额就是中转站可用的余额。余额不足时两边会同时停下，兑换或充值后立刻恢复。</p></details>
+    <details><summary>支持流式输出和工具调用吗？</summary><p>流式（SSE）原生支持。请求参数会透传给上游，tools / tool_choice 这类能力取决于所选模型本身支持到什么程度，具体以模型实际返回为准。</p></details>
+    <details><summary>请求失败了会扣钱吗？</summary><p>不会。上游报错、超时、空回复都不扣额度也不写流水。只有正常返回结果的请求才计费。</p></details>
+    <details><summary>免费模型为什么偶尔要排队？</summary><p>免费模型的并发是有上限的，高峰期需要短暂排队（一般几十秒内）。付费模型不受这个限制。如果任务比较急，换一个按量计费的模型即可。</p></details>
+    <details><summary>有并发限制吗？</summary><p>按模型配置。个别成本较高的模型会限制同时进行的请求数，超出时会排队等待或提示换模型，不会直接报错扣费。</p></details>
+  </section>
+
+  <div class="cta">
+    <div>
+      <h2>现在注册，五分钟接上第一个模型</h2>
+      <p>注册即得每日额度，免费模型不扣费。跑通了再考虑充值。</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="/account">免费注册</a>
+      <a class="btn btn-ghost" href="/account">登录用户中心</a>
+    </div>
   </div>
 </div>
-<footer>DeepSeek Harness Pro · 荒废云工作室</footer>
+
+<div class="wrap">
+  <footer>
+    <div>DeepSeek Harness Pro · 荒废云工作室</div>
+    <div><a href="/">首页</a><a href="/account">用户中心</a><a href="/health">接口状态</a></div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // 复制：优先读目标节点的纯文本，保证复制到的是干净代码
+  function copyText(text, btn) {
+    function done() {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = '已复制';
+      btn.className = btn.className.replace(' ok', '') + ' ok';
+      setTimeout(function () {
+        btn.textContent = old;
+        btn.className = btn.className.replace(' ok', '');
+      }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  var copyBtns = document.querySelectorAll('[data-copy], [data-copy-target]');
+  Array.prototype.forEach.call(copyBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      var sel = btn.getAttribute('data-copy-target');
+      var text = '';
+      if (sel) {
+        var node = document.getElementById(sel);
+        text = node ? node.textContent : '';
+      } else {
+        text = btn.getAttribute('data-copy') || '';
+      }
+      var baseUrl = btn.getAttribute('data-base');
+      if (baseUrl && text.indexOf('$BASE') >= 0) {
+        text = text.split('$BASE').join(baseUrl);
+      }
+      if (text) copyText(text, btn);
+    });
+  });
+
+  // 代码 Tab
+  var tabs = document.querySelectorAll('.tab');
+  Array.prototype.forEach.call(tabs, function (tab) {
+    tab.addEventListener('click', function () {
+      var name = tab.getAttribute('data-tab');
+      Array.prototype.forEach.call(tabs, function (t) { t.className = t.className.replace(' on', ''); });
+      tab.className += ' on';
+      var panes = document.querySelectorAll('.pane');
+      Array.prototype.forEach.call(panes, function (p) { p.className = p.className.replace(' on', ''); });
+      var pane = document.getElementById('pane-' + name);
+      if (pane) pane.className += ' on';
+    });
+  });
+
+  // 模型搜索 / 仅免费
+  var search = document.getElementById('mSearch');
+  var rows = document.querySelectorAll('#mList .mrow');
+  var count = document.getElementById('mCount');
+  var chips = document.querySelectorAll('.chip');
+  var onlyFree = false;
+  var total = rows.length;
+
+  function apply() {
+    var q = (search && search.value || '').trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(rows, function (row) {
+      var name = row.getAttribute('data-name') || '';
+      var free = row.getAttribute('data-free') === '1';
+      var ok = (!q || name.indexOf(q) >= 0) && (!onlyFree || free);
+      row.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (count) {
+      count.textContent = q || onlyFree
+        ? '筛选出 ' + shown + ' 个模型' + (onlyFree ? '（仅免费）' : '')
+        : '共 ' + total + ' 个模型';
+    }
+  }
+
+  if (search) search.addEventListener('input', apply);
+  Array.prototype.forEach.call(chips, function (chip) {
+    chip.addEventListener('click', function () {
+      Array.prototype.forEach.call(chips, function (c) { c.className = c.className.replace(' on', ''); });
+      chip.className += ' on';
+      onlyFree = chip.getAttribute('data-filter') === 'free';
+      apply();
+    });
+  });
+})();
+</script>
 </body>
 </html>`;
 }

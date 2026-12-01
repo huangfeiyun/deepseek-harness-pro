@@ -6403,7 +6403,11 @@ var index_default = {
         const nlist = await activeNotices(env).catch(() => []);
         response = new Response(relayPageHtml(info, nlist), {
           status: 200,
-          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache, max-age=0" }
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-cache, max-age=0",
+            "content-security-policy": HTML_CSP
+          }
         });
       } else {
         response = json({
