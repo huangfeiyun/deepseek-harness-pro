@@ -2226,7 +2226,9 @@ function freeGateCfg(cfg) {
   const waitMs = Math.min(90000, Math.max(0, Number.isFinite(waitRaw) && waitRaw >= 0 ? waitRaw : 30000));
   return {
     waitMs,
-    retryMs: 20000,
+    // 上游 429/5xx 的请求内重试窗口：0 = 不重试，直接把上游状态透出。
+    // 每次重试都是一次真实的上游调用（免费池按请求数计），高频重试最费额度。
+    retryMs: 0,
     modelConcurrency: modelConcurrencyList(c.modelConcurrency)
   };
 }
@@ -2942,7 +2944,7 @@ async function aiRelay(env, request) {
         }
       }
     } catch (e) {
-      if (freeHit) {
+      if (freeHit && gateCfg.retryMs > 0) {
         try { await new Promise((r) => setTimeout(r, 900)); resp = await send(); }
         catch (e2) { lastErr = e2; continue; }
       } else {
@@ -3003,7 +3005,7 @@ async function aiRelay(env, request) {
   // 免费模型全部重试仍失败：限速/超时/5xx 才说"人多"，模型配错等硬错误照旧抛出，
   // 免得把配置问题伪装成"稍后再试"。
   const busyLike = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String((lastErr && lastErr.message) || lastErr));
-  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
+  if (freeHit && busyLike) return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
   return fail("upstream_error", "AI \u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF1A" + (lastErr?.message || lastErr || "unknown"), 502);
 }
 __name(aiRelay, "aiRelay");
@@ -5946,7 +5948,7 @@ async function gwHandle(env, request, target) {
   // 其它硬错误（模型不存在、鉴权失败）仍按原样暴露，便于排查配置。
   const freeBusy = !lastErr || /upstream (429|5\d\d)|timeout|timed out|abort|fetch|network/i.test(String(lastErr));
   if (freeHit && freeBusy) {
-    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u5DF2\u81EA\u52A8\u6392\u961F\u91CD\u8BD5\u4ECD\u672A\u6210\u529F\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
+    return json({ error: "free_busy", message: "\u514D\u8D39\u901A\u9053\u73B0\u5728\u4EBA\u6BD4\u8F83\u591A\uFF0C\u8BF7\u8FC7 20 \u79D2\u518D\u8BD5\u4E00\u6B21\u3002", hint: FREE_BUSY_HINT }, 503, { "retry-after": "20" });
   }
   if (/upstream 429/.test(String(lastErr || ""))) {
     return fail("rate_limited", "\u4E0A\u6E38\u5F53\u524D\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002", 429);
