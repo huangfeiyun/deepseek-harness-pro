@@ -899,7 +899,7 @@ export function relayPageHtml(info, notices) {
 <meta name="theme-color" content="#060911">
 <title>AI 中转站 · 一个 Key 接入全部大模型 · DeepSeek Harness Pro</title>
 <meta name="description" content="OpenAI / Anthropic 双协议 AI 中转站：一个 Base URL、一个密钥即可调用 DeepSeek、Qwen、GLM、Gemma 等模型，与 App 共用额度，失败不计费。">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235aa9ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 42 32 18l12 24' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#060911;--panel:rgba(255,255,255,.038);--line:rgba(255,255,255,.09);--txt:#e9eefb;--muted:#8f9cba;--dim:#6b7894;--brand:#5aa9ff;--brand2:#8b7bff;--mint:#3ddc97;--gold:#ffc45c;--radius:18px;--max:1120px}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -1515,6 +1515,27 @@ claude</pre>
 </script>
 </body>
 </html>`;
+}
+
+/** 往首页 HTML 里插：公告条 + 导航项 + 中转站区块。 */
+export function injectLanding(html, notices, relayInfo) {
+  let out = html;
+  out = out.replace('</head>', LANDING_CSS + '</head>');
+  // 公告条放在 hero 之前、导航之后
+  out = out.replace('<header class="hero"', noticeBarHtml(notices) + '<header class="hero"');
+  // 导航加「中转站」
+  out = out.replace(
+    '<a href="#faq">',
+    '<a href="#relay">中转站</a><a href="#faq">',
+  );
+  // 首屏按钮区加「AI 中转站」入口：首页最显眼的位置就能进独立页
+  out = out.replace(
+    '<a href="#guide" class="btn btn-ghost">查看使用教程</a>',
+    '<a href="/ai" class="btn btn-ghost">AI 中转站</a><a href="#guide" class="btn btn-ghost">查看使用教程</a>',
+  );
+  // 中转站区块放在下载区之前
+  out = out.replace('<section id="download">', relaySectionHtml(relayInfo) + '<section id="download">');
+  return out;
 }
 
 // ------------------------------------------------------------- 后台注入
