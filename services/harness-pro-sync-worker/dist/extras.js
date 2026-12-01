@@ -952,7 +952,8 @@ h1 em{font-style:normal;background:linear-gradient(96deg,#6fb6ff,#a99bff 58%,#ff
 .term pre .s{color:#a5e6a5}
 .term pre .c{color:#5f6f8c}
 .term-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
-.copy{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;color:var(--muted);font-size:11.5px;padding:5px 10px;cursor:pointer;font-family:inherit;transition:color .16s,border-color .16s}
+.term-foot>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;white-space:nowrap;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;color:var(--muted);font-size:11.5px;padding:5px 10px;cursor:pointer;font-family:inherit;transition:color .16s,border-color .16s}
 .copy:hover{color:#fff;border-color:rgba(120,170,255,.45)}
 .copy.ok{color:var(--mint);border-color:rgba(61,220,151,.45)}
 
