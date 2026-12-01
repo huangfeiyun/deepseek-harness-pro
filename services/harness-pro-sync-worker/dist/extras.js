@@ -1,4 +1,4 @@
-import { publicPricing } from './pricing.js';
+import { publicPricing, resolveModelBilling, scopedBalances } from './pricing.js';
 // 「运营能力」扩展模块：网站公告、限时营销、AI 中转站落地页、API 密钥。
 //
 // 为什么单独成文件：dist/index.js 是 5000+ 行的打包产物，把新功能直接塞进去
@@ -381,43 +381,173 @@ export async function handlePublic(env, request, path, method, ctx) {
   }
 
   // ---- 用户中心概览（必须登录）----
-  // 页面一次拿齐余额、用量、密钥、中转站地址，避免前端串四次请求。
+  // 一次拿齐：余额与限定额度、每日赠送、今日/本月/累计用量、近 N 天趋势、
+  // 模型排行、最近调用日志、密钥、兑换流水、模型价目表、中转站地址。
+  // 页面只发一次请求就能整屏渲染，手机端不会出现「先白屏再一块块跳」。
+  // 所有查询并发，单条失败只影响对应卡片（各自兜底），不让整页 500。
   if (path === '/api/account/summary' && method === 'GET') {
     const u = await ctx.requireUser(env, request);
     if (u instanceof Response) return u;
     const now = Math.floor(Date.now() / 1000);
-    const since = now - 30 * 86400;
-    const [cred, keysRes, useRes, cfgRaw] = await Promise.all([
-      env.DB.prepare('SELECT balance FROM harness_pro_credits WHERE user_id = ?').bind(u.id).first(),
-      env.DB.prepare(
+    const days = Math.min(30, Math.max(7, Number(url.searchParams.get('days')) || 14));
+    const since30 = now - 30 * 86400;
+    const sinceSeries = now - days * 86400;
+    const dayStart = bjDayStart(now);
+    const dayKey = bjDayKey(now);
+    const monthStart = bjMonthStart(now);
+    const safe = (p, d) => Promise.resolve(p).catch(() => d);
+    const [
+      cred, keysRes, agg30, aggToday, aggMonth, aggTotal,
+      serRes, modRes, logRes, cfgRaw, dfRow, memRow, scopeList, redRes,
+    ] = await Promise.all([
+      safe(env.DB.prepare('SELECT balance FROM harness_pro_credits WHERE user_id = ?').bind(u.id).first(), null),
+      safe(env.DB.prepare(
         'SELECT id,name,key_prefix,created_at,last_used_at,revoked FROM harness_pro_api_keys WHERE user_id = ? ORDER BY created_at DESC LIMIT 20',
-      )
-        .bind(u.id)
-        .all(),
-      env.DB.prepare(
-        "SELECT count(*) AS calls, coalesce(sum(tokens),0) AS tokens, coalesce(sum(cost),0) AS cost, coalesce(sum(case when mode = 'free' then 1 else 0 end),0) AS freeCalls FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?",
-      )
-        .bind(u.id, since)
-        .all(),
-      env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first(),
+      ).bind(u.id).all(), null),
+      // 近 30 天汇总：输入/输出拆开，方便页面显示「输入 xx / 输出 xx」。
+      safe(env.DB.prepare(
+        `SELECT COUNT(*) AS calls, COALESCE(SUM(tokens),0) AS tokens,
+                COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout,
+                COALESCE(SUM(cost),0) AS cost, COALESCE(SUM(duration_ms),0) AS ms,
+                COALESCE(SUM(CASE WHEN mode IN ('free','daily_free') THEN 1 ELSE 0 END),0) AS free_calls
+           FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?`,
+      ).bind(u.id, since30).first(), null),
+      safe(env.DB.prepare(
+        `SELECT COUNT(*) AS calls, COALESCE(SUM(tokens),0) AS tokens, COALESCE(SUM(cost),0) AS cost
+           FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?`,
+      ).bind(u.id, dayStart).first(), null),
+      safe(env.DB.prepare(
+        `SELECT COUNT(*) AS calls, COALESCE(SUM(tokens),0) AS tokens, COALESCE(SUM(cost),0) AS cost
+           FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?`,
+      ).bind(u.id, monthStart).first(), null),
+      safe(env.DB.prepare(
+        `SELECT COUNT(*) AS calls, COALESCE(SUM(tokens),0) AS tokens, COALESCE(SUM(cost),0) AS cost
+           FROM harness_pro_ai_usage WHERE user_id = ?`,
+      ).bind(u.id).first(), null),
+      // 按东八区自然日聚合，缺的那天在 JS 里补 0，柱子不会跳位。
+      safe(env.DB.prepare(
+        `SELECT date(created_at + 28800, 'unixepoch') AS d, COUNT(*) AS calls,
+                COALESCE(SUM(tokens),0) AS tokens, COALESCE(SUM(cost),0) AS cost
+           FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?
+          GROUP BY d ORDER BY d`,
+      ).bind(u.id, sinceSeries).all(), null),
+      safe(env.DB.prepare(
+        `SELECT model, COUNT(*) AS calls, COALESCE(SUM(tokens),0) AS tokens,
+                COALESCE(SUM(cost),0) AS cost
+           FROM harness_pro_ai_usage WHERE user_id = ? AND created_at >= ?
+          GROUP BY model ORDER BY cost DESC, calls DESC LIMIT 20`,
+      ).bind(u.id, since30).all(), null),
+      safe(env.DB.prepare(
+        `SELECT model,protocol,tokens,tokens_in,tokens_out,cost,duration_ms,mode,created_at
+           FROM harness_pro_ai_usage WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 20`,
+      ).bind(u.id).all(), null),
+      safe(env.DB.prepare("SELECT value FROM harness_pro_config WHERE key = 'ai_config'").first(), null),
+      // 今日赠送额度的已用量：与网关扣费读的是同一张表同一行，口径不会漂。
+      safe(env.DB.prepare('SELECT used FROM harness_pro_daily_free WHERE user_id = ? AND day = ?').bind(u.id, dayKey).first(), null),
+      safe(env.DB.prepare('SELECT until FROM harness_pro_membership WHERE user_id = ?').bind(u.id).first(), null),
+      safe(scopedBalances(env, u.id), []),
+      safe(env.DB.prepare(
+        'SELECT code,kind,amount,created_at FROM harness_pro_redeem_log WHERE user_id = ? ORDER BY created_at DESC LIMIT 12',
+      ).bind(u.id).all(), null),
     ]);
+
     let billing = billingFromConfig(null);
+    let cfg = null;
     try {
-      if (cfgRaw && cfgRaw.value) billing = billingFromConfig(JSON.parse(cfgRaw.value));
+      if (cfgRaw && cfgRaw.value) {
+        cfg = JSON.parse(cfgRaw.value);
+        billing = billingFromConfig(cfg);
+      }
     } catch {}
-    const agg = (useRes && useRes.results && useRes.results[0]) || {};
+    const names = await readModelNames(env).catch(() => ({}));
+    const num = (v) => Number(v) || 0;
+    const agg = agg30 || {};
+    const todayRow = aggToday || {};
+    const monthRow = aggMonth || {};
+    const totalRow = aggTotal || {};
+    const cap = Math.max(0, Math.round(num(billing.dailyFree)));
+    const usedFree = Math.max(0, Math.round(num(dfRow && dfRow.used)));
+    const membership = (function () {
+      const until = Math.round(num(memRow && memRow.until));
+      return {
+        until,
+        active: until > now,
+        daysLeft: until > now ? Math.ceil((until - now) / 86400) : 0,
+      };
+    })();
+    // 模型价目表：逐个套用「模型规则 → 分组规则 → 全局默认」，与真实扣费同源。
+    const catalog = [];
+    const modelIds = await readConfiguredModels(env, []).catch(() => []);
+    for (const id of modelIds.slice(0, 40)) {
+      let b = billing;
+      try {
+        const got = await resolveModelBilling(env, billing, id);
+        if (got && got.billing) b = got.billing;
+      } catch {}
+      catalog.push({
+        id,
+        name: names[String(id).toLowerCase()] || id,
+        mode: b.mode,
+        perRequest: num(b.perRequest),
+        pricePerKToken: num(b.pricePerKToken),
+        tokenUnit: Math.max(1, Math.round(num(b.tokenUnit) || 1000)),
+      });
+    }
     const origin = new URL(request.url).origin;
     return ctx.json(
       {
         account: u.email,
-        balance: Number(cred && cred.balance) || 0,
+        balance: num(cred && cred.balance),
+        scoped: scopeList || [],
+        // 每天（东八区）重置的一份免费额度，先用它抵扣，用满才动余额。
+        dailyFree: {
+          day: dayKey,
+          cap,
+          used: usedFree,
+          left: Math.max(0, cap - usedFree),
+          resetAt: dayStart + 86400,
+        },
+        membership,
+        billing: {
+          mode: billing.mode,
+          perRequest: billing.perRequest,
+          pricePerKToken: billing.pricePerKToken,
+          tokenUnit: billing.tokenUnit,
+          dailyFree: billing.dailyFree,
+        },
         usage: {
           days: 30,
-          calls: Number(agg.calls) || 0,
-          tokens: Number(agg.tokens) || 0,
-          cost: Number(agg.cost) || 0,
-          freeCalls: Number(agg.freeCalls) || 0,
+          calls: num(agg.calls),
+          tokens: num(agg.tokens),
+          tin: num(agg.tin),
+          tout: num(agg.tout),
+          cost: num(agg.cost),
+          freeCalls: num(agg.free_calls),
+          avgMs: num(agg.calls) ? Math.round(num(agg.ms) / num(agg.calls)) : 0,
         },
+        today: { calls: num(todayRow.calls), tokens: num(todayRow.tokens), cost: num(todayRow.cost) },
+        month: { calls: num(monthRow.calls), tokens: num(monthRow.tokens), cost: num(monthRow.cost) },
+        total: { calls: num(totalRow.calls), tokens: num(totalRow.tokens), cost: num(totalRow.cost) },
+        series: bjSeries(serRes && serRes.results, days, now),
+        models: ((modRes && modRes.results) || []).map((r) => ({
+          model: r.model || '未知模型',
+          name: names[String(r.model || '').toLowerCase()] || r.model || '未知模型',
+          calls: num(r.calls),
+          tokens: num(r.tokens),
+          cost: num(r.cost),
+        })),
+        logs: ((logRes && logRes.results) || []).map((r) => ({
+          at: num(r.created_at),
+          model: r.model || '',
+          name: names[String(r.model || '').toLowerCase()] || r.model || '',
+          protocol: protocolLabel(r.protocol),
+          tokens: num(r.tokens),
+          tin: num(r.tokens_in),
+          tout: num(r.tokens_out),
+          cost: num(r.cost),
+          ms: num(r.duration_ms),
+          mode: r.mode || '',
+        })),
         keys: ((keysRes && keysRes.results) || []).map((r) => ({
           id: r.id,
           name: r.name,
@@ -426,9 +556,61 @@ export async function handlePublic(env, request, path, method, ctx) {
           lastUsedAt: r.last_used_at,
           revoked: !!r.revoked,
         })),
-        relay: { baseUrl: origin + '/v1', modelsUrl: origin + '/v1/models', anthropicBaseUrl: origin },
+        relay: {
+          baseUrl: origin + '/v1',
+          modelsUrl: origin + '/v1/models',
+          anthropicBaseUrl: origin,
+          protocols: ['openai-chat', 'openai-responses', 'anthropic-messages'],
+        },
+        catalog,
         freeModels: billing.freeModels || [],
-        billing: { mode: billing.mode, perRequest: billing.perRequest, dailyFree: billing.dailyFree },
+        redeem: {
+          history: ((redRes && redRes.results) || []).map((r) => ({
+            code: redeemMask(r.code),
+            kind: r.kind,
+            label: redeemKindText(r.kind),
+            amount: num(r.amount),
+            at: num(r.created_at),
+          })),
+        },
+      },
+      200,
+      { 'cache-control': 'no-store' },
+    );
+  }
+
+  // ---- 调用日志翻页（必须登录）----
+  // summary 只给最近 20 条，页面「加载更多」走这里；用 offset 分页，
+  // 不带总数，页面按「返回条数 < limit 就到底」判断结束，省一次 COUNT。
+  if (path === '/api/account/logs' && method === 'GET') {
+    const u = await ctx.requireUser(env, request);
+    if (u instanceof Response) return u;
+    const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 20));
+    const offset = Math.min(5000, Math.max(0, Number(url.searchParams.get('offset')) || 0));
+    const rows = await env.DB.prepare(
+      `SELECT model,protocol,tokens,tokens_in,tokens_out,cost,duration_ms,mode,created_at
+         FROM harness_pro_ai_usage WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+    )
+      .bind(u.id, limit, offset)
+      .all()
+      .catch(() => ({ results: [] }));
+    const names = await readModelNames(env).catch(() => ({}));
+    return ctx.json(
+      {
+        limit,
+        offset,
+        items: (rows.results || []).map((r) => ({
+          at: Number(r.created_at) || 0,
+          model: r.model || '',
+          name: names[String(r.model || '').toLowerCase()] || r.model || '',
+          protocol: protocolLabel(r.protocol),
+          tokens: Number(r.tokens) || 0,
+          tin: Number(r.tokens_in) || 0,
+          tout: Number(r.tokens_out) || 0,
+          cost: Number(r.cost) || 0,
+          ms: Number(r.duration_ms) || 0,
+          mode: r.mode || '',
+        })),
       },
       200,
       { 'cache-control': 'no-store' },
@@ -1865,7 +2047,14 @@ export function injectPricingAdmin(html) {
 
 // ------------------------------------------------------------- 用户中心
 
-/** 用户中心：登录/注册、余额、用量、API 密钥、中转站接入信息。 */
+/**
+ * 用户中心：登录/注册、余额与每日赠送、用量趋势、模型排行、调用日志、
+ * API 密钥、卡密兑换、中转站接入信息与价目表。
+ *
+ * 参考开放平台的做法：进来第一眼看到「还剩多少钱、今天花了多少、
+ * 钱花在哪个模型上、最近一次调用成功没有」，而不是只有四个数字。
+ * 数据来自 /api/account/summary（一次请求），日志翻页走 /api/account/logs。
+ */
 export function accountPageHtml(origin) {
   const base = esc(origin || '');
   return `<!DOCTYPE html>
@@ -1877,11 +2066,11 @@ export function accountPageHtml(origin) {
 <title>用户中心 · DeepSeek Harness Pro</title>
 <link rel="icon" href="/favicon.ico">
 <style>
-:root{--bg:#070b16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.10);--txt:#e8edf7;--muted:#9aa7c2;--brand:#4da3ff;--ok:#18a058;--bad:#e5534b}
+:root{--bg:#070b16;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.10);--txt:#e8edf7;--muted:#9aa7c2;--brand:#4da3ff;--ok:#18a058;--warn:#f0a020;--bad:#e5534b}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 12% -5%,rgba(77,163,255,.18),transparent 60%),radial-gradient(760px 560px at 92% 8%,rgba(124,107,255,.16),transparent 60%),linear-gradient(180deg,#070b16,#0a1120)}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
 nav{padding:18px 0;border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;justify-content:space-between;align-items:center}
 nav a{color:var(--txt);text-decoration:none;font-size:14px}
@@ -1889,23 +2078,23 @@ nav .brand{font-weight:700}
 nav .links{display:flex;gap:18px}
 nav .links a{color:var(--muted)}
 nav .links a.on{color:var(--txt)}
-h1{font-size:24px;margin:28px 0 4px}
-h2{font-size:16px;margin:0 0 4px}
-.sub{color:var(--muted);font-size:13.5px}
+h1{font-size:24px;margin:0;line-height:1.35}
+h2{font-size:15.5px;margin:0 0 3px}
+h3{font-size:13.5px;margin:0 0 2px;color:var(--txt)}
+.sub{color:var(--muted);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.stat b{display:block;font-size:22px;line-height:1.3}
-.stat span{color:var(--muted);font-size:12.5px}
+.card-head h2{margin:0}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 4px;flex-wrap:wrap}
+.pagehead .acts{display:flex;gap:8px;flex-wrap:wrap}
 .auth{max-width:400px;margin:10vh auto}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);padding:9px;border-radius:10px;font-size:14px;cursor:pointer}
 .tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 0}
-input{width:100%;margin-top:5px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none}
+input{width:100%;margin-top:5px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none;font-family:inherit}
 input:focus{border-color:var(--brand)}
-.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4da3ff,#7c6bff)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4da3ff,#7c6bff);font-family:inherit;white-space:nowrap}
 .btn.sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
 .btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt)}
 .btn.danger{background:rgba(229,83,75,.16);border:1px solid rgba(229,83,75,.4);color:#ffb4ae}
@@ -1913,21 +2102,117 @@ input:focus{border-color:var(--brand)}
 .wide{width:100%;margin-top:16px}
 .err{color:#ff9b94;font-size:13px;min-height:20px;margin-top:8px}
 .hint{color:var(--muted);font-size:13px}
+/* .btn 之类的类自带 display，会盖掉浏览器对 [hidden] 的默认样式，这里补回来。 */
+[hidden]{display:none!important}
+/* ---- 余额主卡 ---- */
+.balc{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin:18px 0 14px;padding:22px 24px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(77,163,255,.15),rgba(124,107,255,.10) 46%,rgba(255,255,255,.03));border:1px solid rgba(77,163,255,.30)}
+.balc::after{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(77,163,255,.30),transparent 70%);pointer-events:none}
+.bal-main{position:relative;z-index:1}
+.bal-label{font-size:12.5px;color:#a9c4e8;letter-spacing:.04em}
+.bal-num{display:flex;align-items:baseline;gap:7px;margin:2px 0 4px}
+.bal-num b{font-size:42px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bal-num em{font-style:normal;font-size:13px;color:var(--muted)}
+.bal-hint{font-size:12.5px;color:#b7c6e4;min-height:20px}
+.bal-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.bal-side{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+.mini{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;min-width:0}
+.mini span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{display:block;font-size:17px;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b.sm{font-size:14px}
+.bar{display:block;height:5px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:7px}
+.bar u{display:block;height:100%;background:linear-gradient(90deg,#18a058,#4dd08a);border-radius:999px;text-decoration:none;transition:width .4s}
+/* ---- 指标卡 ---- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.stat b{display:block;font-size:21px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12.5px}
+.stat i{display:block;font-style:normal;font-size:11.5px;color:#8ea0c2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- 图表 ---- */
+.segs{display:flex;gap:6px;flex:none}
+.segs button{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;font-family:inherit}
+.segs button.on{background:rgba(77,163,255,.18);border-color:rgba(77,163,255,.45);color:#cfe6ff}
+.chart{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;height:158px;padding-top:10px}
+.bcol{flex:1;min-width:0;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.bcol .track{flex:1;display:flex;align-items:flex-end;border-radius:6px;transition:background .15s}
+.bcol:hover .track{background:rgba(255,255,255,.05)}
+.bcol .fill{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#66b3ff,#4d7cff);min-height:2px;transition:height .35s}
+.bcol.today .fill{background:linear-gradient(180deg,#4dd08a,#18a058)}
+/* 有调用但花了 0 点（走赠送额度）的那天画一条灰底：否则图上是一片空白，
+   用户会以为当天没调过。 */
+.bcol .fill.zero{background:rgba(154,167,194,.45)}
+/* 当天一次都没调用：连底噪都不留，否则平白多出一条蓝线，看着像有数据。 */
+.bcol .fill.none{min-height:0;height:0}
+.bcol.today .fill.zero{background:rgba(77,208,138,.55)}
+.bcol:hover .fill{filter:brightness(1.25)}
+.bcol em{display:block;text-align:center;font-size:10.5px;color:var(--muted);margin-top:6px;font-style:normal;white-space:nowrap;line-height:1.4}
+/* ---- 排行 ---- */
+.rank{padding:11px 0;border-top:1px solid rgba(255,255,255,.06)}
+.rank:first-child{border-top:0;padding-top:2px}
+.rank-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
+.rank-h b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-h span{color:#9fe0ff;font-variant-numeric:tabular-nums;flex:none;font-size:13px}
+.rank-t{height:6px;background:rgba(255,255,255,.07);border-radius:999px;margin-top:7px;overflow:hidden}
+.rank-t u{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6bff,#4da3ff);transition:width .4s}
+.rank-m{font-size:11.5px;color:var(--muted);margin-top:5px}
+/* ---- 表格 ---- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:600px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
+th.r,td.r{text-align:right}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;font-variant-numeric:tabular-nums;color:#d5deee}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+td.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#9fe0ff}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:rgba(77,163,255,.16);color:#9fd0ff;line-height:1.7}
+.pill.free{background:rgba(24,160,88,.18);color:#7fe3ad}
+.pill.daily{background:rgba(240,160,32,.16);color:#ffce8a}
+.pill.mute{background:rgba(255,255,255,.07);color:var(--muted)}
+/* ---- 密钥 / 兑换 / 接入 ---- */
 .keyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
 .keyrow:first-child{border-top:0}
 .keyrow b{font-size:14px;display:block}
 .keyrow span{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fe0ff}
 .keyrow em{display:block;font-size:12px;color:var(--muted);font-style:normal}
-.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.empty{color:var(--muted);font-size:13px;padding:12px 0;text-align:center}
 code{display:block;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#9fe0ff;word-break:break-all}
 pre{background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;color:#c9d5ea;line-height:1.6}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .tags span{font-size:12px;color:#c9d5ea;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px}
-.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(12px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+.copy{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:11.5px;padding:3px 9px;cursor:pointer;font-family:inherit;flex:none}
+.copy:hover{color:#fff;border-color:rgba(77,163,255,.5)}
+.line{display:flex;align-items:center;gap:8px;margin-top:5px}
+.line code{flex:1;margin:0}
+.redeem-box{display:flex;gap:8px;margin-top:10px}
+.redeem-box input{margin:0;flex:1}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12.8px}
+.hist:first-child{border-top:0}
+.hist span{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(12px);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:20;border:1px solid rgba(255,255,255,.12)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.err{background:var(--bad)}
+.toast.err{background:#7f2a26;border-color:rgba(229,83,75,.5)}
 footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
-@media(max-width:560px){nav .links{gap:12px;font-size:13px}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+  .balc{grid-template-columns:1fr;padding:18px}
+  .bal-num b{font-size:36px}
+  .grid2{grid-template-columns:1fr}
+  nav .links{gap:12px;font-size:13px}
+  .stats{grid-template-columns:1fr 1fr}
+  .chart{height:132px}
+}
+/* 窄屏的日志表只留「时间 / 模型 / 计费 / 扣费」：手机上一眼看的是「花了多少」，
+   token 明细可以到电脑上看。剩下的四列正好放得下，不用横向拖。 */
+@media(max-width:560px){
+  .card-head{flex-wrap:wrap}
+  #logTable{min-width:0}
+  #logTable th:nth-child(3),#logTable td:nth-child(3),
+  #logTable th:nth-child(4),#logTable td:nth-child(4),
+  #logTable th:nth-child(5),#logTable td:nth-child(5),
+  #logTable th:nth-child(6),#logTable td:nth-child(6){display:none}
+  #logTable th,#logTable td{padding:8px 6px;font-size:12px}
+  #logTable td:nth-child(2){max-width:130px;overflow:hidden;text-overflow:ellipsis}
+  .pagehead .acts{width:100%}
+}
 </style>
 </head>
 <body>
@@ -1946,19 +2231,83 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
   </section>
 
   <section id="appView" hidden>
-    <div class="card-head" style="margin-top:26px;align-items:center">
-      <div><h1 style="margin:0">用户中心</h1><p class="sub" id="meEmail">—</p></div>
-      <button class="btn ghost sm" id="logout">退出登录</button>
+    <div class="pagehead">
+      <div><h1>用户中心</h1><p class="sub" id="meEmail">—</p></div>
+      <div class="acts">
+        <a class="btn ghost sm" href="/ai">模型广场</a>
+        <button class="btn ghost sm" id="refresh">刷新</button>
+        <button class="btn ghost sm" id="logout">退出登录</button>
+      </div>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b id="stBal">—</b><span>剩余额度（点）</span></div>
-      <div class="stat"><b id="stCalls">—</b><span>近 30 天调用</span></div>
-      <div class="stat"><b id="stTokens">—</b><span>消耗 Token</span></div>
-      <div class="stat"><b id="stCost">—</b><span>消耗积分</span></div>
+    <div class="balc">
+      <div class="bal-main">
+        <div class="bal-label">可用余额</div>
+        <div class="bal-num"><b id="stBal">—</b><em>点</em></div>
+        <p class="bal-hint" id="balHint">正在读取…</p>
+        <div class="bal-acts">
+          <button class="btn sm" id="goRedeem">兑换卡密</button>
+          <a class="btn ghost sm" href="/ai">查看模型价格</a>
+        </div>
+      </div>
+      <div class="bal-side">
+        <div class="mini">
+          <span>今日赠送额度</span><b id="stFreeLeft">—</b>
+          <i class="bar"><u id="freeBar" style="width:0"></u></i>
+        </div>
+        <div class="mini"><span>今日消费</span><b id="stTodayCost">—</b></div>
+        <div class="mini"><span>本月消费</span><b id="stMonthCost">—</b></div>
+        <div class="mini"><span>今日调用</span><b id="stTodayCalls">—</b></div>
+      </div>
+    </div>
+
+    <div class="stats" id="statRow">
+      <div class="stat"><b id="stCalls">—</b><span>近 30 天调用</span><i id="stCallsSub">—</i></div>
+      <div class="stat"><b id="stTokens">—</b><span>近 30 天 Token</span><i id="stTokensSub">—</i></div>
+      <div class="stat"><b id="stCost">—</b><span>近 30 天消费（点）</span><i id="stCostSub">—</i></div>
+      <div class="stat"><b id="stTotal">—</b><span>累计消费（点）</span><i id="stTotalSub">—</i></div>
     </div>
 
     <div class="card">
+      <div class="card-head">
+        <div><h2>用量趋势</h2><p class="sub" id="chartSub">近 14 天，按北京时间自然日统计</p></div>
+        <div class="segs" id="metrics">
+          <button data-m="cost" class="on">积分</button><button data-m="tokens">Token</button><button data-m="calls">次数</button>
+        </div>
+      </div>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>模型消耗</h2><p class="sub" id="rankSub">近 30 天，按积分从高到低</p></div></div>
+      <div id="rank"><div class="empty">加载中…</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h2>调用日志</h2><p class="sub">每一笔扣费都能对得上账</p></div>
+        <button class="btn ghost sm" id="moreLogs" hidden>加载更多</button>
+      </div>
+      <div class="tw"><table id="logTable">
+        <thead><tr><th>时间</th><th>模型</th><th>协议</th><th class="r">输入</th><th class="r">输出</th><th class="r">耗时</th><th>计费</th><th class="r">扣费</th></tr></thead>
+        <tbody id="logBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin:0">
+        <div class="card-head"><div><h2>兑换卡密</h2><p class="sub">充值额度、会员时长、存储空间</p></div></div>
+        <div class="redeem-box"><input id="codeInput" placeholder="输入卡密，例如 DHP-XXXX-XXXX" autocomplete="off"><button class="btn" id="doRedeem">兑换</button></div>
+        <div class="err" id="redeemErr"></div>
+        <div id="redeemHist" style="margin-top:6px"></div>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="card-head"><div><h2>账户与额度</h2><p class="sub">额度与 App 共用，余额不足时两边同时停</p></div></div>
+        <div id="acctInfo"><div class="empty">加载中…</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="keysCard">
       <div class="card-head">
         <div><h2>我的 API 密钥</h2><p class="sub">每把密钥都能调用中转站，明文只在创建时显示一次。</p></div>
         <button class="btn sm" id="newKey">新建密钥</button>
@@ -1972,18 +2321,29 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     </div>
 
     <div class="card">
-      <div class="card-head"><div><h2>接入中转站</h2><p class="sub">把 Base URL 填进任意 OpenAI / Anthropic 兼容客户端，密钥填上面生成的 sk-hp- 开头那一串。</p></div></div>
-      <p class="sub" style="margin-bottom:6px">OpenAI 兼容</p><code id="baseUrl">—</code>
-      <p class="sub" style="margin:12px 0 6px">模型列表</p><code id="modelsUrl">—</code>
-      <p class="sub" style="margin:14px 0 6px">调用示例</p>
+      <div class="card-head"><div><h2>接入中转站</h2><p class="sub">把地址填进任意 OpenAI / Anthropic 兼容客户端，密钥填上面生成的 sk-hp- 开头那一串。</p></div></div>
+      <p class="sub">OpenAI 兼容 Base URL</p>
+      <div class="line"><code id="baseUrl">—</code><button class="copy" data-copy="baseUrl">复制</button></div>
+      <p class="sub" style="margin-top:12px">Anthropic 兼容 Base URL</p>
+      <div class="line"><code id="anthUrl">—</code><button class="copy" data-copy="anthUrl">复制</button></div>
+      <p class="sub" style="margin-top:12px">模型列表</p>
+      <div class="line"><code id="modelsUrl">—</code><button class="copy" data-copy="modelsUrl">复制</button></div>
+      <p class="sub" style="margin-top:14px">调用示例</p>
       <pre id="curlDemo">curl ${base}/v1/chat/completions \\
   -H "Authorization: Bearer sk-hp-你的密钥" \\
   -H "Content-Type: application/json" \\
   -d '{"model":"glm-4.7-flash","messages":[{"role":"user","content":"你好"}]}'</pre>
-      <div class="tags" id="freeTags"></div>
     </div>
 
-    <p class="hint">额度与 App 共用：余额不足时 App 和中转站会同时停止，充值或兑换卡密后立刻恢复。</p>
+    <div class="card">
+      <div class="card-head"><div><h2>模型价目表</h2><p class="sub" id="priceSub">按后台配置的计费规则实时生成</p></div></div>
+      <div class="tw"><table id="priceTable">
+        <thead><tr><th>模型</th><th>计费方式</th><th class="r">单价</th></tr></thead>
+        <tbody id="priceBody"><tr><td colspan="3" class="empty">加载中…</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <p class="hint" id="footHint">额度与 App 共用：余额不足时 App 和中转站会同时停止，充值或兑换卡密后立刻恢复。</p>
   </section>
 </div>
 <footer>DeepSeek Harness Pro · 荒废云工作室</footer>
@@ -1992,10 +2352,18 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
 (function(){
   var T = localStorage.getItem('dshp_token') || '';
   var MODE = 'login';
+  var DATA = null;
+  var METRIC = 'cost';
+  var LOG_OFFSET = 0;
   var $ = function(id){ return document.getElementById(id); };
   function h(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function fmt(n){ n = Number(n) || 0; if (n >= 1000000) return (n/1000000).toFixed(1) + 'M'; if (n >= 1000) return (n/1000).toFixed(1) + 'k'; return String(n); }
+  function num(n){ n = Number(n) || 0; return n; }
+  function fmtN(n){ n = num(n); return n.toLocaleString('zh-CN'); }
+  function fmtP(n){ n = num(n); if (n === 0) return '0'; if (Math.abs(n) >= 1000) return fmtN(Math.round(n)); return (Math.round(n * 100) / 100).toString(); }
+  function fmtTok(n){ n = num(n); if (n >= 1e9) return (n/1e9).toFixed(2) + 'B'; if (n >= 1e6) return (n/1e6).toFixed(1) + 'M'; if (n >= 1e3) return (n/1e3).toFixed(1) + 'k'; return String(n); }
+  function dt(sec){ if (!sec) return '—'; var d = new Date(sec * 1000); return ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2) + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
   function dateOf(sec){ if (!sec) return ''; var d = new Date(sec * 1000); return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+  function mmdd(day){ return String(day || '').slice(5).replace('-', '/'); }
   function toast(msg, bad){ var t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' err' : ''); setTimeout(function(){ t.className = 'toast' + (bad ? ' err' : ''); }, 2600); }
   function msgOf(e){
     var code = e && e.code;
@@ -2006,6 +2374,11 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
     if (code === 'rate_limited') return '操作太频繁，请稍后再试';
     if (code === 'account_disabled') return '账号已被禁用，请联系管理员';
     if (code === 'invalid_token') return '登录已过期，请重新登录';
+    if (code === 'code_not_found') return '卡密不存在，请核对是否输错';
+    if (code === 'code_used' || code === 'code_used_by_me') return '这张卡密已经被用过了';
+    if (code === 'code_expired') return '这张卡密已过期';
+    if (code === 'code_disabled') return '这张卡密已被停用，请联系客服';
+    if (code === 'redeem_disabled') return '兑换功能当前未开放';
     return (e && e.message) || '网络错误，请稍后再试';
   }
   function api(path, opt){
@@ -2038,15 +2411,159 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
   $('doAuth').onclick = submitAuth;
   $('pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitAuth(); });
 
-  $('logout').onclick = function(){ T = ''; localStorage.removeItem('dshp_token'); showAuth(); toast('已退出登录'); };
+  $('logout').onclick = function(){ T = ''; localStorage.removeItem('dshp_token'); DATA = null; showAuth(); toast('已退出登录'); };
+  $('refresh').onclick = function(){ boot(); toast('已刷新'); };
+
+  // ---------------- 渲染 ----------------
+  function renderBalance(d){
+    var bal = num(d.balance);
+    $('stBal').textContent = fmtP(bal);
+    // 余额见底时用警示色：这是用户进页面最需要立刻知道的一件事。
+    $('stBal').style.color = bal <= 0 ? '#ff9b94' : '';
+    $('stFreeLeft').style.color = (num(d.dailyFree && d.dailyFree.cap) && num(d.dailyFree.left) <= 0) ? '#ffce8a' : '';
+    var hint = [];
+    var perCall = d.usage.calls ? d.usage.cost / d.usage.calls : 1;
+    var perDay = d.usage.cost / 30;
+    if (bal <= 0) hint.push('余额已用完，兑换卡密或充值后即可继续调用');
+    else if (perDay > 0) {
+      var leftDays = Math.floor(bal / perDay);
+      hint.push('按近 30 天用量约还能用 ' + (leftDays > 365 ? '一年以上' : leftDays + ' 天'));
+      if (perCall > 0) hint.push('约 ' + fmtN(Math.floor(bal / perCall)) + ' 次调用');
+    } else {
+      hint.push('还没消耗过，先去模型广场试试');
+    }
+    if (d.scoped && d.scoped.length) hint.push('含 ' + d.scoped.length + ' 个模型的专属额度');
+    $('balHint').textContent = hint.join(' · ');
+
+    var df = d.dailyFree || {};
+    var cap = num(df.cap), left = num(df.left), used = num(df.used);
+    $('stFreeLeft').textContent = cap ? (fmtP(left) + ' / ' + fmtP(cap) + ' 点') : '未开启';
+    $('freeBar').style.width = cap ? Math.max(0, Math.min(100, Math.round(left / cap * 100))) + '%' : '0';
+    $('stTodayCost').textContent = fmtP(d.today.cost) + ' 点';
+    $('stMonthCost').textContent = fmtP(d.month.cost) + ' 点';
+    $('stTodayCalls').textContent = fmtN(d.today.calls) + ' 次';
+
+    $('stCalls').textContent = fmtN(d.usage.calls);
+    $('stCallsSub').textContent = d.usage.freeCalls ? ('其中赠送额度抵扣 ' + fmtN(d.usage.freeCalls) + ' 次') : '全部为计费调用';
+    $('stTokens').textContent = fmtTok(d.usage.tokens);
+    $('stTokensSub').textContent = '输入 ' + fmtTok(d.usage.tin) + ' · 输出 ' + fmtTok(d.usage.tout);
+    $('stCost').textContent = fmtP(d.usage.cost);
+    $('stCostSub').textContent = d.usage.calls ? ('平均 ' + fmtP(d.usage.cost / d.usage.calls) + ' 点 / 次') : '暂无数据';
+    $('stTotal').textContent = fmtP(d.total.cost);
+    $('stTotalSub').textContent = d.total.calls ? (fmtN(d.total.calls) + ' 次 · ' + fmtTok(d.total.tokens) + ' Token') : '暂无数据';
+  }
+
+  function seriesValue(it){
+    if (METRIC === 'tokens') return num(it.tokens);
+    if (METRIC === 'calls') return num(it.calls);
+    return num(it.cost);
+  }
+  function renderChart(d){
+    var s = d.series || [];
+    var max = 0;
+    for (var i = 0; i < s.length; i++) max = Math.max(max, seriesValue(s[i]));
+    var box = $('chart');
+    if (!s.length) { box.innerHTML = '<div class="empty" style="width:100%">暂无数据</div>'; return; }
+    if (max <= 0) {
+      box.innerHTML = '<div class="empty" style="width:100%">近 ' + s.length + ' 天还没有调用记录，调用一次这里就会画出柱子</div>';
+      $('chartSub').textContent = mmdd(s[0].day) + ' – ' + mmdd(s[s.length - 1].day) + '（北京时间自然日）';
+      return;
+    }
+    var todayKey = s[s.length - 1] && s[s.length - 1].day;
+    var parts = [];
+    for (var j = 0; j < s.length; j++){
+      var it = s[j];
+      var v = seriesValue(it);
+      var pct = max > 0 ? Math.max(v > 0 ? 4 : 0, Math.round(v / max * 100)) : 0;
+      // 按积分看，走赠送额度的那天是 0；给它留 4% 的灰条，别让那天凭空消失。
+      var zero = METRIC === 'cost' && num(it.cost) === 0 && num(it.calls) > 0;
+      var none = !zero && !(v > 0) && num(it.calls) === 0;
+      if (zero) pct = 4;
+      var tip = it.day + '：' + fmtP(it.cost) + ' 点 · ' + fmtN(it.calls) + ' 次 · ' + fmtTok(it.tokens) + ' Token';
+      // 只标日号：柱子里放不下 "11/18"，月份放在副标题的区间里，不会看错年跨月。
+      var label = String(it.day || '').slice(8);
+      parts.push('<div class="bcol' + (it.day === todayKey ? ' today' : '') + '" title="' + h(tip) + '">'
+        + '<div class="track"><div class="fill' + (zero ? ' zero' : (none ? ' none' : '')) + '" style="height:' + pct + '%"></div></div>'
+        + '<em>' + h(label) + '</em></div>');
+    }
+    box.innerHTML = parts.join('');
+    var unit = METRIC === 'tokens' ? 'Token' : (METRIC === 'calls' ? '次' : '点');
+    var span = s.length ? (mmdd(s[0].day) + ' – ' + mmdd(s[s.length - 1].day)) : '';
+    $('chartSub').textContent = span + '（北京时间自然日）· 峰值 ' + (METRIC === 'tokens' ? fmtTok(max) : fmtN(max)) + ' ' + unit;
+  }
+
+  function renderRank(d){
+    var list = d.models || [];
+    if (!list.length) { $('rank').innerHTML = '<div class="empty">近 30 天还没有调用记录</div>'; return; }
+    // 全站大部分调用走赠送额度，花费是 0。这时候按积分排名会全是「0 点」，
+    // 换成按调用次数排名，用户才看得出自己到底在用什么模型。
+    var totalCost = 0;
+    for (var i = 0; i < list.length; i++) totalCost += num(list[i].cost);
+    var byCost = totalCost > 0;
+    var max = 0;
+    for (var j = 0; j < list.length; j++) max = Math.max(max, byCost ? num(list[j].cost) : num(list[j].calls));
+    $('rankSub').textContent = byCost ? '近 30 天，按积分从高到低' : '近 30 天，按调用次数从高到低（这段时间都走了赠送额度）';
+    // 只列前 8 个：一屏看完才有意义，剩下的一次调用一个模型全铺开会变成流水账。
+    var shown = list.slice(0, 8);
+    var html = shown.map(function(m){
+      var v = byCost ? num(m.cost) : num(m.calls);
+      var pct = max > 0 ? Math.max(3, Math.round(v / max * 100)) : 0;
+      var val = byCost ? (fmtP(m.cost) + ' 点') : (fmtN(m.calls) + ' 次');
+      return '<div class="rank"><div class="rank-h"><b>' + h(m.name || m.model) + '</b><span>' + val + '</span></div>'
+        + '<div class="rank-t"><u style="width:' + pct + '%"></u></div>'
+        + '<div class="rank-m">' + fmtN(m.calls) + ' 次 · ' + fmtTok(m.tokens) + ' Token'
+        + (m.name && m.name !== m.model ? ' · ' + h(m.model) : '') + '</div></div>';
+    }).join('');
+    if (list.length > shown.length) {
+      var restCalls = 0, restCost = 0;
+      for (var k = shown.length; k < list.length; k++) { restCalls += num(list[k].calls); restCost += num(list[k].cost); }
+      html += '<div class="rank-m" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.06);text-align:center">'
+        + '其余 ' + (list.length - shown.length) + ' 个模型：' + fmtN(restCalls) + ' 次 · ' + fmtP(restCost) + ' 点</div>';
+    }
+    $('rank').innerHTML = html;
+  }
+
+  function modePill(mode){
+    if (mode === 'free') return '<span class="pill free">免费</span>';
+    if (mode === 'daily_free') return '<span class="pill daily">赠送额度</span>';
+    if (mode === 'file') return '<span class="pill mute">文件</span>';
+    if (mode && mode.indexOf('daily') >= 0) return '<span class="pill daily">额度+余额</span>';
+    var map = { per_request: '按次', per_token: '按量', per_time: '按时长' };
+    return '<span class="pill">' + h(map[mode] || mode || '计费') + '</span>';
+  }
+  function logRow(r){
+    return '<tr><td>' + h(dt(r.at)) + '</td>'
+      + '<td title="' + h(r.model) + '">' + h(r.name || r.model || '—') + '</td>'
+      + '<td>' + h(r.protocol || '—') + '</td>'
+      + '<td class="r">' + fmtN(r.tin) + '</td>'
+      + '<td class="r">' + fmtN(r.tout) + '</td>'
+      + '<td class="r">' + (r.ms ? fmtN(r.ms) + ' ms' : '—') + '</td>'
+      + '<td>' + modePill(r.mode) + '</td>'
+      + '<td class="r">' + fmtP(r.cost) + '</td></tr>';
+  }
+  function renderLogs(items, append){
+    var body = $('logBody');
+    if (!items || !items.length){
+      if (!append) body.innerHTML = '<tr><td colspan="8" class="empty">还没有调用记录。用密钥调用一次，这里就会出现明细。</td></tr>';
+      $('moreLogs').hidden = true;
+      return;
+    }
+    var html = items.map(logRow).join('');
+    if (append) body.insertAdjacentHTML('beforeend', html);
+    else body.innerHTML = html;
+    LOG_OFFSET += items.length;
+    $('moreLogs').hidden = items.length < 20;
+  }
 
   function renderKeys(keys){
     var box = $('keyList');
     if (!keys || !keys.length) { box.innerHTML = '<div class="empty">还没有密钥，点右上角「新建密钥」生成一把。</div>'; return; }
     box.innerHTML = keys.map(function(k){
-      var state = k.revoked ? '已吊销' : (k.lastUsedAt ? '最近使用 ' + dateOf(k.lastUsedAt) : '未使用');
-      return '<div class="keyrow"><div><b>' + h(k.name || '默认密钥') + '</b><span>' + h(k.prefix) + '</span>'
-        + '<em>' + state + ' · 创建于 ' + dateOf(k.createdAt) + '</em></div>'
+      var state = k.revoked ? '已吊销' : (k.lastUsedAt ? '最近使用 ' + dt(k.lastUsedAt) : '尚未使用');
+      var cls = k.revoked ? 'pill mute' : 'pill free';
+      return '<div class="keyrow"><div><b>' + h(k.name || '默认密钥') + ' <span class="' + cls + '">' + (k.revoked ? '已吊销' : '有效') + '</span></b>'
+        + '<span>' + h(k.prefix) + '…</span>'
+        + '<em>' + h(state) + ' · 创建于 ' + dateOf(k.createdAt) + '</em></div>'
         + (k.revoked ? '' : '<button class="btn danger sm" data-del="' + h(k.id) + '">吊销</button>') + '</div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function(b){
@@ -2058,6 +2575,113 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
       };
     });
   }
+
+  function renderAcct(d){
+    var rows = [];
+    rows.push(['账号', h(d.account)]);
+    var m = d.membership || {};
+    rows.push(['会员有效期', m.active ? (dateOf(m.until) + '（剩 ' + m.daysLeft + ' 天）') : '未开通']);
+    var cap = num(d.dailyFree && d.dailyFree.cap);
+    rows.push(['每日赠送额度', cap ? (fmtP(cap) + ' 点 / 天，每日 0 点重置') : '未开启，全部按量计费']);
+    rows.push(['计费模式', d.billing.mode === 'free' ? '全站免费' : (d.billing.mode === 'per_token' ? ('按量计费（' + fmtP(d.billing.pricePerKToken) + ' 点 / ' + fmtN(d.billing.tokenUnit) + ' tokens）') : ('按次计费（' + fmtP(d.billing.perRequest) + ' 点 / 次）'))]);
+    if (d.scoped && d.scoped.length) {
+      var sc = d.scoped.map(function(s){
+        var sc2 = String(s.scope || '');
+        var tag = sc2.indexOf('group:') === 0 ? '分组 ' : '模型 ';
+        return tag + h(sc2.replace(/^(model|group):/, '')) + ' · ' + fmtP(s.balance) + ' 点';
+      }).join('<br>');
+      rows.push(['限定用途额度', sc]);
+    }
+    rows.push(['累计调用', fmtN(d.total.calls) + ' 次']);
+    $('acctInfo').innerHTML = rows.map(function(r){
+      return '<div class="hist"><span>' + r[0] + '</span><div style="text-align:right;max-width:62%">' + r[1] + '</div></div>';
+    }).join('');
+  }
+
+  function renderRedeem(d){
+    var hist = (d.redeem && d.redeem.history) || [];
+    if (!hist.length) { $('redeemHist').innerHTML = '<p class="hint" style="margin-top:8px">还没有兑换记录。</p>'; return; }
+    $('redeemHist').innerHTML = hist.map(function(r){
+      return '<div class="hist"><span>' + h(dt(r.at)) + ' · ' + h(r.label) + '</span><div>' + h(r.code) + ' +' + fmtP(r.amount) + '</div></div>';
+    }).join('');
+  }
+
+  function renderPrice(d){
+    var cat = d.catalog || [];
+    if (!cat.length) { $('priceBody').innerHTML = '<tr><td colspan="3" class="empty">后台还没有配置模型</td></tr>'; return; }
+    $('priceBody').innerHTML = cat.map(function(m){
+      var mode = '按量计费', price = '—';
+      if (m.mode === 'free') { mode = '免费'; price = '0'; }
+      else if (m.mode === 'per_request') { mode = '按次'; price = fmtP(m.perRequest) + ' 点 / 次'; }
+      else if (m.mode === 'per_time') { mode = '按时长'; price = fmtP(m.pricePerKToken) + ' 点 / 单位'; }
+      else { mode = '按量'; price = fmtP(m.pricePerKToken) + ' 点 / ' + fmtN(m.tokenUnit) + ' tokens'; }
+      var tag = m.mode === 'free' ? '<span class="pill free">免费</span>' : '<span class="pill">' + mode + '</span>';
+      return '<tr><td title="' + h(m.id) + '">' + h(m.name) + '</td><td>' + tag + '</td><td class="r">' + h(price) + '</td></tr>';
+    }).join('');
+    $('priceSub').textContent = '共 ' + cat.length + ' 个模型，先扣每日赠送额度，用满后扣余额';
+  }
+
+  // ---------------- 数据 ----------------
+  function boot(){
+    if (!T) { showAuth(); return; }
+    LOG_OFFSET = 0;
+    api('/api/account/summary').then(function(d){
+      DATA = d;
+      $('meEmail').textContent = d.account;
+      renderBalance(d);
+      setMetric(pickMetric(d));
+      renderChart(d);
+      renderRank(d);
+      renderLogs(d.logs || [], false);
+      renderKeys(d.keys);
+      renderAcct(d);
+      renderRedeem(d);
+      renderPrice(d);
+      $('baseUrl').textContent = d.relay.baseUrl;
+      $('anthUrl').textContent = d.relay.anthropicBaseUrl;
+      $('modelsUrl').textContent = d.relay.modelsUrl;
+      showApp();
+    }).catch(function(e){
+      if (e && e.code === 'invalid_token') { T = ''; localStorage.removeItem('dshp_token'); }
+      showAuth();
+      $('authErr').textContent = e && e.code === 'invalid_token' ? '登录已过期，请重新登录' : msgOf(e);
+    });
+  }
+
+  function setMetric(m){
+    METRIC = m;
+    Array.prototype.forEach.call($('metrics').querySelectorAll('button'), function(x){
+      x.className = x.getAttribute('data-m') === m ? 'on' : '';
+    });
+  }
+  // 全站大多是「每日赠送额度」抵扣的免费调用，这时积分曲线会是一条平的 0，
+  // 看着像坏了。默认指标按数据自己挑：有花钱就看积分，没花钱就看次数。
+  function pickMetric(d){
+    var c = 0, k = 0, t = 0;
+    (d.series || []).forEach(function(it){
+      c = Math.max(c, num(it.cost));
+      k = Math.max(k, num(it.calls));
+      t = Math.max(t, num(it.tokens));
+    });
+    if (c > 0) return 'cost';
+    if (k > 0) return 'calls';
+    if (t > 0) return 'tokens';
+    return 'cost';
+  }
+  Array.prototype.forEach.call($('metrics').querySelectorAll('button'), function(b){
+    b.onclick = function(){
+      setMetric(b.getAttribute('data-m'));
+      if (DATA) renderChart(DATA);
+    };
+  });
+
+  $('moreLogs').onclick = function(){
+    var btn = $('moreLogs'); btn.disabled = true;
+    api('/api/account/logs?offset=' + LOG_OFFSET + '&limit=20')
+      .then(function(d){ renderLogs(d.items || [], true); })
+      .catch(function(e){ toast(msgOf(e), true); })
+      .then(function(){ btn.disabled = false; });
+  };
 
   $('newKey').onclick = function(){
     var name = prompt('给这把密钥起个名字，例如「Cursor」', '');
@@ -2071,41 +2695,115 @@ footer{padding:34px 0;color:#6f7d99;font-size:12.5px;text-align:center}
       })
       .catch(function(e){ toast(msgOf(e), true); });
   };
-  $('copyKey').onclick = function(){
-    var v = $('newKeyVal').textContent || '';
+  $('copyKey').onclick = function(){ copyText($('newKeyVal').textContent || ''); };
+  $('closeKey').onclick = function(){ $('newKeyBox').hidden = true; $('newKeyVal').textContent = ''; };
+
+  function copyText(v){
     function done(){ toast('已复制'); }
     function fail(){ toast('复制失败，请手动选中', true); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done).catch(fail);
     else fail();
-  };
-  $('closeKey').onclick = function(){ $('newKeyBox').hidden = true; $('newKeyVal').textContent = ''; };
-
-  function boot(){
-    if (!T) { showAuth(); return; }
-    api('/api/account/summary').then(function(d){
-      $('meEmail').textContent = d.account;
-      $('stBal').textContent = Number(d.balance) || 0;
-      $('stCalls').textContent = d.usage.calls;
-      $('stTokens').textContent = fmt(d.usage.tokens);
-      $('stCost').textContent = d.usage.cost;
-      renderKeys(d.keys);
-      $('baseUrl').textContent = d.relay.baseUrl;
-      $('modelsUrl').textContent = d.relay.modelsUrl;
-      var fs = d.freeModels || [];
-      $('freeTags').innerHTML = fs.length
-        ? fs.map(function(m){ return '<span>' + h(m) + ' <b style="color:#18a058">免费</b></span>'; }).join('')
-        : '<span>当前没有免费模型</span>';
-      showApp();
-    }).catch(function(e){
-      if (e && e.code === 'invalid_token') { T = ''; localStorage.removeItem('dshp_token'); }
-      showAuth();
-      $('authErr').textContent = e && e.code === 'invalid_token' ? '登录已过期，请重新登录' : msgOf(e);
-    });
   }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function(b){
+    b.onclick = function(){ copyText(($(b.getAttribute('data-copy')) || {}).textContent || ''); };
+  });
+
+  $('goRedeem').onclick = function(){
+    $('codeInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function(){ $('codeInput').focus(); }, 320);
+  };
+  $('doRedeem').onclick = function(){
+    var code = $('codeInput').value.trim();
+    if (!code) { $('redeemErr').textContent = '请输入卡密'; return; }
+    var btn = $('doRedeem'); btn.disabled = true; $('redeemErr').textContent = '';
+    api('/api/redeem', { method: 'POST', body: { code: code } })
+      .then(function(d){
+        $('codeInput').value = '';
+        toast('兑换成功：' + (d.label || '') + ' +' + fmtP(d.amount) + (d.unit || ''));
+        boot();
+      })
+      .catch(function(e){ $('redeemErr').textContent = msgOf(e); })
+      .then(function(){ btn.disabled = false; });
+  };
+  $('codeInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('doRedeem').click(); });
 
   boot();
 })();
 </script>
 </body>
 </html>`;
+}
+
+// ------------------------------------------------------------- 用户中心工具
+
+// 时间一律按东八区算：与 harness_pro_daily_free.day、后台统计同口径。
+// D1 存的是 unix 秒，页面显示的是「北京时间的自然日」，两者差 8 小时，
+// 全部在这里换算，别在页面里再算一遍。
+
+/** 东八区当天 00:00 的 unix 秒。 */
+function bjDayStart(sec) {
+  const t = Math.floor(Number(sec) || Date.now() / 1000);
+  return Math.floor((t + 28800) / 86400) * 86400 - 28800;
+}
+
+/** 东八区「今天」的日期串 YYYY-MM-DD。 */
+function bjDayKey(sec) {
+  const t = Math.floor(Number(sec) || Date.now() / 1000);
+  return new Date((t + 28800) * 1000).toISOString().slice(0, 10);
+}
+
+/** 东八区当月 1 日 00:00 的 unix 秒。 */
+function bjMonthStart(sec) {
+  const t = Math.floor(Number(sec) || Date.now() / 1000);
+  const d = new Date((t + 28800) * 1000);
+  return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) / 1000) - 28800;
+}
+
+/**
+ * 把「按日聚合的查询结果」补成连续的 N 天，缺的那天填 0。
+ * 不补的话，中间没调用的日子会直接从图里消失，柱子和日期对不上。
+ */
+function bjSeries(rows, days, now) {
+  const map = {};
+  for (const r of rows || []) if (r && r.d) map[r.d] = r;
+  const n = Math.min(31, Math.max(1, Number(days) || 14));
+  const base = Math.floor((Math.floor(Number(now) || Date.now() / 1000) + 28800) / 86400) * 86400;
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const key = new Date((base - i * 86400) * 1000).toISOString().slice(0, 10);
+    const r = map[key] || {};
+    out.push({
+      day: key,
+      calls: Number(r.calls) || 0,
+      tokens: Number(r.tokens) || 0,
+      cost: Number(r.cost) || 0,
+    });
+  }
+  return out;
+}
+
+/** 卡密脱敏：只留头尾各 4 位，页面上没必要把整串摊开。 */
+function redeemMask(code) {
+  const s = String(code || '');
+  if (s.length <= 10) return s;
+  return s.slice(0, 4) + '····' + s.slice(-4);
+}
+
+/** 网关内部记的协议短名 -> 页面显示名。 */
+function protocolLabel(p) {
+  const s = String(p || '');
+  if (s === 'chat') return 'Chat';
+  if (s === 'anthropic') return 'Messages';
+  if (s === 'responses') return 'Responses';
+  if (s === 'file' || s === 'image' || s === 'audio') return 'File';
+  return s || '—';
+}
+
+/** 卡密类型的中文名（与后台一致）。 */
+function redeemKindText(kind) {
+  const k = String(kind || '');
+  if (k === 'credits') return 'AI 额度';
+  if (k === 'days') return '会员天数';
+  if (k === 'storage') return '网络存储';
+  return k || '其他';
 }

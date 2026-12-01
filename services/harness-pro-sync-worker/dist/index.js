@@ -6543,7 +6543,7 @@ var index_default = {
       }
     } else if (
       path === "/api/notices" || path === "/api/promo" || path === "/api/relay/info" ||
-      path === "/api/account/summary" ||
+      path === "/api/account/summary" || path === "/api/account/logs" ||
       path === "/api/keys" || path.startsWith("/api/keys/")
     ) {
       const extra = await handlePublic(env, request, path, method, { json, fail, requireUser, readJson, liveModels: () => gwLiveModelIds(env) });
