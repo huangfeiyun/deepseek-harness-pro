@@ -3685,7 +3685,7 @@ __name2(davAuth, "davAuth");
 async function davRequest(cfg, url, method, opts = {}) {
   const headers = { "authorization": davAuth(cfg), ...opts.headers || {} };
   // 网盘偶发 522/挂起：给单次 WebDAV 请求加硬超时，不能让聚合接口陪着卡到边缘上限。
-  const init = { method, headers, redirect: "follow", signal: AbortSignal.timeout(15000) };
+  const init = { method, headers, redirect: "follow", signal: AbortSignal.timeout(opts.timeout || 15000) };
   if (opts.body !== void 0) init.body = opts.body;
   let resp;
   try {
@@ -3732,15 +3732,39 @@ function parseDavList(xml, baseUrl) {
 }
 __name(parseDavList, "parseDavList");
 __name2(parseDavList, "parseDavList");
+// 已经确认存在的根目录。123 网盘一次 MKCOL 要 2 秒上下，而每个存储请求
+// （列目录、上传、下载、读聊天记录）都会先走一遍建目录，光这一步就吃掉 4 秒。
+// 记住结果后 10 分钟内不再重复建；写入失败时由调用方清掉，下次重建。
+var _rootReady = new Map();
+var ROOT_READY_TTL_MS = 10 * 60 * 1000;
+function storageRootInvalidate(cfg, user) {
+  try { _rootReady.delete(storageRoot(cfg, user)); } catch (e) {}
+}
 async function storageEnsureRoot(env, cfg, user) {
   const root = storageRoot(cfg, user);
   const base = (cfg.baseUrl || STORAGE_DEFAULT_CFG.baseUrl).replace(/\/+$/, "");
+  const now = Date.now();
+  const hit = _rootReady.get(root);
+  if (hit && now - hit < ROOT_READY_TTL_MS) return root;
+  // 进程内 Map 命中不了跨实例，再挂一层 Cache API：同一机房内共享，
+  // 冷启动后也不用重新 MKCOL 一遍。
+  const cacheKey = root + "#ready";
+  const cached = await cfCacheGet(cacheKey);
+  if (cached) {
+    _rootReady.set(root, now);
+    return root;
+  }
   const parts = root.replace(base + "/", "").split("/").filter(Boolean);
   let cur = base;
   for (const part of parts) {
-    cur += "/" + part;
-    await davRequest(cfg, cur, "MKCOL");
+    const r = await davRequest(cfg, cur, "MKCOL");
+    // 405 = 已存在，409 = 父目录缺失，都属于「本来就在」，不算失败。
+    if (!r.ok && r.status !== 405 && r.status !== 409 && r.status !== 301) {
+      return root;
+    }
   }
+  _rootReady.set(root, now);
+  await cfCachePutJson(cacheKey, { ok: 1 }, 600);
   return root;
 }
 __name(storageEnsureRoot, "storageEnsureRoot");
@@ -3802,93 +3826,251 @@ function cleanTranscript(text) {
 }
 __name(cleanTranscript, "cleanTranscript");
 __name2(cleanTranscript, "cleanTranscript");
+/**
+ * Cache API 读写：跨 isolate 共享。
+ * 进程内 Map 一旦换了实例就没了，而 Worker 冷启动很频繁，
+ * 所以「目录里有什么」这类查询结果要落到 Cache API 才真的省得下来。
+ */
+async function cfCacheGet(keyUrl) {
+  try {
+    const hit = await caches.default.match(new Request(keyUrl, { method: "GET" }));
+    return hit || null;
+  } catch (e) {
+    return null;
+  }
+}
+__name(cfCacheGet, "cfCacheGet");
+__name2(cfCacheGet, "cfCacheGet");
+async function cfCachePutText(keyUrl, text, ttlSec) {
+  try {
+    await caches.default.put(new Request(keyUrl, { method: "GET" }), new Response(text, {
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "max-age=" + Math.max(5, Math.floor(ttlSec)) }
+    }));
+  } catch (e) {}
+}
+__name(cfCachePutText, "cfCachePutText");
+__name2(cfCachePutText, "cfCachePutText");
+async function cfCachePutJson(keyUrl, obj, ttlSec) {
+  try {
+    await caches.default.put(new Request(keyUrl, { method: "GET" }), new Response(JSON.stringify(obj), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "max-age=" + Math.max(5, Math.floor(ttlSec)) }
+    }));
+  } catch (e) {}
+}
+__name(cfCachePutJson, "cfCachePutJson");
+__name2(cfCachePutJson, "cfCachePutJson");
+
+/**
+ * 取单个会话文件正文，失败重试一次。
+ * 网盘偶发 5xx / 超时，之前直接放弃，14 个文件能丢 11 个。
+ */
+async function davGetText(cfg, url, tries, timeoutMs) {
+  const n = Math.max(1, tries || 2);
+  for (let i = 0; i < n; i++) {
+    const r = await davRequest(cfg, url, "GET", { timeout: timeoutMs || 15000 });
+    if (r.ok && r.resp) {
+      try { return await r.resp.text(); } catch (e) {}
+    }
+    // 123 网盘同一个地址经常先甩一个 403/522，隔一会儿再来就正常了。
+    // 所以这里必须真的等一下再重试，0 间隔的连击基本还是失败。
+    if (i < n - 1) await new Promise((s) => setTimeout(s, 300 * (i + 1)));
+  }
+  return null;
+}
+__name(davGetText, "davGetText");
+__name2(davGetText, "davGetText");
+
 // 聊天备份聚合读取：把 chat-backups/<批次>/ 下的全部 .txt 拼成一份纯文本，
 // 任何 AI 只需一个 URL + token 就能直接读完这名用户的全部聊天记录。
 // GET /api/chatlog            -> 纯文本（默认最新批次，?folder= 指定批次）
 // GET /api/chatlog/index      -> JSON（批次列表 + 文件清单）
+//
+// 这里是用户和 AI 都会直接打开的地址，所以两件事必须做对：
+//   1. 不能串行拉。原来 14 个文件排着队 GET，一次 2~5 秒，加起来一分多钟，
+//      而且中途超时就整个丢掉。改成一批 6 个并发，谁先到谁先写。
+//   2. 不能等全部拼完再返回。改成流式：先把抬头写出去，会话边到边吐，
+//      用户点开立刻有内容，AI 爬取也在第一批就拿到东西。
+/**
+ * 会话正文缓存的读写。
+ *
+ * 备份文件一旦由 App 写进网盘就不再变（文件名就是 session id），所以按
+ * (user_id, folder, name) 原样存一份到 D1。首次读过之后，打开链接只查 D1，
+ * 完全不碰网盘——那边单个文件 3~7 秒，还经常先回 403。
+ */
+async function chatlogLoadCached(env, user, folder) {
+  const map = new Map();
+  try {
+    const res = await env.DB.prepare(
+      "SELECT name, size, content FROM harness_pro_chatlog WHERE user_id = ? AND folder = ?"
+    ).bind(user.id, folder).all();
+    for (const r of (res.results || [])) {
+      map.set(r.name, { size: Number(r.size) || 0, content: r.content });
+    }
+  } catch (e) {}
+  return map;
+}
+__name(chatlogLoadCached, "chatlogLoadCached");
+__name2(chatlogLoadCached, "chatlogLoadCached");
+
+async function chatlogSaveCached(env, user, folder, f, content) {
+  // 太大的文件不进 D1（单行有上限），让它每次回网盘读，不能因此把整页搞挂。
+  if (content == null || content.length > 900 * 1024) return;
+  try {
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO harness_pro_chatlog (user_id,folder,name,size,modified,content,updated_at) VALUES (?,?,?,?,?,?,?)"
+    ).bind(user.id, folder, f.name, f.size || 0, f.modified || "", content, Math.floor(Date.now() / 1e3)).run();
+  } catch (e) {}
+}
+__name(chatlogSaveCached, "chatlogSaveCached");
+__name2(chatlogSaveCached, "chatlogSaveCached");
+
+/** 取一份会话正文：D1 有就直接用，没有才回网盘读，读完写回 D1。 */
+async function chatlogFileText(env, user, folder, f, cfg, dirUrl) {
+  // 单个文件最长 20 秒：网盘上确实有要 14 秒才吐完的会话，超时设太低会把它
+  // 永久判成「读取失败」。配合整批预算，慢文件也不会拖住整页。
+  const text = await davGetText(cfg, dirUrl + encodeURIComponent(f.name), 2, 20000);
+  if (text != null) await chatlogSaveCached(env, user, folder, f, text);
+  return text;
+}
+__name(chatlogFileText, "chatlogFileText");
+__name2(chatlogFileText, "chatlogFileText");
+
 async function apiChatlog(env, request, path, user) {
   const cfg = await readStorageConfig(env);
-  if (!cfg.enabled) return fail("storage_disabled", "\u7F51\u7EDC\u5B58\u50A8\u672A\u542F\u7528\u3002", 503);
+  if (!cfg.enabled) return fail("storage_disabled", "网络存储未启用。", 503);
   const root = await storageEnsureRoot(env, cfg, user);
   const url = new URL(request.url);
   const base = root + "/chat-backups";
-  const res = await davRequest(cfg, base + "/", "PROPFIND", { headers: { depth: "1" } });
-  if (res.status === 404) {
-    return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# \u5C1A\u65E0\u804A\u5929\u5907\u4EFD\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+  // 目录清单落 Cache API：一次 PROPFIND 要 5 秒，而清单在几十秒内不会变。
+  // ?fresh=1 可以强制穿透，用于刚备份完想立刻看到新批次。
+  const fresh = url.searchParams.get("fresh") === "1";
+  const cacheBase = url.origin + "/__cl/" + encodeURIComponent(user.id);
+  let batches = null;
+  if (!fresh) {
+    const hit = await cfCacheGet(cacheBase + "/batches");
+    if (hit) {
+      try { batches = (await hit.json()).batches; } catch (e) {}
+    }
   }
-  if (!res.ok || !res.resp) return fail("dav_error", "\u8BFB\u53D6\u804A\u5929\u5907\u4EFD\u5931\u8D25\uFF1A" + res.status, 502);
-  const batches = parseDavList(await res.resp.text(), base)
-    .filter((x) => x.isDir)
-    .map((x) => x.name)
-    .filter((n) => /^[A-Za-z0-9._-]+$/.test(n))
-    .sort();
+  if (!batches) {
+    const res = await davRequest(cfg, base + "/", "PROPFIND", { headers: { depth: "1" } });
+    if (res.status === 404) {
+      return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# 尚无聊天备份\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+    }
+    if (!res.ok || !res.resp) return fail("dav_error", "读取聊天备份失败：" + res.status, 502);
+    batches = parseDavList(await res.resp.text(), base)
+      .filter((x) => x.isDir)
+      .map((x) => x.name)
+      .filter((n) => /^[A-Za-z0-9._-]+$/.test(n))
+      .sort();
+    await cfCachePutJson(cacheBase + "/batches", { batches }, 60);
+  }
   if (!batches.length) {
-    return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# \u5C1A\u65E0\u804A\u5929\u5907\u4EFD\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+    return path === "/api/chatlog/index" ? json({ batches: [], folder: null, files: [] }) : new Response("# 尚无聊天备份\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
   }
   const wanted = url.searchParams.get("folder") || batches[batches.length - 1];
   if (batches.indexOf(wanted) === -1) {
-    return path === "/api/chatlog/index" ? json({ batches, folder: null, files: [] }) : new Response("# \u672A\u627E\u5230\u8BE5\u5907\u4EFD\u6279\u6B21\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
+    return path === "/api/chatlog/index" ? json({ batches, folder: null, files: [] }) : new Response("# 未找到该备份批次\n", { status: 200, headers: { "content-type": "text/plain; charset=utf-8", "access-control-allow-origin": "*" } });
   }
   const dirUrl = base + "/" + encodeURIComponent(wanted) + "/";
-  const fres = await davRequest(cfg, dirUrl, "PROPFIND", { headers: { depth: "1" } });
-  if (!fres.ok || !fres.resp) return fail("dav_error", "\u8BFB\u53D6\u5907\u4EFD\u76EE\u5F55\u5931\u8D25\uFF1A" + fres.status, 502);
-  const files = parseDavList(await fres.resp.text(), dirUrl.replace(/\/+$/, ""))
-    .filter((f) => !f.isDir && /\.txt$/i.test(f.name) && !/^index\.txt$/i.test(f.name))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  let files = null;
+  if (!fresh) {
+    const hit = await cfCacheGet(cacheBase + "/files/" + encodeURIComponent(wanted));
+    if (hit) {
+      try { files = (await hit.json()).files; } catch (e) {}
+    }
+  }
+  if (!files) {
+    const fres = await davRequest(cfg, dirUrl, "PROPFIND", { headers: { depth: "1" } });
+    if (!fres.ok || !fres.resp) return fail("dav_error", "读取备份目录失败：" + fres.status, 502);
+    files = parseDavList(await fres.resp.text(), dirUrl.replace(/\/+$/, ""))
+      .filter((f) => !f.isDir && /\.txt$/i.test(f.name) && !/^index\.txt$/i.test(f.name))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    await cfCachePutJson(cacheBase + "/files/" + encodeURIComponent(wanted), { files }, 60);
+  }
   if (path === "/api/chatlog/index") {
     return json({ folder: wanted, batches, files: files.map((f) => ({ name: f.name, size: f.size, modified: f.modified })) });
   }
   const cap = Math.max(65536, Math.min(Number(url.searchParams.get("max")) || 4194304, 8388608));
   const debug = url.searchParams.get("debug") === "1";
-  const diag = [];
-  const parts = [];
-  let used = 0;
-  let failed = 0;
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    const row = { name: f.name };
-    if (debug) diag.push(row);
-    const one = await davRequest(cfg, dirUrl + encodeURIComponent(f.name), "GET");
-    if (debug) {
-      row.ok = one.ok;
-      row.status = one.status;
-      row.hasResp = !!one.resp;
+  const header = "# DeepSeek Harness Pro · 全部聊天记录\n\n"
+    + "备份批次：" + wanted + "\n"
+    + "会话数：" + files.length + "\n"
+    + "生成时间：" + new Date().toISOString() + "\n"
+    + "说明：每个会话以「===== 会话 N：标题 =====」分隔，内容为 Markdown 明文，可直接阅读。\n";
+
+  if (debug) {
+    const diag = [];
+    for (const f of files) {
+      const text = await davGetText(cfg, dirUrl + encodeURIComponent(f.name), 1);
+      diag.push({ name: f.name, ok: text != null, rawLen: text ? text.length : 0, cleanLen: text ? cleanTranscript(text).length : 0 });
     }
-    if (!one.ok || !one.resp) { failed++; continue; }
-    let text = "";
-    try {
-      const raw = await one.resp.text();
-      if (debug) row.rawLen = raw.length;
-      text = cleanTranscript(raw);
-    } catch (e) {
-      if (debug) row.err = String(e);
-      failed++;
-      continue;
-    }
-    if (debug) row.cleanLen = text.length;
-    if (!text) continue;
-    const titleLine = (/^#\s+(.+)$/m.exec(text) || [])[1] || f.name.replace(/\.txt$/i, "");
-    const block = "\n\n===== \u4F1A\u8BDD " + (i + 1) + "\uFF1A" + titleLine.trim() + " =====\n\uFF08" + f.name + "\uFF09\n\n" + text.trim() + "\n";
-    if (used + block.length > cap) {
-      parts.push("\n\n[\u5DF2\u8FBE\u5355\u6B21\u8F93\u51FA\u4E0A\u9650 " + cap + " \u5B57\u7B26\uFF0C\u5176\u4F59 " + (files.length - i) + " \u4E2A\u4F1A\u8BDD\u8BF7\u7528 ?folder=" + encodeURIComponent(wanted) + " \u5206\u6B21\u8BFB\u53D6\u6216\u63D0\u9AD8 ?max=]\n");
-      break;
-    }
-    parts.push(block);
-    used += block.length;
+    return json({ folder: wanted, diag });
   }
-  if (debug) return json({ folder: wanted, diag, partsCount: parts.length });
-  const header = "# DeepSeek Harness Pro \u00B7 \u5168\u90E8\u804A\u5929\u8BB0\u5F55\n\n"
-    + "\u5907\u4EFD\u6279\u6B21\uFF1A" + wanted + "\n"
-    + "\u4F1A\u8BDD\u6570\uFF1A" + files.length + "\n"
-    + "\u751F\u6210\u65F6\u95F4\uFF1A" + new Date().toISOString() + "\n"
-    + "\u8BF4\u660E\uFF1A\u6BCF\u4E2A\u4F1A\u8BDD\u4EE5\u300C===== \u4F1A\u8BDD N\uFF1A\u6807\u9898 =====\u300D\u5206\u9694\uFF0C\u5185\u5BB9\u4E3A Markdown \u660E\u6587\uFF0C\u53EF\u76F4\u63A5\u9605\u8BFB\u3002\n"
-    + (failed ? "\u6CE8\u610F\uFF1A\u6709 " + failed + " \u4E2A\u4F1A\u8BDD\u6587\u4EF6\u6682\u65F6\u8BFB\u53D6\u5931\u8D25\uFF08\u7F51\u76D8\u4E0D\u53EF\u7528\uFF09\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002\n" : "");
-  return new Response(header + parts.join(""), {
+
+  const enc = new TextEncoder();
+  const stream = new TransformStream();
+  const writer = stream.writable.getWriter();
+  const pump = (async () => {
+    let used = 0;
+    let failed = 0;
+    let sent = 0;
+    try {
+      await writer.write(enc.encode(header));
+      // 一次查出整批已缓存的正文，后面缺的才回网盘。
+      const cached = await chatlogLoadCached(env, user, wanted);
+      // 并发别开大：123 网盘对同时起的 GET 很敏感，6 路并发几乎全被 403 挡回来，
+      // 2 路反而稳定。慢一点也比读不出来强。
+      const CONCURRENCY = 2;
+      // 回源总预算。D1 命中的部分是秒出的，这里只兜住「新批次第一次打开」，
+      // 超过预算还没读到的就先跳过，让流正常结束，别让一个坏文件拖住整页。
+      const deadline = Date.now() + 45000;
+      for (let i = 0; i < files.length; i += CONCURRENCY) {
+        const slice = files.slice(i, i + CONCURRENCY);
+        const texts = await Promise.all(slice.map((f) => {
+          const hit = cached.get(f.name);
+          // 大小对得上才复用：网盘那份被重新备份覆盖过就重读。
+          if (hit && (!f.size || !hit.size || hit.size === f.size)) return hit.content;
+          if (Date.now() > deadline) return null;
+          return chatlogFileText(env, user, wanted, f, cfg, dirUrl);
+        }));
+        for (let j = 0; j < slice.length; j++) {
+          if (used >= cap) break;
+          const f = slice[j];
+          const raw = texts[j];
+          if (raw == null) { failed++; continue; }
+          const text = cleanTranscript(raw);
+          if (!text) continue;
+          const titleLine = (/^#\s+(.+)$/m.exec(text) || [])[1] || f.name.replace(/\.txt$/i, "");
+          const block = "\n\n===== 会话 " + (i + j + 1) + "：" + titleLine.trim() + " =====\n（" + f.name + "）\n\n" + text.trim() + "\n";
+          if (used + block.length > cap) {
+            await writer.write(enc.encode("\n\n[已达单次输出上限 " + cap + " 字符，其余 " + (files.length - i - j) + " 个会话请用 ?folder=" + encodeURIComponent(wanted) + " 分批读取或提高 ?max=]\n"));
+            used = cap;
+            break;
+          }
+          await writer.write(enc.encode(block));
+          used += block.length;
+          sent++;
+        }
+      }
+      if (failed) {
+        await writer.write(enc.encode("\n\n[有 " + failed + " 个会话文件暂时读取失败（网盘不可用），请稍后重试]\n"));
+      }
+      await writer.close();
+    } catch (e) {
+      try { await writer.abort(e); } catch (e2) {}
+    }
+  })();
+  // pump 不 await：响应体是这条流，Worker 会一直活到流关闭为止，
+  // 用户那边边到边看，不必等服务端把 14 个文件全拉完。
+  pump.catch(() => {});
+  return new Response(stream.readable, {
     status: 200,
     headers: {
       "content-type": "text/plain; charset=utf-8",
       "cache-control": "no-store",
-      "access-control-allow-origin": "*"
+      "access-control-allow-origin": "*",
+      "x-accel-buffering": "no"
     }
   });
 }
