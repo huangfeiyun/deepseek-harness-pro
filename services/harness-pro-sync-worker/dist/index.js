@@ -3876,6 +3876,17 @@ const BUNDLE_NAME = "_all.txt";
  * 带 ?folder= 就跳过「列出有哪些批次」这一趟（省 5 秒），AI 拿到的链接多半带。
  */
 async function chatlogResolve(cfg, user, asked) {
+  try {
+    return await chatlogResolveInner(cfg, user, asked);
+  } catch (e) {
+    // 网盘中途断流时 resp.text() 会直接抛，冒到顶层就是整页 500。
+    return { error: "读取异常：" + ((e && e.message) || e) };
+  }
+}
+__name(chatlogResolve, "chatlogResolve");
+__name2(chatlogResolve, "chatlogResolve");
+
+async function chatlogResolveInner(cfg, user, asked) {
   const base = storageRoot(cfg, user) + "/chat-backups";
   const ok = (n) => /^[A-Za-z0-9._-]+$/.test(n);
   let batches = null;
@@ -3905,8 +3916,8 @@ async function chatlogResolve(cfg, user, asked) {
   if (bundle) files = files.filter((f) => f.name !== BUNDLE_NAME);
   return { base, batches, wanted, dirUrl, files, bundle };
 }
-__name(chatlogResolve, "chatlogResolve");
-__name2(chatlogResolve, "chatlogResolve");
+__name(chatlogResolveInner, "chatlogResolveInner");
+__name2(chatlogResolveInner, "chatlogResolveInner");
 
 async function apiChatlog(env, request, path, user) {
   const cfg = await readStorageConfig(env);
@@ -4035,7 +4046,11 @@ async function apiChatlog(env, request, path, user) {
       if (failed) await writer.write(enc.encode("\n\n[有 " + failed + " 个会话未能读取（网盘暂时不可用，或超出单次读取上限），可稍后重试或用 ?folder= 分批读取]\n"));
       await writer.close();
     } catch (e) {
-      try { await writer.abort(e); } catch (e2) {}
+      // 已经吐出去的内容收不回来，但至少把流正常关掉，别让用户看到 500。
+      try {
+        await writer.write(enc.encode("\n\n[读取中断：" + ((e && e.message) || e) + "]\n"));
+        await writer.close();
+      } catch (e2) {}
     }
   })();
   pump.catch(() => {});
@@ -6624,6 +6639,126 @@ async function runCleanup(env, options) {
 
 var index_default = {
   async fetch(request, env) {
+    try {
+      return await __fetchImpl(request, env);
+    } catch (e) {
+      // 兜底：任何未预料的异常都不要变成 Cloudflare 的 1101 白页，至少给调用方
+      // 一段能读的 JSON。堆栈不外泄，只留一句原因。
+      const msg = String((e && e.message) || e);
+      if (/exceeded D1's free tier/i.test(msg)) {
+        return new Response(JSON.stringify({ error: "quota_exhausted", message: "服务今日额度已用尽，UTC 零点后自动恢复。" }), { status: 503, headers: { "content-type": "application/json; charset=utf-8" } });
+      }
+      return new Response(JSON.stringify({ error: "server_error", message: msg.slice(0, 160) }), { status: 500, headers: { "content-type": "application/json; charset=utf-8" } });
+    }
+  },
+  // 每天 20:00 UTC（北京时间次日 04:00）由 Cron Trigger 调用，见 wrangler*.jsonc
+  // 的 triggers.crons。清哪些表、留几天，全在 runCleanup 里。
+  async scheduled(event, env, ctx) {
+    const task = runCleanup(env).then((report) => {
+      console.log("cleanup.done " + JSON.stringify(report));
+      return report;
+    }).catch((err) => {
+      console.error("cleanup.failed " + String(err && err.message ? err.message : err));
+    });
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(task);
+      return;
+    }
+    await task;
+  }
+};
+var COMMUNITY_PAGE = /* @__PURE__ */ __name((title, desc) => `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><title>${title} \xB7 DeepSeek Harness Pro</title>
+<style>
+:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f4f6fb;color:#1d2430}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
+.card{max-width:520px;width:100%;background:#fff;border-radius:26px;padding:40px 30px;box-shadow:0 12px 48px rgba(16,24,40,.08);text-align:center}
+.brand{display:inline-flex;align-items:center;gap:9px;color:#5b6a80;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:26px}
+.dot{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#2f7cf6,#5b4bff);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+h1{font-size:25px;margin:0 0 14px;line-height:1.35;overflow-wrap:anywhere}
+p{font-size:15px;line-height:1.8;color:#5b6a80;margin:0 0 26px}
+a.btn{display:block;text-decoration:none;background:#2f6fe8;color:#fff;border-radius:14px;padding:15px;font-weight:600;font-size:15px;margin-top:12px}
+a.btn.ghost{background:#eef2f9;color:#2f6fe8}
+small{display:block;color:#98a3b3;font-size:12px;line-height:1.7;margin-top:26px}
+@media(prefers-color-scheme:dark){:root{background:#0f1319;color:#eef1f5}.card{background:#1a2029;box-shadow:0 12px 48px rgba(0,0,0,.3)}p{color:#aab4c2}a.btn.ghost{background:#26303d;color:#8fb4ff}}
+</style></head><body><div class="card">
+<a class="brand" href="/"><span class="dot">\u{1F433}</span> DeepSeek Harness Pro</a>
+<h1>${title}</h1><p>${desc}</p>
+<a class="btn" href="/download/apk">\u4E0B\u8F7D\u624B\u673A\u7248</a>
+<a class="btn ghost" href="/">\u8FD4\u56DE\u9996\u9875</a>
+<small>DeepSeek Harness Pro \xB7 \u8352\u5E9F\u4E91\u5DE5\u4F5C\u5BA4<br>\u6240\u6709\u670D\u52A1\u5747\u8FD0\u884C\u5728\u672C\u57DF\u540D\uFF0C\u672A\u63A5\u5165\u4EFB\u4F55\u7B2C\u4E09\u65B9\u3002</small>
+</div></body></html>`, "COMMUNITY_PAGE");
+function communityPageResponse(title, desc) {
+  return new Response(COMMUNITY_PAGE(title, desc), {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600", "content-security-policy": HTML_CSP }
+  });
+}
+__name(communityPageResponse, "communityPageResponse");
+function communityEmpty(kind) {
+  const map = {
+    workshopCatalog: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
+    companionsCatalog: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
+    pluginIndex: { format: 1, title: "DeepSeek Harness Pro \u63D2\u4EF6\u5E02\u573A", plugins: [] },
+    pluginSidecar: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), plugins: {} },
+    dshfindIndex: { format: 1, title: "DeepSeek Harness Pro \u63D2\u4EF6\u5E02\u573A", plugins: [] },
+    workshopCapabilities: { schema: 1, kinds: [], licenses: [], limits: { archiveBytes: 20971520, expandedBytes: 134217728 }, maxMocVersion: 99, features: { uploads: false, companion: false }, account: { clientId: null } },
+    forumSite: { categories: [], notification_types: {}, can_tag_topics: false },
+    forumList: { topic_list: { topics: [], can_create_topic: false, more_topics_url: null }, users: [] },
+    forumEmpty: {},
+    relayInfo: { ok: true, relay: false, message: "relay unavailable" }
+  };
+  return json(map[kind] ?? {}, 200, { "cache-control": "public, max-age=300", "access-control-allow-origin": "*" });
+}
+__name(communityEmpty, "communityEmpty");
+async function communityRoute(path, method) {
+  if (path === "/market/submit")
+    return communityPageResponse("\u63D2\u4EF6\u63D0\u4EA4\u6682\u672A\u5F00\u653E", "\u63D2\u4EF6\u5E02\u573A\u63D0\u4EA4\u5165\u53E3\u5F53\u524D\u672A\u5F00\u653E\u3002\u8BF7\u5173\u6CE8\u540E\u7EED\u66F4\u65B0\uFF0C\u6216\u524D\u5F80\u9996\u9875\u4E0B\u8F7D\u6700\u65B0\u7248\u5BA2\u6237\u7AEF\u3002");
+  if (path === "/about")
+    return communityPageResponse("\u5173\u4E8E\u6211\u4EEC", "DeepSeek Harness Pro \u7531\u8352\u5E9F\u4E91\u5DE5\u4F5C\u5BA4\u7EF4\u62A4\u3002\u6240\u6709\u8054\u7F51\u670D\u52A1\u5747\u8FD0\u884C\u5728\u81EA\u6709\u57DF\u540D\uFF0C\u660E\u6587\u5B58\u50A8\u3001\u540E\u53F0\u53EF\u6539\u3001\u7EDF\u8BA1\u4FDD\u7559 30 \u5929\u3002");
+  if (path === "/app")
+    return communityPageResponse("\u8FDC\u7A0B\u63A7\u5236\u53F0\u6682\u672A\u5F00\u653E", "\u8FDC\u7A0B\u63A7\u5236\u53F0\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002\u624B\u673A\u7248\u5185\u7F6E\u672C\u673A\u8FD0\u884C\u73AF\u5883\uFF0C\u53EF\u76F4\u63A5\u5728\u8BBE\u5907\u4E0A\u4F7F\u7528\u5B8C\u6574\u529F\u80FD\u3002");
+  if (path === "/share" || path === "/share/")
+    return communityPageResponse("\u5728\u7EBF\u5206\u4EAB\u6682\u672A\u5F00\u653E", "\u5728\u7EBF\u5206\u4EAB\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002\u4F60\u53EF\u4EE5\u7EE7\u7EED\u4F7F\u7528\u672C\u5730\u5206\u4EAB\u7801\u5206\u4EAB\u914D\u7F6E\u4E0E\u4F1A\u8BDD\u3002");
+  if (/^\/c\//.test(path))
+    return communityPageResponse("\u5206\u4EAB\u94FE\u63A5\u6682\u672A\u5F00\u653E", "\u8BE5\u5206\u4EAB\u94FE\u63A5\u5BF9\u5E94\u7684\u5728\u7EBF\u67E5\u770B\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002");
+  if (path === "/market/index.json") return communityEmpty("pluginIndex");
+  if (path === "/market/dshp.json") return communityEmpty("pluginSidecar");
+  if (path === "/market/dsh-index.json") return communityEmpty("dshfindIndex");
+  if (path === "/market/workshop.json") return communityEmpty("workshopCatalog");
+  if (path === "/market/companions.json") return communityEmpty("companionsCatalog");
+  if (path === "/api/workshop/v1/capabilities") return communityEmpty("workshopCapabilities");
+  if (path.startsWith("/api/workshop/v1/")) return json({ error: "unavailable" }, 503);
+  if (path.startsWith("/market/workshop/")) {
+    if (method === "GET" || method === "HEAD")
+      return new Response(null, { status: 404, headers: { "content-type": "application/octet-stream" } });
+    return json({ error: "unavailable" }, 503);
+  }
+  // /relay 精确路径交给前面的 AI 中转分支处理（旧客户端 relayServer 指向这里）；
+  // 只在它后面的子路径继续返回"不可用"，避免误伤真实的 /relay 探测。
+  if (path.startsWith("/relay/") && path !== "/relay/") return communityEmpty("relayInfo");
+  if (path === "/forum" || path === "/forum/") return communityPageResponse("\u8BBA\u575B\u6682\u672A\u5F00\u653E", "\u793E\u533A\u8BBA\u575B\u5F53\u524D\u672A\u5F00\u653E\uFF0C\u656C\u8BF7\u671F\u5F85\u3002");
+  if (path.startsWith("/forum/")) {
+    const sub = path.slice("/forum/".length);
+    if (sub === "site.json") return communityEmpty("forumSite");
+    if (sub === "latest.json" || sub === "top.json" || /^c\//.test(sub)) return communityEmpty("forumList");
+    if (/^t\//.test(sub) || sub === "search.json" || sub === "notifications.json") return communityEmpty("forumEmpty");
+    if (method === "GET" || method === "HEAD") return communityEmpty("forumSite");
+    return json({ error: "unavailable" }, 503);
+  }
+  if (path === "/api/v1/c" && method === "POST") return json({ error: "unavailable" }, 503);
+  if (/^\/api\/v1\/c\//.test(path)) {
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    return json({ error: "not_found" }, 404);
+  }
+  if (path === "/download" || path === "/download/") return communityPageResponse("\u4E0B\u8F7D\u624B\u673A\u7248", "\u8BF7\u4E0B\u8F7D\u6700\u65B0\u7248 DeepSeek Harness Pro \u5B89\u88C5\u5305\u3002");
+  if (path === "/beta" || path.startsWith("/beta/")) return communityPageResponse("\u516C\u6D4B\u8BF4\u660E", "\u5F53\u524D\u4E3A\u516C\u5F00\u7248\u672C\uFF0C\u8BF7\u76F4\u63A5\u4E0B\u8F7D\u4F7F\u7528\u3002");
+  return null;
+}
+__name(communityRoute, "communityRoute");
+async function __fetchImpl(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const method = request.method;
@@ -6854,114 +6989,10 @@ var index_default = {
       response = new Response(response.body, { status: response.status, headers });
     }
     return response;
-  },
-  // 每天 20:00 UTC（北京时间次日 04:00）由 Cron Trigger 调用，见 wrangler*.jsonc
-  // 的 triggers.crons。清哪些表、留几天，全在 runCleanup 里。
-  async scheduled(event, env, ctx) {
-    const task = runCleanup(env).then((report) => {
-      console.log("cleanup.done " + JSON.stringify(report));
-      return report;
-    }).catch((err) => {
-      console.error("cleanup.failed " + String(err && err.message ? err.message : err));
-    });
-    if (ctx && typeof ctx.waitUntil === "function") {
-      ctx.waitUntil(task);
-      return;
-    }
-    await task;
   }
-};
-var COMMUNITY_PAGE = /* @__PURE__ */ __name((title, desc) => `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220"><title>${title} \xB7 DeepSeek Harness Pro</title>
-<style>
-:root{color-scheme:light dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f4f6fb;color:#1d2430}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 20px}
-.card{max-width:520px;width:100%;background:#fff;border-radius:26px;padding:40px 30px;box-shadow:0 12px 48px rgba(16,24,40,.08);text-align:center}
-.brand{display:inline-flex;align-items:center;gap:9px;color:#5b6a80;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:26px}
-.dot{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#2f7cf6,#5b4bff);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
-h1{font-size:25px;margin:0 0 14px;line-height:1.35;overflow-wrap:anywhere}
-p{font-size:15px;line-height:1.8;color:#5b6a80;margin:0 0 26px}
-a.btn{display:block;text-decoration:none;background:#2f6fe8;color:#fff;border-radius:14px;padding:15px;font-weight:600;font-size:15px;margin-top:12px}
-a.btn.ghost{background:#eef2f9;color:#2f6fe8}
-small{display:block;color:#98a3b3;font-size:12px;line-height:1.7;margin-top:26px}
-@media(prefers-color-scheme:dark){:root{background:#0f1319;color:#eef1f5}.card{background:#1a2029;box-shadow:0 12px 48px rgba(0,0,0,.3)}p{color:#aab4c2}a.btn.ghost{background:#26303d;color:#8fb4ff}}
-</style></head><body><div class="card">
-<a class="brand" href="/"><span class="dot">\u{1F433}</span> DeepSeek Harness Pro</a>
-<h1>${title}</h1><p>${desc}</p>
-<a class="btn" href="/download/apk">\u4E0B\u8F7D\u624B\u673A\u7248</a>
-<a class="btn ghost" href="/">\u8FD4\u56DE\u9996\u9875</a>
-<small>DeepSeek Harness Pro \xB7 \u8352\u5E9F\u4E91\u5DE5\u4F5C\u5BA4<br>\u6240\u6709\u670D\u52A1\u5747\u8FD0\u884C\u5728\u672C\u57DF\u540D\uFF0C\u672A\u63A5\u5165\u4EFB\u4F55\u7B2C\u4E09\u65B9\u3002</small>
-</div></body></html>`, "COMMUNITY_PAGE");
-function communityPageResponse(title, desc) {
-  return new Response(COMMUNITY_PAGE(title, desc), {
-    status: 200,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600", "content-security-policy": HTML_CSP }
-  });
-}
-__name(communityPageResponse, "communityPageResponse");
-function communityEmpty(kind) {
-  const map = {
-    workshopCatalog: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
-    companionsCatalog: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), features: { uploads: false, companion: false }, entries: [], withdrawn: [] },
-    pluginIndex: { format: 1, title: "DeepSeek Harness Pro \u63D2\u4EF6\u5E02\u573A", plugins: [] },
-    pluginSidecar: { schema: 1, generatedAt: (/* @__PURE__ */ new Date(0)).toISOString(), plugins: {} },
-    dshfindIndex: { format: 1, title: "DeepSeek Harness Pro \u63D2\u4EF6\u5E02\u573A", plugins: [] },
-    workshopCapabilities: { schema: 1, kinds: [], licenses: [], limits: { archiveBytes: 20971520, expandedBytes: 134217728 }, maxMocVersion: 99, features: { uploads: false, companion: false }, account: { clientId: null } },
-    forumSite: { categories: [], notification_types: {}, can_tag_topics: false },
-    forumList: { topic_list: { topics: [], can_create_topic: false, more_topics_url: null }, users: [] },
-    forumEmpty: {},
-    relayInfo: { ok: true, relay: false, message: "relay unavailable" }
-  };
-  return json(map[kind] ?? {}, 200, { "cache-control": "public, max-age=300", "access-control-allow-origin": "*" });
-}
-__name(communityEmpty, "communityEmpty");
-async function communityRoute(path, method) {
-  if (path === "/market/submit")
-    return communityPageResponse("\u63D2\u4EF6\u63D0\u4EA4\u6682\u672A\u5F00\u653E", "\u63D2\u4EF6\u5E02\u573A\u63D0\u4EA4\u5165\u53E3\u5F53\u524D\u672A\u5F00\u653E\u3002\u8BF7\u5173\u6CE8\u540E\u7EED\u66F4\u65B0\uFF0C\u6216\u524D\u5F80\u9996\u9875\u4E0B\u8F7D\u6700\u65B0\u7248\u5BA2\u6237\u7AEF\u3002");
-  if (path === "/about")
-    return communityPageResponse("\u5173\u4E8E\u6211\u4EEC", "DeepSeek Harness Pro \u7531\u8352\u5E9F\u4E91\u5DE5\u4F5C\u5BA4\u7EF4\u62A4\u3002\u6240\u6709\u8054\u7F51\u670D\u52A1\u5747\u8FD0\u884C\u5728\u81EA\u6709\u57DF\u540D\uFF0C\u660E\u6587\u5B58\u50A8\u3001\u540E\u53F0\u53EF\u6539\u3001\u7EDF\u8BA1\u4FDD\u7559 30 \u5929\u3002");
-  if (path === "/app")
-    return communityPageResponse("\u8FDC\u7A0B\u63A7\u5236\u53F0\u6682\u672A\u5F00\u653E", "\u8FDC\u7A0B\u63A7\u5236\u53F0\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002\u624B\u673A\u7248\u5185\u7F6E\u672C\u673A\u8FD0\u884C\u73AF\u5883\uFF0C\u53EF\u76F4\u63A5\u5728\u8BBE\u5907\u4E0A\u4F7F\u7528\u5B8C\u6574\u529F\u80FD\u3002");
-  if (path === "/share" || path === "/share/")
-    return communityPageResponse("\u5728\u7EBF\u5206\u4EAB\u6682\u672A\u5F00\u653E", "\u5728\u7EBF\u5206\u4EAB\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002\u4F60\u53EF\u4EE5\u7EE7\u7EED\u4F7F\u7528\u672C\u5730\u5206\u4EAB\u7801\u5206\u4EAB\u914D\u7F6E\u4E0E\u4F1A\u8BDD\u3002");
-  if (/^\/c\//.test(path))
-    return communityPageResponse("\u5206\u4EAB\u94FE\u63A5\u6682\u672A\u5F00\u653E", "\u8BE5\u5206\u4EAB\u94FE\u63A5\u5BF9\u5E94\u7684\u5728\u7EBF\u67E5\u770B\u529F\u80FD\u5F53\u524D\u672A\u5F00\u653E\u3002");
-  if (path === "/market/index.json") return communityEmpty("pluginIndex");
-  if (path === "/market/dshp.json") return communityEmpty("pluginSidecar");
-  if (path === "/market/dsh-index.json") return communityEmpty("dshfindIndex");
-  if (path === "/market/workshop.json") return communityEmpty("workshopCatalog");
-  if (path === "/market/companions.json") return communityEmpty("companionsCatalog");
-  if (path === "/api/workshop/v1/capabilities") return communityEmpty("workshopCapabilities");
-  if (path.startsWith("/api/workshop/v1/")) return json({ error: "unavailable" }, 503);
-  if (path.startsWith("/market/workshop/")) {
-    if (method === "GET" || method === "HEAD")
-      return new Response(null, { status: 404, headers: { "content-type": "application/octet-stream" } });
-    return json({ error: "unavailable" }, 503);
-  }
-  // /relay 精确路径交给前面的 AI 中转分支处理（旧客户端 relayServer 指向这里）；
-  // 只在它后面的子路径继续返回"不可用"，避免误伤真实的 /relay 探测。
-  if (path.startsWith("/relay/") && path !== "/relay/") return communityEmpty("relayInfo");
-  if (path === "/forum" || path === "/forum/") return communityPageResponse("\u8BBA\u575B\u6682\u672A\u5F00\u653E", "\u793E\u533A\u8BBA\u575B\u5F53\u524D\u672A\u5F00\u653E\uFF0C\u656C\u8BF7\u671F\u5F85\u3002");
-  if (path.startsWith("/forum/")) {
-    const sub = path.slice("/forum/".length);
-    if (sub === "site.json") return communityEmpty("forumSite");
-    if (sub === "latest.json" || sub === "top.json" || /^c\//.test(sub)) return communityEmpty("forumList");
-    if (/^t\//.test(sub) || sub === "search.json" || sub === "notifications.json") return communityEmpty("forumEmpty");
-    if (method === "GET" || method === "HEAD") return communityEmpty("forumSite");
-    return json({ error: "unavailable" }, 503);
-  }
-  if (path === "/api/v1/c" && method === "POST") return json({ error: "unavailable" }, 503);
-  if (/^\/api\/v1\/c\//.test(path)) {
-    if (method === "DELETE") return new Response(null, { status: 204 });
-    return json({ error: "not_found" }, 404);
-  }
-  if (path === "/download" || path === "/download/") return communityPageResponse("\u4E0B\u8F7D\u624B\u673A\u7248", "\u8BF7\u4E0B\u8F7D\u6700\u65B0\u7248 DeepSeek Harness Pro \u5B89\u88C5\u5305\u3002");
-  if (path === "/beta" || path.startsWith("/beta/")) return communityPageResponse("\u516C\u6D4B\u8BF4\u660E", "\u5F53\u524D\u4E3A\u516C\u5F00\u7248\u672C\uFF0C\u8BF7\u76F4\u63A5\u4E0B\u8F7D\u4F7F\u7528\u3002");
-  return null;
-}
-__name(communityRoute, "communityRoute");
+__name(__fetchImpl, "__fetchImpl");
+__name2(__fetchImpl, "__fetchImpl");
+
 export {
   index_default as default
 };
