@@ -1,0 +1,85 @@
+# Windows 桌面版（exe）构建：把 app/ 打成 Release 目录并上传 zip。
+# 只在手动触发或改动 app/packages 时跑，避免每次 push 都占 runner。
+name: Windows exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'packages/**'
+      - '.github/workflows/windows-exe.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-exe-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          architecture: x64
+          cache: true
+
+      - name: 版本号
+        id: ver
+        shell: bash
+        working-directory: app
+        run: |
+          V=$(grep -m1 '^version:' pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: 依赖
+        working-directory: app
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+
+      - name: 构建 Release
+        working-directory: app
+        run: >
+          flutter build windows --release
+          --build-name=${{ env.APP_VERSION }}
+          --dart-define=DSH_APP_VERSION=${{ env.APP_VERSION }}
+          --dart-define=DSH_APP_CONFIG_URL=https://deepseek-harness-pro.huangfeiyun.cn/app-config.json
+          --dart-define=DSH_UPDATE_MIRROR=https://deepseek-harness-pro.huangfeiyun.cn
+          --dart-define=DSH_UPDATE_FEED=https://deepseek-harness-pro.huangfeiyun.cn/update.json
+          --dart-define=DSH_USAGE_ENDPOINT=https://deepseek-harness-pro.huangfeiyun.cn/api/usage/v1
+          --dart-define=DSH_WORKSHOP_ORIGIN=https://deepseek-harness-pro.huangfeiyun.cn
+          --dart-define=DSH_COMMUNITY_FEED=https://deepseek-harness-pro.huangfeiyun.cn/community.json
+
+      - name: 打包
+        shell: pwsh
+        working-directory: app
+        run: |
+          $src = "build\windows\x64\runner\Release"
+          if (-not (Test-Path $src)) { throw "没有产物目录 $src" }
+          $name = "DeepSeek-Harness-Pro-${{ env.APP_VERSION }}-win64"
+          Compress-Archive -Path "$src\*" -DestinationPath "$name.zip" -CompressionLevel Optimal
+          Get-Item "$name.zip" | Select-Object Name, Length
+          echo "ZIP_NAME=$name" >> $env:GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeepSeek-Harness-Pro-win64
+          path: app/*.zip
+          if-no-files-found: error
+          retention-days: 14
