@@ -15,8 +15,9 @@ import 'package:deepseek_harness/runtime/runtime_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
+  // 不要初始化 TestWidgetsFlutterBinding：它会把所有 HttpClient 换成返回 400 的桩，
+  // 引擎下载就永远失败。这个用例只跑真实 IO，不需要 widget 绑定（rootBundle 取不到
+  // 启动器时会自动退回直接起 node，CI 里看不到控制台窗口）。
   final enabled = Platform.environment['DSH_ENGINE_E2E'] == '1';
 
   test('installs, starts, serves and stops the real engine', () async {
