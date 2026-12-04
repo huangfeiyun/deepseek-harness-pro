@@ -4,6 +4,7 @@
 // sockets and HTTP.
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:deepseek_harness/l10n/l10n.dart';
 import 'package:deepseek_harness/performance/performance_state.dart';
@@ -17,7 +18,9 @@ import 'support/quiet_performance.dart';
 import 'support/test_fonts.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  await loadTestFonts();
+  // 引擎宿主 e2e 不画任何像素，也不该为了字体去装 Noto CJK；它自带开关。
+  final engineE2e = Platform.environment['DSH_ENGINE_E2E'] == '1';
+  if (!engineE2e) await loadTestFonts();
   // The chat page's pet is drawn only where a test asks for it
   // (test/pets/): elsewhere a sheet decoding in a stray real-async window
   // would make screens flicker between with and without a pet.
