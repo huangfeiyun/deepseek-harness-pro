@@ -1,0 +1,59 @@
+# Windows 引擎宿主端到端测试：在真 Windows 上把「下载→校验→解压→起 node→
+# 抓 token→健康检查→停止」完整跑一遍。只在手动触发或改动宿主机代码时运行。
+name: Windows engine host e2e
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/lib/runtime/desktop/**'
+      - 'app/test/runtime/desktop_engine_e2e_test.dart'
+      - '.github/workflows/windows-engine-e2e.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-engine-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  TZ: Asia/Shanghai
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          architecture: x64
+          cache: true
+
+      - name: 依赖
+        working-directory: app
+        run: flutter pub get
+
+      - name: 端到端：安装并启动真实引擎
+        working-directory: app
+        env:
+          DSH_ENGINE_E2E: '1'
+        run: flutter test test/runtime/desktop_engine_e2e_test.dart
+
+      - name: 失败时保留日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-e2e-logs
+          path: |
+            ~/AppData/Local/DeepSeekHarness/data
+          if-no-files-found: ignore
+          retention-days: 7
