@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show MissingPluginException, PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import '../state/settings_state.dart';
 import '../state/read_list_epoch.dart';
+import 'desktop/desktop_runtime_bridge.dart';
 import 'runtime_bridge.dart';
 
-final runtimeBridgeProvider = Provider<RuntimeBridge>((ref) => RuntimeBridge());
+final runtimeBridgeProvider = Provider<RuntimeBridge>((ref) {
+  // Windows 没有 Kotlin 宿主：同一个 RuntimeBridge 接口接到 Dart 自己的引擎宿主。
+  if (Platform.isWindows) return DesktopRuntimeBridge();
+  return RuntimeBridge();
+});
 
 /// [RuntimeBridge.batteryExempt]; invalidate to read it again.
 final batteryExemptProvider = FutureProvider<bool?>((ref) => ref.watch(runtimeBridgeProvider).batteryExempt());

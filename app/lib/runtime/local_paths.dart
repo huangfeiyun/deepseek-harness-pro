@@ -17,18 +17,25 @@ class LocalPaths {
 
   static String? _root;
 
+  /// Windows 的引擎跑在本机、没有 Linux guest：这里放它的数据根
+  /// （`%LOCALAPPDATA%\DeepSeekHarness`），home 就是它，workspace 在其下。
+  static String? _hostRoot;
+
   /// The directory that stands for `/` on HarmonyOS. Null on Android, where
   /// the guest root moves with the install ([GuestFs.local] looks it up).
   static String? get root => _root;
 
+  /// Desktop (Windows): the engine owns real paths under this root.
+  static void useHostRoot(String root) => _hostRoot = root;
+
   /// Whether the engine sees real paths and has no guest around it.
-  static bool get noGuest => _root != null;
+  static bool get noGuest => _root != null || _hostRoot != null;
 
   /// Home of the engine's user.
-  static String get home => '${_root ?? ''}/root';
+  static String get home => _hostRoot ?? '${_root ?? ''}/root';
 
   /// Default working directory for sessions created on the phone.
-  static String get workspace => '$home/workspace';
+  static String get workspace => _hostRoot == null ? '$home/workspace' : '$_hostRoot/workspace';
 
   /// Asks for the root before the first frame where there's no guest (HarmonyOS,
   /// iOS). Without an answer the paths stay Android's and the engine refuses them,
