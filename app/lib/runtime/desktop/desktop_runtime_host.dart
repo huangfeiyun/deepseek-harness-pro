@@ -142,7 +142,11 @@ class DesktopRuntimeHost {
 
       _port = await _freePort();
       final overlay = _writeOverlay(engineDir, manifest);
+      // manifest 里的 args 是 `web --patch …`，对应手机版的 `dsh` 启动器；
+      // 这里没有 shim，必须自己把入口脚本放到 node 的第一个参数。
+      final entry = DesktopEnginePaths.join(engineDir, manifest.entry);
       final args = [
+        entry,
         for (final a in manifest.args)
           a.replaceAll('{OVERLAY}', overlay).replaceAll('{PORT}', '$_port').replaceAll('{ENGINE_DIR}', engineDir),
       ];
@@ -155,7 +159,7 @@ class DesktopRuntimeHost {
         ...env,
       };
 
-      final node = DesktopEnginePaths.join(engineDir, manifest.node);
+      final node = _nodeFor(engineDir, manifest);
       // GUI 进程直接起 node.exe 会多出一个黑色控制台窗口；优先用随包的
       // dsh-engine.exe（GUI 子系统 + CREATE_NO_WINDOW）转一手，日志照旧走管道。
       final launcher = DesktopEnginePaths.join(engineDir, 'dsh-engine.exe');
@@ -216,6 +220,15 @@ class DesktopRuntimeHost {
     } on Object catch (e) {
       _failStart('启动失败：${_message(e)}');
     }
+  }
+
+  /// Windows 用包里自带的 node.exe；其他平台（本地联调/CI）用 DSH_NODE 或 PATH 里的 node：
+  /// 同一份 JS 树在 Linux 上也能起，方便在没有 Windows 机器时验证安装与启动链路。
+  String _nodeFor(String engineDir, EngineManifest manifest) {
+    if (Platform.isWindows) return DesktopEnginePaths.join(engineDir, manifest.node);
+    final override = Platform.environment['DSH_NODE'];
+    if (override != null && override.isNotEmpty) return override;
+    return 'node';
   }
 
   /// 启动器随 App 资源分发（16 KB），装引擎时不在 zip 里，第一次启动补进去。

@@ -270,6 +270,14 @@ class DesktopEngineInstaller {
     } on Object {
       // 没有 tar.exe：走 Dart。
     }
-    extractFileToDisk(zipPath, outDir, throwOnError: true);
+    // extractFileToDisk 对这个 ZIP64 包会「成功但写出 0 个文件」（实测 10 ms 返回），
+    // 所以自己按流解：InputFileStream 只占一个文件句柄，不把 128 MB 全读进内存。
+    final input = InputFileStream(zipPath);
+    try {
+      final archive = ZipDecoder().decodeStream(input);
+      extractArchiveToDisk(archive, outDir, throwOnError: true);
+    } finally {
+      input.close();
+    }
   }
 }

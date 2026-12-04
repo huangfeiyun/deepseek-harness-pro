@@ -1,7 +1,4 @@
-@TestOn('windows')
-library;
-
-// 真机链路测试（只在 Windows runner 上跑，默认跳过）：
+// 真机链路测试（默认跳过，设 DSH_ENGINE_E2E=1 才跑）：
 // 下载 128 MB 引擎包 → sha256 → 解压 → 起 node → 抓 token → 健康检查 → 停止。
 // 这是 M2 的验收：跑通它，Windows 版就真的能对话了。
 //
