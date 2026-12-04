@@ -40,8 +40,13 @@ const kWindowsEnginePin = EnginePin(
   zipSha256: '7e8844c9cfaae33a242f25feaa7e544e46b73b2e55fae66ebae995f223084bab',
   zipBytes: 133808221,
   urls: [
+    // 自己的域名优先（国内直连、走 Worker 转发网盘）。
     'https://deepseek-harness-pro.huangfeiyun.cn/download/windows-engine',
-    'https://github.com/huangfeiyun/deepseek-harness-pro/releases/download/'
+    // 同一份 Worker 的 workers.dev 入口：某些网络下自定义域会被安全策略挡（403），
+    // 这里绕开域名侧的规则；国内访问 workers.dev 不稳，所以排在自定义域之后。
+    'https://harness-pro-sync.2865956237.workers.dev/download/windows-engine',
+    // 最后的兜底：公开 releases 仓库（私有仓库的发行资产匿名下载是 404）。
+    'https://github.com/huangfeiyun/deepseek-harness-pro-releases/releases/download/'
         'engine-win64-0.2.2-rc.1/engine-win64-0.2.2-rc.1.zip',
   ],
 );
