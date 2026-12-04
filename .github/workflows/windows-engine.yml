@@ -86,17 +86,21 @@ jobs:
           }
           Write-Host "token: $($token.Substring(0,12))... ($($token.Length) 字符)"
 
-          $anon = Invoke-WebRequest "http://127.0.0.1:$port/" -SkipHttpErrorCheck -MaximumRedirection 0
-          Write-Host "无 cookie: $($anon.StatusCode)"
-          if ($anon.StatusCode -ne 401) { throw "期望 401，实际 $($anon.StatusCode)" }
+          $jar = Join-Path $env:RUNNER_TEMP 'cookies.txt'
+          $anon = & curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:$port/"
+          Write-Host "无 cookie: $anon"
+          if ($anon -ne '401') { throw "期望 401，实际 $anon" }
 
-          $ex = Invoke-WebRequest "http://127.0.0.1:$port/?token=$token" -SkipHttpErrorCheck -MaximumRedirection 0 -SessionVariable s
-          Write-Host "带 token: $($ex.StatusCode)"
-          if ($ex.StatusCode -ne 303) { throw "期望 303，实际 $($ex.StatusCode)" }
+          $ex = & curl.exe -s -o NUL -w "%{http_code}" "http://127.0.0.1:$port/?token=$token"
+          Write-Host "带 token: $ex"
+          if ($ex -ne '303') { throw "期望 303，实际 $ex" }
 
-          $home = Invoke-WebRequest "http://127.0.0.1:$port/" -WebSession $s -SkipHttpErrorCheck
-          Write-Host "带 cookie: $($home.StatusCode), $($home.Content.Length) 字节"
-          if ($home.StatusCode -ne 200) { throw "期望 200，实际 $($home.StatusCode)" }
+          & curl.exe -s -c $jar -o NUL "http://127.0.0.1:$port/?token=$token"
+          $home = & curl.exe -s -b $jar -o (Join-Path $env:RUNNER_TEMP 'home.html') -w "%{http_code}" "http://127.0.0.1:$port/"
+          $size = (Get-Item (Join-Path $env:RUNNER_TEMP 'home.html')).Length
+          Write-Host "带 cookie: $home, $size 字节"
+          if ($home -ne '200') { throw "期望 200，实际 $home" }
+          if ($size -lt 1000) { throw "首页只有 $size 字节，不像官方界面" }
 
           Stop-Process -Id $p.Id -Force
           Write-Host '引擎冒烟通过'
