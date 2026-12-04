@@ -83,15 +83,29 @@ def npm_install(prefix: Path) -> None:
     prefix.mkdir(parents=True)
     for name in ("package.json", "package-lock.json"):
         shutil.copy2(locks / name, prefix / name)
-    # The lock pins `resolved` to the npmmirror host, and a few packages (e.g.
-    # @deepseek-ai/dshpal-round-driver) are absent there — GitHub runners get a 404 even
-    # with --registry, because npm ci trusts the recorded URL. Point every tarball at
-    # npmjs; the path layout is the same for scoped and unscoped packages.
+    # The lock records `resolved` on npmmirror (both registry.npmmirror.com and
+    # cdn.npmmirror.com/packages/... forms). GitHub runners can't reach them — a few
+    # packages such as @deepseek-ai/dshpal-round-driver 404 there — and `npm ci` trusts
+    # the recorded URL over --registry. Rebuild every tarball URL canonically on npmjs,
+    # which carries the same versions; the integrity hash is untouched.
     lock = prefix / "package-lock.json"
-    text = lock.read_text(encoding="utf-8")
-    for host in ("https://registry.npmmirror.com", "http://registry.npmmirror.com"):
-        text = text.replace(host + "/", "https://registry.npmjs.org/")
-    lock.write_text(text, encoding="utf-8")
+    data = json.loads(lock.read_text(encoding="utf-8"))
+    rewritten = 0
+    for key, entry in (data.get("packages") or {}).items():
+        if not isinstance(entry, dict) or "resolved" not in entry:
+            continue
+        url = entry["resolved"]
+        if "npmmirror.com" not in url:
+            continue
+        name = entry.get("name") or key.rsplit("node_modules/", 1)[-1]
+        version = entry.get("version")
+        if not name or not version:
+            continue
+        base = name.split("/")[-1]
+        entry["resolved"] = f"https://registry.npmjs.org/{name}/-/{base}-{version}.tgz"
+        rewritten += 1
+    lock.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    log(f"lock: {rewritten} tarball URLs repointed at npmjs")
     # --os/--cpu make npm resolve optional binaries for Windows from a Linux host.
     run([tool("npm"), "ci", "--os=win32", "--cpu=x64", f"--registry={NPM_REGISTRY}",
          "--no-audit", "--no-fund"], cwd=prefix)
