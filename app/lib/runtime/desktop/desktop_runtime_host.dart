@@ -310,19 +310,30 @@ class DesktopRuntimeHost {
     final process = _process;
     _process = null;
     if (process != null) {
-      try {
-        process.kill();
-        await process.exitCode.timeout(const Duration(seconds: 5));
-      } on Object {
-        // 进程没在 5 秒内退出：连子进程一起强杀。
+      // Windows 上起的是 dsh-engine.exe → node.exe 两级进程，只 kill 父进程会把 node
+      // 留成孤儿（下次启动又占一个新端口）。直接 taskkill /T 结束整棵树。
+      if (Platform.isWindows) {
         try {
-          if (Platform.isWindows) {
-            await Process.run('taskkill', ['/PID', '${process.pid}', '/T', '/F'], runInShell: false);
-          } else {
-            process.kill(ProcessSignal.sigkill);
-          }
+          await Process.run('taskkill', ['/PID', '${process.pid}', '/T', '/F'], runInShell: false);
         } on Object {
-          // 强杀也失败：进程可能已经退出，或系统拒绝；状态照旧走「已停止」。
+          // taskkill 不可用：退回单进程 kill。
+          process.kill();
+        }
+        try {
+          await process.exitCode.timeout(const Duration(seconds: 5));
+        } on Object {
+          // 已经退出或系统拒绝：状态照旧走「已停止」。
+        }
+      } else {
+        try {
+          process.kill();
+          await process.exitCode.timeout(const Duration(seconds: 5));
+        } on Object {
+          try {
+            process.kill(ProcessSignal.sigkill);
+          } on Object {
+            // 强杀也失败：进程可能已经退出，或系统拒绝。
+          }
         }
       }
     }
