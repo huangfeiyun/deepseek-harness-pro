@@ -60,7 +60,6 @@ jobs:
           name: engine-e2e-logs
           path: |
             app/e2e-output.txt
-            C:/Users/runneradmin/AppData/Local/DeepSeekHarness/data
           if-no-files-found: ignore
           retention-days: 7
 

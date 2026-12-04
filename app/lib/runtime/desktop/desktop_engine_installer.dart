@@ -206,7 +206,7 @@ class DesktopEngineInstaller {
       have = 0;
     }
 
-    Object? last;
+    final failures = <String>[];
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
     try {
       for (final url in pin.urls) {
@@ -217,7 +217,7 @@ class DesktopEngineInstaller {
           final response = await request.close();
           if (response.statusCode != HttpStatus.ok && response.statusCode != HttpStatus.partialContent) {
             await response.drain<void>();
-            throw EngineInstallException('下载失败（HTTP ${response.statusCode}）');
+            throw EngineInstallException('HTTP ${response.statusCode}');
           }
           if (response.statusCode == HttpStatus.ok && have > 0) have = 0;
 
@@ -240,13 +240,14 @@ class DesktopEngineInstaller {
           part.renameSync(zip.path);
           return;
         } on Object catch (e) {
-          last = e;
+          // 每个源都记下来：只留最后一个会让「自己的域名挂了」看起来像「GitHub 404」。
+          failures.add('${Uri.parse(url).host} → ${e is EngineInstallException ? e.message : e}');
         }
       }
     } finally {
       client.close(force: true);
     }
-    throw EngineInstallException('引擎下载失败：$last');
+    throw EngineInstallException('引擎下载失败（${failures.join('；')}）');
   }
 
   static Future<String> _sha256Of(File file) {
