@@ -83,6 +83,15 @@ def npm_install(prefix: Path) -> None:
     prefix.mkdir(parents=True)
     for name in ("package.json", "package-lock.json"):
         shutil.copy2(locks / name, prefix / name)
+    # The lock pins `resolved` to the npmmirror host, and a few packages (e.g.
+    # @deepseek-ai/dshpal-round-driver) are absent there — GitHub runners get a 404 even
+    # with --registry, because npm ci trusts the recorded URL. Point every tarball at
+    # npmjs; the path layout is the same for scoped and unscoped packages.
+    lock = prefix / "package-lock.json"
+    text = lock.read_text(encoding="utf-8")
+    for host in ("https://registry.npmmirror.com", "http://registry.npmmirror.com"):
+        text = text.replace(host + "/", "https://registry.npmjs.org/")
+    lock.write_text(text, encoding="utf-8")
     # --os/--cpu make npm resolve optional binaries for Windows from a Linux host.
     run([tool("npm"), "ci", "--os=win32", "--cpu=x64", f"--registry={NPM_REGISTRY}",
          "--no-audit", "--no-fund"], cwd=prefix)
