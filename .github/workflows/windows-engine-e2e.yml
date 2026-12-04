@@ -47,14 +47,18 @@ jobs:
         working-directory: app
         env:
           DSH_ENGINE_E2E: '1'
-        run: flutter test test/runtime/desktop_engine_e2e_test.dart
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test test/runtime/desktop_engine_e2e_test.dart 2>&1 | tee e2e-output.txt
 
-      - name: 失败时保留日志
-        if: failure()
+      - name: 保留测试输出与引擎日志
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: engine-e2e-logs
           path: |
-            ~/AppData/Local/DeepSeekHarness/data
+            app/e2e-output.txt
+            C:/Users/runneradmin/AppData/Local/DeepSeekHarness/data
           if-no-files-found: ignore
           retention-days: 7
