@@ -13,7 +13,7 @@ on:
       - '.github/workflows/windows-engine-e2e.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: windows-engine-e2e-${{ github.ref }}
@@ -62,3 +62,21 @@ jobs:
             C:/Users/runneradmin/AppData/Local/DeepSeekHarness/data
           if-no-files-found: ignore
           retention-days: 7
+
+      # 产物下载接口经常 502；把失败日志同时推到 e2e-logs 分支，git 能拉就行。
+      - name: 失败日志推到 e2e-logs 分支
+        if: failure()
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p e2e-logs
+          cp app/e2e-output.txt "e2e-logs/${GITHUB_RUN_ID}.txt" || true
+          cp "$LOCALAPPDATA/DeepSeekHarness/data/logs/engine.log" "e2e-logs/${GITHUB_RUN_ID}-engine.log" 2>/dev/null || true
+          MSG=$(tail -c 4000 "e2e-logs/${GITHUB_RUN_ID}.txt" 2>/dev/null | sed ':a;N;$!ba;s/\n/%0A/g' || true)
+          echo "::error title=E2E::${MSG}"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout -B e2e-logs
+          git add e2e-logs
+          git commit -m "e2e log ${GITHUB_RUN_ID}" || true
+          git push origin e2e-logs --force
