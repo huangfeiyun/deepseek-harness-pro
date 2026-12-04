@@ -35,6 +35,7 @@ class DesktopRuntimeHost {
   bool _stopping = false;
   bool _turnRunning = false;
   Completer<void>? _started;
+  IOSink? _logSink;
 
   static const _maxLogs = 2000;
   static const _startTimeout = Duration(seconds: 180);
@@ -365,7 +366,27 @@ class DesktopRuntimeHost {
     _logs.add(entry);
     if (_logs.length > _maxLogs) _logs.removeRange(0, _logs.length - _maxLogs);
     _pending.add(entry);
+    _writeLogFile(stream, line);
     if (!_logTimer.isActive) _flushLogs();
+  }
+
+  /// 同时落一份到磁盘：出问题时用户能把日志发过来，CI 上也能当失败产物。
+  void _writeLogFile(String stream, String line) {
+    try {
+      final dir = Directory('${DesktopEnginePaths.dataDir}/logs');
+      dir.createSync(recursive: true);
+      final file = File('${dir.path}/engine.log');
+      if (file.existsSync() && file.lengthSync() > 5 * 1024 * 1024) {
+        _logSink?.close();
+        _logSink = null;
+        file.renameSync('${dir.path}/engine.log.1');
+      }
+      _logSink ??= file.openWrite(mode: FileMode.append);
+      final stamp = DateTime.now().toIso8601String();
+      _logSink!.writeln('$stamp [$stream] $line');
+    } on Object {
+      // 写不了日志不影响引擎本身。
+    }
   }
 
   void _flushLogs() {
@@ -454,6 +475,13 @@ class DesktopRuntimeHost {
   Future<void> dispose() async {
     _logTimer.cancel();
     await _kill(silent: true);
+    try {
+      await _logSink?.flush();
+      await _logSink?.close();
+    } on Object {
+      // 已经关掉了。
+    }
+    _logSink = null;
     await _events.close();
   }
 

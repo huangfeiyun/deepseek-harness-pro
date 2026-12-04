@@ -38,8 +38,19 @@ void main() {
     await host.install();
     expect((await host.status()).phase, RuntimePhase.installed);
 
-    await host.start();
+    try {
+      await host.start();
+    } on Object catch (e) {
+      // ignore: avoid_print
+      print('启动抛出异常：$e\n--- 引擎日志 ---\n${host.logs(lines: 200).join('\n')}');
+      rethrow;
+    }
     final running = await host.status();
+    if (running.phase != RuntimePhase.running) {
+      // ignore: avoid_print
+      print('启动未进入 running：${running.phase} / ${running.error}\n'
+          '--- 引擎日志 ---\n${host.logs(lines: 200).join('\n')}');
+    }
     expect(running.phase, RuntimePhase.running, reason: '启动后应为 running：${running.error}');
     expect(running.baseUrl, isNotNull);
     expect(running.token, isNotNull);
