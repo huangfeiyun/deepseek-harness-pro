@@ -65,6 +65,15 @@ def run(cmd: list[str], cwd: Path | None = None) -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
+def tool(name: str) -> str:
+    """Resolve a CLI on both hosts: Windows ships npm/patch as .cmd or .exe wrappers."""
+    for candidate in (name, name + ".cmd", name + ".exe"):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    sys.exit(f"missing required tool: {name}")
+
+
 def npm_install(prefix: Path) -> None:
     locks = ROOT / "runtime" / "locks" / f"dsh-{DSH_VERSION}"
     if not (locks / "package-lock.json").exists():
@@ -75,7 +84,7 @@ def npm_install(prefix: Path) -> None:
     for name in ("package.json", "package-lock.json"):
         shutil.copy2(locks / name, prefix / name)
     # --os/--cpu make npm resolve optional binaries for Windows from a Linux host.
-    run(["npm", "ci", "--os=win32", "--cpu=x64", f"--registry={NPM_REGISTRY}",
+    run([tool("npm"), "ci", "--os=win32", "--cpu=x64", f"--registry={NPM_REGISTRY}",
          "--no-audit", "--no-fund"], cwd=prefix)
     log(f"node_modules: {sum(p.stat().st_size for p in prefix.rglob('*') if p.is_file()) / 1e6:.0f} MB")
 
@@ -89,7 +98,7 @@ def apply_patches(prefix: Path) -> dict:
         diff = patches_dir / name
         if not diff.exists():
             sys.exit(f"patch listed in pins but missing: {name}")
-        base_cmd = ["patch", "-p1", "--batch", "--forward", "--no-backup-if-mismatch", "-i", str(diff)]
+        base_cmd = [tool("patch"), "-p1", "--batch", "--forward", "--no-backup-if-mismatch", "-i", str(diff)]
         dry = subprocess.run(base_cmd + ["--dry-run"], cwd=prefix, capture_output=True, text=True)
         if dry.returncode != 0:
             skipped.append({"patch": name, "reason": dry.stdout.strip().splitlines()[-1:] or ["dry-run failed"]})
