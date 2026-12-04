@@ -4550,6 +4550,12 @@ var GITEE_PARTS = GITEE_PARTS_BASE;
 var DAV_BASE = "https://webdav.123pan.cn/webdav";
 // 123pan 上真实文件名不带 "v" 前缀（与 GitHub/Gitee 的发布名不同），务必与此保持一致。
 var DAV_PATH = "/apk/DeepSeek-Harness-Pro-1.2.14-arm64.apk";
+// Windows 桌面版本地引擎包（win-x64）：node.exe 24.22.1 + dsh 0.2.2-rc.1。
+// 与 APK 一样只走「Worker 流式代理网盘」这一条路：客户端只连本站，网盘账号不暴露。
+var ENGINE_DAV_PATH = "/dsh-win/engine-win64-0.2.2-rc.1.zip";
+var ENGINE_FILENAME = "engine-win64-0.2.2-rc.1.zip";
+var ENGINE_TOTAL_SIZE = 133808221;
+var ENGINE_SHA256 = "7e8844c9cfaae33a242f25feaa7e544e46b73b2e55fae66ebae995f223084bab";
 // 网盘凭据只放在 Worker secret（DAV_AUTH）里，不写进仓库：这是公开仓库，
 // base64 一解就是账号密码。留空时网盘通道自动跳过，回退 GitHub 中转。
 var DAV_AUTH_B64 = "";
@@ -4755,6 +4761,44 @@ async function serveDavApk(env, request) {
     } catch (e) {}
   }
   return proxyStream(request, APK_DIRECT_URL, null);
+}
+
+// Windows 引擎包：从 123 网盘实时流式回传。大小与 sha256 都钉死，
+// 网盘上换版/残留旧文件时宁可直接 502，也不让客户端拿到错字节再校验失败。
+async function serveEngineZip(env, request) {
+  var auth = (env && env.DAV_AUTH) || DAV_AUTH_B64;
+  if (!auth) return fail("not_configured", "DAV not configured.", 503);
+  var headers = { authorization: auth.startsWith("Basic ") ? auth : ("Basic " + auth) };
+  var range = request.headers.get("range");
+  if (range) headers.range = range;
+  var upstream = await fetch(DAV_BASE + ENGINE_DAV_PATH, {
+    method: request.method === "HEAD" ? "HEAD" : "GET",
+    redirect: "follow",
+    headers: headers
+  });
+  if (!upstream.ok && upstream.status !== 206) {
+    return fail("proxy_upstream", "Upstream unavailable (" + upstream.status + ").", 502);
+  }
+  var cr = upstream.headers.get("content-range") || "";
+  var crTotal = /\/(\d+)\s*$/.exec(cr);
+  if (crTotal && Number(crTotal[1]) !== ENGINE_TOTAL_SIZE) {
+    return fail("proxy_mismatch", "Upstream size mismatch.", 502);
+  }
+  if (!crTotal && !range) {
+    var cl = Number(upstream.headers.get("content-length") || 0);
+    if (cl && cl !== ENGINE_TOTAL_SIZE) return fail("proxy_mismatch", "Upstream size mismatch.", 502);
+  }
+  var out = new Headers();
+  out.set("content-type", "application/zip");
+  out.set("content-disposition", 'attachment; filename="' + ENGINE_FILENAME + '"');
+  out.set("accept-ranges", "bytes");
+  out.set("cache-control", "public, max-age=3600");
+  out.set("etag", '"' + ENGINE_SHA256 + '"');
+  var len = upstream.headers.get("content-length");
+  if (len) out.set("content-length", len);
+  if (cr) out.set("content-range", cr);
+  var status = upstream.status === 206 ? 206 : 200;
+  return new Response(request.method === "HEAD" ? null : upstream.body, { status: status, headers: out });
 }
 
 // 服务器代理 GitHub：Worker 从 GitHub 拉字节流中转给客户端（隐藏 GitHub 直链）。
@@ -6927,6 +6971,9 @@ async function __fetchImpl(request, env) {
     } else if ((method === "GET" || method === "HEAD") && /^\/download\/v?\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?\/[A-Za-z0-9._-]+$/.test(path)) {
       const _vf = /^\/download\/([^/]+)\/([^/]+)$/.exec(path);
       response = await serveVersionFile(request, _vf[1], _vf[2]);
+    } else if ((path === "/download/windows-engine" || path === "/download/engine" ||
+                path === "/download/engine-win64") && (method === "GET" || method === "HEAD")) {
+      response = await serveEngineZip(env, request);
     } else if ((path === "/download/gitee" || path === "/download/gitee-direct" || path === "/download/github" ||
                 path === "/download/github-proxy" || path === "/download/dav" ||
                 path === "/download/apk" || path === "/apk") && (method === "GET" || method === "HEAD")) {
