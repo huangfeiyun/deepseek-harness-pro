@@ -164,7 +164,12 @@ class DesktopRuntimeHost {
       // dsh-engine.exe（GUI 子系统 + CREATE_NO_WINDOW）转一手，日志照旧走管道。
       final launcher = DesktopEnginePaths.join(engineDir, 'dsh-engine.exe');
       await _ensureLauncher(launcher);
-      final viaLauncher = Platform.isWindows && File(launcher).existsSync();
+      var viaLauncher = Platform.isWindows && File(launcher).existsSync();
+      if (viaLauncher && !await _launcherWorks(launcher, node)) {
+        // 启动器本身有问题（被杀软拦截、架构不符…）时宁可看到控制台窗口，也要能启动。
+        _log('stderr', '启动器不可用，改为直接启动 node.exe');
+        viaLauncher = false;
+      }
       final executable = viaLauncher ? launcher : node;
       final launchArgs = viaLauncher ? [node, ...args] : args;
       _log('stdout', '启动引擎：$executable ${launchArgs.join(' ')}');
@@ -229,6 +234,17 @@ class DesktopRuntimeHost {
     final override = Platform.environment['DSH_NODE'];
     if (override != null && override.isNotEmpty) return override;
     return 'node';
+  }
+
+  /// 用 `launcher node --version` 做一次自检：能拿到版本号才敢把真正的引擎交给它。
+  Future<bool> _launcherWorks(String launcher, String node) async {
+    try {
+      final probe = await Process.run(launcher, [node, '--version'], runInShell: false)
+          .timeout(const Duration(seconds: 8));
+      return probe.exitCode == 0 && (probe.stdout as String).trim().startsWith('v');
+    } on Object {
+      return false;
+    }
   }
 
   /// 启动器随 App 资源分发（16 KB），装引擎时不在 zip 里，第一次启动补进去。
