@@ -112,29 +112,60 @@ def npm_install(prefix: Path) -> None:
     log(f"node_modules: {sum(p.stat().st_size for p in prefix.rglob('*') if p.is_file()) / 1e6:.0f} MB")
 
 
+def load_rtbuild():
+    """runtime/lib/rtbuild.py owns the single patch parser/applier; reuse it, don't fork it."""
+    sys.path.insert(0, str(ROOT / "runtime" / "lib"))
+    import rtbuild  # noqa: E402
+    return rtbuild
+
+
 def apply_patches(prefix: Path) -> dict:
-    pins = json.loads((ROOT / "runtime" / "patches" / "pins.json").read_text())
-    order = pins["targetSets"]["android"]
+    """Apply the android target set in `runtime/patches/series` order.
+
+    Order matters: targetSets lists membership, series is the one application order.
+    Every hunk's context block must occur exactly once (offset allowed, no fuzz) — the
+    same rule rtbuild uses, but without the hash pins, which are stale for
+    dsh-host-webserver/lib/index.js on this DSH build.
+    """
+    rtbuild = load_rtbuild()
     patches_dir = ROOT / "runtime" / "patches"
+    pins = json.loads((patches_dir / "pins.json").read_text())
+    android = set(pins["targetSets"]["android"])
+    series = [ln.strip() for ln in (patches_dir / "series").read_text().splitlines()
+              if ln.strip() and not ln.lstrip().startswith("#")]
+    order = [name for name in series if name in android]
     applied, skipped = [], []
     for name in order:
         diff = patches_dir / name
-        if not diff.exists():
-            sys.exit(f"patch listed in pins but missing: {name}")
-        base_cmd = [tool("patch"), "-p1", "--batch", "--forward", "--no-backup-if-mismatch", "-i", str(diff)]
-        dry = subprocess.run(base_cmd + ["--dry-run"], cwd=prefix, capture_output=True, text=True)
-        if dry.returncode != 0:
-            skipped.append({"patch": name, "reason": dry.stdout.strip().splitlines()[-1:] or ["dry-run failed"]})
+        try:
+            parsed = rtbuild.parse_unified_diff(diff.read_text(encoding="utf-8"))
+        except ValueError as e:
+            sys.exit(f"{name}: {e}")
+        staged = {}
+        ok = True
+        for rel, hunks in parsed:
+            target = prefix / rel
+            if not target.exists():
+                skipped.append({"patch": name, "reason": f"missing file {rel}"})
+                ok = False
+                break
+            data = target.read_text(encoding="utf-8")
+            try:
+                staged[target] = rtbuild.apply_hunks(data, hunks, f"{name}:{rel}")
+            except SystemExit as e:
+                skipped.append({"patch": name, "reason": str(e)})
+                ok = False
+                break
+        if not ok:
             continue
-        r = subprocess.run(base_cmd, cwd=prefix, capture_output=True, text=True)
-        if r.returncode != 0:
-            sys.exit(f"patch failed after a clean dry-run: {name}\n{r.stdout}\n{r.stderr}")
-        files = sorted({ln.split(" ")[2] for ln in r.stdout.splitlines() if ln.startswith("patching file ")})
-        applied.append({"patch": name, "files": files})
+        for target, text in staged.items():
+            target.write_text(text, encoding="utf-8")
+        applied.append({"patch": name, "files": sorted(str(t.relative_to(prefix)) for t in staged)})
     log(f"patches: {len(applied)} applied, {len(skipped)} skipped of {len(order)}")
     for s in skipped:
-        log(f"    skipped {s['patch']}: {s['reason']}")
-    return {"target": "android", "applied": len(applied), "skipped": skipped, "list": applied}
+        log(f"    skipped {s['patch']}: {s['reason'][:140]}")
+    return {"target": "android", "order": "runtime/patches/series", "applied": len(applied),
+            "skipped": skipped, "list": applied}
 
 
 def write_overlay(prefix: Path) -> None:
