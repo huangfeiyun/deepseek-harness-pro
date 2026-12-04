@@ -155,10 +155,17 @@ class DesktopRuntimeHost {
       };
 
       final node = DesktopEnginePaths.join(engineDir, manifest.node);
-      _log('stdout', '启动引擎：$node ${args.join(' ')}');
+      // GUI 进程直接起 node.exe 会多出一个黑色控制台窗口；优先用随包的
+      // dsh-engine.exe（GUI 子系统 + CREATE_NO_WINDOW）转一手，日志照旧走管道。
+      final launcher = DesktopEnginePaths.join(engineDir, 'dsh-engine.exe');
+      await _ensureLauncher(launcher);
+      final viaLauncher = Platform.isWindows && File(launcher).existsSync();
+      final executable = viaLauncher ? launcher : node;
+      final launchArgs = viaLauncher ? [node, ...args] : args;
+      _log('stdout', '启动引擎：$executable ${launchArgs.join(' ')}');
       final process = await Process.start(
-        node,
-        args,
+        executable,
+        launchArgs,
         workingDirectory: DesktopEnginePaths.workspaceDir,
         environment: environment,
         includeParentEnvironment: true,
@@ -207,6 +214,21 @@ class DesktopRuntimeHost {
       rethrow;
     } on Object catch (e) {
       _failStart('启动失败：${_message(e)}');
+    }
+  }
+
+  /// 启动器随 App 资源分发（16 KB），装引擎时不在 zip 里，第一次启动补进去。
+  Future<void> _ensureLauncher(String path) async {
+    if (!Platform.isWindows) return;
+    try {
+      final data = await rootBundle.load('assets/engine/desktop/dsh-engine.exe');
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final file = File(path);
+      if (!file.existsSync() || file.lengthSync() != bytes.length) {
+        file.writeAsBytesSync(bytes, flush: true);
+      }
+    } on Object {
+      // 资源缺失就退回直接起 node：功能不受影响，只是会看到控制台窗口。
     }
   }
 

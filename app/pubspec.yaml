@@ -169,6 +169,8 @@ flutter:
     - assets/whale/
     # The tavern's own sample card (林晚), offered on its empty home.
     - assets/tavern/
+    # Windows: no-console launcher for node.exe (tooling/windows/engine-launcher).
+    - assets/engine/desktop/
     # Engine-side auth bridge (ChatGPT / Claude sign-in), copied into the guest at
     # every engine start by runtime/AppAuthGuest.kt; tests in tool/engine_auth/.
     - assets/engine/auth/
