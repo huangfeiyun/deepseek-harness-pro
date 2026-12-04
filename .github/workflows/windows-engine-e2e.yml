@@ -10,6 +10,7 @@ on:
     paths:
       - 'app/lib/runtime/desktop/**'
       - 'app/test/runtime/desktop_engine_e2e_test.dart'
+      - 'app/test/flutter_test_config.dart'
       - '.github/workflows/windows-engine-e2e.yml'
 
 permissions:
