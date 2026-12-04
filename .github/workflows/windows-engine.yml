@@ -96,10 +96,10 @@ jobs:
           if ($ex -ne '303') { throw "期望 303，实际 $ex" }
 
           & curl.exe -s -c $jar -o NUL "http://127.0.0.1:$port/?token=$token"
-          $home = & curl.exe -s -b $jar -o (Join-Path $env:RUNNER_TEMP 'home.html') -w "%{http_code}" "http://127.0.0.1:$port/"
+          $page = & curl.exe -s -b $jar -o (Join-Path $env:RUNNER_TEMP 'home.html') -w "%{http_code}" "http://127.0.0.1:$port/"
           $size = (Get-Item (Join-Path $env:RUNNER_TEMP 'home.html')).Length
-          Write-Host "带 cookie: $home, $size 字节"
-          if ($home -ne '200') { throw "期望 200，实际 $home" }
+          Write-Host "带 cookie: $page, $size 字节"
+          if ($page -ne '200') { throw "期望 200，实际 $page" }
           if ($size -lt 1000) { throw "首页只有 $size 字节，不像官方界面" }
 
           Stop-Process -Id $p.Id -Force
