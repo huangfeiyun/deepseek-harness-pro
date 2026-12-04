@@ -37,8 +37,17 @@ jobs:
       - name: 构建引擎包
         shell: bash
         run: |
-          python tooling/windows/build-engine.py
+          set -o pipefail
+          python tooling/windows/build-engine.py 2>&1 | tee build.log
           ls -lh dist/windows/
+
+      - name: 失败时上传构建日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: 起引擎冒烟
         shell: pwsh
