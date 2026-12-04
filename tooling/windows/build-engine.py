@@ -29,6 +29,7 @@ hash is recorded in manifest.json; a diff that does not apply aborts the build.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -46,6 +47,14 @@ NODE_WIN_SHA256 = "d2046d28c2c3dcd211ac5145c0bf30e2047ef9dfb306693c8c6e2eccd8b95
 NODE_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/node-v{NODE_VERSION}-win-x64.zip"
 NPM_REGISTRY = "https://registry.npmjs.org/"
 TOKEN_RE = r"^dsh web: (http://127\.0\.0\.1:[0-9]+/)\?token=([A-Za-z0-9_-]+)"
+
+# Packages the lock still names by their pre-rename id. npmjs never carried the old
+# name, so the tarball URL has to use the new one; add_tarball_urls() proves the bytes
+# are the same by matching the lock's integrity before trusting the mapping.
+RENAMED = {
+    "@deepseek-ai/dshpal": "@deepseek-ai/dsh-goal",
+    "@deepseek-ai/dshpal-round-driver": "@deepseek-ai/dsh-goal-round-driver",
+}
 
 
 def log(msg: str) -> None:
@@ -74,6 +83,25 @@ def tool(name: str) -> str:
     sys.exit(f"missing required tool: {name}")
 
 
+def verify_tarball(url: str, integrity: str | None, label: str) -> None:
+    """A renamed package is only trusted when its bytes hash to the lock's integrity."""
+    if not integrity or not integrity.startswith("sha512-"):
+        sys.exit(f"{label}: no sha512 integrity in the lock; refusing the rename mapping")
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                body = r.read()
+            break
+        except Exception as e:  # noqa: BLE001 - retry the network, fail loudly after
+            last = e
+    else:
+        sys.exit(f"{label}: cannot fetch {url}: {last}")
+    got = "sha512-" + base64.b64encode(hashlib.sha512(body).digest()).decode()
+    if got != integrity:
+        sys.exit(f"{label}: {url} does not match the lock integrity; re-vet the rename")
+    log(f"renamed package ok: {label} -> {url.rsplit('/', 2)[-2]}")
+
+
 def npm_install(prefix: Path) -> None:
     locks = ROOT / "runtime" / "locks" / f"dsh-{DSH_VERSION}"
     if not (locks / "package-lock.json").exists():
@@ -90,6 +118,10 @@ def npm_install(prefix: Path) -> None:
     # which carries the same versions; the integrity hash is untouched.
     lock = prefix / "package-lock.json"
     data = json.loads(lock.read_text(encoding="utf-8"))
+    # Aliases: the tree depends on `@deepseek-ai/dshpal-round-driver` being
+    # `npm:@deepseek-ai/dsh-goal-round-driver@...`. The alias name is not published on
+    # npmjs, so the rewritten URL has to use the target's real name; the tarball is
+    # byte-identical (same integrity), so the lock's hash still checks out.
     rewritten = 0
     for key, entry in (data.get("packages") or {}).items():
         if not isinstance(entry, dict) or "resolved" not in entry:
@@ -101,14 +133,19 @@ def npm_install(prefix: Path) -> None:
         version = entry.get("version")
         if not name or not version:
             continue
-        base = name.split("/")[-1]
-        entry["resolved"] = f"https://registry.npmjs.org/{name}/-/{base}-{version}.tgz"
+        real = RENAMED.get(name, name)
+        base = real.split("/")[-1]
+        url = f"https://registry.npmjs.org/{real}/-/{base}-{version}.tgz"
+        if real != name:
+            verify_tarball(url, entry.get("integrity"), name)
+        entry["resolved"] = url
         rewritten += 1
     lock.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     log(f"lock: {rewritten} tarball URLs repointed at npmjs")
     # --os/--cpu make npm resolve optional binaries for Windows from a Linux host.
     run([tool("npm"), "ci", "--os=win32", "--cpu=x64", f"--registry={NPM_REGISTRY}",
-         "--no-audit", "--no-fund"], cwd=prefix)
+         "--no-audit", "--no-fund", "--fetch-retries=6", "--fetch-retry-maxtimeout=120000",
+         "--fetch-timeout=120000"], cwd=prefix)
     log(f"node_modules: {sum(p.stat().st_size for p in prefix.rglob('*') if p.is_file()) / 1e6:.0f} MB")
 
 
