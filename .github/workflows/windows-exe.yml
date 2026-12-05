@@ -12,7 +12,7 @@ on:
       - '.github/workflows/windows-exe.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: windows-exe-${{ github.ref }}
@@ -83,3 +83,17 @@ jobs:
           path: app/*.zip
           if-no-files-found: error
           retention-days: 14
+
+      # Actions 的产物下载接口常返回 502；把 zip 单独推到分支，git fetch 就能取回。
+      - name: 把 exe 推到 win-exe 分支
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p exe-release
+          cp app/$ZIP_NAME.zip exe-release/
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout -B win-exe
+          git add -f exe-release
+          git commit -m "Windows exe ${GITHUB_RUN_ID}" || true
+          git push origin win-exe --force
